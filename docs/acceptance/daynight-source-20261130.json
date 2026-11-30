@@ -1,0 +1,50 @@
+{
+  "schema": "daynight-source-acceptance/1",
+  "date": "2026-11-30",
+  "matches": 8,
+  "counts": {
+    "frames": 17368,
+    "source_unknown": 8,
+    "unknown_flags": 8,
+    "nonzero_source_with_all_flags_false": 3404,
+    "all_flags_false": 17219,
+    "some_flag_true": 141
+  },
+  "decoded_source_sample_counts": {
+    "0": 13815,
+    "135": 3301,
+    "48": 244
+  },
+  "independent_input_files": 352,
+  "method": "Re-encode legacy uint32 to varuint bytes; decode through pinned Gem signed_decoder; compare every source/flag/clock field and strict receipt roundtrip.",
+  "all_source_files_unchanged": true,
+  "training_allowed": false,
+  "action_review_allowed": false,
+  "exact_patch": "7.42",
+  "game_build": 6993,
+  "audit": {
+    "path": "/home/node/.openclaw/workspace/work/dota2-timing/reports/daynight-source-20261130/r2/independent-audit.json",
+    "sha256": "19b5aea045f454f1b349a3f7d1c9f79d6201419c15d4fa265cff45394ea727e1"
+  },
+  "audit_script": {
+    "path": "/home/node/.openclaw/workspace/work/dota2-timing/reports/daynight-source-20261130/independent_verify.py",
+    "sha256": "aec6f0941e96399709fe38a671b1208dce8efd8e0091e5f663a19be153126c61"
+  },
+  "limits": [
+    "Registered legacy raw-value derivation, not a fresh replay parse or global parser migration.",
+    "No phase, effective vision or spell/caster certification.",
+    "Negative values and int32 boundaries have synthetic coverage only; real decoded IDs were 0, 48 and 135."
+  ],
+  "validation": {
+    "exit_code": 0,
+    "source_files": 802,
+    "source_unchanged": true,
+    "changed": [],
+    "command": ".venv/bin/python scripts/check.py --scope all",
+    "log": "/home/node/.openclaw/workspace/work/dota2-timing/reports/daynight-source-20261130/validation-final/full-check.log",
+    "log_sha256": "0e0e1859b00c80985695470366e927531e401d30994181eeed4d215a66c1a68e",
+    "targeted_daynight_tests": 47,
+    "frozen_sources_checked": 26,
+    "initial_attempt": "1 scope registration failure fixed; 10 socket permission failures resolved by running local HTTP tests outside restricted sandbox. Initial logs retained."
+  }
+}

@@ -57,4 +57,32 @@ PYTHONPATH=src .venv/bin/python scripts/build_viewer_membership.py \
 
 首版复核发现只有team/version变化时可能不输出，已保留r1为中间记录，补回归后八场重跑r2。发布时复验全部来源和解析器副本，结果见[可分发验收摘要](acceptance/viewer-wire-20261127.json)；独立重放及旧字段对账见本地`reports/patch742-viewer-wire-20261127/independent-audit.json`。41项新增测试及旧探针/架构专项共165项通过；最终全库结果和文件指纹另存同目录`full-check.json`。
 
-接下来优先接收/核验原生树ID表，并继续临时viewer格网单位、radius单位、type含义和具体来源归因；已有协议成员状态不重复列作尚未提取。当前29种候选type原值未解释，不能按经验编号配技能。有效英雄视距、完整FOW、昼夜HeroID_t显式解码迁移、动态阶段/目标计时和剩余机制条件继续按计划推进；不以新工程通过数代替训练和行动效果验收。
+2026-11-28当时的后续（11-30进展见下节）：优先接收/核验原生树ID表，并继续临时viewer格网单位、radius单位、type含义和具体来源归因；已有协议成员状态不重复列作尚未提取。当前29种候选type原值未解释，不能按经验编号配技能。有效英雄视距、完整FOW、昼夜HeroID_t显式解码迁移、动态阶段/目标计时和剩余机制条件继续按计划推进；不以新工程通过数代替训练和行动效果验收。
+
+
+## 2026-11-30：昼夜来源ID显式派生
+
+按当前计划①，新增 `legacy-daynight-hero-id/1`，模式为 **new-derived-output-only**。这次只把固定八场旧 `map-vision-evidence/1` 的 `m_pGameRules.m_nTemporaryDayNightSource` 从 legacy uint32 明确派生为 signed zigzag int32；保留原值、字段是否出现、原tick／暂停感知时间、三种临时昼夜旗标。旧捕获、旧回执和兼容解析器逐字节保持不变。它不是重解析录像，不把旧回执改称新生产者。
+
+依据是此前已固定的[Gem类型表](https://github.com/whanyu1212/gem-dota/blob/8aec34336f204b36367d9627ee02cf34f4de53d6/src/gem/schema/field_decoder/type_resolver.py#L123)和[Manta正负值测试](https://github.com/dotabuff/manta/blob/d4e46471014a651801c045c001816168a93e4e5e/field_decoder_test.go#L46)。转换为 `(raw >> 1) ^ -(raw & 1)`，不是简单除二：42→21，9→−5；0、负数保留原数值，不自行解释哨兵含义。八场中的实际数值范围和合成负值／边界测试分别报告。
+
+实现分层：
+
+- `data.daynight_source.project_daynight_source`：纯派生，严格检查7.42/build6993、字段类型／编码元数据、结束状态与逐帧时钟。缺失或null保持未知；非零来源且旗标全false仍记为关闭旗标下的原值，不推出持续施法。
+- `data.daynight_source_io`：登记八份旧回执SHA及固定legacy类型表／scalar解码器SHA，真实身份／用途检查先于捕获正文；沿公共读取复验旧依赖闭包。新回执固定新生产者集合，消费者确定性重派生核验每个值，拒绝重复解码、字段篡改和迁移声明缺失。
+- `experiments.awareness.daynight_source`：注入用途门禁，发布前复验全部输入，原子写入新目录；CLI仅收参数。没有动态加载旧CLI或修改冻结模块。
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/build_daynight_source.py \
+  --capture /absolute/registered-vision/capture.json --capture-sha256 <sha256> \
+  --receipt /absolute/registered-vision/receipt.json --receipt-sha256 <sha256> \
+  --output /absolute/new-daynight-directory
+```
+
+来源必须是代码登记的 `reports/patch742-evidence-20261127/vision-r1/<match_id>/` 八份回执，不能只换路径或把其他补丁套入。输出为 `daynight.json` 与 `receipt.json`。消费使用 `read_daynight_source(output_ref, receipt_ref, pins=..., repository_root=..., match_allowed=...)`，必须提供用途判断；全知诊断仍不能作为观察者特征。
+
+本地正式本轮产物为 `reports/daynight-source-20261130/r2/`；初版目录保留为中间记录。独立核验将旧uint32重新编码成varuint字节，再调用固定Gem `signed_decoder`，逐帧对照新ID、旧原值、旗标、字段出现状态和时间，并通过严格消费者读回；输入前后摘要复验。八场共 **17,368帧**：17,360帧来源已知、8帧未知；已知解码值仅0／48／135。三种旗标全false共17,219帧，其中3,404帧来源非零；至少一种旗标true共141帧。没有真实负数正例，负数与int32边界仅由合成回归覆盖。352个来源／生产者／产物文件前后复验一致。可分发摘要见[本轮验收](acceptance/daynight-source-20261130.json)。
+
+未完成项仍是：全局HeroID_t解析器与draft的 `hero_id // 2` 联动迁移、NetTimeOfDay归一化与昼夜相位、具体施法实体／技能归因和有效视距。当前仅消费旧原值而不进入draft路径，避免重复折半；这不意味着全局解析器已经修正。原生树ID、viewer单位／类型以及剩余动态阶段／机制条件继续按计划推进。
+
+验收：新增47项回归通过；最终 `scripts/check.py --scope all` 全部通过（Ruff、格式、pytest、学习／知识unittest及Node检查）。验收前后802个源码／配置文件指纹一致，含未跟踪新源码；26个冻结来源检查通过。首轮发现混合编排测试遗漏scope登记已补，十个本机HTTP测试的沙箱socket限制在受控验收环境重跑通过；初轮日志保留，详见验收摘要。

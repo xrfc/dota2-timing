@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+2026-11-30：`build_daynight_source.py` 从八场登记旧回执生成 signed HeroID 来源派生与严格新回执，CLI只收参数；[命令与边界](../docs/viewer-wire-and-tree-identity.md#2026-11-30昼夜来源id显式派生)。
+
 2026-11-27：`capture_viewer_wire.py`只收参数，运行逻辑在B线experiments；`build_viewer_membership.py`经严格来源复验生成去重协议成员表。命令及准入边界见[说明](../docs/viewer-wire-and-tree-identity.md)。
 
 2026-11-27最新：`build_mechanics_evidence_assets.py --spec <JSON> --output <新目录>`从登记基线及14条补证生成新准入和保守派生，拒绝未登记基线、来源漂移和覆盖发布。命令、输出及局限见[工程证据准入](../docs/mechanics-evidence-admission.md#接口运行与验收)。
