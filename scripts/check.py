@@ -30,6 +30,7 @@ MODEL_TESTS = {
 # These suites exercise model APIs and data/application adapters together. Keep
 # their existing data coverage while also running them in the modeling scope.
 DATA_MODEL_TESTS = {
+    "test_viewer_lifecycle.py",
     "test_viewer_wire.py",
     "test_coach_app.py",
     "test_death_risk_tables.py",
