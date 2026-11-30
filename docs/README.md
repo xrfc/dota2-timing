@@ -1,6 +1,6 @@
 # 文档索引
 
-最新补证：[树身份与临时视野协议成员](viewer-wire-and-tree-identity.md)。
+最新补证：[7.42 临时视野的候选格网与弹道半径](viewer-wire-and-tree-identity.md#2026-11-30-临时视野的候选格网与弹道半径)；[树身份与临时视野协议成员](viewer-wire-and-tree-identity.md)。
 
 近期开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)。
 
