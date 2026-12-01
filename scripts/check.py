@@ -31,6 +31,7 @@ MODEL_TESTS = {
 # their existing data coverage while also running them in the modeling scope.
 DATA_MODEL_TESTS = {
     "test_daynight_source.py",
+    "test_viewer_lifecycle.py",
     "test_viewer_wire.py",
     "test_coach_app.py",
     "test_death_risk_tables.py",

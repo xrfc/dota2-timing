@@ -111,6 +111,8 @@ API与专项验收依次见[绑定](patch-asset-binding.md)、[行动资产](pat
 
 2026-11-30新增昼夜来源派生：共享 `data.daynight_source` 做纯转换，`data.daynight_source_io` 做精确旧来源及新回执核验，B线 `experiments.awareness.daynight_source` 注入用途门禁并发布，`build_daynight_source.py` 仅收参数。仅登记新派生产物，未修改旧解析器或冻结源码；详见[接口](viewer-wire-and-tree-identity.md#2026-11-30昼夜来源id显式派生)。
 
+2026-11-30协议片段：共享 `data.viewer_lifecycle` 复用冻结成员重放并保留原始包内重置，`data.viewer_lifecycle_io` 负责严格来源／输出闭包，B线 `experiments.awareness.viewer_lifecycle` 注入用途检查并发布；薄CLI为 `build_viewer_lifecycle.py`。段不等于物理来源，单位／type语义仍待认证。
+
 ### 3.2 已知的归属取舍
 
 - **MK机制知识放在共享底座**：A线用它推导针对装触发条件，B线用它判断敌方抓人能力与逃生手段。

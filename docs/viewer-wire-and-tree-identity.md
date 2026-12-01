@@ -86,3 +86,46 @@ PYTHONPATH=src .venv/bin/python scripts/build_daynight_source.py \
 未完成项仍是：全局HeroID_t解析器与draft的 `hero_id // 2` 联动迁移、NetTimeOfDay归一化与昼夜相位、具体施法实体／技能归因和有效视距。当前仅消费旧原值而不进入draft路径，避免重复折半；这不意味着全局解析器已经修正。原生树ID、viewer单位／类型以及剩余动态阶段／机制条件继续按计划推进。
 
 验收：新增47项回归通过；最终 `scripts/check.py --scope all` 全部通过（Ruff、格式、pytest、学习／知识unittest及Node检查）。验收前后802个源码／配置文件指纹一致，含未跟踪新源码；26个冻结来源检查通过。首轮发现混合编排测试遗漏scope登记已补，十个本机HTTP测试的沙箱socket限制在受控验收环境重跑通过；初轮日志保留，详见验收摘要。
+
+2026-11-28当时的后续（11-30新增进展见下节）：优先接收/核验原生树ID表，并继续临时viewer格网单位、radius单位、type含义和具体来源归因；已有协议成员状态不重复列作尚未提取。当前29种候选type原值未解释，不能按经验编号配技能。有效英雄视距、完整FOW、昼夜HeroID_t显式解码迁移、动态阶段/目标计时和剩余机制条件继续按计划推进；不以新工程通过数代替训练和行动效果验收。
+
+
+## 2026-11-30：协议有效片段与来源连续性
+
+在已完成的长度／成员重放之上，新增 `viewer-protocol-lifecycle/1`。它按实体index＋serial＋槽位划分**协议有效观察片段**，保存首次／末次观察、关闭边界、原始grid／radius／type轨迹及队伍／版本。valid失效、长度缩短、实体离开、队伍／版本／type变化都会打断连续性；原始包内先失效再恢复的写入即使没有改变包末成员表，也不能丢掉边界。位置或半径改变本身不视为新来源。
+
+八场7.42/build6993实测：
+
+| 核验内容 | 结果 |
+|---|---|
+| 完成包／实体观察 | 109448次 |
+| 协议有效槽位观察 | 1232014次，每次恰落入一个有效片段 |
+| 有效片段 | 52487段 |
+| valid关闭 | 51799段 |
+| valid仍true时type变化 | 399处，关闭旧段并开始新段 |
+| 捕获结束仍未见关闭 | 289段，右删失，关闭时间保留null |
+| type原值覆盖 | 29种；未赋予技能名称 |
+| 严格读取及独立核验输入 | 370文件，前后摘要无漂移 |
+
+这些数值是重复协议观察与切段计数，不是技能施放次数。slot不变、type不变也可能被同类来源复用，因此连续片段不保证物理来源身份。八场实际关闭原因仅valid失效或type变化；包内false→true、缩短再扩展、队伍／版本变化等边界以合成测试覆盖，不能声称已有对应实战正例。暂停期间允许相同game_time；跨度只表示已观察时段，既不推算未观察的过期时间，也不把末次更新时间当实际结束。
+
+实现与调用：
+
+- `data.viewer_lifecycle.project_lifecycle`：复用冻结 `viewer_membership` 的包末成员重放，再核对原始写入保留片段边界。只追加新模块，旧生产者字节不变。
+- `data.viewer_lifecycle_io.read_lifecycle`：先复验已登记八场的真实身份／用途、旧捕获及来源闭包，再核验新生产者集合，并确定性重建检查全部输出；新旧回执不能互换，不能重贴旧产物标签。
+- `experiments.awareness.viewer_lifecycle.run`：注入用途门禁、复验输入并原子发布新目录；`build_viewer_lifecycle.py`只收参数，不动态加载旧CLI。
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/build_viewer_lifecycle.py \
+  --capture /absolute/capture-<match_id>-r2/capture.json --capture-sha256 <sha256> \
+  --receipt /absolute/capture-<match_id>-r2/receipt.json --receipt-sha256 <sha256> \
+  --output /absolute/new-lifecycle-directory
+```
+
+输出 `lifecycle.json` 与 `receipt.json`；片段引用集中存储的原值变化采样，未改变的原值不重复展开。本地本轮产物为 `reports/viewer-lifecycle-20261130/r1/`。独立核验使用此前固定SHA的成员表，在每个原始事件包／实体检查片段覆盖及轨迹，再查原始valid／type写入证明关闭边界；不只依赖同一派生器自我读回。[可分发验收摘要](acceptance/viewer-lifecycle-20261130.json)。新增31项回归，含来源失配／用途拒绝、无覆盖发布、输入漂移、伪造派生体与回执。
+
+上游复查：2026-11-30的GitHub API返回 `leamare/dota-map-coordinates` 唯一master仍指向[f793787e（7.41）](https://github.com/leamare/dota-map-coordinates/commit/f793787ecf402f52c9e698da260b02f041256898)，没有开放PR或release。Gem的 `src/gem/data` 最新仍是已知11-24的7.42泉水坐标更新，不是完整树身份表。查询范围及工具限制见[证据](acceptance/map-upstream-20261130.json)；未替换正式或本地候选地图。
+
+下一步仍缺原生完整树ID、viewer坐标／半径单位和29种type／具体技能来源的独立证据。新片段为这些核验提供时间边界和原值轨迹，不认证有效视距或完整FOW。独立[PR #58](https://github.com/xrfc/dota2-timing/pull/58)的昼夜来源ID派生不属于本主题依赖；全局解析器／draft迁移另做。
+
+最终串行全库验收通过：4122项pytest、22项学习／知识unittest、Ruff／格式与Node检查；含未跟踪新源码的802文件指纹前后一致，26冻结来源检查通过。日志及摘要见验收记录。
