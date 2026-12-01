@@ -1,5 +1,7 @@
 # 用Workshop Tools导出7.42地图数据（用户自己操作）
 
+2026-12-01：另已收到7.42a/build6999原生树ID导出，见[跨build核验](tree-identity-crossbuild-audit.md)；无需重做地图五文件或重复采集6999。该次实际通过`script_reload_code`调用，`version`与`script`命令不可用；旧步骤不作为这次树ID补证的待办。
+
 2026-11-27：本地已收到2026-11-23导出，目录`data/workshop-map-742-build26825343`，client 6989、Steam build 26825343；不需要重复导出。五文件校验和新旧对比见[7.42绑定](patch-asset-binding.md)。以下操作步骤保留给后续版本使用，上游最新版本的旧查询仅代表当时结果。
 
 2026-11-30实时复查：上游`leamare/dota-map-coordinates`唯一master仍为`f793787e`（7.41），没有开放PR或release；[查询证据](acceptance/map-upstream-20261130.json)。它的数据是在Dota 2的Workshop Tools里跑一个自定义游戏导出的，用户可以自己在7.42上跑一遍。按工作区规则，助手不操作用户的Dota 2客户端，所以本页的步骤都由用户来做；导出的文件交给助手后，后面的处理不用联网。
