@@ -1,6 +1,6 @@
 # 文档索引
 
-7.42a独立开发：[来源、完整差异与候选复核队列](patch742a-source-delta.md)。
+7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
 
 本轮执行：[五项证据整合与组合验收](evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
 
