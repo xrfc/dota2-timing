@@ -96,7 +96,8 @@
 - [外部评估（2026-11-27）与处理](external-review-2026-11-17.md)
 - [审查与修复：死亡风险模型（2026-11-18）](review-2026-11-18-death-risk.md)
 - [7.42补丁预案](patch-7.42-plan.md)
-- [用Workshop Tools导出7.42地图数据](map-workshop-export.md)：用户自己导出地图数据的步骤（上游未更新时用）
+- [用Workshop Tools导出7.42地图数据](map-workshop-export.md)：历史五文件导出步骤；现已收到
+- [Workshop原生树表与6993录像核验](tree-identity-crossbuild-audit.md)：6999全表已核验，跨build完整映射仍未认证
 - [交接：7.42知识库更新与视野检验（2026-11-20）](handoff/patch-7.42-and-vision-2026-11-20.md)：交给Codex继续开发的入口
 - [7.42影响清单](patch-7.42-impact.md)：7.42对机制知识库的影响，需要用户裁定的部分和AI已定的部分（2026-11-20）
 - [路线B任务契约草稿：预测“接下来会不会死”（U160）](b2-death-risk-contract.md)
