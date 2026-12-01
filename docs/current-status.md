@@ -1,4 +1,4 @@
-# 当前状态（2026-12-01）
+# 当前状态（2026-12-02）
 
 主线为**一号位意识决策复盘**（U167、U190），路线 A 按 U166 暂缓。执行顺序只看[开发计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。2026-11-28的 #30–#56 共27个PR已完成[阶段集成](integration-closeout-2026-11-28.md)。本轮 #58–#62 已通过[PR #63](https://github.com/xrfc/dota2-timing/pull/63)合入main，来源[PR #64](https://github.com/xrfc/dota2-timing/pull/64)也已按明确授权合并，机制来源复核[PR #65](https://github.com/xrfc/dota2-timing/pull/65)已按新增授权合入main；地图补缺[PR #66](https://github.com/xrfc/dota2-timing/pull/66)已按明确授权合入main。所有分支保留。
 
@@ -30,6 +30,6 @@
 
 [组合验收摘要](acceptance/patch742a-integration-20261201.json)：1738个来源/产物文件严格复验通过，旧生产者及门禁不变。
 
-本次文档核查与[阶段总结索引](stage-summaries.md)已补齐近期六阶段导航和[三场回归总结](replay742a-regression.md)，并纠正旧流程指引；浏览器验收以#67实际运行证据为准；首批41条[机制审阅](patch742a-mechanics-continuity.md#2026-12-01阶段总结首批41条证据审阅)已完成证据准备：18来源解释、22范围建议、1保留阻断，生产消费者和正式准入尚未开放。
+本次文档核查与[阶段总结索引](stage-summaries.md)已补齐近期六阶段导航和[三场回归总结](replay742a-regression.md)，并纠正旧流程指引；浏览器验收以#67实际运行证据为准；首批41条[机制审阅](patch742a-mechanics-continuity.md#2026-12-01阶段总结首批41条证据审阅)已完成证据准备：18来源解释、22范围建议、1保留阻断；后续[PR #69](https://github.com/xrfc/dota2-timing/pull/69)已完成严格消费者、实际发布/读回、137项Chrome检查和独立对账，[严格接口阶段总结](https://github.com/xrfc/dota2-timing/blob/40faea55b145270a7b7720575f0745d66b057aad/docs/mechanics-review-consumer.md)记录全部验收。本批外386条继续待审，原427生效队列及正式准入未改；该PR尚未合并。
 
 [架构](architecture.md) · [文档索引](README.md) · [机制准入](mechanics-evidence-admission.md)。现有8场可继续工程核验；26个冻结来源、原337场评分状态及正式7.41f知识入口保持原有边界。

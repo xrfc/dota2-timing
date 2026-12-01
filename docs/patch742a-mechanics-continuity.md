@@ -60,4 +60,4 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/build_mechanic
 
 本地复现采用现有`.venv`，设置`PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1`后按顺序运行本地目录的`review_localization.py`、`review_attribute_scope.py`和`combine_review.py`；它们核对固定旧产物与来源，生成ignored审阅报告，不改正式资产。完整来源仍需本机数据，公开摘要不能替代原始输入。未新增采集、训练、评分或改变标签、特征、划分、模型、调参与指标。
 
-下一出口是独立工程审阅schema与严格消费者：绑定review_id、旧行摘要、来源摘要和字段指针，分别保存原标签、来源解释、范围建议与未认证项；禁止通过任意ignore列表跳过阻断。18条不提升为完整机制等价，22条仅限原谓词，力丸1条继续阻断，既有25条用户待决不扩展成41个新问题。本阶段证据准备完成，生产实现及正式准入均未完成。
+下一出口是独立工程审阅schema与严格消费者：绑定review_id、旧行摘要、来源摘要和字段指针，分别保存原标签、来源解释、范围建议与未认证项；禁止通过任意ignore列表跳过阻断。18条不提升为完整机制等价，22条仅限原谓词，力丸1条继续阻断，既有25条用户待决不扩展成41个新问题。本节记录证据准备阶段；后续[PR #69](https://github.com/xrfc/dota2-timing/pull/69)已完成[严格接口阶段总结](https://github.com/xrfc/dota2-timing/blob/40faea55b145270a7b7720575f0745d66b057aad/docs/mechanics-review-consumer.md)，原标签和正式准入仍未改变。
