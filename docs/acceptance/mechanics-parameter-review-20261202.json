@@ -1,0 +1,574 @@
+{
+  "schema": "mechanics-parameter-review-acceptance/1",
+  "date": "2026-12-02",
+  "status": "passed",
+  "target_patch": "7.42a",
+  "artifacts": {
+    "receipt.json": {
+      "path": "reports/patch742a-parameter-review-20261202/r1/receipt.json",
+      "sha256": "ddecddb69f2c3df4f5a2b0ae7f5a4f4204219c18e1d96fa8ea14fbe59fca1b94"
+    },
+    "review.json": {
+      "path": "reports/patch742a-parameter-review-20261202/r1/review.json",
+      "sha256": "26f2accde9c29a513070b7f5ab08f9e613d38416a373fff433a1850523ea5c92"
+    }
+  },
+  "spec": {
+    "path": "reports/patch742a-parameter-review-20261202/spec.json",
+    "sha256": "2ce297ba5ef103d23cc5750bb205e67ccda942d8c29e9d359198ff03cadcfef9"
+  },
+  "strict_read": {
+    "path": "reports/patch742a-parameter-review-20261202/strict-read.json",
+    "sha256": "d8a3dd8de670e1fa4a694ef70f8b7f5288f94ee661877bebe2061c8a203edd1f"
+  },
+  "independent_audit": {
+    "path": "reports/patch742a-parameter-review-20261202/independent-audit.json",
+    "sha256": "1105bc33750244f4e26a69476690bbedcfbe865ca86448b89f9d8c545aea0c07"
+  },
+  "audit_script": {
+    "path": "reports/patch742a-parameter-review-20261202/audit_output.py",
+    "sha256": "f740f777f1a948d8bf10e331c44a7c360c326bafe08d24f8078020bd78b35490"
+  },
+  "summary": {
+    "engineering_review_rows_unchanged": 427,
+    "engineering_rows_outside_this_review": 406,
+    "formal_admitted_rows": 0,
+    "new_user_approvals": 0,
+    "parameter_categories": {
+      "cooldown": 4,
+      "mana_cost": 2
+    },
+    "production_labels_changed": 0,
+    "rows": 21,
+    "runtime_events_verified": 0,
+    "subjects": 6
+  },
+  "verification": {
+    "api_changed_numeric_leaves": 60,
+    "baseline_rows_rechecked": 21,
+    "complete_api_objects_rechecked": 24,
+    "complete_kv_blocks_rechecked": 12,
+    "kv_changed_scalars": 6,
+    "official_notes_rechecked": 92,
+    "parameter_notes_reconciled": 6,
+    "source_drift": [],
+    "source_files_rechecked": 31
+  },
+  "used_files": 1724,
+  "specialist_pytest": {
+    "source_reconciliation": 58,
+    "publication_io": 55,
+    "total": 113
+  },
+  "subjects": [
+    {
+      "subject": "gyrocopter_flak_cannon",
+      "parameter": "AbilityCooldown",
+      "old_values": [
+        25
+      ],
+      "new_values": [
+        24
+      ],
+      "note_pointer": "/heroes/19/abilities/0/ability_notes/0/note",
+      "note": "Cooldown decreased from 25s to 24s"
+    },
+    {
+      "subject": "shadow_shaman_shackles",
+      "parameter": "AbilityCooldown",
+      "old_values": [
+        14,
+        13,
+        12,
+        11
+      ],
+      "new_values": [
+        15,
+        14,
+        13,
+        12
+      ],
+      "note_pointer": "/heroes/6/abilities/0/ability_notes/0/note",
+      "note": "Cooldown increased from 14/13/12/11s to 15/14/13/12s"
+    },
+    {
+      "subject": "snapfire_firesnap_cookie",
+      "parameter": "AbilityCooldown",
+      "old_values": [
+        18,
+        17,
+        16,
+        15
+      ],
+      "new_values": [
+        17,
+        16,
+        15,
+        14
+      ],
+      "note_pointer": "/heroes/35/abilities/0/ability_notes/0/note",
+      "note": "Cooldown decreased from 18/17/16/15s to 17/16/15/14s"
+    },
+    {
+      "subject": "necrolyte_reapers_scythe",
+      "parameter": "AbilityCooldown",
+      "old_values": [
+        100
+      ],
+      "new_values": [
+        95
+      ],
+      "note_pointer": "/heroes/9/abilities/0/ability_notes/0/note",
+      "note": "Cooldown decreased from 100s to 95s"
+    },
+    {
+      "subject": "snapfire_lil_shredder",
+      "parameter": "AbilityManaCost",
+      "old_values": [
+        70,
+        80,
+        90,
+        100
+      ],
+      "new_values": [
+        60,
+        65,
+        70,
+        75
+      ],
+      "note_pointer": "/heroes/35/abilities/1/ability_notes/0/note",
+      "note": "Mana Cost decreased from 70/80/90/100 to 60/65/70/75"
+    },
+    {
+      "subject": "juggernaut_healing_ward",
+      "parameter": "AbilityManaCost",
+      "old_values": [
+        120
+      ],
+      "new_values": [
+        110
+      ],
+      "note_pointer": "/heroes/0/abilities/1/ability_notes/0/note",
+      "note": "Mana Cost decreased from 120 to 110"
+    }
+  ],
+  "rows": [
+    {
+      "review_id": "3366bea3e838d5e55a61",
+      "subject": "gyrocopter_flak_cannon",
+      "mechanism": "aoe_damage",
+      "continuity_pointer": "/rows/128",
+      "baseline_row_sha256": "932169c5cd6034fadeb46bf93eef1dcf73b73a8074acb133fd95d266dcccfa5b",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "audit:gyrocopter_flak_cannon:cleave:base",
+      "subject": "gyrocopter_flak_cannon",
+      "mechanism": "cleave",
+      "continuity_pointer": "/rows/1135",
+      "baseline_row_sha256": "41f0e73f6a57787350cd73364dfcda232277d667d1d051b526421dd77b1f6879",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "8484ca69f1f6348c09a7",
+      "subject": "shadow_shaman_shackles",
+      "mechanism": "aoe_damage",
+      "continuity_pointer": "/rows/319",
+      "baseline_row_sha256": "9d0432d004d397ce89a104ae10d453878808ffb3d041daf4f4034e0d750a946f",
+      "condition": {
+        "context": "scepter_upgrade",
+        "requires_scepter": true,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "3a8055b9f2959a6fb099",
+      "subject": "shadow_shaman_shackles",
+      "mechanism": "channeled",
+      "continuity_pointer": "/rows/1046",
+      "baseline_row_sha256": "557a0c61aeee43ee87cde084ac23a2f43d9ac0702c67a9ef5c3e97d628cdbfcd",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "567240a99675ad2992cf",
+      "subject": "shadow_shaman_shackles",
+      "mechanism": "healing",
+      "continuity_pointer": "/rows/1846",
+      "baseline_row_sha256": "b89855e5a6807718913ef68dd168077bae12d85c07ac2aca7c82f41c7eaae0df",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "31ec8223ed3d5758b599",
+      "subject": "shadow_shaman_shackles",
+      "mechanism": "stun",
+      "continuity_pointer": "/rows/2908",
+      "baseline_row_sha256": "4b4c7d916c69c5a143ff5c9f7b2a575f3e136e15d0a3d36685fecf4b6c048567",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "76ef20c74dfd01f1ed27",
+      "subject": "shadow_shaman_shackles",
+      "mechanism": "unit_target_spell",
+      "continuity_pointer": "/rows/3241",
+      "baseline_row_sha256": "c766119e1ae0a0a7efca66a705bca78dc427924b5eb12bd0ef0a910e4cc79634",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "1b47d6771ce1c732be02",
+      "subject": "snapfire_firesnap_cookie",
+      "mechanism": "aoe_damage",
+      "continuity_pointer": "/rows/341",
+      "baseline_row_sha256": "2b391f32c827f0c2477f79086866305aa971f9ba32835a1318064ae8909aea14",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "audit:snapfire_firesnap_cookie:displace_other:base",
+      "subject": "snapfire_firesnap_cookie",
+      "mechanism": "displace_other",
+      "continuity_pointer": "/rows/1399",
+      "baseline_row_sha256": "d74a80dc5a77e81e870e6bcf1dae963b1bf3b4da1f0c5a823f7b2a2cea244747",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "10e8c5a87c2632a2d62b",
+      "subject": "snapfire_firesnap_cookie",
+      "mechanism": "healing",
+      "continuity_pointer": "/rows/1852",
+      "baseline_row_sha256": "6682c610c05846a3e3c5f38826a204707454ca257b7300585a5da21535729556",
+      "condition": {
+        "context": "shard_upgrade",
+        "requires_scepter": false,
+        "requires_shard": true
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "b8f0179e6a46c57cc389",
+      "subject": "snapfire_firesnap_cookie",
+      "mechanism": "self_mobility",
+      "continuity_pointer": "/rows/2442",
+      "baseline_row_sha256": "29f2e1d3f710265c3d457c469b44190fa99125cc1838233163efdfa0f56bb4ed",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "a950e159a34cab1c1dd0",
+      "subject": "snapfire_firesnap_cookie",
+      "mechanism": "stun",
+      "continuity_pointer": "/rows/2912",
+      "baseline_row_sha256": "3651899f23b951d17a16bc94f7201f683820064dc1dae0a1e9e0ccc9e8159170",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "audit:snapfire_firesnap_cookie:terrain_walk:base",
+      "subject": "snapfire_firesnap_cookie",
+      "mechanism": "terrain_walk",
+      "continuity_pointer": "/rows/3050",
+      "baseline_row_sha256": "c51db8a5d530a80581e6f42a63d26250cdeb630d7e09c87f22329960b55f9aad",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "audit:necrolyte_reapers_scythe:healing:base",
+      "subject": "necrolyte_reapers_scythe",
+      "mechanism": "healing",
+      "continuity_pointer": "/rows/1821",
+      "baseline_row_sha256": "38c706205375975b6dd327f3cf6c26787626ab8b5cacafba0cab2d209a247977",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "482eed8f9adbd4ac3335",
+      "subject": "necrolyte_reapers_scythe",
+      "mechanism": "mana_gain",
+      "continuity_pointer": "/rows/2179",
+      "baseline_row_sha256": "9d31783cfbdf81e38d957acfa6eee7f949c409bdcb4187a650fea1864f0953df",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "013c855eae20c86185b9",
+      "subject": "necrolyte_reapers_scythe",
+      "mechanism": "stun",
+      "continuity_pointer": "/rows/2886",
+      "baseline_row_sha256": "9f33f7486d20438cf21bcf23424fc9f808298f4252f04790f6ea84f51c396279",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "8b539b479d1f1f8a0893",
+      "subject": "necrolyte_reapers_scythe",
+      "mechanism": "unit_target_spell",
+      "continuity_pointer": "/rows/3212",
+      "baseline_row_sha256": "a5c4c18463b42fbbce099a2f60dc148a8db3edba129c13ab069f179e9249759b",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "d2e7a2505b322b072f33",
+      "subject": "snapfire_lil_shredder",
+      "mechanism": "armor_reduction",
+      "continuity_pointer": "/rows/538",
+      "baseline_row_sha256": "24cc4c15fb1616a87cdf104c70faa6ba321cb74c8c412a8e7c985c98f868e80a",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "071b44d49a7d1b22263b",
+      "subject": "snapfire_lil_shredder",
+      "mechanism": "attack_modifier",
+      "continuity_pointer": "/rows/653",
+      "baseline_row_sha256": "a170b69a3ca634707a9babcf3d6ab39b8afb343365fa56f5d6c8614ec1c8ac6e",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "audit:juggernaut_healing_ward:aura:base",
+      "subject": "juggernaut_healing_ward",
+      "mechanism": "aura",
+      "continuity_pointer": "/rows/736",
+      "baseline_row_sha256": "727556de71c5eb072da62d1fb621468cd21aaa6c95733a0d7787a0baf7417e7c",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    },
+    {
+      "review_id": "c20f8d937ae4e0dae860",
+      "subject": "juggernaut_healing_ward",
+      "mechanism": "healing",
+      "continuity_pointer": "/rows/1789",
+      "baseline_row_sha256": "c14a2acb5e2eb480a744302b1461e5f03c4000d399fced6feb026bfa9443260b",
+      "condition": {
+        "context": "base",
+        "requires_scepter": false,
+        "requires_shard": false
+      },
+      "effective_blockers": [
+        "official_note_scope_requires_review",
+        "raw_record_changed",
+        "script_block_changed"
+      ]
+    }
+  ],
+  "coverage": {
+    "this_batch": 21,
+    "previous_batch": 41,
+    "overlap": 0,
+    "union": 62,
+    "not_yet_reviewed": 365,
+    "effective_engineering_queue_unchanged": 427,
+    "previous_registration_commit": "40faea55b145270a7b7720575f0745d66b057aad"
+  },
+  "formal_use_allowed": false,
+  "action_review_allowed": false,
+  "training_allowed": false,
+  "scoring_allowed": false,
+  "patch_admission_allowed": false,
+  "target_user_approval": false,
+  "new_collection_performed": false,
+  "runtime_events_verified": 0,
+  "browser_acceptance": "not_applicable_no_ui_change",
+  "git_base": "3cfa085eb7edefc953771e1bf705e7cbe9ca66fd",
+  "branch_scope": "independent_of_unmerged_pr_67_68_69",
+  "limitations": [
+    "这里只确认固定官方说明、双语API完整对象与完整KV定义中的冷却/耗魔数值对应，不是运行时机制认证。",
+    "这些数值会影响施法可用时刻、资源门槛与机会频率；数值变化不自动等于原机制谓词不受影响。",
+    "原条件、历史裁定和全部原阻断保留；不增加补丁批准、行动建议、评分或训练资格。",
+    "API精确版本仍以原来源边界解释，文件连续与数字一致不证明整份游戏安装或全部机制一致。",
+    "Cookie的AbilityChargeRestoreTime仍为21/19/17/15；新冷却17/16/15/14不能代替充能恢复时长。",
+    "Shackles的神杖条件下可目标友方或蛇棒，友方不受控制；冷却核对不扩大控制谓词。",
+    "Necro的永久生命/魔法恢复以击杀为前提，不是施放即回血回蓝。",
+    "Flak英文around it与中文目标附近的作用中心歧义仍保留，参数对账不消除该歧义。"
+  ],
+  "validation": {
+    "full_check": {
+      "path": "reports/patch742a-parameter-review-20261202/validation/full-check.json",
+      "sha256": "b3d7f88b910ae2d6034bfe65fdb205275016b575de990dd6cf82df31b9bc5839",
+      "command": [
+        ".venv/bin/python",
+        "scripts/check.py",
+        "--scope",
+        "all"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 197.13852329499787,
+      "files_checked": 10113,
+      "source_drift": [],
+      "before_sha256": "ced843babe683276050d2665a781b9e408034859599d1ea68b8360f08bd300dd",
+      "after_sha256": "ced843babe683276050d2665a781b9e408034859599d1ea68b8360f08bd300dd",
+      "log_sha256": "1cb1b6dfeb9a80ec6dae1fd7cc02c7fb9b384e0abebdf9630d178662c0661a51"
+    },
+    "pytest_passed": 4522,
+    "unittest_passed": 22,
+    "ruff_format_node": "passed",
+    "validation_log": {
+      "path": "reports/patch742a-parameter-review-20261202/validation/full-check.log",
+      "sha256": "1cb1b6dfeb9a80ec6dae1fd7cc02c7fb9b384e0abebdf9630d178662c0661a51"
+    }
+  },
+  "independent_reviewer": {
+    "path": "reports/patch742a-parameter-review-20261202/independent-review.json",
+    "sha256": "6315d62baa0c59739fdbe9d3a392b70093004b03ae5cd1532f54c4f509fa8c57"
+  }
+}
