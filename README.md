@@ -29,7 +29,7 @@
 
 7.42候选地图与行动资产见[适配说明](docs/patch-review-assets.md)，八场营地、目标复活与视野见[补证说明](docs/patch-evidence-followup.md)。[决策时证据接口](docs/patch-decision-evidence.md)按实际时间/tick和观察队伍过滤信息；[机制准入](docs/mechanics-evidence-admission.md)已消费14条补证，保留条件和交互门。
 
-八场[昼夜来源ID派生、viewer协议片段与候选格网](docs/viewer-wire-and-tree-identity.md)、[弹道轨迹及实体核验](docs/viewer-projectile-motion.md)已实现；[7.42a／6999原生2394树表](docs/tree-identity-crossbuild-audit.md)已核验，6993完整兼容和有效视距仍未知。#58–#62目前已本地整合，组合验收已通过，待远端合并；后续按已接受排期建立独立7.42a来源和差异资产，树身份缺口不阻塞其他能力开发。正式7.42／7.42a完整复盘仍未开放。
+八场[昼夜来源ID派生、viewer协议片段与候选格网](docs/viewer-wire-and-tree-identity.md)、[弹道轨迹及实体核验](docs/viewer-projectile-motion.md)已实现；[7.42a／6999原生2394树表](docs/tree-identity-crossbuild-audit.md)已核验，6993完整兼容和有效视距仍未知。#58–#62目前已本地整合，组合验收已通过，已通过PR #63合入main；后续按已接受排期建立独立7.42a来源和差异资产，树身份缺口不阻塞其他能力开发。正式7.42／7.42a完整复盘仍未开放。
 
 模型和冻结数据不随Git分发（`data/`、`reports/`是本地证据），干净克隆不能直接复现真实预测。
 

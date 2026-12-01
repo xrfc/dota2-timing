@@ -1,0 +1,104 @@
+{
+  "schema": "patch742a-source-preparation/1",
+  "target_patch": "7.42a",
+  "purpose": "Source inspection and delta preparation; no replay collection, training or mechanics admission",
+  "official_patch_identity": {
+    "patch_number": "7.42a",
+    "patch_timestamp": 1795507200
+  },
+  "latest_patch_list_entry": {
+    "patch_number": "7.42a",
+    "patch_name": "7.42a",
+    "patch_timestamp": 1795507200
+  },
+  "mirror": {
+    "repository": "SteamDatabase/GameTracking-Dota2",
+    "is_third_party": true,
+    "commit": "894488b02beb5c67f694c1530befc4ff1722ed75",
+    "commit_date": null,
+    "head_observation": "mirror-head-observation.json",
+    "steam_inf": {
+      "ClientVersion": "6999",
+      "ServerVersion": "6999",
+      "ProductName": "dota2_workshop",
+      "appID": "570",
+      "ServerAppID": "373310",
+      "CustomGameServerAppID": "471280",
+      "ToolsAppID": "316570",
+      "SourceRevision": "11286306",
+      "VersionDate": "Nov 30 2026",
+      "VersionTime": "11:46:35"
+    },
+    "lina_sha256_matches_windows_declared_member": false,
+    "full_installation_equivalence_verified": false
+  },
+  "records": [
+    {
+      "file": "valve-patchnotes-7.42a-english.json",
+      "requested_url": "https://www.dota2.com/datafeed/patchnotes?version=7.42a&language=english",
+      "response_url": "https://www.dota2.com/datafeed/patchnotes?version=7.42a&language=english",
+      "status": 200,
+      "started_at_utc": "2026-12-01T12:24:18.603533+00:00",
+      "completed_at_utc": "2026-12-01T12:24:20.065582+00:00",
+      "bytes": 11857,
+      "sha256": "e0a08c6ceca0fa3d7900d9644f1db0d76a970ae07feeb53b518c30cda13d3770",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 12:24:21 GMT",
+        "Content-Type": "application/json; charset=utf-8",
+        "Last-Modified": "Tue, 01 Dec 2026 12:24:21 GMT"
+      }
+    },
+    {
+      "file": "valve-patchnotes-list-english.json",
+      "requested_url": "https://www.dota2.com/datafeed/patchnoteslist?language=english",
+      "response_url": "https://www.dota2.com/datafeed/patchnoteslist?language=english",
+      "status": 200,
+      "started_at_utc": "2026-12-01T12:24:18.604136+00:00",
+      "completed_at_utc": "2026-12-01T12:24:19.763394+00:00",
+      "bytes": 9277,
+      "sha256": "5e330517771f89b44c080e643bc9ea1bcd515053dbbe2a243d47f559e4de4218",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 12:24:21 GMT",
+        "Content-Type": "application/json; charset=utf-8",
+        "Last-Modified": "Tue, 01 Dec 2026 12:24:18 GMT"
+      }
+    },
+    {
+      "file": "mirror-steam.inf",
+      "requested_url": "https://raw.githubusercontent.com/SteamDatabase/GameTracking-Dota2/894488b02beb5c67f694c1530befc4ff1722ed75/game/dota/steam.inf",
+      "response_url": "https://raw.githubusercontent.com/SteamDatabase/GameTracking-Dota2/894488b02beb5c67f694c1530befc4ff1722ed75/game/dota/steam.inf",
+      "status": 200,
+      "started_at_utc": "2026-12-01T12:24:20.068920+00:00",
+      "completed_at_utc": "2026-12-01T12:24:21.096973+00:00",
+      "bytes": 210,
+      "sha256": "0dd6eaabf93656bf06a4c9e807726318bedb4e079f789b96ee79d0f5377c8798",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 12:24:23 GMT",
+        "Content-Type": "text/plain; charset=utf-8",
+        "ETag": "\"f415ab532517796aa00c91a03ea0664860d14c0448aced8a2faf61a06f9ca56f\""
+      }
+    },
+    {
+      "file": "mirror-npc_dota_hero_lina.txt",
+      "requested_url": "https://raw.githubusercontent.com/SteamDatabase/GameTracking-Dota2/894488b02beb5c67f694c1530befc4ff1722ed75/game/dota/pak01_dir/scripts/npc/heroes/npc_dota_hero_lina.txt",
+      "response_url": "https://raw.githubusercontent.com/SteamDatabase/GameTracking-Dota2/894488b02beb5c67f694c1530befc4ff1722ed75/game/dota/pak01_dir/scripts/npc/heroes/npc_dota_hero_lina.txt",
+      "status": 200,
+      "started_at_utc": "2026-12-01T12:24:20.070443+00:00",
+      "completed_at_utc": "2026-12-01T12:24:21.204264+00:00",
+      "bytes": 24552,
+      "sha256": "c5468293181534f62738b1760fd97a77bd8cbf9cc46f86e9b8c2675faae522a2",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 12:24:23 GMT",
+        "Content-Type": "text/plain; charset=utf-8",
+        "ETag": "\"414a276125a0144d4b57fa92bfe8fadf4494914b8e30d15523c74c24ba9dca46\""
+      }
+    }
+  ],
+  "limitations": [
+    "The official hero/item datafeeds have no intrinsic exact patch/build identity.",
+    "Mirror steam.inf identifies the pinned mirror revision; it does not prove every local installed byte is identical.",
+    "The Windows package contains a Lina member hash declaration, not that complete member payload.",
+    "No complete 7.42a hero, item or game-script snapshot is collected in this bounded step."
+  ],
+  "publication_original_receipt_sha256": "629986dd335ca983106bfeec0b392ddd0fcd4b57c01c80e2a6ce9fb078ecba90"
+}
