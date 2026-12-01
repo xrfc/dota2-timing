@@ -58,3 +58,5 @@ PYTHONPATH=src .venv/bin/python scripts/build_viewer_membership.py \
 首版复核发现只有team/version变化时可能不输出，已保留r1为中间记录，补回归后八场重跑r2。发布时复验全部来源和解析器副本，结果见[可分发验收摘要](acceptance/viewer-wire-20261127.json)；独立重放及旧字段对账见本地`reports/patch742-viewer-wire-20261127/independent-audit.json`。41项新增测试及旧探针/架构专项共165项通过；最终全库结果和文件指纹另存同目录`full-check.json`。
 
 接下来优先接收/核验原生树ID表，并继续临时viewer格网单位、radius单位、type含义和具体来源归因；已有协议成员状态不重复列作尚未提取。当前29种候选type原值未解释，不能按经验编号配技能。有效英雄视距、完整FOW、昼夜HeroID_t显式解码迁移、动态阶段/目标计时和剩余机制条件继续按计划推进；不以新工程通过数代替训练和行动效果验收。
+
+2026-12-01 更新：[八场直线弹道与临时视野轨迹](viewer-projectile-motion.md)。复用已登记的协议片段，对齐发射、销毁、英雄位置与槽位样本；原生树表仍待精确 Tools 输出。

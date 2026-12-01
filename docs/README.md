@@ -1,5 +1,7 @@
 # 文档索引
 
+八场弹道后续：[临时视野的弹道方向与实体编号核验](viewer-projectile-motion.md)。
+
 最新补证：[树身份与临时视野协议成员](viewer-wire-and-tree-identity.md)。
 
 近期开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)。
