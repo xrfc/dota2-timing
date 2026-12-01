@@ -1,25 +1,25 @@
 # 开发与贡献
 
-## 当前入口（2026-11-01，U37双线重构）
+## 当前入口（2026-12-01）
 
 - 进度与任务：[开发计划](docs/development-plan-2026-10-30.md)§0、§7；架构：[架构](docs/architecture.md)。旧的“总路线/数据/模型三份主文档”说法已被开发计划替代，下文保留为历史约定。
 - 新增模块或脚本：按层放进现有包，在`src/dota_items/architecture.py`登记**线**（`shared`/`recommend`/`awareness`）和**状态**（`active`/`maintenance`）。共享底座不导入任一线，A、B两线互不导入；`tests/test_architecture.py`会检查。
 - 不搬迁被冻结指纹记录的源码文件；物理整理须先登记生产者迁移并单独提出（架构§5）。
 - 文档：新增`docs/`文件要列入[文档索引](docs/README.md)，用户决定写入`docs/decisions/`并列入其README；`tests/test_docs_links.py`检查索引完整和相对链接。
+- 每阶段维护总结并登记[阶段索引](docs/stage-summaries.md)，使用[交付模板](docs/validation-and-delivery.md#阶段总结模板)；实现、自动验收、实际使用验收及合并状态分别报告。
 
-2026-10-30 Git结构：单工作区当前为`main`，跟踪`origin/main`；已合并开发分支已清理。后续新功能分支须按任务协调，不重建旧数据/模型双分支。分支清单、恢复办法及操作边界见[Git维护记录](docs/git-maintenance-2026-10-30.md)。
+当前Git流程按U135：保留单worktree，从最新`origin/main`开单主题分支，可提交、推送该分支并开PR；合并PR、推送main和删除分支仍须用户明确同意。保留其他改动，只在实际文件冲突处协调；不重建旧数据/模型双工作区。10月30日单main清理只作[历史记录](docs/git-maintenance-2026-10-30.md)，现行流程见[分支契约](docs/handoff/ai-temp-branch-contract.md)。
 
 > 2026-10-27目标同步：当前产品贡献优先服务“位置＋装备→注意地图／保守／激进走位复盘”，开发流程见[总路线](docs/roadmap.md)。提交时区分事实证据、规则原型、学习模型与建议有效性；不得混入隐藏/未来信息，历史实验协议和用户学习勾选不改。
 
-## 单模块维护 — 2026-10-17
+## 模块维护
 
 先读[维护指南](docs/modular-maintenance.md)，定位模块再改动；复用现有环境。新增算法在estimators，来源校验在data.validation，workflow负责组合，handoff只读，contracts不引入业务层。
 使用scripts/check.py对应modeling/data/recommendation scope，最终串行全量验收；新增测试核对scope归属，脚本和公共文件仍需all检查。
-冻结生产者的兼容副本是有parity测试的例外，不为消除重复破坏历史证据。首次安装示例不授权覆盖现有环境；提交和推送须明确许可。
+冻结生产者的兼容副本是有parity测试的例外，不为消除重复破坏历史证据。首次安装示例不授权覆盖现有环境；Git操作遵循上面的U135范围。
 
-当前进度以[总路线](docs/roadmap.md)、[数据](docs/data-prep-progress.md)、[模型](docs/model-foundation.md)三份主文档为准；已有真实购买日志模型与原型，录像语义仍受限定，
-并保留[规则质量评审](docs/recommendation-quality-review.md)未完成项。规则权重不是模型，汇总一致不是成装认证。
-默认本地开发；仅在用户明确授权时提交/推送指定分支，不自动合并或发布。本次授权见交付记录。
+当前进度与下一步以[计划§7](docs/development-plan-2026-10-30.md#7-状态表唯一进度来源)为准；旧总路线、数据/模型主文档与[规则质量评审](docs/recommendation-quality-review.md)保留各阶段背景。规则权重不是模型，汇总一致不是成装认证。
+默认通过主题分支和PR交付，不自动合并、部署或发布；本次具体授权见决定记录。
 新增审计功能需保持：缺失不转负例、固定采样不换场、来源表示方式明确、诊断不解除训练门禁。
 
 学习计划、练习与个人记录统一放在 [learning/](learning/README.md)。工程贡献以本指南和工程 ToDo 为准。
@@ -84,4 +84,4 @@ coach.py            自动使用 venv 的工程启动入口
 
 说明触发问题、最终行为、验证结果和剩余限制。文档变更应核对命令、路径和相对链接；无需为纯文字改动增加镜像实现的测试。
 
-检查完成后提交到开发分支，PR 描述围绕最终变更。同步更新[完成度](docs/project-status.md)、[任务清单](docs/roadmap.md)和[变更记录](CHANGELOG.md)，不要仅把规划写成完成。现有代码与文档有差异时，以代码核验结果修正文档并记录尚未满足的验收条件。
+检查完成后提交到开发分支，PR描述围绕最终变更。同步[计划§7](docs/development-plan-2026-10-30.md#7-状态表唯一进度来源)、[当前摘要](docs/current-status.md)、[阶段总结](docs/stage-summaries.md)和[变更记录](CHANGELOG.md)，不要仅把规划写成完成。现有代码与文档有差异时，以代码核验结果修正文档并记录尚未满足的验收条件。

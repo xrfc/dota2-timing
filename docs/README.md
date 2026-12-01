@@ -1,5 +1,7 @@
 # 文档索引
 
+阶段回顾先看[阶段总结索引与完整性](stage-summaries.md)；本次补齐[7.42a三场工程回归总结](replay742a-regression.md)。后续每阶段按[统一模板](validation-and-delivery.md#阶段总结模板)收尾，当前排期仍看计划§7。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
@@ -8,7 +10,7 @@
 
 2026-12-01五项补证已本地整合，组合验收已通过，已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游7.42更新已在#66补缺；[11月30日查询](acceptance/map-upstream-20261130.json)仅作历史记录。
 
-近期开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)。
+历史开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)为当时快照；近期六阶段总结入口见上方索引。
 
 当前7.42原始字段补证：[树事件、树索引与视距来源](patch-tree-probe.md) · [本轮授权](decisions/2026-11-27-tree-probe.md)。
 
@@ -65,7 +67,7 @@
 - [解析器v3设计](parser-v3-design.md)：从demo补全每秒状态（技能和物品冷却、单位状态原始掩码、战斗属性、地图大局、兵线），已实现（U130，2026-11-09）
 - [对游戏的理解还缺什么](game-understanding-gaps.md)：上网查加自己数据核对后的缺口清单——视野、定时目标、肉山换坑、野点升级、传送和扫描等，按影响排序（2026-11-13，只是清单）
 - [地图知识设计](map-knowledge-design.md)：地图快照、静态路径及观察者区域组合已实现；战术区域语义、动态规则和完整FOW仍待验收，旧草案按顶部更新阅读。
-- [B0“被抓”规则](b0-gank-rules.md)：U115、U116、U131写成的可执行规则——流程、保命手段清单、三个阈值、第一轮结果（162场），2D回放抽查页和开雾指标（§9，U136），待用户抽查实例后冻结（2026-11-10）
+- [B0“被抓”规则](b0-gank-rules.md)：历史规则、回放抽查与开雾指标；§14记录U143冻结，§19记录后续验收未通过，不再作为待冻结任务。
 - [自动采集demo](demo-collection.md)：自己启动的全量demo采集脚本，怎么跑、看进度、续跑、补采（U128、U129）
 - [知识读取接口](knowledge-api.md)：路线A、B读取机制知识的统一方式和固定含义（U124）
 - [M2b主宰针对装：触发条件与数据验证](m2b-triggers.md)：用户定的触发条件（U123）和在M1训练集上的验证（M2b-T6d、T8）

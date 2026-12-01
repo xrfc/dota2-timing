@@ -67,6 +67,7 @@
 ## 文档维护与云端会话（2026-10-31用户要求，U24）
 
 - 所有改动都要同步维护文档：相关入口/分析文档、计划§7或§8、`CHANGELOG.md`；用户决定写入`docs/decisions/`；学习点写入`learning/docs/project-ml-notes.md`。
+- 2026-12-01用户明确要求每阶段有文档总结：更新原主题总结并登记`docs/stage-summaries.md`，按`docs/validation-and-delivery.md`模板记录范围、成果、证据、局限及接续条件；未完成必要验收时标明待验收。当前排期仍只在计划§7维护，不新增逐会话状态页，也不新增阶段审批。
 - 云端会话仓库位于`/home/user/dota2-timing`，提交身份为`Claude <noreply@anthropic.com>`；容器临时、无`data/`与`reports/`，细节见计划§7“运行与交接备注”。推送`main`仍只在用户要求时进行。
 
 ## AI临时分支（2026-10-31用户确认，U25）
