@@ -63,3 +63,5 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/build_mechanic
 下一出口是独立工程审阅schema与严格消费者：绑定review_id、旧行摘要、来源摘要和字段指针，分别保存原标签、来源解释、范围建议与未认证项；禁止通过任意ignore列表跳过阻断。18条不提升为完整机制等价，22条仅限原谓词，力丸1条继续阻断，既有25条用户待决不扩展成41个新问题。本节记录证据准备阶段；后续[PR #69](https://github.com/xrfc/dota2-timing/pull/69)已完成[严格接口阶段总结](https://github.com/xrfc/dota2-timing/blob/40faea55b145270a7b7720575f0745d66b057aad/docs/mechanics-review-consumer.md)，原标签和正式准入仍未改变。
 
 第二批6技能21条冷却/耗魔证据现已通过[PR #70](https://github.com/xrfc/dota2-timing/pull/70)独立实现与验收，见[第二批参数阶段总结](https://github.com/xrfc/dota2-timing/blob/7836c51723e6452b5789d16bbd887fd2de77e55a/docs/mechanics-parameter-review.md)。它固定完整双语对象、KV定义、官方说明和旧行；累计覆盖62条、仍有365条未覆盖，原427队列不减少。该主题未合并，本分支仅以固定提交引用。
+
+第三批固定包已在[PR #71](https://github.com/xrfc/dota2-timing/pull/71)完成，见[第三批固定包总结](https://github.com/xrfc/dota2-timing/blob/d97174cc16958c217d922716c071af46eec548a8/docs/mechanics-review-packet.md)及[固定验收](https://github.com/xrfc/dota2-timing/blob/d97174cc16958c217d922716c071af46eec548a8/docs/acceptance/mechanics-review-packet-20261202.json)；30完整API对象、16KV定义、9条直接说明及1726文件闭包复验通过。累计覆盖82条、尚余345条，API成长项缺口与唯一冰眼旧移速引文冲突不被改写，原427阻断保留。本分支不包含该主题代码。
