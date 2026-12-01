@@ -109,6 +109,7 @@ MODULES = {
     "data.mechanics_patch_continuity": ("shared", "active"),
     "data.mechanics_patch_continuity_io": ("shared", "active"),
     "data.mechanics_review_packet": ("shared", "active"),
+    "data.mechanics_review_packet_cases": ("shared", "active"),
     "data.mechanics_review_packet_io": ("shared", "active"),
     "data.mechanics_source_blocks": ("shared", "active"),
     "data.mechanics_facts": ("shared", "maintenance"),

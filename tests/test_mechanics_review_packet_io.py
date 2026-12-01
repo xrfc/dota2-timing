@@ -37,6 +37,7 @@ def inputs(tmp_path, monkeypatch):
     repo = tmp_path / "repository"
     assert io.PRODUCER_FILES == (
         "src/dota_items/data/mechanics_review_packet.py",
+        "src/dota_items/data/mechanics_review_packet_cases.py",
         "src/dota_items/data/mechanics_review_packet_io.py",
         "scripts/verify_mechanics_review_packet.py",
     )
@@ -144,7 +145,7 @@ def inputs(tmp_path, monkeypatch):
         },
     )
     monkeypatch.setattr(io, "PACKET_SHA256", packet["sha256"])
-    calls = SimpleNamespace(read=0, build=0)
+    calls = SimpleNamespace(read=0, build=0, batch="batch3")
 
     def continuity_reader(output, receipt, *, repository_root, target_patch):
         assert output == continuity and receipt == upstream_receipt
@@ -152,8 +153,9 @@ def inputs(tmp_path, monkeypatch):
         calls.read += 1
         return read(continuity)
 
-    def builder(actual, *, pins, repository_root):
+    def builder(actual, *, pins, repository_root, batch):
         assert actual == read(continuity) and repository_root == repo
+        assert batch == calls.batch
         assert isinstance(pins, EvidencePins)
         assert pins.read(note) == {"text": "Registered parameter change"}
         calls.build += 1
@@ -186,7 +188,8 @@ def verify(inputs, reference=None, **kwargs):
 def register(inputs, monkeypatch, document):
     """Exercise content checks independently of the fixed packet digest boundary."""
     inputs.packet = write(Path(inputs.packet["path"]), document)
-    monkeypatch.setattr(io, "PACKET_SHA256", inputs.packet["sha256"])
+    name = "PACKET_SHA256" if inputs.calls.batch == "batch3" else "BATCH4_PACKET_SHA256"
+    monkeypatch.setattr(io, name, inputs.packet["sha256"])
 
 
 def test_complete_verification_rebuilds_evidence_and_exact_inventory(inputs):
@@ -460,3 +463,114 @@ def test_cli_requires_explicit_packet_hash(inputs, monkeypatch, capsys):
     assert error.value.code == 2
     assert "--packet-sha256" in capsys.readouterr().err
     assert inputs.calls.read == inputs.calls.build == 0
+
+
+@pytest.fixture
+def fourth_batch(inputs, monkeypatch):
+    packet = read(inputs.packet)
+    prior_packet = write(
+        inputs.repo / io.PACKET_PATH,
+        {
+            "schema": "mechanics-review-packet/1",
+            "evidence": {"rows": [{"review_id": "prior-2"}]},
+        },
+    )
+    monkeypatch.setattr(io, "PACKET_SHA256", prior_packet["sha256"])
+    packet["previous_coverage"][1] = {
+        "report": local(prior_packet, inputs.repo),
+        "review_ids": ["prior-2"],
+    }
+    inputs.packet = write(inputs.repo / io.BATCH4_PACKET_PATH, packet)
+    monkeypatch.setattr(io, "BATCH4_PACKET_SHA256", inputs.packet["sha256"])
+    inputs.calls.batch = "batch4"
+    inputs.prior[1] = prior_packet
+    return inputs
+
+
+def test_fourth_batch_uses_registered_case_set_and_nested_prior_rows(fourth_batch):
+    result = verify(fourth_batch)
+    assert result["coverage"] == {
+        "previous": 2,
+        "current": 2,
+        "union": 4,
+        "unreviewed": 2,
+        "effective_queue_unchanged": 6,
+    }
+    assert result["used_files"][fourth_batch.prior[1]["path"]] == io.PACKET_SHA256
+    assert fourth_batch.calls.read == fourth_batch.calls.build == 1
+
+
+@pytest.mark.parametrize("swap", ["path", "digest"])
+def test_registered_batches_reject_cross_paired_identity_before_reads(fourth_batch, swap):
+    reference = dict(fourth_batch.packet)
+    if swap == "path":
+        reference["path"] = str(fourth_batch.repo / io.PACKET_PATH)
+    else:
+        reference["sha256"] = io.PACKET_SHA256
+    with pytest.raises(ValueError, match="Unregistered review packet"):
+        verify(fourth_batch, reference)
+    assert fourth_batch.calls.read == fourth_batch.calls.build == 0
+
+
+def test_packet_subjects_do_not_select_internal_batch(fourth_batch, monkeypatch):
+    packet = read(fourth_batch.packet)
+    packet["evidence"]["rows"][0]["subject"] = "juggernaut_bladeform"
+    register(fourth_batch, monkeypatch, packet)
+    with pytest.raises(ValueError, match="deterministic source reconstruction"):
+        verify(fourth_batch)
+    assert fourth_batch.calls.build == 1  # Fixture builder also asserts batch4.
+
+
+@pytest.mark.parametrize(
+    "change", ["copy", "top_rows", "wrong_schema", "missing_rows", "duplicate", "overlap"]
+)
+def test_nested_prior_packet_cannot_redirect_or_inflate_coverage(fourth_batch, monkeypatch, change):
+    packet = read(fourth_batch.packet)
+    prior = read(fourth_batch.prior[1])
+    path = Path(fourth_batch.prior[1]["path"])
+    if change == "copy":
+        path = fourth_batch.repo / "knowledge/copy-prior.json"
+    elif change == "top_rows":
+        prior["rows"] = [{"review_id": "pending-1"}]
+    elif change == "wrong_schema":
+        prior["schema"] = "different-format"
+    elif change == "missing_rows":
+        prior["evidence"].pop("rows")
+    elif change == "duplicate":
+        prior["evidence"]["rows"].append({"review_id": "prior-2"})
+    else:
+        prior["evidence"]["rows"] = [{"review_id": "current-1"}]
+        packet["previous_coverage"][1]["review_ids"] = ["current-1"]
+    reference = write(path, prior)
+    if change != "copy":
+        monkeypatch.setattr(io, "PACKET_SHA256", reference["sha256"])
+    packet["previous_coverage"][1]["report"] = local(reference, fourth_batch.repo)
+    register(fourth_batch, monkeypatch, packet)
+    with pytest.raises(ValueError, match="prior coverage|Prior coverage|Overlapping"):
+        verify(fourth_batch)
+
+
+def test_nested_prior_packet_bytes_are_pinned(fourth_batch):
+    Path(fourth_batch.prior[1]["path"]).write_text('{"changed": true}\n')
+    with pytest.raises(ValueError, match="digest mismatch"):
+        verify(fourth_batch)
+
+
+def test_fourth_batch_cli_uses_same_explicit_interface(fourth_batch, monkeypatch, capsys):
+    module = cli_module(fourth_batch, monkeypatch)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "verify",
+            "--packet",
+            io.BATCH4_PACKET_PATH,
+            "--packet-sha256",
+            fourth_batch.packet["sha256"],
+        ],
+    )
+    module.main()
+    result = json.loads(capsys.readouterr().out)
+    assert result["packet"] == fourth_batch.packet
+    assert result["coverage"]["unreviewed"] == 2
+    assert result["target_user_approval"] is False

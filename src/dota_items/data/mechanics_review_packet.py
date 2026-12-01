@@ -12,6 +12,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from dota_items.data.mechanics_patch_continuity import canonical_sha256
+from dota_items.data.mechanics_review_packet_cases import BATCH4_CASES
 from dota_items.data.mechanics_source_blocks import ability_definition_blocks
 from dota_items.data.patch_asset_evidence import decode_json, validate_ref
 from dota_items.data.patch_source_delta import json_changes
@@ -337,6 +338,17 @@ def _api(name, case, proof, sources):
                 and _same(specials[index].get("values_float"), old if phase == "old" else new),
                 "API parameter selector or values mismatch",
             )
+        for field, old, new in case.get("api_fields", []):
+            _require(
+                _same(value.get(field), old if phase == "old" else new),
+                "API mirror field or values mismatch",
+            )
+        for registered_language, pointer, old, new in case.get("api_text", []):
+            if language == registered_language:
+                _require(
+                    _at(value, pointer) == (old if phase == "old" else new),
+                    "Registered API text differs",
+                )
         if "growth" in case:
             index, _, _, _ = case["growth"]
             _require("hero_levelup" not in specials[index], "API growth coverage changed")
@@ -349,10 +361,27 @@ def _api(name, case, proof, sources):
         for index, _, old, new in case["api"]
         for change in json_changes(old, new, f"/special_values/{index}/values_float")
     ]
+    expected_changes.extend(
+        change
+        for field, old, new in case.get("api_fields", [])
+        for change in json_changes(old, new, f"/{field}")
+    )
     differences = []
     for language in ("english",) if item else ("english", "schinese"):
         changes = json_changes(objects[("old", language)], objects[("new", language)])
-        _require(_same(changes, expected_changes), "Unexpected complete API difference")
+        expected = expected_changes + [
+            change
+            for registered_language, pointer, old, new in case.get("api_text", [])
+            if language == registered_language
+            for change in json_changes(old, new, pointer)
+        ]
+        _require(
+            _same(
+                {c["pointer"]: c for c in changes},
+                {c["pointer"]: c for c in expected},
+            ),
+            "Unexpected complete API difference",
+        )
         differences.extend({"language": language, **change} for change in changes)
     return inventory, differences
 
@@ -502,8 +531,12 @@ def _notes(name, case, scopes, official, note_ref):
     return result
 
 
-def build_review_packet_evidence(continuity, *, pins, repository_root):
+def build_review_packet_evidence(continuity, *, pins, repository_root, batch="batch3"):
     """Recheck registered sources and return evidence only, with every effective gate closed."""
+    _require(
+        isinstance(batch, str) and batch in {"batch3", "batch4"}, "Unknown mechanics review batch"
+    )
+    cases = CASES if batch == "batch3" else BATCH4_CASES
     _require(
         isinstance(continuity, dict)
         and continuity.get("schema") == "mechanics-patch-continuity/1"
@@ -529,10 +562,10 @@ def build_review_packet_evidence(continuity, *, pins, repository_root):
     selected = {
         rid: r
         for rid, r in originals.items()
-        if r.get("subject") in CASES and r.get("review_lane") == "engineering_review_required"
+        if r.get("subject") in cases and r.get("review_lane") == "engineering_review_required"
     }
     _require(
-        set(selected) == {rid for case in CASES.values() for rid in case["rows"]},
+        set(selected) == {rid for case in cases.values() for rid in case["rows"]},
         "Fixed review row inventory mismatch",
     )
     sources = _Sources(pins, repository_root)
@@ -562,7 +595,7 @@ def build_review_packet_evidence(continuity, *, pins, repository_root):
         )
     positions = {r["review_id"]: i for i, r in enumerate(continuity["rows"])}
     subjects, rows = [], []
-    for name, case in CASES.items():
+    for name, case in cases.items():
         old_rows = [selected[rid] for rid in case["rows"]]
         proof = old_rows[0].get("source_evidence", {})
         _require(
@@ -630,6 +663,16 @@ def build_review_packet_evidence(continuity, *, pins, repository_root):
             }
             for index, parameter, old, new in case["api"]
         ]
+        coverage.extend(
+            {
+                "parameter": field,
+                "api_selector": f"/{field}",
+                "old_values": deepcopy(old),
+                "new_values": deepcopy(new),
+                "coverage": "registered_api_mirror_values",
+            }
+            for field, old, new in case.get("api_fields", [])
+        )
         if "growth" in case:
             index, parameter, old, new = case["growth"]
             coverage.append(
@@ -677,7 +720,13 @@ def build_review_packet_evidence(continuity, *, pins, repository_root):
                 }
             )
     pins.verify()
-    return {
+    changes = [change for subject in subjects for change in subject["api_differences"]]
+    numeric_changes = [
+        c
+        for c in changes
+        if all(type(c[key]) in (int, float) for key in ("old", "new") if key in c)
+    ]
+    result = {
         "schema": "mechanics-review-packet-evidence/1",
         "purpose": PURPOSE,
         "baseline_patch": "7.42",
@@ -699,7 +748,7 @@ def build_review_packet_evidence(continuity, *, pins, repository_root):
         "verification": {
             "complete_api_objects_rechecked": sum(len(s["api_objects"]) for s in subjects),
             "complete_kv_definitions_rechecked": sum(len(s["kv_definitions"]) for s in subjects),
-            "api_changed_numeric_leaves": sum(len(s["api_differences"]) for s in subjects),
+            "api_changed_numeric_leaves": len(numeric_changes),
             "kv_changed_scalars": sum(len(s["kv_differences"]) for s in subjects),
             "parameter_notes_reconciled": sum(len(s["notes"]) for s in subjects),
             "official_notes_rechecked": len(scopes),
@@ -717,3 +766,14 @@ def build_review_packet_evidence(continuity, *, pins, repository_root):
         ],
         **CLOSED_CAPABILITIES,
     }
+    if batch == "batch4":
+        result["verification"].update(
+            api_changed_text_leaves=len(changes) - len(numeric_changes),
+            api_numeric_change_types=dict(Counter(c["change"] for c in numeric_changes)),
+        )
+        result["limits_zh"][2] = (
+            "数组增删按完整向量核对，不补齐或丢弃等级；"
+            "唯一登记文本差异是Battle Trance中文状态抗性的字体包装，"
+            "不能据此忽略其他文本、条件或旧引文冲突。"
+        )
+    return result

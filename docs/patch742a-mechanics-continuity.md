@@ -47,3 +47,6 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/build_mechanic
 ## 2026-12-02接续：第三批20条固定参数审阅包
 
 首批41条严格接口[PR #69](https://github.com/xrfc/dota2-timing/pull/69)及第二批21条参数复核[PR #70](https://github.com/xrfc/dota2-timing/pull/70)已完成、尚未合并。本批按计划复核8主体20条直接参数，记录API等级项覆盖缺口与冰眼一条旧引文冲突；[阶段总结与复验](mechanics-review-packet.md)。原行与阻断保留，累计覆盖82条、尚有345条未覆盖，原427生效队列不变。
+
+
+2026-12-02接续：[第四批固定包](mechanics-review-packet-batch4.md)核对7主体27条范围、基础伤害、移速及数组长度变化。与前三批82条不重复，累计覆盖109条、尚余318条；有效工程复核队列仍427，覆盖不是准入。复用PR #71已登记验证器，第三批包字节不改；神杖/形态条件、战斗专注历史措辞冲突及旧补丁批准不跨版本推广。验收结果以第四批总结及其固定摘要为准。

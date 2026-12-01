@@ -1,4 +1,4 @@
-"""Verify the fixed third-batch 7.42a engineering review packet and source closure."""
+"""Verify a registered 7.42a engineering review packet and its source closure."""
 
 import argparse
 import json

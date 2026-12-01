@@ -30,15 +30,16 @@ def render_kv(values):
 @pytest.fixture
 def scenario(tmp_path, monkeypatch):
     registered = deepcopy(packet.CASES)
+    registered_batch4 = deepcopy(packet.BATCH4_CASES)
 
-    def make(name="juggernaut_bladeform"):
-        case = deepcopy(registered[name])
+    def make(name="juggernaut_bladeform", *, batch="batch3"):
+        case = deepcopy((registered if batch == "batch3" else registered_batch4)[name])
         item = case["hero_id"] is None
         prefix = "/items/0" if item else "/heroes/0/abilities/0"
         case["notes"] = [
             (f"{prefix}/ability_notes/{i}/note", text) for i, (_, text) in enumerate(case["notes"])
         ]
-        monkeypatch.setattr(packet, "CASES", {name: case})
+        monkeypatch.setattr(packet, "CASES" if batch == "batch3" else "BATCH4_CASES", {name: case})
         engine_name = "item_" + name if item else name
         proof = {
             "kind": "item" if item else "hero",
@@ -69,6 +70,12 @@ def scenario(tmp_path, monkeypatch):
                     "special_values": specials,
                     "target_rule": "same",
                 }
+                for field, old, new in case.get("api_fields", []):
+                    record[field] = deepcopy(old if phase == "old" else new)
+                for registered_language, pointer, old, new in case.get("api_text", []):
+                    if language == registered_language:
+                        assert pointer == "/desc_loc"
+                        record["desc_loc"] = old if phase == "old" else new
                 if item:
                     payload = {name: record}
                     pointer = "/" + name
@@ -162,16 +169,18 @@ def scenario(tmp_path, monkeypatch):
         rows = []
         for rid, mechanism in case["rows"].items():
             shard = name == "faceless_void_time_dilation" and mechanism == "haste"
+            scepter = name == "grimstroke_dark_portrait"
+            historical_approval = rid == "7.42:c079"
             baseline = {
                 "review_id": rid,
                 "subject": name,
                 "mechanism": mechanism,
                 "candidate_usable": True,
-                "user_approved_for_patch": False,
+                "user_approved_for_patch": historical_approval,
                 "condition": {
                     "context": "shard_upgrade" if shard else "base",
                     "requires_shard": shard,
-                    "requires_scepter": False,
+                    "requires_scepter": scepter,
                 },
                 "quotes": ["An old quote, preserved without a new semantic judgment."],
                 "unknown_historical_metadata": {"preserve": True},
@@ -185,7 +194,7 @@ def scenario(tmp_path, monkeypatch):
                     "baseline_row": baseline,
                     "baseline_row_sha256": canonical_sha256(baseline),
                     "baseline_candidate_usable": True,
-                    "baseline_user_approved_for_patch": False,
+                    "baseline_user_approved_for_patch": historical_approval,
                     "source_evidence": proof,
                     "source_equivalent": False,
                     "blockers": [
@@ -235,9 +244,9 @@ def scenario(tmp_path, monkeypatch):
     return make
 
 
-def build(doc, root, pins=None):
+def build(doc, root, pins=None, *, batch="batch3"):
     return packet.build_review_packet_evidence(
-        doc, pins=pins or EvidencePins(), repository_root=root
+        doc, pins=pins or EvidencePins(), repository_root=root, batch=batch
     )
 
 
@@ -245,16 +254,16 @@ def proof(doc):
     return doc["rows"][0]["source_evidence"]
 
 
-def api_ref(doc):
+def api_ref(doc, *, language="english", phase="new"):
     return next(
         r
         for r in proof(doc)["raw_source_refs"]
-        if r["phase"] == "new" and r.get("language", "english") == "english"
+        if r["phase"] == phase and r.get("language", "english") == language
     )
 
 
-def edit_api(doc, edit):
-    ref = api_ref(doc)
+def edit_api(doc, edit, *, language="english", phase="new"):
+    ref = api_ref(doc, language=language, phase=phase)
     path = Path(ref["path"])
     payload = json.loads(path.read_bytes())
     value = payload
@@ -555,3 +564,162 @@ def test_final_pin_verification_rejects_mid_build_change(scenario, tmp_path):
 
     with pytest.raises(ValueError, match="changed before publication"):
         build(doc, tmp_path, Drift())
+
+
+def test_default_batch3_has_unchanged_output_shape_and_bytes(scenario, tmp_path):
+    doc = scenario()
+    implicit = packet.build_review_packet_evidence(
+        doc, pins=EvidencePins(), repository_root=tmp_path
+    )
+    explicit = build(doc, tmp_path, batch="batch3")
+    assert json.dumps(implicit, ensure_ascii=False) == json.dumps(explicit, ensure_ascii=False)
+    assert set(implicit["verification"]) == {
+        "complete_api_objects_rechecked",
+        "complete_kv_definitions_rechecked",
+        "api_changed_numeric_leaves",
+        "kv_changed_scalars",
+        "parameter_notes_reconciled",
+        "official_notes_rechecked",
+        "baseline_rows_rechecked",
+        "source_files_rechecked",
+        "source_drift",
+    }
+
+
+@pytest.mark.parametrize("batch", ["batch5", "batch04", "", None, {}, [], 4, True])
+def test_unknown_batch_rejected_before_reading_sources(tmp_path, batch):
+    with pytest.raises(ValueError, match="Unknown mechanics review batch"):
+        build({}, tmp_path, batch=batch)
+
+
+@pytest.mark.parametrize(
+    "name,numeric,text,kinds",
+    [
+        ("grimstroke_dark_artistry", 6, 0, {"replaced": 6}),
+        ("grimstroke_soul_chain", 12, 0, {"replaced": 4, "deleted": 8}),
+        ("grimstroke_dark_portrait", 2, 0, {"replaced": 2}),
+        ("broodmother_spawn_spiderlings", 8, 0, {"added": 8}),
+        ("troll_warlord_berserkers_rage", 6, 0, {"replaced": 6}),
+        ("troll_warlord_battle_trance", 2, 1, {"replaced": 2}),
+        ("shadow_demon_disruption", 8, 0, {"replaced": 8}),
+    ],
+)
+def test_batch4_reuses_full_source_validation_and_counts_real_change_types(
+    scenario, tmp_path, name, numeric, text, kinds
+):
+    doc = scenario(name, batch="batch4")
+    before = deepcopy(doc)
+    output = build(doc, tmp_path, batch="batch4")
+    assert doc == before
+    assert output["verification"]["api_changed_numeric_leaves"] == numeric
+    assert output["verification"]["api_changed_text_leaves"] == text
+    assert output["verification"]["api_numeric_change_types"] == kinds
+    assert output["verification"]["complete_api_objects_rechecked"] == 4
+    assert output["verification"]["complete_kv_definitions_rechecked"] == 2
+    assert output["verification"]["kv_changed_scalars"] == 1
+    assert len(output["subjects"][0]["api_differences"]) == numeric + text
+    for row, original in zip(output["rows"], doc["rows"], strict=False):
+        assert row["original_continuity_row"] == original
+        assert row["condition"] == original["baseline_row"]["condition"]
+        assert row["original_blockers"] == row["effective_blockers"] == original["blockers"]
+        assert all(row[k] is False for k in packet.CLOSED_CAPABILITIES)
+    if name == "grimstroke_dark_portrait":
+        assert all(r["condition"]["requires_scepter"] is True for r in output["rows"])
+
+
+@pytest.mark.parametrize(
+    "name,field,index,bad",
+    [
+        ("grimstroke_soul_chain", "cast_ranges", 7, [800, 800, 800]),
+        ("grimstroke_soul_chain", "cast_ranges", 7, [800, 900]),
+        ("broodmother_spawn_spiderlings", "mana_costs", 13, [100]),
+        ("broodmother_spawn_spiderlings", "mana_costs", 13, [100, 150, 125]),
+    ],
+)
+@pytest.mark.parametrize("target", ["top-level", "special-values"])
+def test_batch4_array_length_order_and_both_mirrors_are_exact(
+    scenario, tmp_path, name, field, index, bad, target
+):
+    doc = scenario(name, batch="batch4")
+
+    def mutate(payload, ability):
+        if target == "top-level":
+            ability[field] = bad
+        else:
+            ability["special_values"][index]["values_float"] = bad
+
+    edit_api(doc, mutate)
+    with pytest.raises(ValueError, match="API .*values mismatch"):
+        build(doc, tmp_path, batch="batch4")
+
+
+@pytest.mark.parametrize(
+    "name,old,new",
+    [
+        ("grimstroke_soul_chain", '"AbilityCastRange" "800"', '"AbilityCastRange" "800 800 800"'),
+        (
+            "broodmother_spawn_spiderlings",
+            '"AbilityManaCost" "100 125 150"',
+            '"AbilityManaCost" "100"',
+        ),
+    ],
+)
+def test_batch4_kv_vectors_cannot_be_padded_or_truncated(scenario, tmp_path, name, old, new):
+    doc = scenario(name, batch="batch4")
+    edit_kv(doc, lambda text: text.replace(old, new))
+    with pytest.raises(ValueError, match="KV parameter"):
+        build(doc, tmp_path, batch="batch4")
+
+
+@pytest.mark.parametrize("phase", ["old", "new"])
+@pytest.mark.parametrize("mutation", ["wording", "whitespace", "color", "other-term"])
+def test_battle_chinese_allows_only_registered_exact_text(scenario, tmp_path, phase, mutation):
+    doc = scenario("troll_warlord_battle_trance", batch="batch4")
+
+    def mutate(payload, ability):
+        text = ability["desc_loc"]
+        if mutation == "wording":
+            text = text.replace("不会因伤害而阵亡", "可能因伤害而阵亡")
+        elif mutation == "whitespace":
+            text += " "
+        elif mutation == "color":
+            text = (
+                text.replace("#b99012", "#ffffff")
+                if phase == "new"
+                else text.replace("状态抗性", "<b>状态抗性</b>")
+            )
+        else:
+            text = text.replace("吸血", "<b>吸血</b>")
+        ability["desc_loc"] = text
+
+    edit_api(doc, mutate, language="schinese", phase=phase)
+    with pytest.raises(ValueError, match="Registered API text differs"):
+        build(doc, tmp_path, batch="batch4")
+
+
+def test_battle_text_permission_is_not_shared_with_english(scenario, tmp_path):
+    doc = scenario("troll_warlord_battle_trance", batch="batch4")
+    edit_api(doc, lambda d, a: a.update(desc_loc="<font>English description</font>"))
+    with pytest.raises(ValueError, match="Unexpected complete API difference"):
+        build(doc, tmp_path, batch="batch4")
+
+
+def test_battle_old_c079_approval_survives_only_in_original_row(scenario, tmp_path):
+    doc = scenario("troll_warlord_battle_trance", batch="batch4")
+    output = build(doc, tmp_path, batch="batch4")
+    row = next(r for r in output["rows"] if r["review_id"] == "7.42:c079")
+    assert row["original_continuity_row"]["baseline_user_approved_for_patch"] is True
+    assert row["original_continuity_row"]["baseline_row"]["user_approved_for_patch"] is True
+    assert row["target_user_approval"] is row["target_user_approved_for_patch"] is False
+    assert output["summary"]["new_user_approvals"] == 0
+
+
+@pytest.mark.parametrize("mechanism", ["slow_resistance", "execute"])
+def test_battle_excluded_mechanisms_cannot_enter_registered_batch(scenario, tmp_path, mechanism):
+    doc = scenario("troll_warlord_battle_trance", batch="batch4")
+    row = deepcopy(doc["rows"][0])
+    row.update(review_id=f"unregistered:{mechanism}", mechanism=mechanism)
+    doc["rows"].append(row)
+    doc["summary"]["review_lanes"]["engineering_review_required"] += 1
+    with pytest.raises(ValueError, match="Fixed review row inventory"):
+        build(doc, tmp_path, batch="batch4")
