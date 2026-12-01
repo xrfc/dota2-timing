@@ -1,0 +1,4628 @@
+{
+  "schema": "mechanics-patch-impact-scope/1",
+  "baseline_patch": "7.42",
+  "target_patch": "7.42a",
+  "patchnotes": {
+    "path": "knowledge/mechanics/reviews/patch-update-2026-12-01/valve-patchnotes-7.42a-english.json",
+    "sha256": "e0a08c6ceca0fa3d7900d9644f1db0d76a970ae07feeb53b518c30cda13d3770"
+  },
+  "notes": [
+    {
+      "pointer": "/general_notes/0/generic/0/note",
+      "note_sha256": "bb4c73314328408ca5af21fcc8ee450c1aab3ddaa374c1128f6598e0def2d184",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "bane_nightmare",
+        "marci_companion_run",
+        "tusk_walrus_kick"
+      ],
+      "hero_ids": [],
+      "mechanisms": [
+        "spell_reflect"
+      ],
+      "capability_blocks": [
+        "reflected_vector_target_direction"
+      ],
+      "scope_status": "resolved",
+      "reason": "三个显式技能用当前API的唯一完全同名name_loc关联；反射机制相关行保守阻断。Dead Shot官方明确已经如此，仅为既有行为引用。",
+      "reference_subjects": [
+        "muerta_dead_shot"
+      ]
+    },
+    {
+      "pointer": "/general_notes/0/generic/1/note",
+      "note_sha256": "326ec5f4df7222852614ac8e45d5025f56f124bbb10c3e24553ad49d7b81e890",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "smoke_of_deceit"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [
+        "smoke_damage_neutral_flee"
+      ],
+      "scope_status": "resolved",
+      "reason": "Smoke of Deceit按当前catalog精确名称关联；触发是烟雾生效期间伤害野怪。不得推定为fear/displace_other，保留用户原裁定。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/items/0/ability_notes/0/note",
+      "note_sha256": "5e948349a959d42ec92888818029c70b44b7a697151e04ef48c33e389a80d544",
+      "classification": "parameter_change",
+      "subjects": [
+        "bloodslinger"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/items/1/ability_notes/0/note",
+      "note_sha256": "0db3c454563822e8d36653ded64fb42cb3dfa3adccfa423efa00d5126ea13b74",
+      "classification": "parameter_change",
+      "subjects": [
+        "skadi"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/items/2/ability_notes/0/note",
+      "note_sha256": "e0931232ae3d2d52908c7966288c0266a7ea1b58b18b6f0374912fddec8ab682",
+      "classification": "documentation_correction",
+      "subjects": [
+        "horn_of_battle_greater"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [
+        "greater_horn_super_mega_creep_documentation"
+      ],
+      "scope_status": "resolved",
+      "reason": "完整catalog ID1951→horn_of_battle_greater。官方说说明文本纠正，不能认定运行行为本版才改变；全敌方兵营摧毁才Mega Creeps。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/neutral_items/0/ability_notes/0/note",
+      "note_sha256": "1c4bb1b521e86608b691c9eaf4f715f5b338c882e48a85ebe50d3dc905970b98",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "safety_bubble"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [
+        "safety_bubble_illusion_incoming_damage_scaling"
+      ],
+      "scope_status": "resolved",
+      "reason": "完整catalog ID1157→safety_bubble；幻象伤害承受倍率作用到护盾损失是条件机制变化，旧3292无该subject。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/0/abilities/0/ability_notes/0/note",
+      "note_sha256": "e5fde353576f39cadcd57b897806a2fd4ec52621672257c64ea3e44166558b2d",
+      "classification": "parameter_change",
+      "subjects": [
+        "juggernaut_bladeform"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/0/abilities/1/ability_notes/0/note",
+      "note_sha256": "3960fad64434ea2487e0c581d8582ae85870c248864077d0d231a4d6fa34c527",
+      "classification": "parameter_change",
+      "subjects": [
+        "juggernaut_healing_ward"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/0/note",
+      "note_sha256": "4b2dc2ef0d72a4c1f46f7c7cc99d56bcea20c138ef5420c667da33466d9c466c",
+      "classification": "mechanism_condition_change",
+      "subjects": [],
+      "hero_ids": [
+        10
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "morph_scepter_additional_cast_exclusions"
+      ],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/1/note",
+      "note_sha256": "c6771fd296f0dc5024cea8ff9644d7a9291b37a4c9ed5bd9f41a1f4c1497a0bf",
+      "classification": "mechanism_condition_child_subject",
+      "subjects": [
+        "chen_holy_persuasion"
+      ],
+      "hero_ids": [
+        10
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "morph_scepter_additional_cast_exclusions"
+      ],
+      "scope_status": "resolved",
+      "reason": "子项继承Morphling阿哈利姆神杖不额外施法的父说明；六个技能按指定英雄和精确英文名关联。保守阻断相关原技能行自动复用，不声称原英雄施放被禁止。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/2/note",
+      "note_sha256": "73851678fc2bb0928d9a4253c8b3fb223b99bb88b1a67cd49166ac2a7dd57128",
+      "classification": "mechanism_condition_child_subject",
+      "subjects": [
+        "enchantress_enchant"
+      ],
+      "hero_ids": [
+        10
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "morph_scepter_additional_cast_exclusions"
+      ],
+      "scope_status": "resolved",
+      "reason": "子项继承Morphling阿哈利姆神杖不额外施法的父说明；六个技能按指定英雄和精确英文名关联。保守阻断相关原技能行自动复用，不声称原英雄施放被禁止。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/3/note",
+      "note_sha256": "fd887a52fec718607d2a4576c4597792893f515fb43fc7dce06bd8d735a759a4",
+      "classification": "mechanism_condition_child_subject",
+      "subjects": [
+        "phantom_assassin_phantom_strike"
+      ],
+      "hero_ids": [
+        10
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "morph_scepter_additional_cast_exclusions"
+      ],
+      "scope_status": "resolved",
+      "reason": "子项继承Morphling阿哈利姆神杖不额外施法的父说明；六个技能按指定英雄和精确英文名关联。保守阻断相关原技能行自动复用，不声称原英雄施放被禁止。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/4/note",
+      "note_sha256": "bd392b00aa1dc2f712b3e21fe378177c71b6f488942a900d8d203d2e73287bee",
+      "classification": "mechanism_condition_child_subject",
+      "subjects": [
+        "snapfire_gobble_up"
+      ],
+      "hero_ids": [
+        10
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "morph_scepter_additional_cast_exclusions"
+      ],
+      "scope_status": "resolved",
+      "reason": "子项继承Morphling阿哈利姆神杖不额外施法的父说明；六个技能按指定英雄和精确英文名关联。保守阻断相关原技能行自动复用，不声称原英雄施放被禁止。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/5/note",
+      "note_sha256": "cf0eb51591f2baf135e4bd6bebdb1af9e2e915dfa46207b44d1602dddc3fe88c",
+      "classification": "mechanism_condition_child_subject",
+      "subjects": [
+        "spirit_breaker_charge_of_darkness"
+      ],
+      "hero_ids": [
+        10
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "morph_scepter_additional_cast_exclusions"
+      ],
+      "scope_status": "resolved",
+      "reason": "子项继承Morphling阿哈利姆神杖不额外施法的父说明；六个技能按指定英雄和精确英文名关联。保守阻断相关原技能行自动复用，不声称原英雄施放被禁止。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/6/note",
+      "note_sha256": "ef22f5b623e683d7a3112dfd1734fc536da2cd0b788ac256c3d89a304c43c588",
+      "classification": "mechanism_condition_child_subject",
+      "subjects": [
+        "spirit_breaker_planar_pocket"
+      ],
+      "hero_ids": [
+        10
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "morph_scepter_additional_cast_exclusions"
+      ],
+      "scope_status": "resolved",
+      "reason": "子项继承Morphling阿哈利姆神杖不额外施法的父说明；六个技能按指定英雄和精确英文名关联。保守阻断相关原技能行自动复用，不声称原英雄施放被禁止。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/7/note",
+      "note_sha256": "83461e4219059f4adf4af08d21e6afbc035af029f1776917112da0f5077baed4",
+      "classification": "mechanism_condition_child_subject",
+      "subjects": [],
+      "hero_ids": [
+        10,
+        108
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "morph_scepter_additional_cast_exclusions",
+        "morph_underlord_portal_subability_identity"
+      ],
+      "scope_status": "unresolved",
+      "reason": "Fiend’s Gate Portal不是API Fiend's Gate精确同名；脚本另有portal_warp，禁止认证865为补丁Portal ID。保守覆盖父hero10及相关hero108，保留精确子技能身份缺口。",
+      "reference_subjects": [
+        "abyssal_underlord_dark_portal",
+        "abyssal_underlord_portal_warp"
+      ]
+    },
+    {
+      "pointer": "/heroes/1/abilities/0/ability_notes/0/note",
+      "note_sha256": "71c131cf3df3a9da47e9fe50a3aa271f521da88cbf19a9ff6d9eff81c8caf226",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "morphling_replicate",
+        "ogre_magi_multicast"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [
+        "morph_ogre_multicast_exclusion"
+      ],
+      "scope_status": "resolved",
+      "reason": "Morph数字ID5057精确关联；Ogre Magi Multicast仅为明确的变形交互条件，不能推出原Ogre技能被移除。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/2/abilities/0/ability_notes/0/note",
+      "note_sha256": "4ee3e80fb51175a5adba58bb253d34b5f6248322f8018d0ea319ec91c7d98840",
+      "classification": "parameter_change",
+      "subjects": [
+        "phantom_lancer_illusory_armaments"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/3/abilities/0/ability_notes/0/note",
+      "note_sha256": "7a34e994fca62d0f031f38d3d1fcda07cfdfe1a46d8ec3c651035cd1848f3b90",
+      "classification": "parameter_change",
+      "subjects": [
+        "sandking_burrowstrike"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/4/abilities/0/ability_notes/0/note",
+      "note_sha256": "1f885f49fa9baca1ec9119137de80135388e4a3810383f4258692485d7f4aa71",
+      "classification": "parameter_change",
+      "subjects": [
+        "sven_wrath_of_god"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/4/abilities/1/ability_notes/0/note",
+      "note_sha256": "b44fbf82d0b68039f68f776db3e3aef14b8511d86fe38604ec6798dd683a45b9",
+      "classification": "parameter_change",
+      "subjects": [
+        "sven_gods_strength"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/5/hero_notes/0/note",
+      "note_sha256": "8d415c298506d5c231e641b1629cae20cb6a837b74b4f8624e25583db5bf9ea8",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        25
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/5/hero_notes/1/note",
+      "note_sha256": "8b721e7ff74786cf09307682bfe39f7e46703029eafbd347b02cedd142604a0e",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        25
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/5/abilities/0/ability_notes/0/note",
+      "note_sha256": "bb69c073fcb0bc88a2408e91be586b4e0048198192ee682d38e5495d624ccf07",
+      "classification": "parameter_change",
+      "subjects": [
+        "lina_flame_cloak"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/5/abilities/0/ability_notes/1/note",
+      "note_sha256": "8ef4f4cd495b157e076c80f350d9d3e75762a8715ec5648398121659f5df6e70",
+      "classification": "parameter_change",
+      "subjects": [
+        "lina_flame_cloak"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/6/abilities/0/ability_notes/0/note",
+      "note_sha256": "4558f870ceffbf3c8b8839683934f5ca11e942ce8d62d7b8c9a06543e68178f1",
+      "classification": "parameter_change",
+      "subjects": [
+        "shadow_shaman_shackles"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/7/hero_notes/0/note",
+      "note_sha256": "e6bdf79c237f48c6302c7b5ca32b72a96290f0a1741abb8a21d3313fdd9981ff",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        32
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/7/hero_notes/1/note",
+      "note_sha256": "49f8677f4fc1c1b67fa8bac47ab0e457c634cd79fa54eb1e2aa585b7e4350eaf",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        32
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/7/abilities/0/ability_notes/0/note",
+      "note_sha256": "8f2114350c493421f852822c8509b7640cbdfb8e46b5f7208e3d4bd84e1e3131",
+      "classification": "parameter_change",
+      "subjects": [
+        "riki_smoke_screen"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/7/abilities/1/ability_notes/0/note",
+      "note_sha256": "9274c69d72f718f77005f42910685a37ec588b6a6f26a8b07c3f3d52e3659980",
+      "classification": "parameter_change",
+      "subjects": [
+        "riki_backstab"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/7/abilities/1/ability_notes/1/note",
+      "note_sha256": "01000fc4b0a76869a01007838e75d5fbd45b1fcb73d2430784ece9a58f044abd",
+      "classification": "parameter_change",
+      "subjects": [
+        "riki_backstab"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/8/talent_notes/0/note",
+      "note_sha256": "1d55f06677a088d027ba04217d62fd36c8ff9f8a2971ac3675a29474dd5b5691",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        33
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/9/abilities/0/ability_notes/0/note",
+      "note_sha256": "1a93c33871a9868c3d51a8b478d538477365c5462077ab3348bdd59fb3064126",
+      "classification": "parameter_change",
+      "subjects": [
+        "necrolyte_reapers_scythe"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/10/abilities/0/ability_notes/0/note",
+      "note_sha256": "4dc8ea4127f7ebe7c858f90f20998e2758efdd928a4bafe70819d6011b5358f2",
+      "classification": "parameter_change",
+      "subjects": [
+        "beastmaster_summon_thunderhide"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/10/abilities/0/ability_notes/1/note",
+      "note_sha256": "948b91919f01ae30a8e88cfb3cfb29615742724089f0642aa980c9d9e24ee8b4",
+      "classification": "parameter_change",
+      "subjects": [
+        "beastmaster_summon_thunderhide"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/10/abilities/0/ability_notes/2/note",
+      "note_sha256": "ea9f91c7598b1d51fb41863e9693c9f8ad54359d80ecb4f231cfecbdb64a70dd",
+      "classification": "parameter_change",
+      "subjects": [
+        "beastmaster_summon_thunderhide"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/11/abilities/0/ability_notes/0/note",
+      "note_sha256": "0e8a065149ba43e924cfb950b459112341090cfd8050c039b3c45ea12fc6c059",
+      "classification": "parameter_change",
+      "subjects": [
+        "faceless_void_time_dilation"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/12/hero_notes/0/note",
+      "note_sha256": "044909b50f8833d7a7770910c670601080ca311183fb497f88c45e5246d6e932",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        42
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/12/abilities/0/ability_notes/0/note",
+      "note_sha256": "1de1ad9dfa61ba0cfb45d225bb6e9125a2c8105625f9eb4a0358d13cfa8ea22b",
+      "classification": "parameter_change",
+      "subjects": [
+        "skeleton_king_bone_guard"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/13/abilities/0/ability_notes/0/note",
+      "note_sha256": "3a4e3b1c99d53ec21f1795c103f553e14bd40f94a87a65f79a92954da7a2ea78",
+      "classification": "parameter_change",
+      "subjects": [
+        "phantom_assassin_stifling_dagger"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/13/abilities/1/ability_notes/0/note",
+      "note_sha256": "d619748fdefb7d24db56a7a9e736a300956901fa2cba90ddf5127439b4885b09",
+      "classification": "parameter_change",
+      "subjects": [
+        "phantom_assassin_phantom_strike"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/14/hero_notes/0/note",
+      "note_sha256": "1e33fda823ae6a6b968cd2cec8ab9e06035142ffc9929e2ba38e5b442d780b43",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        50
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/14/hero_notes/1/note",
+      "note_sha256": "ae36aa57712ddf310bc87d05877e941e90688671cf64a54b5ea3e72410328813",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        50
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/14/talent_notes/0/note",
+      "note_sha256": "7245b89249658e99f62e95f87cc23a58f0580f703c67ad2a07c6d0c7dafd9fde",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        50
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/14/abilities/0/ability_notes/0/note",
+      "note_sha256": "f3e86f7963c3d37a95723dd5bad8ad3fef77c8702fbd46da4525b84bc7c4bab8",
+      "classification": "parameter_change",
+      "subjects": [
+        "dazzle_nothl_projection"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/15/talent_notes/0/note",
+      "note_sha256": "1acec29bb3aead219cc13d9ae2e79728ed6aa8e1f0931fef834a7250a8342676",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        53
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/16/hero_notes/0/note",
+      "note_sha256": "e83a1839d2bfa0f13b05452f857ed5da9aeef8f153d6dd5f17c78d781a65fb23",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        57
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/17/abilities/0/ability_notes/0/note",
+      "note_sha256": "9046d8fc3a360562031adcbb4620cc15536b951709ccd77ee5bc3c2b6c602ccf",
+      "classification": "parameter_change",
+      "subjects": [
+        "huskar_burning_spear"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/17/abilities/1/ability_notes/0/note",
+      "note_sha256": "90427cba926942c529a97f57885b33eaf9ee58b0f0e414a819237b3fea268b4a",
+      "classification": "parameter_change",
+      "subjects": [
+        "huskar_life_break"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/17/abilities/1/ability_notes/1/note",
+      "note_sha256": "ce1b70e04ec43dc4cda7d29176f9db8408b5dbc9b86194689e203416a2019ee6",
+      "classification": "parameter_change",
+      "subjects": [
+        "huskar_life_break"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/18/abilities/0/ability_notes/0/note",
+      "note_sha256": "5f0701ddd6d9bc64e7c43399947eab2fe5ea5fffaa3e8303a2f2964829e956be",
+      "classification": "parameter_change",
+      "subjects": [
+        "broodmother_spawn_spiderlings"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/19/abilities/0/ability_notes/0/note",
+      "note_sha256": "0c317dd5ab58834ed2522c1fa15dbdd301d166c7a6a385b28b741f79ceb2d16a",
+      "classification": "parameter_change",
+      "subjects": [
+        "gyrocopter_flak_cannon"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/20/abilities/0/ability_notes/0/note",
+      "note_sha256": "57a99f88e9231ebe1e2cd47520e699bb4fc637b64f52842b4291866d52ab0da8",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "lycan_pack_hunter"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [
+        "lycan_mark_application_range_and_dispellability"
+      ],
+      "scope_status": "resolved",
+      "reason": "精确ID1921→lycan_pack_hunter。1200只限制新标记施加，圈外攻击既有标记仍受益；可驱散是新条件。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/20/abilities/0/ability_notes/1/note",
+      "note_sha256": "afccb4ef6060a5ea9aecc04bca5ac1a4d13a6aa9520dbb5378d846ef9db840bd",
+      "classification": "condition_scope_preserved_caveat",
+      "subjects": [
+        "lycan_pack_hunter"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [
+        "lycan_mark_application_range_and_dispellability"
+      ],
+      "scope_status": "resolved",
+      "reason": "精确ID1921→lycan_pack_hunter。1200只限制新标记施加，圈外攻击既有标记仍受益；可驱散是新条件。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/20/abilities/0/ability_notes/2/note",
+      "note_sha256": "9643a91e4f0c040a9383fffeafa02b0ad3877087c361139fc851fac1cff14134",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "lycan_pack_hunter"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [
+        "lycan_mark_application_range_and_dispellability"
+      ],
+      "scope_status": "resolved",
+      "reason": "精确ID1921→lycan_pack_hunter。1200只限制新标记施加，圈外攻击既有标记仍受益；可驱散是新条件。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/21/abilities/0/ability_notes/0/note",
+      "note_sha256": "7c7a8c7e122c54f3b45121b57ccc91f025553471699e8f69c0b3a2a6880570bd",
+      "classification": "parameter_change",
+      "subjects": [
+        "brewmaster_thunder_clap"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/21/abilities/0/ability_notes/1/note",
+      "note_sha256": "d5899745f93c1570c6608d7f0bbf45e3a1be95314eb2b5c2170425b6db5f0324",
+      "classification": "parameter_change",
+      "subjects": [
+        "brewmaster_thunder_clap"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/22/abilities/0/ability_notes/0/note",
+      "note_sha256": "8f0d75051678866b0db1a92446978621028f86c7c610cc49e78aab41f56eb63e",
+      "classification": "parameter_change",
+      "subjects": [
+        "shadow_demon_disruption"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/23/hero_notes/0/note",
+      "note_sha256": "352354bcc7c97db66178588a228bd5737fc7cf08c931aec862eaec29d16db4cd",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "lone_druid_spirit_bear"
+      ],
+      "hero_ids": [
+        80
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "lone_druid_scepter_transfer_cooldown"
+      ],
+      "scope_status": "resolved",
+      "reason": "hero80容器保守覆盖；当前API notes_loc/5还注明unless near a shop，需同时保留例外，不能把短补丁说明泛化为无条件6秒。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/24/abilities/0/ability_notes/0/note",
+      "note_sha256": "f64d278715a52fbfd3a564caf10ec40e17e3e1f2580a16cbe63fe45ad2a58e6f",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "chaos_knight_armageddon",
+        "chaos_knight_phantasm"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [
+        "armageddon_phantasm_activation_budget"
+      ],
+      "scope_status": "resolved",
+      "reason": "精确ID1910→chaos_knight_armageddon；Phantasm是明确刷新/次数限制触发上下文，相关行保守阻断不表示原幻象/驱散标签改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/24/abilities/0/ability_notes/1/note",
+      "note_sha256": "961ab64036dcbf8c23e792f5a115d6462d1d2fb2c7769f22dcf416656f3f4c07",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "chaos_knight_armageddon",
+        "chaos_knight_phantasm"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [
+        "armageddon_phantasm_activation_budget"
+      ],
+      "scope_status": "resolved",
+      "reason": "精确ID1910→chaos_knight_armageddon；Phantasm是明确刷新/次数限制触发上下文，相关行保守阻断不表示原幻象/驱散标签改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/25/hero_notes/0/note",
+      "note_sha256": "80b0d68fd1c4b71be190540aa5b5b76fc63f81d7ab6b9e9758600552ec3061c0",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        82
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/25/hero_notes/1/note",
+      "note_sha256": "7863624960290e66292c0c671f0c5430c9eaf0a9c0be8caab6788551d9772897",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        82
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/25/abilities/0/ability_notes/0/note",
+      "note_sha256": "e3ebdf77973cc6e996843acea19fe80811a448616d1844ab5c6a427da2ea08bd",
+      "classification": "parameter_change",
+      "subjects": [
+        "meepo_divided_we_stand"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/26/abilities/0/ability_notes/0/note",
+      "note_sha256": "78b8e5835c073a748b92f29005adae46aded6896923d3a7ad70b9ac12815968b",
+      "classification": "parameter_change",
+      "subjects": [
+        "naga_siren_eelskin"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/26/abilities/0/ability_notes/1/note",
+      "note_sha256": "840c617b6cf6bf8845402ba79c40962e4cb3ee23f3213a1f6b7c3c6f1d580388",
+      "classification": "parameter_change",
+      "subjects": [
+        "naga_siren_eelskin"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/27/hero_notes/0/note",
+      "note_sha256": "e051ca865dbfd49180675cf19ee4f0fb804ede8b566dcb8bed673533801a95ac",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        92
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/27/hero_notes/1/note",
+      "note_sha256": "a37175232ee650cde98b59c49cf20940de642dfce905f3ac7334fab6280e6c8e",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        92
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/27/abilities/0/ability_notes/0/note",
+      "note_sha256": "ee020c2928b5180d9d60112fd1176b1b206c7c68b5716d37e8f1b0a77f3a6080",
+      "classification": "parameter_change",
+      "subjects": [
+        "visage_silent_as_the_grave"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/28/abilities/0/ability_notes/0/note",
+      "note_sha256": "e9c975002e9191f1a4f071b157630405924bad9447a3a8cf8d767cf4c0512584",
+      "classification": "parameter_change",
+      "subjects": [
+        "medusa_stone_gaze"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/29/abilities/0/ability_notes/0/note",
+      "note_sha256": "e73cb46527258d8383002be1ee4a1c2d9f6352447e0d9c0b4d8a0f5634eedf20",
+      "classification": "parameter_change",
+      "subjects": [
+        "troll_warlord_berserkers_rage"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/29/abilities/1/ability_notes/0/note",
+      "note_sha256": "db933b216020b0af491c28a2cb3db0bea1b945958794c8804c3c2c5eec4d3ffc",
+      "classification": "parameter_change",
+      "subjects": [
+        "troll_warlord_battle_trance"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/30/talent_notes/0/note",
+      "note_sha256": "0123e1d054ee86a017843fd0ab9c762750f551756c1f2888c8c0130cfbd5130f",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        96
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/30/talent_notes/1/note",
+      "note_sha256": "15af34d7e0bdd07a1dfeeeb299fbffa577abffd8cfac511e12caedeabb42efe0",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        96
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/31/hero_notes/0/note",
+      "note_sha256": "36136fa0f5ffcb1d191bb70c66c97051a8e012411f84a47f71dcba85339143fc",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "shredder_reactive_armor"
+      ],
+      "hero_ids": [
+        98
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "reactive_armor_missed_attack_stacks"
+      ],
+      "scope_status": "resolved",
+      "reason": "hero98容器保守覆盖；Reactive Armor在该英雄API精确name_loc对应5526。新增闪避/致盲/上坡miss也叠层，不更改既有破坏/治疗标签。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/32/hero_notes/0/note",
+      "note_sha256": "da4aee94463c4df068e4acd7e74a50ce1e0a7f1c992f9020918fede3c4157352",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        99
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/32/talent_notes/0/note",
+      "note_sha256": "8219ad4e8f8f4ad54cc22885d5900764cdd2ca28d5284700e4c90d024e4ef40b",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        99
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/33/talent_notes/0/note",
+      "note_sha256": "577c6fdc9b6e8084083c0770cadc486cd2783a05ef3995343d960eb0ba2267d9",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        102
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/33/abilities/0/ability_notes/0/note",
+      "note_sha256": "0f32dbcaccc0d972fb86320fd47b8163a922db6ecb1bb921160a7cdeee21c4d0",
+      "classification": "parameter_change",
+      "subjects": [
+        "abaddon_withering_mist"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/33/abilities/1/ability_notes/0/note",
+      "note_sha256": "7ad2b12af067b9bdb19b2c675af2715602793e41506c6d90f70d39d4fb50902d",
+      "classification": "parameter_change",
+      "subjects": [
+        "abaddon_aphotic_shield"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/34/abilities/0/ability_notes/0/note",
+      "note_sha256": "86cb92568d27a0f4e92314f0642a698435345195f010078a4c669b0c5226d65f",
+      "classification": "parameter_change",
+      "subjects": [
+        "grimstroke_dark_artistry"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/34/abilities/1/ability_notes/0/note",
+      "note_sha256": "10300eefbcdf143c88a1d86ccefd51884dad93769cdba948fe6bbb7147e3a5be",
+      "classification": "parameter_change",
+      "subjects": [
+        "grimstroke_soul_chain"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/34/abilities/2/ability_notes/0/note",
+      "note_sha256": "fd63eb832e94e537bfe6564b3f23741118b51c0d40a3a2996559b4eece2b91ef",
+      "classification": "parameter_change",
+      "subjects": [
+        "grimstroke_dark_portrait"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/35/abilities/0/ability_notes/0/note",
+      "note_sha256": "91737342bdc850c18e60094f75a1f76bd2510b14f3d5d546945b2516958552d3",
+      "classification": "parameter_change",
+      "subjects": [
+        "snapfire_firesnap_cookie"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/35/abilities/1/ability_notes/0/note",
+      "note_sha256": "92eacc3c4019f8e04ee91ae6ad92a566a1bcfe910526d2d8d21903ece3ba0596",
+      "classification": "parameter_change",
+      "subjects": [
+        "snapfire_lil_shredder"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/36/abilities/0/ability_notes/0/note",
+      "note_sha256": "aa06fcb90575acca93eae54a9947b55c4a2b0b341c47fb7328f75a4467b1868b",
+      "classification": "parameter_change",
+      "subjects": [
+        "primal_beast_colossal"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/37/hero_notes/0/note",
+      "note_sha256": "ca60b198d4e16b5a653cd86743873ac28ff0c3ec0a2fac4501681e9804a9fa92",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        145
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/37/hero_notes/1/note",
+      "note_sha256": "caf53e4a45f23ca1f5eec19305d11b52bc0c0df2cc6960425863bbc8a1ec31b6",
+      "classification": "parameter_change",
+      "subjects": [],
+      "hero_ids": [
+        145
+      ],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方hero-only容器说明，保守覆盖该英雄API登记的所有owned abilities；不声称每个技能均改变。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/37/abilities/0/ability_notes/0/note",
+      "note_sha256": "6b1d537417ae52cf5d1013a563b3e7853357384ee676169c7d7dd3acf747f488",
+      "classification": "parameter_change",
+      "subjects": [
+        "kez_talon_toss"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/38/abilities/0/ability_notes/0/note",
+      "note_sha256": "901a21ceb00f9659d00b133df4b6ed7ea9c6c28b50885715212ca0a7024fb349",
+      "classification": "parameter_change",
+      "subjects": [
+        "largo_amphibian_rhapsody"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方说明与当前固定来源的数值ID/名称对精确关联；不等于批准该主题事实。",
+      "reference_subjects": []
+    },
+    {
+      "pointer": "/heroes/39/abilities/0/ability_notes/0/note",
+      "note_sha256": "fc0003f780462983d6d8199c6141f67ff5a838c41c250c9c7cda7a0a5bff76fc",
+      "classification": "mechanism_condition_change",
+      "subjects": [
+        "gem",
+        "rapier"
+      ],
+      "hero_ids": [
+        80
+      ],
+      "mechanisms": [],
+      "capability_blocks": [
+        "bear_1888_1961_numeric_identity",
+        "bear_spirit_storage_everlasting_drop"
+      ],
+      "scope_status": "unresolved",
+      "reason": "官方1888/1961未有直接数字映射。语义涉及Lone Druid及Rapier/Gem，保守覆盖相关hero80和物品行；hero80仅相关上下文，绝不等同1961。固定本地化存魂和掉物语义是补证。",
+      "reference_subjects": [
+        "lone_druid_spirit_bear_summon_druid"
+      ]
+    },
+    {
+      "pointer": "/neutral_creeps/0/neutral_creep_notes/0/note",
+      "note_sha256": "e038bfeb26d35aa18e02b697dd862dd99a40420fe7c663b76622e3601063b520",
+      "classification": "parameter_change",
+      "subjects": [
+        "npc_dota_neutral_radigull"
+      ],
+      "hero_ids": [],
+      "mechanisms": [],
+      "capability_blocks": [],
+      "scope_status": "resolved",
+      "reason": "官方直接提供内部单位名称及2→2.5秒参数；没有数字ID，禁止补猜。旧事实无该subject，保留待覆盖主题。",
+      "reference_subjects": []
+    }
+  ],
+  "references": [
+    {
+      "pointer": "/general_notes/0/generic/0/note",
+      "relation": "existing_behavior_reference",
+      "subjects": [
+        "muerta_dead_shot"
+      ],
+      "bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-138-english.json",
+          "pointer": "/result/data/heroes/0/abilities/0",
+          "hero_id": 138,
+          "hero_name": "npc_dota_hero_muerta",
+          "ability_id": 5751,
+          "subject": "muerta_dead_shot",
+          "name_loc": "Dead Shot",
+          "mapping_kind": "direct_api_id_name_pair",
+          "role": "explicit_unchanged_behavior_example",
+          "source_sha256": "89804e38ce1acd1fcefd22af61e5eff2b9372f67a5fdf39bd5a20e214649fb27"
+        }
+      ],
+      "reason": "Dead Shot already did this; must not be added to the changed subject set."
+    },
+    {
+      "pointer": "/general_notes/0/generic/0/note",
+      "relation": "direct_change",
+      "official_context": {},
+      "direct_ability_bindings": [],
+      "hero_container_binding": null,
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-100-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 100,
+          "hero_name": "npc_dota_hero_tusk",
+          "ability_id": 5672,
+          "subject": "tusk_walrus_kick",
+          "name_loc": "Walrus Kick",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "2284a0906b7aeaa093f5ed66337d9c7616bc46e997f59d4eafbd0a46380038d2"
+        },
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-3-english.json",
+          "pointer": "/result/data/heroes/0/abilities/2",
+          "hero_id": 3,
+          "hero_name": "npc_dota_hero_bane",
+          "ability_id": 5014,
+          "subject": "bane_nightmare",
+          "name_loc": "Nightmare",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "46308c43f63c816dcdb18d2f5aee3df023861a6bd572eb596c40ce27e521acc9"
+        },
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-136-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 136,
+          "hero_name": "npc_dota_hero_marci",
+          "ability_id": 8235,
+          "subject": "marci_companion_run",
+          "name_loc": "Rebound",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "3f44263558746506b1350a3f677739e2ad70b94765bd9d6fcaf670ef25095c7b"
+        }
+      ],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/general_notes/0/generic/1/note",
+      "relation": "direct_change",
+      "official_context": {},
+      "direct_ability_bindings": [],
+      "hero_container_binding": null,
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/items/sources/itemdata-english-2026-12-01/sources/itemlist-english.json",
+          "pointer": "/result/data/itemabilities/321",
+          "ability_id": 188,
+          "raw_name": "item_smoke_of_deceit",
+          "subject": "smoke_of_deceit",
+          "name_loc": "Smoke of Deceit",
+          "mapping_kind": "direct_catalog_id_name_pair_remove_item_prefix",
+          "source_sha256": "628e71625dc7de7ccb3f1f8f3594ec884535e755b3da3a3528c4d43738384299"
+        }
+      ],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/items/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "ability_id": 1942
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/items/sources/itemdata-english-2026-12-01/sources/itemlist-english.json",
+          "pointer": "/result/data/itemabilities/64",
+          "ability_id": 1942,
+          "raw_name": "item_bloodslinger",
+          "subject": "bloodslinger",
+          "name_loc": "Bloodslinger",
+          "mapping_kind": "direct_catalog_id_name_pair_remove_item_prefix",
+          "source_sha256": "628e71625dc7de7ccb3f1f8f3594ec884535e755b3da3a3528c4d43738384299"
+        }
+      ],
+      "hero_container_binding": null,
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/items/1/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "ability_id": 160
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/items/sources/itemdata-english-2026-12-01/sources/itemlist-english.json",
+          "pointer": "/result/data/itemabilities/273",
+          "ability_id": 160,
+          "raw_name": "item_skadi",
+          "subject": "skadi",
+          "name_loc": "Eye of Skadi",
+          "mapping_kind": "direct_catalog_id_name_pair_remove_item_prefix",
+          "source_sha256": "628e71625dc7de7ccb3f1f8f3594ec884535e755b3da3a3528c4d43738384299"
+        }
+      ],
+      "hero_container_binding": null,
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/items/2/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "ability_id": 1951
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/items/sources/itemdata-english-2026-12-01/sources/itemlist-english.json",
+          "pointer": "/result/data/itemabilities/480",
+          "ability_id": 1951,
+          "raw_name": "item_horn_of_battle_greater",
+          "subject": "horn_of_battle_greater",
+          "name_loc": "Greater Horn of Battle",
+          "mapping_kind": "direct_catalog_id_name_pair_remove_item_prefix",
+          "source_sha256": "628e71625dc7de7ccb3f1f8f3594ec884535e755b3da3a3528c4d43738384299"
+        }
+      ],
+      "hero_container_binding": null,
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/neutral_items/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "ability_id": 1157
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/items/sources/itemdata-english-2026-12-01/sources/itemlist-english.json",
+          "pointer": "/result/data/itemabilities/466",
+          "ability_id": 1157,
+          "raw_name": "item_safety_bubble",
+          "subject": "safety_bubble",
+          "name_loc": "Safety Bubble",
+          "mapping_kind": "direct_catalog_id_name_pair_remove_item_prefix",
+          "source_sha256": "628e71625dc7de7ccb3f1f8f3594ec884535e755b3da3a3528c4d43738384299"
+        }
+      ],
+      "hero_container_binding": null,
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/0/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 8,
+        "ability_id": 1210
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-8-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 8,
+          "hero_name": "npc_dota_hero_juggernaut",
+          "ability_id": 1210,
+          "subject": "juggernaut_bladeform",
+          "name_loc": "Bladeform",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "b321e087f3b4947504cab967f1211ee4c259b660ddb78ca345ed15599fb111db"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-8-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 8,
+        "name": "npc_dota_hero_juggernaut",
+        "name_loc": "Juggernaut",
+        "source_sha256": "b321e087f3b4947504cab967f1211ee4c259b660ddb78ca345ed15599fb111db"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/0/abilities/1/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 8,
+        "ability_id": 5029
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-8-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 8,
+          "hero_name": "npc_dota_hero_juggernaut",
+          "ability_id": 5029,
+          "subject": "juggernaut_healing_ward",
+          "name_loc": "Healing Ward",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "b321e087f3b4947504cab967f1211ee4c259b660ddb78ca345ed15599fb111db"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-8-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 8,
+        "name": "npc_dota_hero_juggernaut",
+        "name_loc": "Juggernaut",
+        "source_sha256": "b321e087f3b4947504cab967f1211ee4c259b660ddb78ca345ed15599fb111db"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 10
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 10,
+        "name": "npc_dota_hero_morphling",
+        "name_loc": "Morphling",
+        "source_sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/1/note",
+      "relation": "conditional_interaction",
+      "official_context": {
+        "hero_id": 10
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 10,
+        "name": "npc_dota_hero_morphling",
+        "name_loc": "Morphling",
+        "source_sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1"
+      },
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-66-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 66,
+          "hero_name": "npc_dota_hero_chen",
+          "ability_id": 5330,
+          "subject": "chen_holy_persuasion",
+          "name_loc": "Holy Persuasion",
+          "mapping_kind": "direct_api_id_name_pair",
+          "role": "explicit_named_original_ability_interaction_only",
+          "source_sha256": "fbb2fe63047b1ef8faa155ef28510f90639a70ff86264828e1fd04cd747cb938"
+        }
+      ],
+      "parent_note_pointer": "/heroes/1/hero_notes/0/note"
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/2/note",
+      "relation": "conditional_interaction",
+      "official_context": {
+        "hero_id": 10
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 10,
+        "name": "npc_dota_hero_morphling",
+        "name_loc": "Morphling",
+        "source_sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1"
+      },
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-58-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 58,
+          "hero_name": "npc_dota_hero_enchantress",
+          "ability_id": 5268,
+          "subject": "enchantress_enchant",
+          "name_loc": "Enchant",
+          "mapping_kind": "direct_api_id_name_pair",
+          "role": "explicit_named_original_ability_interaction_only",
+          "source_sha256": "c2f9f72cd97eb83ef2e58526fe1f625659e00462731161bbe7584c16aa219237"
+        }
+      ],
+      "parent_note_pointer": "/heroes/1/hero_notes/0/note"
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/3/note",
+      "relation": "conditional_interaction",
+      "official_context": {
+        "hero_id": 10
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 10,
+        "name": "npc_dota_hero_morphling",
+        "name_loc": "Morphling",
+        "source_sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1"
+      },
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-44-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 44,
+          "hero_name": "npc_dota_hero_phantom_assassin",
+          "ability_id": 5191,
+          "subject": "phantom_assassin_phantom_strike",
+          "name_loc": "Phantom Strike",
+          "mapping_kind": "direct_api_id_name_pair",
+          "role": "explicit_named_original_ability_interaction_only",
+          "source_sha256": "8b040b094b99aad4fc7560f1ec2cb693893c3de112a6a15e31d342b9655b8f2c"
+        }
+      ],
+      "parent_note_pointer": "/heroes/1/hero_notes/0/note"
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/4/note",
+      "relation": "conditional_interaction",
+      "official_context": {
+        "hero_id": 10
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 10,
+        "name": "npc_dota_hero_morphling",
+        "name_loc": "Morphling",
+        "source_sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1"
+      },
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-128-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 128,
+          "hero_name": "npc_dota_hero_snapfire",
+          "ability_id": 6484,
+          "subject": "snapfire_gobble_up",
+          "name_loc": "Gobble Up",
+          "mapping_kind": "direct_api_id_name_pair",
+          "role": "explicit_named_original_ability_interaction_only",
+          "source_sha256": "8849225c006ea7c56c90ac2a0a4746311b5705047201512452180dfb6bd4eb11"
+        }
+      ],
+      "parent_note_pointer": "/heroes/1/hero_notes/0/note"
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/5/note",
+      "relation": "conditional_interaction",
+      "official_context": {
+        "hero_id": 10
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 10,
+        "name": "npc_dota_hero_morphling",
+        "name_loc": "Morphling",
+        "source_sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1"
+      },
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-71-english.json",
+          "pointer": "/result/data/heroes/0/abilities/0",
+          "hero_id": 71,
+          "hero_name": "npc_dota_hero_spirit_breaker",
+          "ability_id": 5353,
+          "subject": "spirit_breaker_charge_of_darkness",
+          "name_loc": "Charge of Darkness",
+          "mapping_kind": "direct_api_id_name_pair",
+          "role": "explicit_named_original_ability_interaction_only",
+          "source_sha256": "f89394fc14b73f6abf75b619acd8de8a587b404496f73493e2fe54f710db6ddd"
+        }
+      ],
+      "parent_note_pointer": "/heroes/1/hero_notes/0/note"
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/6/note",
+      "relation": "conditional_interaction",
+      "official_context": {
+        "hero_id": 10
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 10,
+        "name": "npc_dota_hero_morphling",
+        "name_loc": "Morphling",
+        "source_sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1"
+      },
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-71-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 71,
+          "hero_name": "npc_dota_hero_spirit_breaker",
+          "ability_id": 987,
+          "subject": "spirit_breaker_planar_pocket",
+          "name_loc": "Planar Pocket",
+          "mapping_kind": "direct_api_id_name_pair",
+          "role": "explicit_named_original_ability_interaction_only",
+          "source_sha256": "f89394fc14b73f6abf75b619acd8de8a587b404496f73493e2fe54f710db6ddd"
+        }
+      ],
+      "parent_note_pointer": "/heroes/1/hero_notes/0/note"
+    },
+    {
+      "pointer": "/heroes/1/hero_notes/7/note",
+      "relation": "conditional_interaction",
+      "official_context": {
+        "hero_id": 10
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 10,
+        "name": "npc_dota_hero_morphling",
+        "name_loc": "Morphling",
+        "source_sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": "/heroes/1/hero_notes/0/note"
+    },
+    {
+      "pointer": "/heroes/1/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 10,
+        "ability_id": 5057
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 10,
+          "hero_name": "npc_dota_hero_morphling",
+          "ability_id": 5057,
+          "subject": "morphling_replicate",
+          "name_loc": "Morph",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 10,
+        "name": "npc_dota_hero_morphling",
+        "name_loc": "Morphling",
+        "source_sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/2/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 12,
+        "ability_id": 1449
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-12-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 12,
+          "hero_name": "npc_dota_hero_phantom_lancer",
+          "ability_id": 1449,
+          "subject": "phantom_lancer_illusory_armaments",
+          "name_loc": "Illusory Armaments",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "71ed27907ddc476c8e7ea1560305effd8d0f7eb2303bdc626910a74503c0e586"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-12-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 12,
+        "name": "npc_dota_hero_phantom_lancer",
+        "name_loc": "Phantom Lancer",
+        "source_sha256": "71ed27907ddc476c8e7ea1560305effd8d0f7eb2303bdc626910a74503c0e586"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/3/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 16,
+        "ability_id": 5102
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-16-english.json",
+          "pointer": "/result/data/heroes/0/abilities/0",
+          "hero_id": 16,
+          "hero_name": "npc_dota_hero_sand_king",
+          "ability_id": 5102,
+          "subject": "sandking_burrowstrike",
+          "name_loc": "Burrowstrike",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "24ba6ea67aa45620e2abb3893f0d319a5cee183a5b9eecf612b2fccfac76656a"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-16-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 16,
+        "name": "npc_dota_hero_sand_king",
+        "name_loc": "Sand King",
+        "source_sha256": "24ba6ea67aa45620e2abb3893f0d319a5cee183a5b9eecf612b2fccfac76656a"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/4/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 18,
+        "ability_id": 1234
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-18-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 18,
+          "hero_name": "npc_dota_hero_sven",
+          "ability_id": 1234,
+          "subject": "sven_wrath_of_god",
+          "name_loc": "Wrath of God",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "756ed69655667b6943365e65407311a26007c97fc2ed432a8c974015f2ccc919"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-18-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 18,
+        "name": "npc_dota_hero_sven",
+        "name_loc": "Sven",
+        "source_sha256": "756ed69655667b6943365e65407311a26007c97fc2ed432a8c974015f2ccc919"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/4/abilities/1/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 18,
+        "ability_id": 5097
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-18-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 18,
+          "hero_name": "npc_dota_hero_sven",
+          "ability_id": 5097,
+          "subject": "sven_gods_strength",
+          "name_loc": "God's Strength",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "756ed69655667b6943365e65407311a26007c97fc2ed432a8c974015f2ccc919"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-18-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 18,
+        "name": "npc_dota_hero_sven",
+        "name_loc": "Sven",
+        "source_sha256": "756ed69655667b6943365e65407311a26007c97fc2ed432a8c974015f2ccc919"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/5/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 25
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-25-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 25,
+        "name": "npc_dota_hero_lina",
+        "name_loc": "Lina",
+        "source_sha256": "c77a5f1359a7deee105aab33ed1f7a3df143fd950e199f7b93467edbfb73ea7f"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/5/hero_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 25
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-25-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 25,
+        "name": "npc_dota_hero_lina",
+        "name_loc": "Lina",
+        "source_sha256": "c77a5f1359a7deee105aab33ed1f7a3df143fd950e199f7b93467edbfb73ea7f"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/5/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 25,
+        "ability_id": 944
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-25-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 25,
+          "hero_name": "npc_dota_hero_lina",
+          "ability_id": 944,
+          "subject": "lina_flame_cloak",
+          "name_loc": "Flame Cloak",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "c77a5f1359a7deee105aab33ed1f7a3df143fd950e199f7b93467edbfb73ea7f"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-25-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 25,
+        "name": "npc_dota_hero_lina",
+        "name_loc": "Lina",
+        "source_sha256": "c77a5f1359a7deee105aab33ed1f7a3df143fd950e199f7b93467edbfb73ea7f"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/5/abilities/0/ability_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 25,
+        "ability_id": 944
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-25-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 25,
+          "hero_name": "npc_dota_hero_lina",
+          "ability_id": 944,
+          "subject": "lina_flame_cloak",
+          "name_loc": "Flame Cloak",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "c77a5f1359a7deee105aab33ed1f7a3df143fd950e199f7b93467edbfb73ea7f"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-25-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 25,
+        "name": "npc_dota_hero_lina",
+        "name_loc": "Lina",
+        "source_sha256": "c77a5f1359a7deee105aab33ed1f7a3df143fd950e199f7b93467edbfb73ea7f"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/6/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 27,
+        "ability_id": 5080
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-27-english.json",
+          "pointer": "/result/data/heroes/0/abilities/2",
+          "hero_id": 27,
+          "hero_name": "npc_dota_hero_shadow_shaman",
+          "ability_id": 5080,
+          "subject": "shadow_shaman_shackles",
+          "name_loc": "Shackles",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "fda267917c50a4517a47f0f0b72df70cc9916756451f1fb1d087a6cd08a0ddd3"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-27-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 27,
+        "name": "npc_dota_hero_shadow_shaman",
+        "name_loc": "Shadow Shaman",
+        "source_sha256": "fda267917c50a4517a47f0f0b72df70cc9916756451f1fb1d087a6cd08a0ddd3"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/7/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 32
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-32-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 32,
+        "name": "npc_dota_hero_riki",
+        "name_loc": "Riki",
+        "source_sha256": "a04d7059077231f0524d889c8e5a3362d3e3467c2462fea9d21d052f715ce824"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/7/hero_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 32
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-32-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 32,
+        "name": "npc_dota_hero_riki",
+        "name_loc": "Riki",
+        "source_sha256": "a04d7059077231f0524d889c8e5a3362d3e3467c2462fea9d21d052f715ce824"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/7/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 32,
+        "ability_id": 5142
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-32-english.json",
+          "pointer": "/result/data/heroes/0/abilities/0",
+          "hero_id": 32,
+          "hero_name": "npc_dota_hero_riki",
+          "ability_id": 5142,
+          "subject": "riki_smoke_screen",
+          "name_loc": "Smoke Screen",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "a04d7059077231f0524d889c8e5a3362d3e3467c2462fea9d21d052f715ce824"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-32-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 32,
+        "name": "npc_dota_hero_riki",
+        "name_loc": "Riki",
+        "source_sha256": "a04d7059077231f0524d889c8e5a3362d3e3467c2462fea9d21d052f715ce824"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/7/abilities/1/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 32,
+        "ability_id": 5144
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-32-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 32,
+          "hero_name": "npc_dota_hero_riki",
+          "ability_id": 5144,
+          "subject": "riki_backstab",
+          "name_loc": "Cloak and Dagger",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "a04d7059077231f0524d889c8e5a3362d3e3467c2462fea9d21d052f715ce824"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-32-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 32,
+        "name": "npc_dota_hero_riki",
+        "name_loc": "Riki",
+        "source_sha256": "a04d7059077231f0524d889c8e5a3362d3e3467c2462fea9d21d052f715ce824"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/7/abilities/1/ability_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 32,
+        "ability_id": 5144
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-32-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 32,
+          "hero_name": "npc_dota_hero_riki",
+          "ability_id": 5144,
+          "subject": "riki_backstab",
+          "name_loc": "Cloak and Dagger",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "a04d7059077231f0524d889c8e5a3362d3e3467c2462fea9d21d052f715ce824"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-32-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 32,
+        "name": "npc_dota_hero_riki",
+        "name_loc": "Riki",
+        "source_sha256": "a04d7059077231f0524d889c8e5a3362d3e3467c2462fea9d21d052f715ce824"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/8/talent_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 33
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-33-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 33,
+        "name": "npc_dota_hero_enigma",
+        "name_loc": "Enigma",
+        "source_sha256": "17f58197093d9c1df406fa0a97edcd2afb16966f40778560ea664ff0b5eb8f40"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/9/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 36,
+        "ability_id": 5161
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-36-english.json",
+          "pointer": "/result/data/heroes/0/abilities/5",
+          "hero_id": 36,
+          "hero_name": "npc_dota_hero_necrolyte",
+          "ability_id": 5161,
+          "subject": "necrolyte_reapers_scythe",
+          "name_loc": "Reaper's Scythe",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "35319fe9986205813c4967250c1b72601a1ddb85a01ee27334f11896d097eddb"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-36-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 36,
+        "name": "npc_dota_hero_necrolyte",
+        "name_loc": "Necrophos",
+        "source_sha256": "35319fe9986205813c4967250c1b72601a1ddb85a01ee27334f11896d097eddb"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/10/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 38,
+        "ability_id": 1894
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-38-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 38,
+          "hero_name": "npc_dota_hero_beastmaster",
+          "ability_id": 1894,
+          "subject": "beastmaster_summon_thunderhide",
+          "name_loc": "Summon Ancient Thunderhide",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "26610b83ac91ffbb7618511af63df08c2bf1e20e752da8d92574566297e1d878"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-38-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 38,
+        "name": "npc_dota_hero_beastmaster",
+        "name_loc": "Beastmaster",
+        "source_sha256": "26610b83ac91ffbb7618511af63df08c2bf1e20e752da8d92574566297e1d878"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/10/abilities/0/ability_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 38,
+        "ability_id": 1894
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-38-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 38,
+          "hero_name": "npc_dota_hero_beastmaster",
+          "ability_id": 1894,
+          "subject": "beastmaster_summon_thunderhide",
+          "name_loc": "Summon Ancient Thunderhide",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "26610b83ac91ffbb7618511af63df08c2bf1e20e752da8d92574566297e1d878"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-38-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 38,
+        "name": "npc_dota_hero_beastmaster",
+        "name_loc": "Beastmaster",
+        "source_sha256": "26610b83ac91ffbb7618511af63df08c2bf1e20e752da8d92574566297e1d878"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/10/abilities/0/ability_notes/2/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 38,
+        "ability_id": 1894
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-38-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 38,
+          "hero_name": "npc_dota_hero_beastmaster",
+          "ability_id": 1894,
+          "subject": "beastmaster_summon_thunderhide",
+          "name_loc": "Summon Ancient Thunderhide",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "26610b83ac91ffbb7618511af63df08c2bf1e20e752da8d92574566297e1d878"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-38-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 38,
+        "name": "npc_dota_hero_beastmaster",
+        "name_loc": "Beastmaster",
+        "source_sha256": "26610b83ac91ffbb7618511af63df08c2bf1e20e752da8d92574566297e1d878"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/11/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 41,
+        "ability_id": 5691
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-41-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 41,
+          "hero_name": "npc_dota_hero_faceless_void",
+          "ability_id": 5691,
+          "subject": "faceless_void_time_dilation",
+          "name_loc": "Time Dilation",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "eeed723188b40700ceab0c3981bb04065a18954f2b7780963d1183c3a6571c7a"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-41-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 41,
+        "name": "npc_dota_hero_faceless_void",
+        "name_loc": "Faceless Void",
+        "source_sha256": "eeed723188b40700ceab0c3981bb04065a18954f2b7780963d1183c3a6571c7a"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/12/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 42
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-42-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 42,
+        "name": "npc_dota_hero_skeleton_king",
+        "name_loc": "Wraith King",
+        "source_sha256": "34f3159ba1c90ab944765d4a2fdf314b938e78a760e65089a68b6f7d62437d91"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/12/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 42,
+        "ability_id": 5087
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-42-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 42,
+          "hero_name": "npc_dota_hero_skeleton_king",
+          "ability_id": 5087,
+          "subject": "skeleton_king_bone_guard",
+          "name_loc": "Bone Guard",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "34f3159ba1c90ab944765d4a2fdf314b938e78a760e65089a68b6f7d62437d91"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-42-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 42,
+        "name": "npc_dota_hero_skeleton_king",
+        "name_loc": "Wraith King",
+        "source_sha256": "34f3159ba1c90ab944765d4a2fdf314b938e78a760e65089a68b6f7d62437d91"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/13/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 44,
+        "ability_id": 5190
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-44-english.json",
+          "pointer": "/result/data/heroes/0/abilities/0",
+          "hero_id": 44,
+          "hero_name": "npc_dota_hero_phantom_assassin",
+          "ability_id": 5190,
+          "subject": "phantom_assassin_stifling_dagger",
+          "name_loc": "Stifling Dagger",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "8b040b094b99aad4fc7560f1ec2cb693893c3de112a6a15e31d342b9655b8f2c"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-44-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 44,
+        "name": "npc_dota_hero_phantom_assassin",
+        "name_loc": "Phantom Assassin",
+        "source_sha256": "8b040b094b99aad4fc7560f1ec2cb693893c3de112a6a15e31d342b9655b8f2c"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/13/abilities/1/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 44,
+        "ability_id": 5191
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-44-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 44,
+          "hero_name": "npc_dota_hero_phantom_assassin",
+          "ability_id": 5191,
+          "subject": "phantom_assassin_phantom_strike",
+          "name_loc": "Phantom Strike",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "8b040b094b99aad4fc7560f1ec2cb693893c3de112a6a15e31d342b9655b8f2c"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-44-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 44,
+        "name": "npc_dota_hero_phantom_assassin",
+        "name_loc": "Phantom Assassin",
+        "source_sha256": "8b040b094b99aad4fc7560f1ec2cb693893c3de112a6a15e31d342b9655b8f2c"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/14/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 50
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-50-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 50,
+        "name": "npc_dota_hero_dazzle",
+        "name_loc": "Dazzle",
+        "source_sha256": "e81bdcf9c55267849b64f91355c2757f38664f7665acb9e7d94d70ee720fa932"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/14/hero_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 50
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-50-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 50,
+        "name": "npc_dota_hero_dazzle",
+        "name_loc": "Dazzle",
+        "source_sha256": "e81bdcf9c55267849b64f91355c2757f38664f7665acb9e7d94d70ee720fa932"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/14/talent_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 50
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-50-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 50,
+        "name": "npc_dota_hero_dazzle",
+        "name_loc": "Dazzle",
+        "source_sha256": "e81bdcf9c55267849b64f91355c2757f38664f7665acb9e7d94d70ee720fa932"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/14/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 50,
+        "ability_id": 1550
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-50-english.json",
+          "pointer": "/result/data/heroes/0/abilities/5",
+          "hero_id": 50,
+          "hero_name": "npc_dota_hero_dazzle",
+          "ability_id": 1550,
+          "subject": "dazzle_nothl_projection",
+          "name_loc": "Nothl Projection",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "e81bdcf9c55267849b64f91355c2757f38664f7665acb9e7d94d70ee720fa932"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-50-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 50,
+        "name": "npc_dota_hero_dazzle",
+        "name_loc": "Dazzle",
+        "source_sha256": "e81bdcf9c55267849b64f91355c2757f38664f7665acb9e7d94d70ee720fa932"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/15/talent_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 53
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-53-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 53,
+        "name": "npc_dota_hero_furion",
+        "name_loc": "Nature's Prophet",
+        "source_sha256": "3494538c69f72286b005bdbfd52ee41a2d78ba50cf22a62ccd1538991caa899b"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/16/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 57
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-57-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 57,
+        "name": "npc_dota_hero_omniknight",
+        "name_loc": "Omniknight",
+        "source_sha256": "accaed87871481468f809b43f0ae45c77d67afffb0d5f404dda04051c440abf5"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/17/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 59,
+        "ability_id": 5272
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-59-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 59,
+          "hero_name": "npc_dota_hero_huskar",
+          "ability_id": 5272,
+          "subject": "huskar_burning_spear",
+          "name_loc": "Burning Spear",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "8770111f14a90ceb0959282e1bf6b6c1e68878e9b0d571ebc616f500c6ef3efb"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-59-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 59,
+        "name": "npc_dota_hero_huskar",
+        "name_loc": "Huskar",
+        "source_sha256": "8770111f14a90ceb0959282e1bf6b6c1e68878e9b0d571ebc616f500c6ef3efb"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/17/abilities/1/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 59,
+        "ability_id": 5274
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-59-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 59,
+          "hero_name": "npc_dota_hero_huskar",
+          "ability_id": 5274,
+          "subject": "huskar_life_break",
+          "name_loc": "Life Break",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "8770111f14a90ceb0959282e1bf6b6c1e68878e9b0d571ebc616f500c6ef3efb"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-59-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 59,
+        "name": "npc_dota_hero_huskar",
+        "name_loc": "Huskar",
+        "source_sha256": "8770111f14a90ceb0959282e1bf6b6c1e68878e9b0d571ebc616f500c6ef3efb"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/17/abilities/1/ability_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 59,
+        "ability_id": 5274
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-59-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 59,
+          "hero_name": "npc_dota_hero_huskar",
+          "ability_id": 5274,
+          "subject": "huskar_life_break",
+          "name_loc": "Life Break",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "8770111f14a90ceb0959282e1bf6b6c1e68878e9b0d571ebc616f500c6ef3efb"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-59-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 59,
+        "name": "npc_dota_hero_huskar",
+        "name_loc": "Huskar",
+        "source_sha256": "8770111f14a90ceb0959282e1bf6b6c1e68878e9b0d571ebc616f500c6ef3efb"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/18/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 61,
+        "ability_id": 5279
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-61-english.json",
+          "pointer": "/result/data/heroes/0/abilities/5",
+          "hero_id": 61,
+          "hero_name": "npc_dota_hero_broodmother",
+          "ability_id": 5279,
+          "subject": "broodmother_spawn_spiderlings",
+          "name_loc": "Spawn Spiderlings",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "1d05bb6a693f14c1533381a11158e3b973eab23a0ab4ba3d08a252b173823d84"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-61-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 61,
+        "name": "npc_dota_hero_broodmother",
+        "name_loc": "Broodmother",
+        "source_sha256": "1d05bb6a693f14c1533381a11158e3b973eab23a0ab4ba3d08a252b173823d84"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/19/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 72,
+        "ability_id": 5363
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-72-english.json",
+          "pointer": "/result/data/heroes/0/abilities/2",
+          "hero_id": 72,
+          "hero_name": "npc_dota_hero_gyrocopter",
+          "ability_id": 5363,
+          "subject": "gyrocopter_flak_cannon",
+          "name_loc": "Flak Cannon",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "14e0c463af741edb33893bed609a62bbb26238e19e3f927a61db09d3ab41271a"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-72-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 72,
+        "name": "npc_dota_hero_gyrocopter",
+        "name_loc": "Gyrocopter",
+        "source_sha256": "14e0c463af741edb33893bed609a62bbb26238e19e3f927a61db09d3ab41271a"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/20/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 77,
+        "ability_id": 1921
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-77-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 77,
+          "hero_name": "npc_dota_hero_lycan",
+          "ability_id": 1921,
+          "subject": "lycan_pack_hunter",
+          "name_loc": "Pack Hunter",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "03cced4714a4616ad63c365773a393b270940caec24d4c2cadb7b64035d65192"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-77-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 77,
+        "name": "npc_dota_hero_lycan",
+        "name_loc": "Lycan",
+        "source_sha256": "03cced4714a4616ad63c365773a393b270940caec24d4c2cadb7b64035d65192"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/20/abilities/0/ability_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 77,
+        "ability_id": 1921
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-77-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 77,
+          "hero_name": "npc_dota_hero_lycan",
+          "ability_id": 1921,
+          "subject": "lycan_pack_hunter",
+          "name_loc": "Pack Hunter",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "03cced4714a4616ad63c365773a393b270940caec24d4c2cadb7b64035d65192"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-77-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 77,
+        "name": "npc_dota_hero_lycan",
+        "name_loc": "Lycan",
+        "source_sha256": "03cced4714a4616ad63c365773a393b270940caec24d4c2cadb7b64035d65192"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": "/heroes/20/abilities/0/ability_notes/0/note"
+    },
+    {
+      "pointer": "/heroes/20/abilities/0/ability_notes/2/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 77,
+        "ability_id": 1921
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-77-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 77,
+          "hero_name": "npc_dota_hero_lycan",
+          "ability_id": 1921,
+          "subject": "lycan_pack_hunter",
+          "name_loc": "Pack Hunter",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "03cced4714a4616ad63c365773a393b270940caec24d4c2cadb7b64035d65192"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-77-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 77,
+        "name": "npc_dota_hero_lycan",
+        "name_loc": "Lycan",
+        "source_sha256": "03cced4714a4616ad63c365773a393b270940caec24d4c2cadb7b64035d65192"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/21/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 78,
+        "ability_id": 5400
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-78-english.json",
+          "pointer": "/result/data/heroes/0/abilities/0",
+          "hero_id": 78,
+          "hero_name": "npc_dota_hero_brewmaster",
+          "ability_id": 5400,
+          "subject": "brewmaster_thunder_clap",
+          "name_loc": "Thunder Clap",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "358ba4f9777892c3d738ca55a782bac75a1f7e4bc09b9820b3bb4d55af593890"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-78-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 78,
+        "name": "npc_dota_hero_brewmaster",
+        "name_loc": "Brewmaster",
+        "source_sha256": "358ba4f9777892c3d738ca55a782bac75a1f7e4bc09b9820b3bb4d55af593890"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/21/abilities/0/ability_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 78,
+        "ability_id": 5400
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-78-english.json",
+          "pointer": "/result/data/heroes/0/abilities/0",
+          "hero_id": 78,
+          "hero_name": "npc_dota_hero_brewmaster",
+          "ability_id": 5400,
+          "subject": "brewmaster_thunder_clap",
+          "name_loc": "Thunder Clap",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "358ba4f9777892c3d738ca55a782bac75a1f7e4bc09b9820b3bb4d55af593890"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-78-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 78,
+        "name": "npc_dota_hero_brewmaster",
+        "name_loc": "Brewmaster",
+        "source_sha256": "358ba4f9777892c3d738ca55a782bac75a1f7e4bc09b9820b3bb4d55af593890"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/22/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 79,
+        "ability_id": 5421
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-79-english.json",
+          "pointer": "/result/data/heroes/0/abilities/0",
+          "hero_id": 79,
+          "hero_name": "npc_dota_hero_shadow_demon",
+          "ability_id": 5421,
+          "subject": "shadow_demon_disruption",
+          "name_loc": "Disruption",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "2f071c1ef67ebcfb447b66eb8bbc040c7b41ad1ff1f6f27d8173443623de4350"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-79-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 79,
+        "name": "npc_dota_hero_shadow_demon",
+        "name_loc": "Shadow Demon",
+        "source_sha256": "2f071c1ef67ebcfb447b66eb8bbc040c7b41ad1ff1f6f27d8173443623de4350"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/23/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 80
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-80-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 80,
+        "name": "npc_dota_hero_lone_druid",
+        "name_loc": "Lone Druid",
+        "source_sha256": "c37018ba9e5163d81db8bd24a858889b25b4b7eb3b43f78cd5a134b71e57dd77"
+      },
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-80-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 80,
+          "hero_name": "npc_dota_hero_lone_druid",
+          "ability_id": 1342,
+          "subject": "lone_druid_spirit_bear",
+          "name_loc": "Summon Spirit Bear",
+          "mapping_kind": "direct_api_id_name_pair",
+          "role": "shop_exception_source",
+          "source_sha256": "c37018ba9e5163d81db8bd24a858889b25b4b7eb3b43f78cd5a134b71e57dd77"
+        }
+      ],
+      "parent_note_pointer": null,
+      "additional_text_evidence": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-80-english.json",
+          "source_sha256": "c37018ba9e5163d81db8bd24a858889b25b4b7eb3b43f78cd5a134b71e57dd77",
+          "pointer": "/result/data/heroes/0/abilities/3/notes_loc/5",
+          "value": "Aghanim's Scepter goes on a %scepter_gained_cooldown% second cooldown when moved between Lone Druid and the Spirit Bear, unless near a shop."
+        }
+      ]
+    },
+    {
+      "pointer": "/heroes/24/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 81,
+        "ability_id": 1910
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-81-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 81,
+          "hero_name": "npc_dota_hero_chaos_knight",
+          "ability_id": 1910,
+          "subject": "chaos_knight_armageddon",
+          "name_loc": "Ahead, Armageddon",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "02b3b09439861ac420b6ecf97a4413d792995ac9e2d8cb0e25df20f6b23961c2"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-81-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 81,
+        "name": "npc_dota_hero_chaos_knight",
+        "name_loc": "Chaos Knight",
+        "source_sha256": "02b3b09439861ac420b6ecf97a4413d792995ac9e2d8cb0e25df20f6b23961c2"
+      },
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-81-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 81,
+          "hero_name": "npc_dota_hero_chaos_knight",
+          "ability_id": 5429,
+          "subject": "chaos_knight_phantasm",
+          "name_loc": "Phantasm",
+          "mapping_kind": "direct_api_id_name_pair",
+          "role": "explicit_named_refresh_trigger",
+          "source_sha256": "02b3b09439861ac420b6ecf97a4413d792995ac9e2d8cb0e25df20f6b23961c2"
+        }
+      ],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/24/abilities/0/ability_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 81,
+        "ability_id": 1910
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-81-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 81,
+          "hero_name": "npc_dota_hero_chaos_knight",
+          "ability_id": 1910,
+          "subject": "chaos_knight_armageddon",
+          "name_loc": "Ahead, Armageddon",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "02b3b09439861ac420b6ecf97a4413d792995ac9e2d8cb0e25df20f6b23961c2"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-81-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 81,
+        "name": "npc_dota_hero_chaos_knight",
+        "name_loc": "Chaos Knight",
+        "source_sha256": "02b3b09439861ac420b6ecf97a4413d792995ac9e2d8cb0e25df20f6b23961c2"
+      },
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-81-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 81,
+          "hero_name": "npc_dota_hero_chaos_knight",
+          "ability_id": 5429,
+          "subject": "chaos_knight_phantasm",
+          "name_loc": "Phantasm",
+          "mapping_kind": "direct_api_id_name_pair",
+          "role": "explicit_named_refresh_trigger",
+          "source_sha256": "02b3b09439861ac420b6ecf97a4413d792995ac9e2d8cb0e25df20f6b23961c2"
+        }
+      ],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/25/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 82
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-82-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 82,
+        "name": "npc_dota_hero_meepo",
+        "name_loc": "Meepo",
+        "source_sha256": "f1afa9d155731b35b612b0f309b3151a7c6fb9a6f9002d89244631e2dca403b6"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/25/hero_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 82
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-82-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 82,
+        "name": "npc_dota_hero_meepo",
+        "name_loc": "Meepo",
+        "source_sha256": "f1afa9d155731b35b612b0f309b3151a7c6fb9a6f9002d89244631e2dca403b6"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/25/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 82,
+        "ability_id": 5433
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-82-english.json",
+          "pointer": "/result/data/heroes/0/abilities/5",
+          "hero_id": 82,
+          "hero_name": "npc_dota_hero_meepo",
+          "ability_id": 5433,
+          "subject": "meepo_divided_we_stand",
+          "name_loc": "Divided We Stand",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "f1afa9d155731b35b612b0f309b3151a7c6fb9a6f9002d89244631e2dca403b6"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-82-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 82,
+        "name": "npc_dota_hero_meepo",
+        "name_loc": "Meepo",
+        "source_sha256": "f1afa9d155731b35b612b0f309b3151a7c6fb9a6f9002d89244631e2dca403b6"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/26/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 89,
+        "ability_id": 1370
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-89-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 89,
+          "hero_name": "npc_dota_hero_naga_siren",
+          "ability_id": 1370,
+          "subject": "naga_siren_eelskin",
+          "name_loc": "Eelskin",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "0eb129d9b4c9ea7563c28abc93b427d87272ece263368fab865b125b072c5c7f"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-89-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 89,
+        "name": "npc_dota_hero_naga_siren",
+        "name_loc": "Naga Siren",
+        "source_sha256": "0eb129d9b4c9ea7563c28abc93b427d87272ece263368fab865b125b072c5c7f"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/26/abilities/0/ability_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 89,
+        "ability_id": 1370
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-89-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 89,
+          "hero_name": "npc_dota_hero_naga_siren",
+          "ability_id": 1370,
+          "subject": "naga_siren_eelskin",
+          "name_loc": "Eelskin",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "0eb129d9b4c9ea7563c28abc93b427d87272ece263368fab865b125b072c5c7f"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-89-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 89,
+        "name": "npc_dota_hero_naga_siren",
+        "name_loc": "Naga Siren",
+        "source_sha256": "0eb129d9b4c9ea7563c28abc93b427d87272ece263368fab865b125b072c5c7f"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/27/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 92
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-92-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 92,
+        "name": "npc_dota_hero_visage",
+        "name_loc": "Visage",
+        "source_sha256": "6cb8691c18875a9b1362a7da15c6ca6de32c4bb7ee6bd0074a55422f8eafd3cb"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/27/hero_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 92
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-92-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 92,
+        "name": "npc_dota_hero_visage",
+        "name_loc": "Visage",
+        "source_sha256": "6cb8691c18875a9b1362a7da15c6ca6de32c4bb7ee6bd0074a55422f8eafd3cb"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/27/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 92,
+        "ability_id": 683
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-92-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 92,
+          "hero_name": "npc_dota_hero_visage",
+          "ability_id": 683,
+          "subject": "visage_silent_as_the_grave",
+          "name_loc": "Silent as the Grave",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "6cb8691c18875a9b1362a7da15c6ca6de32c4bb7ee6bd0074a55422f8eafd3cb"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-92-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 92,
+        "name": "npc_dota_hero_visage",
+        "name_loc": "Visage",
+        "source_sha256": "6cb8691c18875a9b1362a7da15c6ca6de32c4bb7ee6bd0074a55422f8eafd3cb"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/28/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 94,
+        "ability_id": 5507
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-94-english.json",
+          "pointer": "/result/data/heroes/0/abilities/5",
+          "hero_id": 94,
+          "hero_name": "npc_dota_hero_medusa",
+          "ability_id": 5507,
+          "subject": "medusa_stone_gaze",
+          "name_loc": "Stone Gaze",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "1f450c8ddf64e77a7c1573b8bad5865baf7a4801c8f06691c788489eb8d91532"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-94-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 94,
+        "name": "npc_dota_hero_medusa",
+        "name_loc": "Medusa",
+        "source_sha256": "1f450c8ddf64e77a7c1573b8bad5865baf7a4801c8f06691c788489eb8d91532"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/29/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 95,
+        "ability_id": 5508
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-95-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 95,
+          "hero_name": "npc_dota_hero_troll_warlord",
+          "ability_id": 5508,
+          "subject": "troll_warlord_berserkers_rage",
+          "name_loc": "Berserker's Rage",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "f444d72f0a41c0652a8264c7525719b8b0d52eff04843b67bde8bd50cbcd0cb2"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-95-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 95,
+        "name": "npc_dota_hero_troll_warlord",
+        "name_loc": "Troll Warlord",
+        "source_sha256": "f444d72f0a41c0652a8264c7525719b8b0d52eff04843b67bde8bd50cbcd0cb2"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/29/abilities/1/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 95,
+        "ability_id": 5512
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-95-english.json",
+          "pointer": "/result/data/heroes/0/abilities/5",
+          "hero_id": 95,
+          "hero_name": "npc_dota_hero_troll_warlord",
+          "ability_id": 5512,
+          "subject": "troll_warlord_battle_trance",
+          "name_loc": "Battle Trance",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "f444d72f0a41c0652a8264c7525719b8b0d52eff04843b67bde8bd50cbcd0cb2"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-95-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 95,
+        "name": "npc_dota_hero_troll_warlord",
+        "name_loc": "Troll Warlord",
+        "source_sha256": "f444d72f0a41c0652a8264c7525719b8b0d52eff04843b67bde8bd50cbcd0cb2"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/30/talent_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 96
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-96-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 96,
+        "name": "npc_dota_hero_centaur",
+        "name_loc": "Centaur Warrunner",
+        "source_sha256": "74a44c63696bb11b1aad43263cb2c2724d15af936c6c3f0039186f31c3383efa"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/30/talent_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 96
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-96-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 96,
+        "name": "npc_dota_hero_centaur",
+        "name_loc": "Centaur Warrunner",
+        "source_sha256": "74a44c63696bb11b1aad43263cb2c2724d15af936c6c3f0039186f31c3383efa"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/31/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 98
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-98-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 98,
+        "name": "npc_dota_hero_shredder",
+        "name_loc": "Timbersaw",
+        "source_sha256": "fd55d428028168b471b3d0133e69057612699124c96817fb86e1887fe91a6f03"
+      },
+      "supplemental_subject_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-98-english.json",
+          "pointer": "/result/data/heroes/0/abilities/2",
+          "hero_id": 98,
+          "hero_name": "npc_dota_hero_shredder",
+          "ability_id": 5526,
+          "subject": "shredder_reactive_armor",
+          "name_loc": "Reactive Armor",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "fd55d428028168b471b3d0133e69057612699124c96817fb86e1887fe91a6f03"
+        }
+      ],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/32/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 99
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-99-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 99,
+        "name": "npc_dota_hero_bristleback",
+        "name_loc": "Bristleback",
+        "source_sha256": "50b540c28d064d0d2932e1324384c0780761d459d59681a9db70498354baf0d4"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/32/talent_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 99
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-99-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 99,
+        "name": "npc_dota_hero_bristleback",
+        "name_loc": "Bristleback",
+        "source_sha256": "50b540c28d064d0d2932e1324384c0780761d459d59681a9db70498354baf0d4"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/33/talent_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 102
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-102-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 102,
+        "name": "npc_dota_hero_abaddon",
+        "name_loc": "Abaddon",
+        "source_sha256": "17041891c0e24ed26c778366a096c2b44207583b07397aec73d0a1b45ee1b896"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/33/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 102,
+        "ability_id": 1481
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-102-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 102,
+          "hero_name": "npc_dota_hero_abaddon",
+          "ability_id": 1481,
+          "subject": "abaddon_withering_mist",
+          "name_loc": "Withering Mist",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "17041891c0e24ed26c778366a096c2b44207583b07397aec73d0a1b45ee1b896"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-102-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 102,
+        "name": "npc_dota_hero_abaddon",
+        "name_loc": "Abaddon",
+        "source_sha256": "17041891c0e24ed26c778366a096c2b44207583b07397aec73d0a1b45ee1b896"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/33/abilities/1/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 102,
+        "ability_id": 5586
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-102-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 102,
+          "hero_name": "npc_dota_hero_abaddon",
+          "ability_id": 5586,
+          "subject": "abaddon_aphotic_shield",
+          "name_loc": "Aphotic Shield",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "17041891c0e24ed26c778366a096c2b44207583b07397aec73d0a1b45ee1b896"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-102-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 102,
+        "name": "npc_dota_hero_abaddon",
+        "name_loc": "Abaddon",
+        "source_sha256": "17041891c0e24ed26c778366a096c2b44207583b07397aec73d0a1b45ee1b896"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/34/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 121,
+        "ability_id": 8000
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-121-english.json",
+          "pointer": "/result/data/heroes/0/abilities/0",
+          "hero_id": 121,
+          "hero_name": "npc_dota_hero_grimstroke",
+          "ability_id": 8000,
+          "subject": "grimstroke_dark_artistry",
+          "name_loc": "Stroke of Fate",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "ea6d391da29f8c6f65c169a8eb047fab97405880d3608328483a6e69a3f3edb5"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-121-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 121,
+        "name": "npc_dota_hero_grimstroke",
+        "name_loc": "Grimstroke",
+        "source_sha256": "ea6d391da29f8c6f65c169a8eb047fab97405880d3608328483a6e69a3f3edb5"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/34/abilities/1/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 121,
+        "ability_id": 6491
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-121-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 121,
+          "hero_name": "npc_dota_hero_grimstroke",
+          "ability_id": 6491,
+          "subject": "grimstroke_soul_chain",
+          "name_loc": "Soulbind",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "ea6d391da29f8c6f65c169a8eb047fab97405880d3608328483a6e69a3f3edb5"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-121-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 121,
+        "name": "npc_dota_hero_grimstroke",
+        "name_loc": "Grimstroke",
+        "source_sha256": "ea6d391da29f8c6f65c169a8eb047fab97405880d3608328483a6e69a3f3edb5"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/34/abilities/2/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 121,
+        "ability_id": 7852
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-121-english.json",
+          "pointer": "/result/data/heroes/0/abilities/3",
+          "hero_id": 121,
+          "hero_name": "npc_dota_hero_grimstroke",
+          "ability_id": 7852,
+          "subject": "grimstroke_dark_portrait",
+          "name_loc": "Dark Portrait",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "ea6d391da29f8c6f65c169a8eb047fab97405880d3608328483a6e69a3f3edb5"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-121-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 121,
+        "name": "npc_dota_hero_grimstroke",
+        "name_loc": "Grimstroke",
+        "source_sha256": "ea6d391da29f8c6f65c169a8eb047fab97405880d3608328483a6e69a3f3edb5"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/35/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 128,
+        "ability_id": 6483
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-128-english.json",
+          "pointer": "/result/data/heroes/0/abilities/1",
+          "hero_id": 128,
+          "hero_name": "npc_dota_hero_snapfire",
+          "ability_id": 6483,
+          "subject": "snapfire_firesnap_cookie",
+          "name_loc": "Firesnap Cookie",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "8849225c006ea7c56c90ac2a0a4746311b5705047201512452180dfb6bd4eb11"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-128-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 128,
+        "name": "npc_dota_hero_snapfire",
+        "name_loc": "Snapfire",
+        "source_sha256": "8849225c006ea7c56c90ac2a0a4746311b5705047201512452180dfb6bd4eb11"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/35/abilities/1/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 128,
+        "ability_id": 6488
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-128-english.json",
+          "pointer": "/result/data/heroes/0/abilities/2",
+          "hero_id": 128,
+          "hero_name": "npc_dota_hero_snapfire",
+          "ability_id": 6488,
+          "subject": "snapfire_lil_shredder",
+          "name_loc": "Lil' Shredder",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "8849225c006ea7c56c90ac2a0a4746311b5705047201512452180dfb6bd4eb11"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-128-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 128,
+        "name": "npc_dota_hero_snapfire",
+        "name_loc": "Snapfire",
+        "source_sha256": "8849225c006ea7c56c90ac2a0a4746311b5705047201512452180dfb6bd4eb11"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/36/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 137,
+        "ability_id": 1432
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-137-english.json",
+          "pointer": "/result/data/heroes/0/abilities/5",
+          "hero_id": 137,
+          "hero_name": "npc_dota_hero_primal_beast",
+          "ability_id": 1432,
+          "subject": "primal_beast_colossal",
+          "name_loc": "Colossal",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "98a67f5831d1c800e7a4bdf546031f1be3dc95c142934e280cbb4a2fa09d80b1"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-137-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 137,
+        "name": "npc_dota_hero_primal_beast",
+        "name_loc": "Primal Beast",
+        "source_sha256": "98a67f5831d1c800e7a4bdf546031f1be3dc95c142934e280cbb4a2fa09d80b1"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/37/hero_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 145
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-145-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 145,
+        "name": "npc_dota_hero_kez",
+        "name_loc": "Kez",
+        "source_sha256": "a82f41ce99a95f38680cfc267588796c6d73cc8a98711fc323f3b055fd60e4a0"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/37/hero_notes/1/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 145
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-145-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 145,
+        "name": "npc_dota_hero_kez",
+        "name_loc": "Kez",
+        "source_sha256": "a82f41ce99a95f38680cfc267588796c6d73cc8a98711fc323f3b055fd60e4a0"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/37/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 145,
+        "ability_id": 1503
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-145-english.json",
+          "pointer": "/result/data/heroes/0/abilities/6",
+          "hero_id": 145,
+          "hero_name": "npc_dota_hero_kez",
+          "ability_id": 1503,
+          "subject": "kez_talon_toss",
+          "name_loc": "Talon Toss",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "a82f41ce99a95f38680cfc267588796c6d73cc8a98711fc323f3b055fd60e4a0"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-145-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 145,
+        "name": "npc_dota_hero_kez",
+        "name_loc": "Kez",
+        "source_sha256": "a82f41ce99a95f38680cfc267588796c6d73cc8a98711fc323f3b055fd60e4a0"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/38/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 155,
+        "ability_id": 1662
+      },
+      "direct_ability_bindings": [
+        {
+          "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-155-english.json",
+          "pointer": "/result/data/heroes/0/abilities/4",
+          "hero_id": 155,
+          "hero_name": "npc_dota_hero_largo",
+          "ability_id": 1662,
+          "subject": "largo_amphibian_rhapsody",
+          "name_loc": "Amphibian Rhapsody",
+          "mapping_kind": "direct_api_id_name_pair",
+          "source_sha256": "eaf23558a2de4e7e72eecf338806139689082e20e609a539feddee2dd2b5b33d"
+        }
+      ],
+      "hero_container_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-155-english.json",
+        "pointer": "/result/data/heroes/0",
+        "hero_id": 155,
+        "name": "npc_dota_hero_largo",
+        "name_loc": "Largo",
+        "source_sha256": "eaf23558a2de4e7e72eecf338806139689082e20e609a539feddee2dd2b5b33d"
+      },
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/heroes/39/abilities/0/ability_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "hero_id": 1961,
+        "ability_id": 1888
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": null,
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    },
+    {
+      "pointer": "/neutral_creeps/0/neutral_creep_notes/0/note",
+      "relation": "direct_change",
+      "official_context": {
+        "name": "npc_dota_neutral_radigull",
+        "localized_name": "Radigull"
+      },
+      "direct_ability_bindings": [],
+      "hero_container_binding": null,
+      "supplemental_subject_bindings": [],
+      "parent_note_pointer": null
+    }
+  ],
+  "identity_gaps": [
+    {
+      "key": "bear_patch_numeric_identity",
+      "official_hero_id": 1961,
+      "official_ability_id": 1888,
+      "evidence": [
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 7347,
+          "text": "\t\t\"DOTA_Tooltip_ability_lone_druid_spirit_bear_summon_druid\"\t\t\t\t\t\"Summon Lone Druid\""
+        },
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 7348,
+          "text": "\t\t\"DOTA_Tooltip_ability_lone_druid_spirit_bear_summon_druid_Description\"\t\t\"If Lone Druid were to die while the Spirit Bear is alive and within %attack_leash_range_tooltip% range of him, he is not killed. His spirit is stored with the Spirit Bear until the druid is summoned with an active cast of this ability. Killing the Spirit Bear while it keeps Lone Druid's spirit will kill the druid as well.<br><br>Passively increases the Spirit Bear's attack leash range by %bonus_attack_leash_range%.\""
+        },
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 7349,
+          "text": "\t\t\"DOTA_Tooltip_ability_lone_druid_spirit_bear_summon_druid_Note0\"\t\t\t\"Lone Druid cannot be summoned back for %summon_lockout% seconds after he goes down.\""
+        },
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 7350,
+          "text": "\t\t\"DOTA_Tooltip_ability_lone_druid_spirit_bear_summon_druid_Note1\"\t\t\t\"Lone Druid drops Divine Rapier and Gem of True Sight when he goes down.\""
+        },
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 7351,
+          "text": "\t\t\"DOTA_Tooltip_ability_lone_druid_spirit_bear_summon_druid_Note2\"\t\t\t\"Does not keep Lone Druid alive while the Spirit Bear's Aghanim's Scepter is on cooldown.\""
+        },
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 7354,
+          "text": "\t\t\"DOTA_Tooltip_ability_lone_druid_spirit_bear_summon_druid_radius\"\t\t\t\"RANGE:\""
+        },
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 7355,
+          "text": "\t\t\"DOTA_Tooltip_ability_lone_druid_spirit_bear_summon_druid_summon_health_pct\"\t\"%HEALTH RESTORED:\""
+        },
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 7356,
+          "text": "\t\t\"DOTA_Tooltip_ability_lone_druid_spirit_bear_summon_druid_summon_mana_pct\"\t\"%MANA RESTORED:\""
+        },
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 7357,
+          "text": "\t\t\"DOTA_Tooltip_ability_lone_druid_spirit_bear_summon_druid_summon_lockout\"\t\"RESUMMON DELAY:\""
+        },
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 7358,
+          "text": "\t\t\"DOTA_Tooltip_ability_lone_druid_spirit_bear_summon_druid_bonus_attack_leash_range\"\t\"BONUS ATTACK LEASH RANGE:\""
+        },
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/scripts/npc/heroes/npc_dota_hero_lone_druid.txt",
+          "line": 829,
+          "text": "\t\t\t\"lone_druid_spirit_bear_summon_druid\""
+        }
+      ],
+      "numeric_binding": null,
+      "block": "No complete hero/ability ID migration or formal bear-subskill admission without direct numeric identity evidence."
+    },
+    {
+      "key": "morph_underlord_portal_subability",
+      "note_pointer": "/heroes/1/hero_notes/7/note",
+      "official_text": "Underlord’s Fiend’s Gate Portal",
+      "related_api_binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-108-english.json",
+        "pointer": "/result/data/heroes/0/abilities/4",
+        "hero_id": 108,
+        "hero_name": "npc_dota_hero_abyssal_underlord",
+        "ability_id": 865,
+        "subject": "abyssal_underlord_dark_portal",
+        "name_loc": "Fiend's Gate",
+        "mapping_kind": "direct_api_id_name_pair"
+      },
+      "script_evidence": [
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/scripts/npc/heroes/npc_dota_hero_abyssal_underlord.txt",
+          "line": 615,
+          "text": "\t\t\t\"abyssal_underlord_portal_warp\""
+        }
+      ],
+      "unit_localization_evidence": [
+        {
+          "source_path": "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt",
+          "line": 479,
+          "text": "\t\t\"npc_dota_unit_underlord_portal\"\t\t\t\t\"Fiend's Gate\""
+        }
+      ],
+      "numeric_binding": null,
+      "block": "Keep parent Morph Scepter exception; do not turn Fiend’s Gate Portal into exact dark_portal865 identity without evidence."
+    }
+  ],
+  "pending_topics": [
+    {
+      "subject": "lycan_pack_hunter",
+      "binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-77-english.json",
+        "pointer": "/result/data/heroes/0/abilities/4",
+        "hero_id": 77,
+        "hero_name": "npc_dota_hero_lycan",
+        "ability_id": 1921,
+        "subject": "lycan_pack_hunter",
+        "name_loc": "Pack Hunter",
+        "mapping_kind": "direct_api_id_name_pair"
+      },
+      "old_row_count": 0,
+      "does_not_mean_added_in_742a": true
+    },
+    {
+      "subject": "chaos_knight_armageddon",
+      "binding": {
+        "source_path": "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-81-english.json",
+        "pointer": "/result/data/heroes/0/abilities/3",
+        "hero_id": 81,
+        "hero_name": "npc_dota_hero_chaos_knight",
+        "ability_id": 1910,
+        "subject": "chaos_knight_armageddon",
+        "name_loc": "Ahead, Armageddon",
+        "mapping_kind": "direct_api_id_name_pair"
+      },
+      "old_row_count": 0,
+      "does_not_mean_added_in_742a": true
+    },
+    {
+      "subject": "safety_bubble",
+      "binding": {
+        "source_path": "knowledge/items/sources/itemdata-english-2026-12-01/sources/itemlist-english.json",
+        "pointer": "/result/data/itemabilities/466",
+        "ability_id": 1157,
+        "raw_name": "item_safety_bubble",
+        "subject": "safety_bubble",
+        "name_loc": "Safety Bubble",
+        "mapping_kind": "direct_catalog_id_name_pair_remove_item_prefix"
+      },
+      "old_row_count": 0,
+      "does_not_mean_added_in_742a": true
+    },
+    {
+      "subject": "bloodslinger",
+      "binding": {
+        "source_path": "knowledge/items/sources/itemdata-english-2026-12-01/sources/itemlist-english.json",
+        "pointer": "/result/data/itemabilities/64",
+        "ability_id": 1942,
+        "raw_name": "item_bloodslinger",
+        "subject": "bloodslinger",
+        "name_loc": "Bloodslinger",
+        "mapping_kind": "direct_catalog_id_name_pair_remove_item_prefix"
+      },
+      "old_row_count": 0,
+      "does_not_mean_added_in_742a": true
+    },
+    {
+      "subject": "horn_of_battle_greater",
+      "binding": {
+        "source_path": "knowledge/items/sources/itemdata-english-2026-12-01/sources/itemlist-english.json",
+        "pointer": "/result/data/itemabilities/480",
+        "ability_id": 1951,
+        "raw_name": "item_horn_of_battle_greater",
+        "subject": "horn_of_battle_greater",
+        "name_loc": "Greater Horn of Battle",
+        "mapping_kind": "direct_catalog_id_name_pair_remove_item_prefix"
+      },
+      "old_row_count": 0,
+      "does_not_mean_added_in_742a": true
+    },
+    {
+      "subject": "lone_druid_spirit_bear_summon_druid",
+      "binding": null,
+      "old_row_count": 0,
+      "does_not_mean_added_in_742a": true
+    },
+    {
+      "subject": "npc_dota_neutral_radigull",
+      "old_row_count": 0,
+      "binding": {
+        "kind": "explicit_patch_internal_name",
+        "pointer": "/neutral_creeps/0/name",
+        "name": "npc_dota_neutral_radigull"
+      },
+      "does_not_mean_added_in_742a": true
+    }
+  ],
+  "semantics": {
+    "match": "Any exact subjects OR hero_ids owned-ability association OR mechanisms hit blocks automatic reuse. capability_blocks are reported but do not independently block all rows.",
+    "references": "reference_subjects and references entries with relation existing_behavior_reference do not contribute to reuse blockers.",
+    "hero_ids": "Hero IDs are scope/context containment, not a new alias or numeric identity mapping. hero80 around1961 remains related context only.",
+    "decisions": "No facts decisions/basis changes or new user approvals. Blocking reuse is not rejection of historical mechanism decisions."
+  },
+  "source_pins": {
+    "knowledge/mechanics/reviews/patch-update-2026-12-01/valve-patchnotes-7.42a-english.json": {
+      "sha256": "e0a08c6ceca0fa3d7900d9644f1db0d76a970ae07feeb53b518c30cda13d3770",
+      "bytes": 11857
+    },
+    "reports/patch742-binding-20261127/mechanics-candidate-001/facts-v27.json": {
+      "sha256": "ab4ea938dbdfdf97b6950404bbf683865e77ea9ab31b5d4a46e6095684a95ce8",
+      "bytes": 3553267
+    },
+    "knowledge/items/sources/itemdata-english-2026-12-01/sources/itemlist-english.json": {
+      "sha256": "628e71625dc7de7ccb3f1f8f3594ec884535e755b3da3a3528c4d43738384299",
+      "bytes": 141674
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-1-english.json": {
+      "sha256": "9dc1df95c72badab2eef8366553fe190831ad76788167b8c32544ac39d73cd84",
+      "bytes": 23217
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-10-english.json": {
+      "sha256": "203a628192c25b7e5e24faf6a2e379a0042e65ea4eb64399b3b95ecfd9b65ab1",
+      "bytes": 28808
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-100-english.json": {
+      "sha256": "2284a0906b7aeaa093f5ed66337d9c7616bc46e997f59d4eafbd0a46380038d2",
+      "bytes": 32128
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-101-english.json": {
+      "sha256": "e53492fd190479e2d80e21f23c4c3cebd9697ec7ef4f6bdef14480add8d8da29",
+      "bytes": 26543
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-102-english.json": {
+      "sha256": "17041891c0e24ed26c778366a096c2b44207583b07397aec73d0a1b45ee1b896",
+      "bytes": 25650
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-103-english.json": {
+      "sha256": "b313dd951a00119a97d45c0a578c8d139d1fd216c7c2e991fee6a9068bd64f86",
+      "bytes": 27369
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-104-english.json": {
+      "sha256": "8b897fdc55cfb577e22c23b6646a20a2ecdefde02c2c274f51c6f077937976ab",
+      "bytes": 25883
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-105-english.json": {
+      "sha256": "854c862896444af58b0776549f972ff4ede83baf32c23e61745a016727faf488",
+      "bytes": 34208
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-106-english.json": {
+      "sha256": "66420895a0dd768fc0485acc00e6ed667984a2059ca04f1a09412036baaee64c",
+      "bytes": 28282
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-107-english.json": {
+      "sha256": "4d8257066c98de2ec00cbec7f5d40688ddf49391361d4a989604284164059917",
+      "bytes": 32903
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-108-english.json": {
+      "sha256": "afd89ea18348e132aefb2120f00ccf855fb69773792cf0f2211f3bab70a2b5a0",
+      "bytes": 27586
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-109-english.json": {
+      "sha256": "753b549c121e7550a1624952565f24d0ff5a4e1082268e425c6488e167cd2ff7",
+      "bytes": 29925
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-11-english.json": {
+      "sha256": "aa9fc32bd0ea101289ef02e8a05ce86e4e7169d303cc991309896e4b7656fd9c",
+      "bytes": 29465
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-110-english.json": {
+      "sha256": "c2b7bcb29bc91b372f45235e582b22f0cb95149c6b094585b6e171f732895e61",
+      "bytes": 27356
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-111-english.json": {
+      "sha256": "78bb79c8772c5ddc029e7aa201a56864f4d9ee20733eaaba3631b1f88139a94e",
+      "bytes": 28230
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-112-english.json": {
+      "sha256": "bc915d5fc86c8e05387913a7768a82d9998586e5047a89d6d963061b62d8258d",
+      "bytes": 28039
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-113-english.json": {
+      "sha256": "3a150c38236e9e076fda7b1a5ef826ab5fe7f00cc2d3aa63bc30fe134e0ea091",
+      "bytes": 28681
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-114-english.json": {
+      "sha256": "23b8c533e631dcecaf0c9cdb1cdd17c9a808c3fd12676e952e7232be44a18ebc",
+      "bytes": 32987
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-119-english.json": {
+      "sha256": "dd3e5a75470fc7e0da1d999d7c81d64d90a26180f18c517ab1837ba99880685a",
+      "bytes": 28547
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-12-english.json": {
+      "sha256": "71ed27907ddc476c8e7ea1560305effd8d0f7eb2303bdc626910a74503c0e586",
+      "bytes": 30203
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-120-english.json": {
+      "sha256": "9cb823c6e365abe29b43d639b6b30114e7fec9166fde35644aa984dd809ed8bc",
+      "bytes": 32980
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-121-english.json": {
+      "sha256": "ea6d391da29f8c6f65c169a8eb047fab97405880d3608328483a6e69a3f3edb5",
+      "bytes": 35281
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-123-english.json": {
+      "sha256": "219e970c11ed79a0efde18297df13d1f32c6d0bb13a19f704b583107e287b43b",
+      "bytes": 37723
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-126-english.json": {
+      "sha256": "7b8ae11cb77857b4238cb3bf3857cfd0ff05559a82ea3a37f7b7a3a92993983d",
+      "bytes": 31304
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-128-english.json": {
+      "sha256": "8849225c006ea7c56c90ac2a0a4746311b5705047201512452180dfb6bd4eb11",
+      "bytes": 39816
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-129-english.json": {
+      "sha256": "be5214b098209609b7b084ceb6efa634f22b746cda0f28ece270e03a5be72dc4",
+      "bytes": 30309
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-13-english.json": {
+      "sha256": "80ab5220816874d764eb16b0b8cdf75c25f34edc849a58b7edb7abea79699826",
+      "bytes": 26718
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-131-english.json": {
+      "sha256": "fe579f11c0349117bf77d58319d77a2280d9941503919cd58baa1c80b62b8670",
+      "bytes": 52379
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-135-english.json": {
+      "sha256": "3966082cae9ddca7b68dfba3b71c1f3881358b7b8fa5376c9ba9da8a146146d8",
+      "bytes": 35928
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-136-english.json": {
+      "sha256": "3f44263558746506b1350a3f677739e2ad70b94765bd9d6fcaf670ef25095c7b",
+      "bytes": 33969
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-137-english.json": {
+      "sha256": "98a67f5831d1c800e7a4bdf546031f1be3dc95c142934e280cbb4a2fa09d80b1",
+      "bytes": 34673
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-138-english.json": {
+      "sha256": "89804e38ce1acd1fcefd22af61e5eff2b9372f67a5fdf39bd5a20e214649fb27",
+      "bytes": 29572
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-14-english.json": {
+      "sha256": "560862be6e5e0c044092274228f93f0b1cc98e38cdb91e44453b98cea3c9e578",
+      "bytes": 23813
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-145-english.json": {
+      "sha256": "a82f41ce99a95f38680cfc267588796c6d73cc8a98711fc323f3b055fd60e4a0",
+      "bytes": 41433
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-15-english.json": {
+      "sha256": "6cd3b7473d4b054980526def774be21fee960a55222a6131e271fc4d5ba9788b",
+      "bytes": 24324
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-155-english.json": {
+      "sha256": "eaf23558a2de4e7e72eecf338806139689082e20e609a539feddee2dd2b5b33d",
+      "bytes": 33374
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-16-english.json": {
+      "sha256": "24ba6ea67aa45620e2abb3893f0d319a5cee183a5b9eecf612b2fccfac76656a",
+      "bytes": 27033
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-17-english.json": {
+      "sha256": "8004ef2bdae859b5af414cef72880b00ffe5d0771446569af293bb617100c921",
+      "bytes": 27626
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-18-english.json": {
+      "sha256": "756ed69655667b6943365e65407311a26007c97fc2ed432a8c974015f2ccc919",
+      "bytes": 21915
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-19-english.json": {
+      "sha256": "0b9b2583f2ec7988a27751c5149111cc103260cc490b06a1668a47cb767f5a81",
+      "bytes": 28790
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-2-english.json": {
+      "sha256": "cd4c288d62cd7aaedff59738b3c173be77341ae438c10f4fc1b91b5be6870e1f",
+      "bytes": 23503
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-20-english.json": {
+      "sha256": "7b0a58b0fc4df9de8543cf58f0d1c8517e7a38e1beb9c92ac8e06a95f1939f7d",
+      "bytes": 23382
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-21-english.json": {
+      "sha256": "09dff45de42c9effaa555cd4de97fb0e17b27fb087e5af39ccbfeb4c333ea552",
+      "bytes": 30316
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-22-english.json": {
+      "sha256": "a1e751d9b63a07125aea507c99797b9ab82241cda7ea01dc6f3a6cc5c7df7950",
+      "bytes": 28066
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-23-english.json": {
+      "sha256": "393ce0182914dff99f27896f05429a444054da57c29a3126317e92b90d13f9ec",
+      "bytes": 33822
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-25-english.json": {
+      "sha256": "c77a5f1359a7deee105aab33ed1f7a3df143fd950e199f7b93467edbfb73ea7f",
+      "bytes": 24917
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-26-english.json": {
+      "sha256": "2855ccf8222a44329b06416a279434bdbd0b3465fc081d4d76e822d470bbf857",
+      "bytes": 26344
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-27-english.json": {
+      "sha256": "fda267917c50a4517a47f0f0b72df70cc9916756451f1fb1d087a6cd08a0ddd3",
+      "bytes": 31272
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-28-english.json": {
+      "sha256": "cd351f67bd22921904fd4e494afeba29fd67deb4e9e1944db1f32785fe550952",
+      "bytes": 23370
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-29-english.json": {
+      "sha256": "ebe3539669a2ac03384b31a91c7de5b970e2a64aa10bfc55dd84caf6d792dfbe",
+      "bytes": 29698
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-3-english.json": {
+      "sha256": "46308c43f63c816dcdb18d2f5aee3df023861a6bd572eb596c40ce27e521acc9",
+      "bytes": 23181
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-30-english.json": {
+      "sha256": "c3ed58201c5cf49639892b62c6a3382e961bdf22e94810987eda6d2cd978f698",
+      "bytes": 29205
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-31-english.json": {
+      "sha256": "3543f3ddafe60f357a2f324b981f3ec30e70f69995980f7a161629ebd9036946",
+      "bytes": 30723
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-32-english.json": {
+      "sha256": "a04d7059077231f0524d889c8e5a3362d3e3467c2462fea9d21d052f715ce824",
+      "bytes": 24451
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-33-english.json": {
+      "sha256": "17f58197093d9c1df406fa0a97edcd2afb16966f40778560ea664ff0b5eb8f40",
+      "bytes": 29111
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-34-english.json": {
+      "sha256": "4c54e34b406649a7b8f219e77fcba8f5fe1d369f6e82e2573a7d67a65f4f0463",
+      "bytes": 30961
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-35-english.json": {
+      "sha256": "046f750e90b55c457b0583b431f30185210a2c3b6068a0ef49275b9c69a12196",
+      "bytes": 28361
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-36-english.json": {
+      "sha256": "35319fe9986205813c4967250c1b72601a1ddb85a01ee27334f11896d097eddb",
+      "bytes": 23663
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-37-english.json": {
+      "sha256": "a062f369dc2fc408978d4a1b78a86ab488fc102a613c66070fd7c968d42c3e49",
+      "bytes": 29052
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-38-english.json": {
+      "sha256": "26610b83ac91ffbb7618511af63df08c2bf1e20e752da8d92574566297e1d878",
+      "bytes": 33868
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-39-english.json": {
+      "sha256": "330b236bb2305f47611d4ba3216132a17a909e277299f5538b49f58f1d147b7e",
+      "bytes": 24808
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-4-english.json": {
+      "sha256": "8b725dc3783d1f2df8074d418bc95fca4f404d2cd94e4f3e682c77699f515d67",
+      "bytes": 26192
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-40-english.json": {
+      "sha256": "3298149f40c8eb8fa036267531785a03752c3e8e326a2b43a36cdd26fd2d107a",
+      "bytes": 28121
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-41-english.json": {
+      "sha256": "eeed723188b40700ceab0c3981bb04065a18954f2b7780963d1183c3a6571c7a",
+      "bytes": 24601
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-42-english.json": {
+      "sha256": "34f3159ba1c90ab944765d4a2fdf314b938e78a760e65089a68b6f7d62437d91",
+      "bytes": 25840
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-43-english.json": {
+      "sha256": "ea39c7483f89ec663bc9d124be95a995ad4e2ca70e51c2523ffe4c2cf987126c",
+      "bytes": 27915
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-44-english.json": {
+      "sha256": "8b040b094b99aad4fc7560f1ec2cb693893c3de112a6a15e31d342b9655b8f2c",
+      "bytes": 27830
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-45-english.json": {
+      "sha256": "2313dd84e9bbb414935c4c19358bfb2fcb19e6e76c42cf9a288a8ba3e80fce71",
+      "bytes": 25213
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-46-english.json": {
+      "sha256": "dec41f0799d7bba54a2705aa6da2727db71df549fcf90725ad9110a974ba18a3",
+      "bytes": 27999
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-47-english.json": {
+      "sha256": "cd3e318cb2a91328e03919c8b8e83f7713d06227059b12ca6ce1e55e0aef163a",
+      "bytes": 27842
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-48-english.json": {
+      "sha256": "ee56210982cddd251a4a53fec022b6fb8ef80629e025dfb1251b38943035b621",
+      "bytes": 26547
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-49-english.json": {
+      "sha256": "8334ac7b771f654bfb8cc7e8014718bdc72f26aec0c5cfe421118042f0edcb6c",
+      "bytes": 28230
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-5-english.json": {
+      "sha256": "e26f9d5ebe92fa2fe0a41bf852bc571c2ec11c58fdfeb6e4fe78d4a290e454d3",
+      "bytes": 27845
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-50-english.json": {
+      "sha256": "e81bdcf9c55267849b64f91355c2757f38664f7665acb9e7d94d70ee720fa932",
+      "bytes": 29588
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-51-english.json": {
+      "sha256": "14d8cae609517a5508f2729cb03b384e125523f2cde59dd3619abdb3537eb5c6",
+      "bytes": 35784
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-52-english.json": {
+      "sha256": "816d8a8c13cb12bd64f3d326e5e6022a3f9f2f28800c8dd35501ed9b6f454082",
+      "bytes": 25086
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-53-english.json": {
+      "sha256": "3494538c69f72286b005bdbfd52ee41a2d78ba50cf22a62ccd1538991caa899b",
+      "bytes": 27388
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-54-english.json": {
+      "sha256": "76a50b3c87f68c067c2a02c6b480c693219edd4ab9e858b43c9a854699b8b516",
+      "bytes": 26209
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-55-english.json": {
+      "sha256": "647c3a0c35df578a42dd243273c08d05dd0b3c139242894aa88aacdf18563ebd",
+      "bytes": 28640
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-56-english.json": {
+      "sha256": "ab87f5b918c9d1a47d785bf74bc08a76f2e6d0d175e2766fa8930109dddc171b",
+      "bytes": 30622
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-57-english.json": {
+      "sha256": "accaed87871481468f809b43f0ae45c77d67afffb0d5f404dda04051c440abf5",
+      "bytes": 24063
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-58-english.json": {
+      "sha256": "c2f9f72cd97eb83ef2e58526fe1f625659e00462731161bbe7584c16aa219237",
+      "bytes": 28955
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-59-english.json": {
+      "sha256": "8770111f14a90ceb0959282e1bf6b6c1e68878e9b0d571ebc616f500c6ef3efb",
+      "bytes": 24797
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-6-english.json": {
+      "sha256": "7c37cd5dc2f90bef212dd10008c3a0d34171ba1b5ae6fae0bdb502fbf5f9564f",
+      "bytes": 30416
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-60-english.json": {
+      "sha256": "2246811cc9b2c88957d57651ef375c8c4ba112bcf429b6049a9be01bed6bafa6",
+      "bytes": 23786
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-61-english.json": {
+      "sha256": "1d05bb6a693f14c1533381a11158e3b973eab23a0ab4ba3d08a252b173823d84",
+      "bytes": 29097
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-62-english.json": {
+      "sha256": "58f2a7805e177f96dde6b3ed42139ceaf277a437e53ab35a5356c8676fd05a00",
+      "bytes": 24797
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-63-english.json": {
+      "sha256": "1fb15bea425cde0917d60994062b7c3bca05c823f5d793d530ae769b6fc8b88f",
+      "bytes": 26723
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-64-english.json": {
+      "sha256": "eac0b53d5432aefb65c482dae7c7305f625a9daefff70b7ec232c2b988aad2f6",
+      "bytes": 29335
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-65-english.json": {
+      "sha256": "94c73cea1bb0097c9b1692b230d721dc11b00380f174d38023a6549a8acffa9e",
+      "bytes": 27714
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-66-english.json": {
+      "sha256": "fbb2fe63047b1ef8faa155ef28510f90639a70ff86264828e1fd04cd747cb938",
+      "bytes": 27282
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-67-english.json": {
+      "sha256": "73995ec05e14f4d843a0c676258f6f5fccf1ae63346a864f151917dc953e57d2",
+      "bytes": 26158
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-68-english.json": {
+      "sha256": "6ef8a6b912841f379e8b56ca3afa5af2dfbae8a1efce4215a65d458f8c2bbfd2",
+      "bytes": 26052
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-69-english.json": {
+      "sha256": "93daed3eaf694647c76fac84ab48c725715c77074772d0cbf3b960f049b622ec",
+      "bytes": 25308
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-7-english.json": {
+      "sha256": "357c23d96de1bc48aee0c1cba3e13199ec84a51fbc860605fbea60a8b76b0025",
+      "bytes": 25956
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-70-english.json": {
+      "sha256": "8838f838969409da7b16eaae58fd61a074421646bd3ffff40dbbec1a2d4d842e",
+      "bytes": 20887
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-71-english.json": {
+      "sha256": "f89394fc14b73f6abf75b619acd8de8a587b404496f73493e2fe54f710db6ddd",
+      "bytes": 29827
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-72-english.json": {
+      "sha256": "14e0c463af741edb33893bed609a62bbb26238e19e3f927a61db09d3ab41271a",
+      "bytes": 27432
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-73-english.json": {
+      "sha256": "04ba7a80d0031ed48e30b7be47dc4cedb948bad78663494b58ede8a98be129ad",
+      "bytes": 29711
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-74-english.json": {
+      "sha256": "763879b1f7bb5a2ea83b44f6efe7b1dd5e1dc5a931d23ea9cbe51911ab968ce1",
+      "bytes": 65184
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-75-english.json": {
+      "sha256": "17f17f9e1572f23be6ca5a39100a66fd82da0224f79575ca3ef1c622fdd8f22f",
+      "bytes": 25866
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-76-english.json": {
+      "sha256": "22b70dc995e1764b4518531ac3150e5957113398d71e5fce80d9f72ef0a66354",
+      "bytes": 25741
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-77-english.json": {
+      "sha256": "03cced4714a4616ad63c365773a393b270940caec24d4c2cadb7b64035d65192",
+      "bytes": 27329
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-78-english.json": {
+      "sha256": "358ba4f9777892c3d738ca55a782bac75a1f7e4bc09b9820b3bb4d55af593890",
+      "bytes": 33119
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-79-english.json": {
+      "sha256": "2f071c1ef67ebcfb447b66eb8bbc040c7b41ad1ff1f6f27d8173443623de4350",
+      "bytes": 29968
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-8-english.json": {
+      "sha256": "b321e087f3b4947504cab967f1211ee4c259b660ddb78ca345ed15599fb111db",
+      "bytes": 22840
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-80-english.json": {
+      "sha256": "c37018ba9e5163d81db8bd24a858889b25b4b7eb3b43f78cd5a134b71e57dd77",
+      "bytes": 30987
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-81-english.json": {
+      "sha256": "02b3b09439861ac420b6ecf97a4413d792995ac9e2d8cb0e25df20f6b23961c2",
+      "bytes": 31493
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-82-english.json": {
+      "sha256": "f1afa9d155731b35b612b0f309b3151a7c6fb9a6f9002d89244631e2dca403b6",
+      "bytes": 28304
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-83-english.json": {
+      "sha256": "e78a90f65af5b608fa374729758165146f617e3f1316a63752a6ae352f9fec35",
+      "bytes": 30018
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-84-english.json": {
+      "sha256": "4f336070566e8f341d881c606cdd9dcb79716afbf26410c640e67ab045543710",
+      "bytes": 30592
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-85-english.json": {
+      "sha256": "504e2f9194677af29023c412440f653e96cf015fe395f9e75c98488c734dabee",
+      "bytes": 30792
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-86-english.json": {
+      "sha256": "c4b5c06b557a2896bb26b8c294f53ba4e04726d6cb651647cecd6538a8eccbd3",
+      "bytes": 27099
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-87-english.json": {
+      "sha256": "acf66c484e2e753a9287c5866ec5f069f5307bcd1b1a83f5813c4dcfec93dbd4",
+      "bytes": 31728
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-88-english.json": {
+      "sha256": "f26497e96347dd6adfaebabec6036192afc8d120cf76ea71c3e6f0e01f9f8554",
+      "bytes": 26851
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-89-english.json": {
+      "sha256": "0eb129d9b4c9ea7563c28abc93b427d87272ece263368fab865b125b072c5c7f",
+      "bytes": 22723
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-9-english.json": {
+      "sha256": "07bb808375cb7246a27023ab643d1adcde06c4b15c8af3681e541618453e27de",
+      "bytes": 26886
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-90-english.json": {
+      "sha256": "0a93d399fc141af25f8816836d7585156a80089a035f744c827398e2bc84da62",
+      "bytes": 31333
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-91-english.json": {
+      "sha256": "7a0ac68d042a900943caed0e15ee523e692f34ffc5041bbbe54d8676675206fb",
+      "bytes": 27946
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-92-english.json": {
+      "sha256": "6cb8691c18875a9b1362a7da15c6ca6de32c4bb7ee6bd0074a55422f8eafd3cb",
+      "bytes": 30809
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-93-english.json": {
+      "sha256": "e658fe7092ab8608f69369064bd4baec43dec2edb31021c8f5d3938497ebf46e",
+      "bytes": 26954
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-94-english.json": {
+      "sha256": "1f450c8ddf64e77a7c1573b8bad5865baf7a4801c8f06691c788489eb8d91532",
+      "bytes": 31154
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-95-english.json": {
+      "sha256": "f444d72f0a41c0652a8264c7525719b8b0d52eff04843b67bde8bd50cbcd0cb2",
+      "bytes": 30335
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-96-english.json": {
+      "sha256": "74a44c63696bb11b1aad43263cb2c2724d15af936c6c3f0039186f31c3383efa",
+      "bytes": 24934
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-97-english.json": {
+      "sha256": "00ac5b8dde55d0c271ef4b2a869e37da9c6055efb51cb65af7d89fd0adce9c6c",
+      "bytes": 32845
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-98-english.json": {
+      "sha256": "fd55d428028168b471b3d0133e69057612699124c96817fb86e1887fe91a6f03",
+      "bytes": 30006
+    },
+    "knowledge/hero-capabilities/snapshots/2026-12-01/sources/hero-99-english.json": {
+      "sha256": "50b540c28d064d0d2932e1324384c0780761d459d59681a9db70498354baf0d4",
+      "bytes": 28640
+    },
+    "knowledge/game-files/snapshots/2026-12-01/sources/resource/localization/abilities_english.txt": {
+      "sha256": "f1048e43e4d8d988920e355e89fab8903b4cb2b4aa355c5043fb14400c5b18c0",
+      "bytes": 1879164
+    },
+    "knowledge/game-files/snapshots/2026-12-01/sources/scripts/npc/heroes/npc_dota_hero_lone_druid.txt": {
+      "sha256": "c4e21ff63266ecec938afbf986ae7422be758799541b68bdf71cefd9969fa88c",
+      "bytes": 42043
+    },
+    "knowledge/game-files/snapshots/2026-12-01/sources/scripts/npc/heroes/npc_dota_hero_abyssal_underlord.txt": {
+      "sha256": "402eb98f875e63774d26de1122b14bf128bff90c7dd78bd43c91a16396830fb2",
+      "bytes": 24620
+    }
+  }
+}

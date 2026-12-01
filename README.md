@@ -12,7 +12,7 @@
 
 | 线 | 做什么 | 当前状态 |
 |---|---|---|
-| **共享底座** | 来源读取与采集预算、存储与哈希、契约、录像解析与清洗、**MK机制知识**（官方原文→机制规则→推导）、通用评估 | MK初版完成；7.42a独立来源已合入main，机制与地图补缺已分别验收 |
+| **共享底座** | 来源读取与采集预算、存储与哈希、契约、录像解析与清洗、**MK机制知识**（官方原文→机制规则→推导）、通用评估 | MK初版完成；7.42a独立来源已合入main，机制复核与地图补缺已通过#65/#66按授权合入main |
 | **路线A 推荐** | 机器学习相关的阵容、出装、针对装、对线推荐；复盘里“同线上表现的出装时间对照”（U13） | M1完成、M2结案；路线A整体暂缓（U166），恢复由用户决定 |
 | **路线B 意识决策** | 差异化方向：防被抓、是否参团、集合抓人，只用当时可知的信息评价决策 | 当前主线为一号位行动复盘；见[行动架构](docs/decision-framework.md)及[当前状态](docs/current-status.md) |
 
@@ -29,7 +29,7 @@
 
 7.42候选地图与行动资产见[适配说明](docs/patch-review-assets.md)，八场营地、目标复活与视野见[补证说明](docs/patch-evidence-followup.md)。[决策时证据接口](docs/patch-decision-evidence.md)按实际时间/tick和观察队伍过滤信息；[机制准入](docs/mechanics-evidence-admission.md)已消费14条补证，保留条件和交互门。
 
-八场[昼夜来源ID派生、viewer协议片段与候选格网](docs/viewer-wire-and-tree-identity.md)、[弹道轨迹及实体核验](docs/viewer-projectile-motion.md)已实现；[7.42a／6999原生2394树表](docs/tree-identity-crossbuild-audit.md)已核验，6993完整兼容和有效视距仍未知。#58–#62经#63合入main，7.42a来源#64已合并；机制#65与上游7.42地图补缺#66已获合并授权，待组合验收。3场事实报告独立开发，正式7.42／7.42a完整行动复盘仍未开放。
+八场[昼夜来源ID派生、viewer协议片段与候选格网](docs/viewer-wire-and-tree-identity.md)、[弹道轨迹及实体核验](docs/viewer-projectile-motion.md)已实现；[7.42a／6999原生2394树表](docs/tree-identity-crossbuild-audit.md)已核验，6993完整兼容和有效视距仍未知。#58–#62经#63合入main，7.42a来源#64已合并；[机制复核#65](docs/patch742a-mechanics-continuity.md)与[上游7.42地图补缺#66](docs/map742-upstream-supplement.md)已按授权合入main，所有分支保留。3场事实报告在独立新PR交付，尚未合并，正式7.42／7.42a完整行动复盘仍未开放。
 
 模型和冻结数据不随Git分发（`data/`、`reports/`是本地证据），干净克隆不能直接复现真实预测。
 

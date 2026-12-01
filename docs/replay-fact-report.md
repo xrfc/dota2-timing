@@ -58,8 +58,10 @@ documents = read_report(
 
 ## 验收与下一出口
 
-专项98项Python测试及7组Node断言通过，覆盖缺失与负值、身份先行、完整通道消费、独立producer、重签篡改、来源漂移、输出闭包及发布竞争。真实3场发布、严格读回与独立原始行对照记录在`reports/patch742a-fact-report-20261201/`。基于#64的首次全量验收4397项pytest、22项unittest及Ruff/Node通过，10099文件前后无漂移（`validation/full-check.json`）。后续合入#65/#66后还须组合验收；本轮不会把页面测试称为人工浏览器验收。
+[最终验收摘要](acceptance/replay-facts-20261201.json)固定实测计数、报告摘要和全部验收引用；首次分支验收与整合后验收分别保留。
 
-机制复核和地图补缺分别在[PR #65](https://github.com/xrfc/dota2-timing/pull/65)、[PR #66](https://github.com/xrfc/dota2-timing/pull/66)，各自已完成单分支验收，用户现已明确授权合并且保留所有分支；#65已合并，#66待组合验收。当前事实报告从已合并#64的main独立开发，不依赖它们未合并的实现。组合检查表在`reports/patch742a-next-stage-20261201/integration-review.json`；共享文档需合并两边内容，不能以单分支通过数代替组合验收。
+专项98项Python测试及7组Node断言通过，覆盖缺失与负值、身份先行、完整通道消费、独立producer、重签篡改、来源漂移、输出闭包及发布竞争。真实3场发布、严格读回与独立原始行对照记录在`reports/patch742a-fact-report-20261201/`。基于#64的首次全量验收4397项pytest、22项unittest及Ruff/Node通过，10099文件前后无漂移（`validation/full-check.json`）。#65/#66已分别按授权合入main；最终组合4507项pytest、22项unittest及Ruff/格式/Node通过，10117文件前后无漂移（`final-validation/full-check.json`）；本轮页面测试不等于人工浏览器验收。
 
-427条工程复核项已按证据缺口分组，下一批建议先处理18条仅原始文字变化（5项技能），再处理23条英雄基础属性范围（全能骑士14、力丸9）；既有25条用户待决和71条证据待补另列。3场中英雄出现只说明可查素材，不能证明技能触发；兽王Thunderhide、狼人Pack Hunter在旧3292行中无对应主体，单列新增候选。完整分组依据见`reports/patch742a-next-stage-20261201/mechanics-triage.json`，不据此自动准入。开发次序以[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)为准。
+机制复核和地图补缺已分别通过[PR #65](https://github.com/xrfc/dota2-timing/pull/65)、[PR #66](https://github.com/xrfc/dota2-timing/pull/66)按用户明确授权合入main，并保留所有分支；merge commit分别为 `3b35f606af1146ab3a602956ce404be76af79c36`、`3cfa085eb7edefc953771e1bf705e7cbe9ca66fd`。#65/#66组合实际4409项pytest、22项unittest及Ruff/Node通过，10104文件无漂移（238.356秒），与各自4373/4335项pytest分别记录。1738个来源/产物文件严格复验通过，见[组合验收摘要](acceptance/patch742a-integration-20261201.json)及本地 `reports/patch742a-next-stage-20261201/combined-artifact-read.json`（SHA256 `edcb894119bbd69b453e20262cc3dad3e0b12753bd6bfa6f6803f98d61ce6649`）。事实报告最初从已合并#64的main独立开发，现接续整合新main，事实报告新PR尚未合并；来源、机制、地图与事实报告的能力门禁仍分别保留。组合检查表在`reports/patch742a-next-stage-20261201/integration-review.json`。
+
+427条工程复核项已按证据缺口分组，下一项工程复核先处理18条仅原始文字变化（5项技能），再处理23条英雄基础属性范围（全能骑士14、力丸9）；既有25条用户待决和71条证据待补另列。3场中英雄出现只说明可查素材，不能证明技能触发；兽王Thunderhide、狼人Pack Hunter在旧3292行中无对应主体，单列新增候选。完整分组依据见`reports/patch742a-next-stage-20261201/mechanics-triage.json`，不据此自动准入。开发次序以[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)为准。

@@ -1,8 +1,10 @@
 # 文档索引
 
-本轮下一阶段：[7.42a离线事实报告、字段口径与命令](replay-fact-report.md) · [整理与开发授权范围](decisions/2026-12-01-next-stage-facts.md)。机制复核[#65](https://github.com/xrfc/dota2-timing/pull/65)和上游地图补缺[#66](https://github.com/xrfc/dota2-timing/pull/66)已分别验收，已获合并授权，待组合验收。
+7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
-7.42a独立开发：[来源、完整差异与候选复核队列](patch742a-source-delta.md)。
+本轮下一阶段：[7.42a离线事实报告、字段口径与命令](replay-fact-report.md) · [整理与开发授权范围](decisions/2026-12-01-next-stage-facts.md)。机制复核[#65](https://github.com/xrfc/dota2-timing/pull/65)和上游地图补缺[#66](https://github.com/xrfc/dota2-timing/pull/66)已按明确授权合入main；事实报告独立新PR尚未合并。
+
+7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
 
 本轮执行：[五项证据整合与组合验收](evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
 
