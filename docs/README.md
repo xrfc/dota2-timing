@@ -1,3 +1,5 @@
+7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
+
 # 文档索引
 
 7.42a独立开发：[来源、完整差异与候选复核队列](patch742a-source-delta.md)。
