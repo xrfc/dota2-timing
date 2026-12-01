@@ -1,6 +1,8 @@
 # 文档索引
 
-最新补证：[树身份与临时视野协议成员](viewer-wire-and-tree-identity.md)。
+本轮执行：[五项证据整合与组合验收](evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
+
+2026-12-01五项补证已本地整合，组合验收已通过，待远端合并：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游地图库复查见[11月30日查询](acceptance/map-upstream-20261130.json)。
 
 近期开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)。
 
@@ -19,7 +21,7 @@
 
 [一号位兵线意识复盘与取样口径](lane-decision-review.md)
 
-**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-11-27）。
+**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-12-01）。
 
 **从这里开始**：[开发计划](development-plan-2026-10-30.md)（唯一进度：§7）· [架构](architecture.md) · [决策记录](decisions/README.md) · [变更记录](../CHANGELOG.md)
 
@@ -96,7 +98,8 @@
 - [外部评估（2026-11-27）与处理](external-review-2026-11-17.md)
 - [审查与修复：死亡风险模型（2026-11-18）](review-2026-11-18-death-risk.md)
 - [7.42补丁预案](patch-7.42-plan.md)
-- [用Workshop Tools导出7.42地图数据](map-workshop-export.md)：用户自己导出地图数据的步骤（上游未更新时用）
+- [用Workshop Tools导出7.42地图数据](map-workshop-export.md)：历史五文件导出步骤；现已收到
+- [Workshop原生树表与6993录像核验](tree-identity-crossbuild-audit.md)：6999全表已核验，跨build完整映射仍未认证
 - [交接：7.42知识库更新与视野检验（2026-11-20）](handoff/patch-7.42-and-vision-2026-11-20.md)：交给Codex继续开发的入口
 - [7.42影响清单](patch-7.42-impact.md)：7.42对机制知识库的影响，需要用户裁定的部分和AI已定的部分（2026-11-20）
 - [路线B任务契约草稿：预测“接下来会不会死”（U160）](b2-death-risk-contract.md)

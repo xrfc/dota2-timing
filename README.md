@@ -12,7 +12,7 @@
 
 | 线 | 做什么 | 当前状态 |
 |---|---|---|
-| **共享底座** | 来源读取与采集预算、存储与哈希、契约、录像解析与清洗、**MK机制知识**（官方原文→机制规则→推导）、通用评估 | MK初版完成；当前维护7.42地图/机制版本与证据 |
+| **共享底座** | 来源读取与采集预算、存储与哈希、契约、录像解析与清洗、**MK机制知识**（官方原文→机制规则→推导）、通用评估 | MK初版完成；维护7.42证据并准备独立7.42a资产 |
 | **路线A 推荐** | 机器学习相关的阵容、出装、针对装、对线推荐；复盘里“同线上表现的出装时间对照”（U13） | M1完成、M2结案；路线A整体暂缓（U166），恢复由用户决定 |
 | **路线B 意识决策** | 差异化方向：防被抓、是否参团、集合抓人，只用当时可知的信息评价决策 | 当前主线为一号位行动复盘；见[行动架构](docs/decision-framework.md)及[当前状态](docs/current-status.md) |
 
@@ -27,7 +27,9 @@
 | `scripts/decision_review.py`（8768–8770） | B | R1两个支援/刷钱案例的评审包 | 人工案例，非训练标签 |
 | `knowledge/mechanics/` | 共享 | 机制词表v15、复核后事实v26、规则v13、派生层v17（档案、克制关系候选，草稿），统一入口`current.json`、交叉复核记录 | 初版已完成；正式入口仍为7.41f，7.42候选待验收 |
 
-7.42候选地图与行动资产见[适配说明](docs/patch-review-assets.md)，八场营地、目标复活与视野见[补证说明](docs/patch-evidence-followup.md)。最新[决策时证据接口与工程报告](docs/patch-decision-evidence.md)按实际时间/tick和观察队伍过滤信息，另附营地诊断与机制补证；[新机制准入](docs/mechanics-evidence-admission.md)已消费14条补证并保留条件/交互门，原始树事件、索引和视距来源已通过[独立探针](docs/patch-tree-probe.md)补证并保留未知边界；[八场长度与成员重放](docs/viewer-wire-and-tree-identity.md)已完成，原生全树表和有效视距仍待补；正式7.42完整复盘仍未开放。
+7.42候选地图与行动资产见[适配说明](docs/patch-review-assets.md)，八场营地、目标复活与视野见[补证说明](docs/patch-evidence-followup.md)。[决策时证据接口](docs/patch-decision-evidence.md)按实际时间/tick和观察队伍过滤信息；[机制准入](docs/mechanics-evidence-admission.md)已消费14条补证，保留条件和交互门。
+
+八场[昼夜来源ID派生、viewer协议片段与候选格网](docs/viewer-wire-and-tree-identity.md)、[弹道轨迹及实体核验](docs/viewer-projectile-motion.md)已实现；[7.42a／6999原生2394树表](docs/tree-identity-crossbuild-audit.md)已核验，6993完整兼容和有效视距仍未知。#58–#62目前已本地整合，组合验收已通过，待远端合并；后续按已接受排期建立独立7.42a来源和差异资产，树身份缺口不阻塞其他能力开发。正式7.42／7.42a完整复盘仍未开放。
 
 模型和冻结数据不随Git分发（`data/`、`reports/`是本地证据），干净克隆不能直接复现真实预测。
 
