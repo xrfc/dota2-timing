@@ -1,12 +1,12 @@
-7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
-
 # 文档索引
 
-7.42a独立开发：[来源、完整差异与候选复核队列](patch742a-source-delta.md)。
+7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
+
+7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
 
 本轮执行：[五项证据整合与组合验收](evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
 
-2026-12-01五项补证已本地整合，组合验收已通过，已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游地图库复查见[11月30日查询](acceptance/map-upstream-20261130.json)。
+2026-12-01五项补证已本地整合，组合验收已通过，已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游7.42更新已在#66补缺；[11月30日查询](acceptance/map-upstream-20261130.json)仅作历史记录。
 
 近期开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)。
 
