@@ -1,8 +1,10 @@
 # 树身份与临时视野来源：长度写入补证（2026-11-28）
 
-2026-12-01：[6999原生树表与6993录像核验](tree-identity-crossbuild-audit.md)已完成本轮检查。2394棵原生表已收到，与旧6989坐标双射通过；6993全表兼容仍未知。下文11月28日“未取得／尚未实测”为当时状态，现不再要求重复导出6999。
+2026-12-01：[6999原生树表与6993录像核验](tree-identity-crossbuild-audit.md)已完成本轮检查。2394棵原生表已收到，与旧6989坐标双射通过；6993全表兼容仍未知，不重复导出6999。本页昼夜ID、协议片段、候选格网及[弹道／实体核验](viewer-projectile-motion.md)与树表共五项成果，已在本地整合，组合验收已通过，待远端合并，见[整合说明](evidence-integration-20261201.md)。各日期章节的验收属于原独立分支。
 
-按[本轮授权](decisions/2026-11-27-viewer-wire.md)，复用已有八场精确7.42/build6993工程录像。上一轮的86个栖树局部关联仍成立；本轮补齐临时viewer的协议逻辑长度和有效标志消费，并为完整树身份建立严格入口。**完整树映射、游戏意义上的有效视距、技能来源归因和完整FOW仍未认证。** 正式知识保持7.41f，行动复盘及训练门禁不变。
+当前排期按[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)：组合验收后建立独立7.42a来源／差异资产，再做有界录像回归；新增采集额度待明确，M2–M4合成工程可并行。树身份与有效视野各自保留能力门禁，不阻塞其他7.42a开发。下文11月28日及11月30日的“未取得／尚未实测”均为当时状态。
+
+2026-11-28按[当轮授权](decisions/2026-11-27-viewer-wire.md)，复用已有八场精确7.42/build6993工程录像。上一轮的86个栖树局部关联仍成立；本轮补齐临时viewer的协议逻辑长度和有效标志消费，并为完整树身份建立严格入口。**完整树映射、游戏意义上的有效视距、技能来源归因和完整FOW仍未认证。** 正式知识保持7.41f，行动复盘及训练门禁不变。
 
 ## 已完成与未完成
 
@@ -47,6 +49,8 @@ PYTHONPATH=src .venv/bin/python scripts/build_viewer_membership.py \
 
 ## 完整树ID的缺失来源与可执行准备
 
+**本节保留2026-11-28的准备记录。** 12月1日已收到7.42a／6999实测交付，实际通过 `script_reload_code` 触发，`version` 未被识别；版本依据改用交付中的 `steam.inf`、Steam清单与日志。实际脚本和完整性检查见[跨build核验](tree-identity-crossbuild-audit.md)。下面的示例与“尚未执行”不能作为当前待办，6993缺口仍保留。
+
 现有Workshop `mapdata.json`的2394棵树只含坐标与team，没有原生ID或实体编号。本地新增覆盖账本逐棵保留`native_tree_id=null`；86处另记局部栖树关联，完整原生映射状态为false。新增字符串表清单只是覆盖调查，没有把资源名称或数组序号解释成空间身份。
 
 已准备[只读导出辅助脚本](../tools/workshop/export_tree_identity.lua)，在已有精确7.42的Workshop原地图、清树前手动运行；不启动客户端，不创建/摧毁/复活树。辅助脚本枚举`ent_dota_tree`，读取实体坐标和`GetTreeIdForEntityIndex`，再用`GetEntityIndexForTreeId`做反向检查，最后打印带BEGIN/END和总数的记录流。build是调用者依据控制台version输出填写的声明，不冒充脚本测得的版本。
@@ -61,10 +65,9 @@ PYTHONPATH=src .venv/bin/python scripts/build_viewer_membership.py \
 
 2026-11-28当时的后续（11-30进展见下节）：优先接收/核验原生树ID表，并继续临时viewer格网单位、radius单位、type含义和具体来源归因；已有协议成员状态不重复列作尚未提取。当前29种候选type原值未解释，不能按经验编号配技能。有效英雄视距、完整FOW、昼夜HeroID_t显式解码迁移、动态阶段/目标计时和剩余机制条件继续按计划推进；不以新工程通过数代替训练和行动效果验收。
 
-
 ## 2026-11-30：昼夜来源ID显式派生
 
-按当前计划①，新增 `legacy-daynight-hero-id/1`，模式为 **new-derived-output-only**。这次只把固定八场旧 `map-vision-evidence/1` 的 `m_pGameRules.m_nTemporaryDayNightSource` 从 legacy uint32 明确派生为 signed zigzag int32；保留原值、字段是否出现、原tick／暂停感知时间、三种临时昼夜旗标。旧捕获、旧回执和兼容解析器逐字节保持不变。它不是重解析录像，不把旧回执改称新生产者。
+按2026-11-30当时计划①，新增 `legacy-daynight-hero-id/1`，模式为 **new-derived-output-only**。这次只把固定八场旧 `map-vision-evidence/1` 的 `m_pGameRules.m_nTemporaryDayNightSource` 从 legacy uint32 明确派生为 signed zigzag int32；保留原值、字段是否出现、原tick／暂停感知时间、三种临时昼夜旗标。旧捕获、旧回执和兼容解析器逐字节保持不变。它不是重解析录像，不把旧回执改称新生产者。
 
 依据是此前已固定的[Gem类型表](https://github.com/whanyu1212/gem-dota/blob/8aec34336f204b36367d9627ee02cf34f4de53d6/src/gem/schema/field_decoder/type_resolver.py#L123)和[Manta正负值测试](https://github.com/dotabuff/manta/blob/d4e46471014a651801c045c001816168a93e4e5e/field_decoder_test.go#L46)。转换为 `(raw >> 1) ^ -(raw & 1)`，不是简单除二：42→21，9→−5；0、负数保留原数值，不自行解释哨兵含义。八场中的实际数值范围和合成负值／边界测试分别报告。
 
@@ -88,9 +91,6 @@ PYTHONPATH=src .venv/bin/python scripts/build_daynight_source.py \
 未完成项仍是：全局HeroID_t解析器与draft的 `hero_id // 2` 联动迁移、NetTimeOfDay归一化与昼夜相位、具体施法实体／技能归因和有效视距。当前仅消费旧原值而不进入draft路径，避免重复折半；这不意味着全局解析器已经修正。原生树ID、viewer单位／类型以及剩余动态阶段／机制条件继续按计划推进。
 
 验收：新增47项回归通过；最终 `scripts/check.py --scope all` 全部通过（Ruff、格式、pytest、学习／知识unittest及Node检查）。验收前后802个源码／配置文件指纹一致，含未跟踪新源码；26个冻结来源检查通过。首轮发现混合编排测试遗漏scope登记已补，十个本机HTTP测试的沙箱socket限制在受控验收环境重跑通过；初轮日志保留，详见验收摘要。
-
-2026-11-28当时的后续（11-30新增进展见下节）：优先接收/核验原生树ID表，并继续临时viewer格网单位、radius单位、type含义和具体来源归因；已有协议成员状态不重复列作尚未提取。当前29种候选type原值未解释，不能按经验编号配技能。有效英雄视距、完整FOW、昼夜HeroID_t显式解码迁移、动态阶段/目标计时和剩余机制条件继续按计划推进；不以新工程通过数代替训练和行动效果验收。
-
 
 ## 2026-11-30：协议有效片段与来源连续性
 
@@ -128,11 +128,9 @@ PYTHONPATH=src .venv/bin/python scripts/build_viewer_lifecycle.py \
 
 上游复查：2026-11-30的GitHub API返回 `leamare/dota-map-coordinates` 唯一master仍指向[f793787e（7.41）](https://github.com/leamare/dota-map-coordinates/commit/f793787ecf402f52c9e698da260b02f041256898)，没有开放PR或release。Gem的 `src/gem/data` 最新仍是已知11-24的7.42泉水坐标更新，不是完整树身份表。查询范围及工具限制见[证据](acceptance/map-upstream-20261130.json)；未替换正式或本地候选地图。
 
-下一步仍缺原生完整树ID、viewer坐标／半径单位和29种type／具体技能来源的独立证据。新片段为这些核验提供时间边界和原值轨迹，不认证有效视距或完整FOW。独立[PR #58](https://github.com/xrfc/dota2-timing/pull/58)的昼夜来源ID派生不属于本主题依赖；全局解析器／draft迁移另做。
+当时的后续缺口为原生树表、viewer坐标／半径单位和29种type／具体技能来源。12月1日更新：6999原生表已取得，6993完整兼容仍未知。新片段提供时间边界和原值轨迹，不认证有效视距或完整FOW。[PR #58](https://github.com/xrfc/dota2-timing/pull/58)当时独立交付、未合并，本主题不依赖它；本轮已一同纳入本地整合。全局解析器／draft迁移仍另做。
 
 最终串行全库验收通过：4122项pytest、22项学习／知识unittest、Ruff／格式与Node检查；含未跟踪新源码的802文件指纹前后一致，26冻结来源检查通过。日志及摘要见验收记录。
-
-接下来优先接收/核验原生树ID表，并继续临时viewer格网单位、radius单位、type含义和具体来源归因；已有协议成员状态不重复列作尚未提取。当前29种候选type原值未解释，不能按经验编号配技能。有效英雄视距、完整FOW、昼夜HeroID_t显式解码迁移、动态阶段/目标计时和剩余机制条件继续按计划推进；不以新工程通过数代替训练和行动效果验收。
 
 ## 2026-11-30 临时视野的候选格网与弹道半径
 
@@ -158,6 +156,6 @@ PYTHONPATH=src .venv/bin/python scripts/audit_viewer_grid.py \
 
 入口从已登记的八份 wire 回执读取，复验原录像、依赖及消费端源码，重建成员表，在独立目录原子发布 grid.json 和 receipt.json。已有产物位于本地 `reports/viewer-grid-20261130/r1/`。独立核对从冻结成员表和世界坐标半开区间逐条重算匹配，核对全部弹道分组、槽位及 344 份输入。详见[逐场摘要](acceptance/viewer-grid-20261130.json)。[协议片段 PR #59](https://github.com/xrfc/dota2-timing/pull/59)与[昼夜来源 PR #58](https://github.com/xrfc/dota2-timing/pull/58)独立交付。
 
-已复查本地 Workshop 原始 zip 清单和展开数据。2394 棵初始树的原生 ID 表仍缺，已取得的 86 个局部关联不变。补这一项需要精确版本、清树前的 Tools 会话输出原生双向 ID 和 XYZ，并保存 version 输出。已有五份地图 JSON 可继续使用。
+11月30日复查本地 Workshop 原始 zip 清单时，材料仅含既有坐标，2394 棵初始树的原生 ID 表尚缺；当时已取得的 86 个局部关联不变。12月1日交付已补齐6999全表和实际版本证据，6993仍须独立核验，详见[树表报告](tree-identity-crossbuild-audit.md)。已有五份地图 JSON 保持原版本与来源身份。
 
-2026-12-01 更新：[八场直线弹道与临时视野轨迹](viewer-projectile-motion.md)。复用已登记的协议片段，对齐发射、销毁、英雄位置与槽位样本；原生树表仍待精确 Tools 输出。
+2026-12-01 更新：[八场直线弹道与临时视野轨迹](viewer-projectile-motion.md)复用已登记的协议片段，对齐发射、销毁、英雄位置与槽位样本。1365条创建均找到销毁，24条同包结束；1216条可比较发射得到83对候选，仅2对有一次后续变格。104次同tick英雄快照中97次可唯一定位英雄实体，49同格／48不同格，仍不足以认证技能归属或有效视距。原生树表状态以本页开头的6999交付核验为准。

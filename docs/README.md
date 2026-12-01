@@ -1,14 +1,8 @@
 # 文档索引
 
-最新补证：[树身份、临时视野协议成员与昼夜来源ID派生](viewer-wire-and-tree-identity.md)（2026-11-30）。
+本轮执行：[五项证据整合与组合验收](evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
 
-最新补证：[树身份、临时视野协议成员与有效片段](viewer-wire-and-tree-identity.md)（2026-11-30），含上游地图库实时复查。
-
-最新补证：[7.42 临时视野的候选格网与弹道半径](viewer-wire-and-tree-identity.md#2026-11-30-临时视野的候选格网与弹道半径)；[树身份与临时视野协议成员](viewer-wire-and-tree-identity.md)。
-
-八场弹道后续：[临时视野的弹道方向与实体编号核验](viewer-projectile-motion.md)。
-
-最新补证：[树身份与临时视野协议成员](viewer-wire-and-tree-identity.md)。
+2026-12-01五项补证已本地整合，组合验收已通过，待远端合并：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游地图库复查见[11月30日查询](acceptance/map-upstream-20261130.json)。
 
 近期开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)。
 
@@ -27,7 +21,7 @@
 
 [一号位兵线意识复盘与取样口径](lane-decision-review.md)
 
-**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-11-27）。
+**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-12-01）。
 
 **从这里开始**：[开发计划](development-plan-2026-10-30.md)（唯一进度：§7）· [架构](architecture.md) · [决策记录](decisions/README.md) · [变更记录](../CHANGELOG.md)
 
