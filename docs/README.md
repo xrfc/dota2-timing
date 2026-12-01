@@ -2,7 +2,7 @@
 
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
-7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
+7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md) · [首批审阅严格复验](mechanics-review-consumer.md)。
 
 本轮执行：[五项证据整合与组合验收](evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
 
