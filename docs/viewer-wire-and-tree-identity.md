@@ -157,3 +157,5 @@ PYTHONPATH=src .venv/bin/python scripts/audit_viewer_grid.py \
 入口从已登记的八份 wire 回执读取，复验原录像、依赖及消费端源码，重建成员表，在独立目录原子发布 grid.json 和 receipt.json。已有产物位于本地 `reports/viewer-grid-20261130/r1/`。独立核对从冻结成员表和世界坐标半开区间逐条重算匹配，核对全部弹道分组、槽位及 344 份输入。详见[逐场摘要](acceptance/viewer-grid-20261130.json)。[协议片段 PR #59](https://github.com/xrfc/dota2-timing/pull/59)与[昼夜来源 PR #58](https://github.com/xrfc/dota2-timing/pull/58)独立交付。
 
 已复查本地 Workshop 原始 zip 清单和展开数据。2394 棵初始树的原生 ID 表仍缺，已取得的 86 个局部关联不变。补这一项需要精确版本、清树前的 Tools 会话输出原生双向 ID 和 XYZ，并保存 version 输出。已有五份地图 JSON 可继续使用。
+
+2026-12-01 更新：[八场直线弹道与临时视野轨迹](viewer-projectile-motion.md)。复用已登记的协议片段，对齐发射、销毁、英雄位置与槽位样本；原生树表仍待精确 Tools 输出。

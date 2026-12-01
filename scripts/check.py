@@ -34,6 +34,7 @@ DATA_MODEL_TESTS = {
     "test_viewer_lifecycle.py",
     "test_viewer_grid.py",
     "test_viewer_wire.py",
+    "test_viewer_motion_inputs.py",
     "test_coach_app.py",
     "test_death_risk_tables.py",
     "test_item_timing.py",

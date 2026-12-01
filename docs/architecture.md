@@ -65,6 +65,7 @@
 
 | `shared` | 共享底座 | 130 / 23 | 74 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
+
 | `awareness` | 路线B 意识决策 | 54 / 3 | 86 |
 <!-- /track-table -->
 
@@ -100,6 +101,8 @@
 | scripts | 环境、检查、录像入库、MK构建与复核 | 8780 coach_app、训练/快照/采集 | 回放器、决策评审页（8768–8770）、状态探针、tick对齐 |
 
 ### 3.1 7.42候选证据链（当前实现）
+
+[轨迹补证](viewer-projectile-motion.md)由 B 线 sources 读取原始弹道，两个共享数据模块分别计算方向与实体编号对照，B 线 experiments 核验冻结输入并原子发布。
 
 最新[viewer补证](viewer-wire-and-tree-identity.md)：共享`map_capture_environment`提供固定解析环境准备，B线`experiments.awareness.viewer_capture`负责运行发布，`sources.viewer_wire_capture`只观察协议写入，`data.viewer_membership/tree_identity`分别重放成员与核验树身份。新CLI不再动态加载旧CLI；旧实现保留，仅以登记的new-capture-only迁移生成新产物。
 

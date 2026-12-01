@@ -455,6 +455,10 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 当前①完成八场[空间核对](viewer-wire-and-tree-identity.md#2026-11-30-临时视野的候选格网与弹道半径)。前三场探索、后五场固定公式复核。半径后续优先对齐施法身份或弹道轨迹，再验证其范围。全树仍缺清树前原生表；本机压缩包仅含已有坐标材料。上轮独立产物见[协议片段 #59](https://github.com/xrfc/dota2-timing/pull/59)及[昼夜来源 #58](https://github.com/xrfc/dota2-timing/pull/58)。
 
+### 2026-12-01 临时视野的移动来源
+
+当前①完成[八场弹道方向及实体编号核对](viewer-projectile-motion.md)。端点、时钟和观察窗口已落实，方向比较缺少连续变格。下一项优先用已有录像为类型 2 寻找具备身份、位置及时间的独立事件；保留全树表的精确 Tools 导出缺口。
+
 ### 待决与运行边界
 
 - 原337场已正式评分；不能再称未使用的最终留出，不因合并重新读取或评分。新独立验收来源、训练／标签／权重／跨补丁混合仍须明确决定。
