@@ -39,6 +39,8 @@ def inputs(tmp_path, monkeypatch):
         "src/dota_items/data/mechanics_review_packet.py",
         "src/dota_items/data/mechanics_review_packet_cases.py",
         "src/dota_items/data/mechanics_review_packet_io.py",
+        "src/dota_items/data/mechanics_review_closure.py",
+        "src/dota_items/data/mechanics_review_sources.py",
         "scripts/verify_mechanics_review_packet.py",
     )
     producers = [write(repo / name, {"producer": name}) for name in io.PRODUCER_FILES]
@@ -188,8 +190,13 @@ def verify(inputs, reference=None, **kwargs):
 def register(inputs, monkeypatch, document):
     """Exercise content checks independently of the fixed packet digest boundary."""
     inputs.packet = write(Path(inputs.packet["path"]), document)
-    name = "PACKET_SHA256" if inputs.calls.batch == "batch3" else "BATCH4_PACKET_SHA256"
-    monkeypatch.setattr(io, name, inputs.packet["sha256"])
+    if inputs.calls.batch in io.COMPLETION_PACKETS:
+        registry = copy.deepcopy(io.COMPLETION_PACKETS)
+        registry[inputs.calls.batch] = local(inputs.packet, inputs.repo)
+        monkeypatch.setattr(io, "COMPLETION_PACKETS", registry)
+    else:
+        name = "PACKET_SHA256" if inputs.calls.batch == "batch3" else "BATCH4_PACKET_SHA256"
+        monkeypatch.setattr(io, name, inputs.packet["sha256"])
 
 
 def test_complete_verification_rebuilds_evidence_and_exact_inventory(inputs):
@@ -574,3 +581,180 @@ def test_fourth_batch_cli_uses_same_explicit_interface(fourth_batch, monkeypatch
     assert result["packet"] == fourth_batch.packet
     assert result["coverage"]["unreviewed"] == 2
     assert result["target_user_approval"] is False
+
+
+@pytest.fixture
+def completion_inputs(inputs, monkeypatch):
+    packet = read(inputs.packet)
+    inputs.calls.batch = "batch5"
+    selection = {
+        "previous_coverage": copy.deepcopy(packet["previous_coverage"]),
+        "batches": {
+            "batch5": {"review_ids": ["current-1", "current-2"]},
+            "batch6": {"review_ids": ["pending-1"]},
+            "batch7": {"review_ids": ["pending-2"]},
+        },
+    }
+    selection_ref = write(inputs.repo / io.SELECTION_PATH, selection)
+    monkeypatch.setattr(io, "SELECTION_SHA256", selection_ref["sha256"])
+    originals = {r["review_id"]: r["original_continuity_row"] for r in inputs.evidence["rows"]}
+    for row in packet["assessments"]["rows"]:
+        original = originals[row["review_id"]]
+        baseline = original["baseline_row"]
+        row.update(
+            original_quotes=baseline.get("quotes"),
+            original_condition_notes=baseline.get("condition_notes"),
+            applied_user_decision=baseline.get("applied_user_decision"),
+            baseline_user_approved_for_patch=baseline.get("user_approved_for_patch"),
+            original_continuity_row=copy.deepcopy(original),
+            outcome="scope_context_retained",
+            assessment_zh="保留原条件及来源范围，未认证运行时。",
+        )
+    path = inputs.repo / io.COMPLETION_PACKETS["batch5"]["path"]
+    inputs.packet = write(path, packet)
+    register(inputs, monkeypatch, packet)
+    original_builder = io.build_review_packet_evidence
+
+    def closure_builder(actual, actual_selection, *, batch, pins, repository_root):
+        assert actual_selection == read(selection_ref)
+        return original_builder(actual, batch=batch, pins=pins, repository_root=repository_root)
+
+    monkeypatch.setattr(io, "build_review_closure_evidence", closure_builder)
+    inputs.selection = selection_ref
+    return inputs
+
+
+def test_completion_uses_pinned_selection_and_closed_manual_result(completion_inputs):
+    result = verify(completion_inputs)
+    assert result["used_files"][completion_inputs.selection["path"]] == io.SELECTION_SHA256
+    assert result["coverage"]["current"] == 2
+    assert result["formal_use_allowed"] is False
+    assert completion_inputs.calls.build == 1
+
+
+def test_completion_selection_tamper_rejected_before_reconstruction(completion_inputs):
+    Path(completion_inputs.selection["path"]).write_text('{"batches":{}}')
+    with pytest.raises(ValueError, match="digest mismatch"):
+        verify(completion_inputs)
+    assert completion_inputs.calls.build == 0
+
+
+def test_completion_cannot_omit_a_prior_batch_even_with_registered_packet(
+    completion_inputs, monkeypatch
+):
+    packet = read(completion_inputs.packet)
+    packet["previous_coverage"].pop()
+    register(completion_inputs, monkeypatch, packet)
+    with pytest.raises(ValueError, match="every earlier review batch"):
+        verify(completion_inputs)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("original_quotes", ["new quote"]),
+        ("original_condition_notes", ["new condition"]),
+        ("applied_user_decision", "invented user approval"),
+        ("baseline_user_approved_for_patch", True),
+        ("original_continuity_row", {}),
+        ("outcome", "automatic_admission"),
+        ("assessment_zh", "   "),
+        ("training_allowed", True),
+        ("semantic_nonimpact_certified", True),
+    ],
+)
+def test_completion_manual_fields_and_capabilities_are_checked(
+    completion_inputs, monkeypatch, field, value
+):
+    packet = read(completion_inputs.packet)
+    packet["assessments"]["rows"][0][field] = value
+    register(completion_inputs, monkeypatch, packet)
+    with pytest.raises(ValueError, match="Completion assessment|completion assessment"):
+        verify(completion_inputs)
+
+
+@pytest.mark.parametrize(
+    "current,source", [("batch5", "batch5"), ("batch5", "batch6"), ("batch6", "batch7")]
+)
+def test_prior_packet_cannot_be_self_or_future(tmp_path, current, source):
+    registration = io.COMPLETION_PACKETS[source]
+    reference = {"path": str(tmp_path / registration["path"]), "sha256": registration["sha256"]}
+    document = {"schema": "mechanics-review-packet/1", "evidence": {"rows": [{"review_id": "x"}]}}
+    with pytest.raises(ValueError, match="Unregistered prior coverage"):
+        io._prior_rows(document, reference, tmp_path, current)
+
+
+@pytest.mark.parametrize(
+    "current,source", [("batch5", "batch4"), ("batch6", "batch5"), ("batch7", "batch6")]
+)
+def test_prior_packet_reads_only_its_own_rows_not_recursive_coverage(tmp_path, current, source):
+    reference = next(ref for ref, batch in io._registrations(tmp_path) if batch == source)
+    document = {
+        "schema": "mechanics-review-packet/1",
+        "evidence": {"rows": [{"review_id": "x"}]},
+        "previous_coverage": [{"review_ids": ["already-counted"]}],
+        "assessments": {"rows": [{"review_id": "not-the-evidence-row"}]},
+    }
+    assert io._prior_rows(document, reference, tmp_path, current) == [{"review_id": "x"}]
+
+
+def test_completion_selection_is_pinned_before_builder(completion_inputs, monkeypatch):
+    original = io.build_review_closure_evidence
+
+    def drift(*args, **kwargs):
+        result = original(*args, **kwargs)
+        Path(completion_inputs.selection["path"]).write_text('{"changed":true}')
+        return result
+
+    monkeypatch.setattr(io, "build_review_closure_evidence", drift)
+    with pytest.raises(ValueError, match="changed before publication"):
+        verify(completion_inputs)
+
+
+@pytest.mark.parametrize("field", ["used_source_files", "reviewed_source_inventory"])
+def test_declared_manual_sources_are_pinned(completion_inputs, monkeypatch, field):
+    reference = write(completion_inputs.repo / "historical-ruling.json", {"old_ruling": True})
+    packet = read(completion_inputs.packet)
+    packet["assessments"][field] = (
+        {reference["path"]: reference["sha256"]} if field == "used_source_files" else [reference]
+    )
+    register(completion_inputs, monkeypatch, packet)
+    result = verify(completion_inputs)
+    assert result["used_files"][reference["path"]] == reference["sha256"]
+    assert result["target_user_approval"] is False
+
+
+@pytest.mark.parametrize("field", ["used_source_files", "reviewed_source_inventory"])
+def test_declared_manual_source_drift_is_rejected(completion_inputs, monkeypatch, field):
+    reference = write(completion_inputs.repo / "historical-ruling.json", {"old_ruling": True})
+    packet = read(completion_inputs.packet)
+    packet["assessments"][field] = (
+        {reference["path"]: reference["sha256"]} if field == "used_source_files" else [reference]
+    )
+    register(completion_inputs, monkeypatch, packet)
+    Path(reference["path"]).write_text('{"new_approval":true}')
+    with pytest.raises(ValueError, match="digest mismatch"):
+        verify(completion_inputs)
+
+
+@pytest.mark.parametrize(
+    "shape", ["outside", "invalid_inventory", "invalid_ref", "conflicting_ref"]
+)
+def test_manual_source_inventory_cannot_escape_or_change_identity(
+    completion_inputs, monkeypatch, shape
+):
+    packet = read(completion_inputs.packet)
+    reference = write(completion_inputs.repo / "historical-ruling.json", {"old_ruling": True})
+    values = [reference]
+    if shape == "outside":
+        values = [write(completion_inputs.repo.parent / "outside.json", {"old": True})]
+    elif shape == "invalid_inventory":
+        values = "ignore-sources"
+    elif shape == "invalid_ref":
+        values = [{**reference, "allow_drift": True}]
+    else:
+        values.append({**reference, "sha256": "0" * 64})
+    packet["assessments"]["reviewed_source_inventory"] = values
+    register(completion_inputs, monkeypatch, packet)
+    with pytest.raises(ValueError):
+        verify(completion_inputs)

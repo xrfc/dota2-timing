@@ -28,7 +28,7 @@
 
 事实报告[PR #67](https://github.com/xrfc/dota2-timing/pull/67)已完成r2、全量与真实Chrome验收；阶段索引[PR #68](https://github.com/xrfc/dota2-timing/pull/68)、首批41条严格接口[PR #69](https://github.com/xrfc/dota2-timing/pull/69)、第二批21条参数复核[PR #70](https://github.com/xrfc/dota2-timing/pull/70)均已保存，尚未合并。各独立分支验收不冒称组合结果。
 
-当前推进[第四批固定审阅包](mechanics-review-packet-batch4.md)：7主体27条施法范围、基础伤害、移速及数组长度变化，沿用[PR #71](https://github.com/xrfc/dota2-timing/pull/71)验证器分别登记第三、四批，旧第三批包保持原字节。与前三批82条无重叠，累计审阅覆盖109条、尚有318条未覆盖；原427生效工程队列及正式准入不变。保留神杖/形态/死亡条件、两条战斗专注历史引文冲突及旧补丁批准边界。本轮双包完整复验（第四批1728／第三批1727文件）、独立审阅和全量4570项pytest／22项unittest等通过，10119文件无漂移；PR #71已更新、尚未合并。第三批原4520项验收记录保留，不与本次结果相加。
+按用户最新要求已完成[剩余318条全覆盖](mechanics-review-completion.md)：104主体分为第5批79行来源变化、第6批142行英雄/天赋范围、第7批97行交互及工程依赖，沿用[PR #71](https://github.com/xrfc/dota2-timing/pull/71)固定包接口。前四批109条与旧包保留；本轮三批与前序互斥，累计427条、未审阅0；53条来源变化、216条作用域上下文、49条明确缺口均有逐行解释和后续动作。五包CLI及独立交叉审查通过，全量4632项pytest、22项unittest及Ruff／格式／Node通过，10135文件无漂移。覆盖完成不等于准入或运行时兼容。原427生效工程队列、正式7.41f知识入口、26冻结来源及337场评分状态不变。
 
 [组合验收摘要](acceptance/patch742a-integration-20261201.json)：1738个来源/产物文件严格复验通过，旧生产者及门禁不变。
 

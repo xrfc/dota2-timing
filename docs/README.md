@@ -192,3 +192,5 @@
 - [U191交接](handoff/codex-outcome-autotrain-2026-11-22.md)
 - [长程开发交接](handoff/long-development-prompt.md)
 - [11月26日架构评审](reviews/2026-11-26-stage-and-architecture.md)
+
+7.42a剩余318条全覆盖收尾：[总阶段总结](mechanics-review-completion.md) · [第5批79条](reviews/patch742a-completion-batch5-20261202.md) · [第6批142条](reviews/patch742a-completion-batch6-20261202.md) · [第7批97条](reviews/patch742a-completion-batch7-20261202.md)。

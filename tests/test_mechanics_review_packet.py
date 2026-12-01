@@ -723,3 +723,185 @@ def test_battle_excluded_mechanisms_cannot_enter_registered_batch(scenario, tmp_
     doc["summary"]["review_lanes"]["engineering_review_required"] += 1
     with pytest.raises(ValueError, match="Fixed review row inventory"):
         build(doc, tmp_path, batch="batch4")
+
+
+@pytest.fixture
+def completion_scenario(scenario, tmp_path):
+    """Reuse the source fixture but require an exact remaining-queue partition."""
+    doc = scenario()
+    prior = write(tmp_path / "prior.json", {"rows": [{"review_id": "outside"}]})
+    selection = {
+        "schema": "mechanics-review-completion-selection/1",
+        "baseline_patch": "7.42",
+        "target_patch": "7.42a",
+        "purpose": packet.PURPOSE,
+        "previous_coverage": [
+            {
+                "report": {**prior, "path": "prior.json"},
+                "rows_pointer": "/rows",
+                "review_ids": ["outside"],
+            }
+        ],
+        "batches": {
+            "batch5": {
+                "review_ids": sorted(r["review_id"] for r in doc["rows"][:-1]),
+                "subjects": ["juggernaut_bladeform"],
+            }
+        },
+    }
+    return doc, selection
+
+
+def completion_build(inputs, root):
+    from dota_items.data.mechanics_review_closure import build_review_closure_evidence
+
+    doc, selection = inputs
+    return build_review_closure_evidence(
+        doc, selection, batch="batch5", pins=EvidencePins(), repository_root=root
+    )
+
+
+def test_completion_reconstructs_full_context_and_original_rows(completion_scenario, tmp_path):
+    doc, selection = completion_scenario
+    before = deepcopy((doc, selection))
+    result = completion_build(completion_scenario, tmp_path)
+    assert (doc, selection) == before
+    assert result["summary"]["rows"] == 2
+    assert result["verification"]["complete_api_objects_rechecked"] == 4
+    assert result["verification"]["complete_kv_definitions_rechecked"] == 2
+    assert set(result["hero_contexts"]) == {"8"}
+    assert result["subjects"][0]["api_special_value_alignment"][0]["name"] == "max_stacks"
+    for row in result["rows"]:
+        old = next(r for r in doc["rows"] if r["review_id"] == row["review_id"])
+        assert row["original_continuity_row"] == old
+        assert row["effective_blockers"] == old["blockers"]
+        assert all(row[k] is False for k in packet.CLOSED_CAPABILITIES)
+
+
+@pytest.mark.parametrize(
+    "change", ["omit", "extra", "overlap", "duplicate", "subject", "prior_ids"]
+)
+def test_completion_requires_entire_queue_partition(completion_scenario, tmp_path, change):
+    doc, selection = completion_scenario
+    spec = selection["batches"]["batch5"]
+    if change == "omit":
+        spec["review_ids"].pop()
+    elif change == "extra":
+        spec["review_ids"] = sorted(spec["review_ids"] + ["invented"])
+    elif change == "overlap":
+        selection["batches"]["batch6"] = deepcopy(spec)
+    elif change == "duplicate":
+        spec["review_ids"].append(spec["review_ids"][0])
+    elif change == "subject":
+        spec["subjects"] = ["unrelated"]
+    else:
+        selection["previous_coverage"][0]["review_ids"] = ["invented"]
+    with pytest.raises(ValueError, match="selection|overlap|Overlapping|inventory|coverage"):
+        completion_build(completion_scenario, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["blockers", "impact_note_pointers", "baseline_row_sha256", "target_user_approved_for_patch"],
+)
+def test_completion_rejects_changed_original_bounds(completion_scenario, tmp_path, field):
+    doc, _ = completion_scenario
+    doc["rows"][0][field] = (
+        True if field.startswith("target") else [] if field != "baseline_row_sha256" else "0" * 64
+    )
+    with pytest.raises(ValueError, match="mismatch|gate opened"):
+        completion_build(completion_scenario, tmp_path)
+
+
+def test_completion_exposes_hero_change_without_certifying_unchanged_ability(
+    completion_scenario, tmp_path
+):
+    doc, _ = completion_scenario
+    for language in ("english", "schinese"):
+        old_ref = api_ref(doc, language=language, phase="old")
+        old_doc = json.loads(Path(old_ref["path"]).read_bytes())
+        old_ability = old_doc["result"]["data"]["heroes"][0]["abilities"][-1]
+
+        def edit(payload, value, old_ability=old_ability):
+            value.clear()
+            value.update(deepcopy(old_ability))
+            payload["result"]["data"]["heroes"][0]["strength_base"] = 21
+
+        edit_api(doc, edit, language=language)
+    old_script = next(r for r in proof(doc)["script_source_refs"] if r["phase"] == "old")
+    edit_kv(doc, lambda _: Path(old_script["path"]).read_text())
+    proof(doc).update(reasons=[], source_equivalent=True)
+    for row in doc["rows"][:-1]:
+        row.update(source_equivalent=True, blockers=["official_note_scope_requires_review"])
+    result = completion_build(completion_scenario, tmp_path)
+    assert result["subjects"][0]["api_differences"] == []
+    assert result["subjects"][0]["kv_differences"] == []
+    assert any(
+        c["pointer"] == "/strength_base" for c in result["hero_contexts"]["8"]["api_differences"]
+    )
+    assert result["semantic_nonimpact_certified"] is False
+    assert result["rows"][0]["effective_blockers"] == ["official_note_scope_requires_review"]
+
+
+@pytest.mark.parametrize(
+    "status", ["whole_document_changed_or_missing", "whole_document_identical"]
+)
+def test_engineering_dependency_compares_entire_document(completion_scenario, tmp_path, status):
+    doc, _ = completion_scenario
+    old = write(tmp_path / "dependency-old.json", {"ability": "same", "other_talent": 30})
+    new = write(tmp_path / "dependency-new.json", {"ability": "same", "other_talent": 25})
+    row = doc["rows"][0]
+    row["engineering_continuity"] = {
+        "required": True,
+        "continuous": False,
+        "dependencies": [{"old": old, "new": new, "status": status}],
+        "dependency_subjects": [row["subject"]],
+        "dependency_hero_ids": [],
+        "dependency_mechanisms": [],
+        "impact_note_pointers": row["impact_note_pointers"],
+        "reasons": [
+            "engineering_dependency_changed_or_missing",
+            "engineering_dependency_note_scope_requires_review",
+        ],
+    }
+    row["blockers"] = sorted(set(row["blockers"] + row["engineering_continuity"]["reasons"]))
+    if status == "whole_document_identical":
+        with pytest.raises(ValueError, match="Dependency equality mismatch"):
+            completion_build(completion_scenario, tmp_path)
+    else:
+        result = completion_build(completion_scenario, tmp_path)
+        checks = result["rows"][0]["engineering_dependency_checks"]
+        assert checks[0]["complete_document_differences"] == [
+            {"pointer": "/other_talent", "change": "replaced", "old": 30, "new": 25}
+        ]
+        assert checks[0]["current_approval_inferred"] is False
+
+
+def test_completion_rejects_engineering_scope_omission(completion_scenario, tmp_path):
+    doc, _ = completion_scenario
+    row = doc["rows"][0]
+    row["engineering_continuity"].update(
+        required=True,
+        dependency_subjects=[row["subject"]],
+        dependency_hero_ids=[],
+        dependency_mechanisms=[],
+        impact_note_pointers=[],
+    )
+    with pytest.raises(ValueError, match="Engineering scope mismatch"):
+        completion_build(completion_scenario, tmp_path)
+
+
+def test_historical_dependency_stays_historical_without_new_approval(completion_scenario, tmp_path):
+    doc, _ = completion_scenario
+    old = write(tmp_path / "historical-policy.json", {"basis": "old-review", "approved": True})
+    row = doc["rows"][0]
+    row["engineering_continuity"].update(
+        required=True,
+        dependencies=[{"old": old, "new": None, "status": "historical_policy_retained"}],
+    )
+    result = completion_build(completion_scenario, tmp_path)
+    dependency = result["rows"][0]["engineering_dependency_checks"][0]
+    assert dependency["new_document_sha256"] is None
+    assert dependency["complete_document_differences"] is None
+    assert dependency["current_approval_inferred"] is False
+    assert result["target_user_approval"] is False
