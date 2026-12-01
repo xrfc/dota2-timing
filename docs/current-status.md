@@ -1,6 +1,6 @@
-# 当前状态（2026-12-01）
+# 当前状态（2026-12-02）
 
-主线为**一号位意识决策复盘**（U167、U190），路线 A 按 U166 暂缓。执行顺序只看[开发计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。2026-11-28的 #30–#56 共27个PR已完成[阶段集成](integration-closeout-2026-11-28.md)。本轮 #58–#62 已通过[PR #63](https://github.com/xrfc/dota2-timing/pull/63)合入main，来源[PR #64](https://github.com/xrfc/dota2-timing/pull/64)也已按明确授权合并，机制来源复核[PR #65](https://github.com/xrfc/dota2-timing/pull/65)已按新增授权合入main；地图补缺[PR #66](https://github.com/xrfc/dota2-timing/pull/66)已获合并授权，组合验收已通过，按授权执行合并。所有分支保留。
+主线为**一号位意识决策复盘**（U167、U190），路线 A 按 U166 暂缓。执行顺序只看[开发计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。2026-11-28的 #30–#56 共27个PR已完成[阶段集成](integration-closeout-2026-11-28.md)。本轮 #58–#62 已通过[PR #63](https://github.com/xrfc/dota2-timing/pull/63)合入main，来源[PR #64](https://github.com/xrfc/dota2-timing/pull/64)也已按明确授权合并，机制来源复核[PR #65](https://github.com/xrfc/dota2-timing/pull/65)已按新增授权合入main；地图补缺[PR #66](https://github.com/xrfc/dota2-timing/pull/66)已通过组合验收并按授权合并。所有分支保留。
 
 | 部分 | 已完成 | 当前限制 |
 |---|---|---|
@@ -24,9 +24,11 @@
 
 八场S1补扫4018事件无树事件，不代表实际没有砍树。不重复采集6999树表。2026-12-01已确认上游新提交 `2376f977`（7.42 data），完成[独立补缺](map742-upstream-supplement.md)：28营地配置、4命名目标点、7禁插眼区域与10河流feature；保留旧28营地区域和8350格高度差异；该主题4335项pytest等全量验收通过、10094文件无漂移。11月30日的旧查询仅是历史记录。
 
-按用户接受的排期，#58–#62已通过#63合入main；本轮独立7.42a来源、完整差异和能力登记已完成；全库4299项pytest等检查通过，10086文件无漂移。用户已批准并完成3场7.42a/build6999工程回归，7164秒state/extras行、核心字段缺失0；5380条adapter诊断全部归因为开局前或时长外尾端样本，不训练、不评分。记录见本地 `reports/patch742a-mechanics-20261201/replay-execution/acceptance-final.json`。机制来源复核已通过PR #65合入main：2069来源复用候选、427工程复核，原主题4373项pytest等检查通过、10097文件无漂移，见[机制复核](patch742a-mechanics-continuity.md)。地图补缺PR #66已获合并授权，组合验收4409项pytest、22项unittest及Ruff/Node通过，10104文件无漂移；上述单主题通过数不代替组合验收。M2–M4的合成工程验证可并行推进。树身份与有效视野按具体能力保留门禁，不阻塞独立来源、解析准备和其他事实功能。新的训练目标、收益权衡、跨版本训练与新独立验收数据仍须明确研究决定。
+按用户接受的排期，#58–#62已通过#63合入main；本轮独立7.42a来源、完整差异和能力登记已完成；全库4299项pytest等检查通过，10086文件无漂移。用户已批准并完成3场7.42a/build6999工程回归，7164秒state/extras行、核心字段缺失0；5380条adapter诊断全部归因为开局前或时长外尾端样本，不训练、不评分。记录见本地 `reports/patch742a-mechanics-20261201/replay-execution/acceptance-final.json`。机制来源复核已通过PR #65合入main：2069来源复用候选、427工程复核，原主题4373项pytest等检查通过、10097文件无漂移，见[机制复核](patch742a-mechanics-continuity.md)。地图补缺PR #66已按授权合并，组合验收4409项pytest、22项unittest及Ruff/Node通过，10104文件无漂移；上述单主题通过数不代替组合验收。M2–M4的合成工程验证可并行推进。树身份与有效视野按具体能力保留门禁，不阻塞独立来源、解析准备和其他事实功能。新的训练目标、收益权衡、跨版本训练与新独立验收数据仍须明确研究决定。
 
-下一阶段事实报告已在独立、尚未推送的 `codex/replay742a-fact-report-20261201` 分支完成实现、离线生成和测试，本地入口为 `reports/patch742a-fact-report-20261201/`；该代码不属于本次#65／#66组合。该分支4397项pytest、22项unittest及Ruff/Node通过，10099文件无漂移；待#66组合验收与合并完成后，再将新main整合入事实主题并重新验收，后续PR按独立主题处理。
+事实报告[PR #67](https://github.com/xrfc/dota2-timing/pull/67)已完成r2、全量与真实Chrome验收；阶段索引[PR #68](https://github.com/xrfc/dota2-timing/pull/68)、首批41条严格接口[PR #69](https://github.com/xrfc/dota2-timing/pull/69)、第二批21条参数复核[PR #70](https://github.com/xrfc/dota2-timing/pull/70)均已保存，尚未合并。各独立分支验收不冒称组合结果。
+
+当前推进[第三批固定审阅包](mechanics-review-packet.md)：8主体20条直接参数，核对完整来源差异，保留API成长维度缺口与单条冰眼旧引文冲突。与前两批62条无重叠，累计审阅覆盖82条、尚有345条未覆盖；原427生效工程队列及正式准入不变。本主题已完成固定包、1726文件完整复验和独立审计，111专项及全量4520项pytest/22项unittest等通过，10114文件无漂移；从main独立开发，PR待合并，不依赖未合并#69/#70代码。
 
 [组合验收摘要](acceptance/patch742a-integration-20261201.json)：1738个来源/产物文件严格复验通过，旧生产者及门禁不变。
 
