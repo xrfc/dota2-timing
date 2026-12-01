@@ -30,6 +30,8 @@
 
 [组合验收摘要](acceptance/patch742a-integration-20261201.json)：1738个来源/产物文件严格复验通过，旧生产者及门禁不变。
 
-本次文档核查与[阶段总结索引](stage-summaries.md)已补齐近期六阶段导航和[三场回归总结](replay742a-regression.md)，并纠正旧流程指引；浏览器验收以#67实际运行证据为准；首批41条[机制审阅](patch742a-mechanics-continuity.md#2026-12-01阶段总结首批41条证据审阅)已完成证据准备：18来源解释、22范围建议、1保留阻断；后续[PR #69](https://github.com/xrfc/dota2-timing/pull/69)已完成严格消费者、实际发布/读回、137项Chrome检查和独立对账，[严格接口阶段总结](https://github.com/xrfc/dota2-timing/blob/40faea55b145270a7b7720575f0745d66b057aad/docs/mechanics-review-consumer.md)记录全部验收。本批外386条继续待审，原427生效队列及正式准入未改；该PR尚未合并。
+本次文档核查与[阶段总结索引](stage-summaries.md)已补齐近期六阶段导航和[三场回归总结](replay742a-regression.md)，并纠正旧流程指引；浏览器验收以#67实际运行证据为准；首批41条[机制审阅](patch742a-mechanics-continuity.md#2026-12-01阶段总结首批41条证据审阅)已完成证据准备：18来源解释、22范围建议、1保留阻断；后续[PR #69](https://github.com/xrfc/dota2-timing/pull/69)已完成严格消费者、实际发布/读回、137项Chrome检查和独立对账，[严格接口阶段总结](https://github.com/xrfc/dota2-timing/blob/40faea55b145270a7b7720575f0745d66b057aad/docs/mechanics-review-consumer.md)记录全部验收。首批之后的386条由下述第二批继续推进，原427生效队列及正式准入未改；该PR尚未合并。
 
 [架构](architecture.md) · [文档索引](README.md) · [机制准入](mechanics-evidence-admission.md)。现有8场可继续工程核验；26个冻结来源、原337场评分状态及正式7.41f知识入口保持原有边界。
+
+第二批参数证据已在[PR #70](https://github.com/xrfc/dota2-timing/pull/70)完成：6技能21条，24完整API对象、12KV定义及官方说明逐项对账，原条件与阻断保留；[第二批参数阶段总结](https://github.com/xrfc/dota2-timing/blob/7836c51723e6452b5789d16bbd887fd2de77e55a/docs/mechanics-parameter-review.md)。累计审阅覆盖62条，下一步处理尚未覆盖的365条；正式准入不变。本分支仅记录固定提交，不包含该主题实现。

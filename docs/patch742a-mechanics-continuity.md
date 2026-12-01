@@ -61,3 +61,5 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/build_mechanic
 本地复现采用现有`.venv`，设置`PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1`后按顺序运行本地目录的`review_localization.py`、`review_attribute_scope.py`和`combine_review.py`；它们核对固定旧产物与来源，生成ignored审阅报告，不改正式资产。完整来源仍需本机数据，公开摘要不能替代原始输入。未新增采集、训练、评分或改变标签、特征、划分、模型、调参与指标。
 
 下一出口是独立工程审阅schema与严格消费者：绑定review_id、旧行摘要、来源摘要和字段指针，分别保存原标签、来源解释、范围建议与未认证项；禁止通过任意ignore列表跳过阻断。18条不提升为完整机制等价，22条仅限原谓词，力丸1条继续阻断，既有25条用户待决不扩展成41个新问题。本节记录证据准备阶段；后续[PR #69](https://github.com/xrfc/dota2-timing/pull/69)已完成[严格接口阶段总结](https://github.com/xrfc/dota2-timing/blob/40faea55b145270a7b7720575f0745d66b057aad/docs/mechanics-review-consumer.md)，原标签和正式准入仍未改变。
+
+第二批6技能21条冷却/耗魔证据现已通过[PR #70](https://github.com/xrfc/dota2-timing/pull/70)独立实现与验收，见[第二批参数阶段总结](https://github.com/xrfc/dota2-timing/blob/7836c51723e6452b5789d16bbd887fd2de77e55a/docs/mechanics-parameter-review.md)。它固定完整双语对象、KV定义、官方说明和旧行；累计覆盖62条、仍有365条未覆盖，原427队列不减少。该主题未合并，本分支仅以固定提交引用。
