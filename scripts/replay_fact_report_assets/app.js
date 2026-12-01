@@ -134,6 +134,9 @@
     function drawTrend(points) {
       const svg = byId("trend");
       svg.replaceChildren();
+      const width = Math.max(280, svg.clientWidth || 900);
+      const left = 72, right = width - 18;
+      svg.setAttribute("viewBox", `0 0 ${width} 240`);
       const field = byId("metric-select").value;
       const groups = segments(points, field, interval);
       const known = groups.flat();
@@ -150,19 +153,19 @@
       svg.setAttribute("aria-label", title);
       svgNode("title", {}, title);
       if (!known.length) {
-        svgNode("text", {x: 450, y: 115, "text-anchor": "middle"}, "当前区间没有有效检查点");
+        svgNode("text", {x: width / 2, y: 115, "text-anchor": "middle"}, "当前区间没有有效检查点");
         return;
       }
       const values = known.map(point => point.value);
       const low = Math.min(...values), high = Math.max(...values);
-      const x = t => 72 + (t - start) / Math.max(1, end - start) * 794;
+      const x = t => left + (t - start) / Math.max(1, end - start) * (right - left);
       const y = value => high === low ? 113 : 195 - (value - low) / (high - low) * 165;
-      svgNode("line", {x1: 72, y1: 195, x2: 866, y2: 195, class: "axis"});
-      svgNode("line", {x1: 72, y1: 30, x2: 72, y2: 195, class: "axis"});
+      svgNode("line", {x1: left, y1: 195, x2: right, y2: 195, class: "axis"});
+      svgNode("line", {x1: left, y1: 30, x2: left, y2: 195, class: "axis"});
       svgNode("text", {x: 63, y: high === low ? 117 : 35, "text-anchor": "end"}, number(high));
       if (high !== low) svgNode("text", {x: 63, y: 199, "text-anchor": "end"}, number(low));
-      svgNode("text", {x: 72, y: 222}, time(start));
-      svgNode("text", {x: 866, y: 222, "text-anchor": "end"}, time(end));
+      svgNode("text", {x: left, y: 222}, time(start));
+      svgNode("text", {x: right, y: 222, "text-anchor": "end"}, time(end));
       for (const group of groups) {
         if (group.length > 1) svgNode("polyline", {class: "series", points: group.map(point => `${x(point.t)},${y(point.value)}`).join(" ")});
         for (const point of group) {
@@ -237,6 +240,10 @@
     for (const id of ["time-start", "time-end"]) {
       byId(id).addEventListener("keydown", event => { if (event.key === "Enter") applyRange(); });
     }
+    document.defaultView?.addEventListener("resize", () => {
+      const hero = selectedHero();
+      drawTrend(hero && validRange ? within(hero.checkpoints, start, end) : []);
+    });
     applyRange();
     return {render, applyRange};
   }

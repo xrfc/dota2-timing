@@ -14,9 +14,10 @@ class Element {
   addEventListener(event, fn) { this.listeners[event] = fn; }
   fire(event, payload = {}) { this.listeners[event]?.(payload); }
 }
-function boot(data) {
+function boot(data, view) {
   const elements = {};
   const document = {
+    defaultView: view,
     getElementById: id => elements[id] || (elements[id] = new Element()),
     createElement: tag => new Element(tag),
     createElementNS: (_, tag) => new Element(tag)
@@ -57,6 +58,26 @@ test('hero selection, inclusive time interval, event kind and reset update visib
   assert.match(e.checkpoints.textContent, /900/);
   assert.doesNotMatch(e.checkpoints.textContent, /500/);
   assert.match(e['event-count'].textContent, /0 条变化/);
+});
+
+test('viewport resizing redraws the selected trend without replacing expanded evidence', () => {
+  const view = new Element(), e = boot(facts(), view);
+  e['time-start'].value = '60'; e['time-end'].value = '180'; e['apply-range'].fire('click');
+  e['metric-select'].value = 'level'; e['metric-select'].fire('change');
+  const rows = [...e.checkpoints.children];
+  const balance = rows[0].children[5].children[0]; balance.open = true;
+  e.trend.clientWidth = 318; view.fire('resize');
+  assert.equal(e.trend.attributes.viewBox, '0 0 318 240');
+  const circles = e.trend.children.filter(node => node.tag === 'circle');
+  assert.equal(circles.length, 3);
+  assert.ok(circles.every(node => +node.attributes.cx >= 72 && +node.attributes.cx <= 300));
+  assert.match(e['trend-status'].textContent, /^等级：3 个有效/);
+  assert.deepEqual(e.checkpoints.children, rows);
+  assert.equal(balance.open, true);
+  e.trend.clientWidth = 1000; view.fire('resize');
+  assert.equal(e.trend.attributes.viewBox, '0 0 1000 240');
+  assert.equal(e['time-start'].value, '60');
+  assert.equal(balance.open, true);
 });
 
 test('unknown and absent checkpoints split SVG lines; metric change preserves unknown', () => {

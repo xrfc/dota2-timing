@@ -221,13 +221,15 @@ def _index(documents):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>7.42a 录像事实报告</title>
 <style>body{font:16px/1.7 system-ui;max-width:1100px;margin:32px auto;padding:0 16px}
-table{border-collapse:collapse}td,th{padding:10px;border:1px solid #ddd}</style>
+.table-scroll{overflow-x:auto}table{border-collapse:collapse}
+td,th{padding:10px;border:1px solid #ddd;white-space:nowrap}</style>
 <h1>7.42a 录像事实报告</h1><p>全知录像观察；用于工程核验，不是当时可知的信息、行动评分或建议。</p>
 <p>现金余额不等于收入；装备槽位变化不直接证明购买或出售。缺失保持未知。</p>
+<div class="table-scroll" role="region" aria-label="录像列表，可横向滚动" tabindex="0">
 <table><thead><tr><th>比赛</th><th>补丁</th><th>Build</th><th>时长（秒）</th><th>英雄数</th>
 <th>报告</th></tr></thead><tbody>"""
         + "".join(rows)
-        + """</tbody></table>
+        + """</tbody></table></div>
 <p><a href="receipt.json">核验来源与输出摘要</a></p></html>"""
     )
 
