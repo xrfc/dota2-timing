@@ -18,7 +18,7 @@
 
 ## 验收
 
-最终串行验收命令为 `PYTHONPATH=src .venv/bin/python scripts/check.py --scope all`。运行前后对全部跟踪及未忽略的未跟踪文件计算SHA，包含新源码；本机HTTP测试需要允许本地socket。本次组合全量通过：4248项pytest、22项学习／知识unittest、Ruff／格式与Node检查，9270个跟踪及未忽略文件前后无漂移。独立复验487个唯一路径、4个历史Git blob和26冻结来源均匹配；五个head可达，13模块／4脚本登记完整。验收运行记录位于本地 `reports/evidence-integration-20261201/`，可分发摘要见[验收记录](acceptance/evidence-integration-20261201.json)。当前待远端合并。
+最终串行验收命令为 `PYTHONPATH=src .venv/bin/python scripts/check.py --scope all`。运行前后对全部跟踪及未忽略的未跟踪文件计算SHA，包含新源码；本机HTTP测试需要允许本地socket。本次组合全量通过：4248项pytest、22项学习／知识unittest、Ruff／格式与Node检查，9270个跟踪及未忽略文件前后无漂移。独立复验487个唯一路径、4个历史Git blob和26冻结来源均匹配；五个head可达，13模块／4脚本登记完整。验收运行记录位于本地 `reports/evidence-integration-20261201/`，可分发摘要见[验收记录](acceptance/evidence-integration-20261201.json)。用户明确同意后，已通过[PR #63](https://github.com/xrfc/dota2-timing/pull/63)合入main（`1e387c88eccecc3b483b351bcbf04675c00f6ec4`），#58–#62均已标记合并；所有分支保留。
 
 本轮没有新比赛下载、真实训练、留出重评、正式知识提升或模型兼容矩阵填充。组合通过只能证明这些工程实现可共同工作，不证明7.42或7.42a已具备正式行动建议能力。
 
