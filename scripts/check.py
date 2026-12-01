@@ -145,6 +145,8 @@ def main() -> int:
                 [
                     [node, "--check", "scripts/replay_viewer_assets/app.js"],
                     [node, "--test", "tests/test_replay_viewer_ui.cjs"],
+                    [node, "--check", "scripts/replay_fact_report_assets/app.js"],
+                    [node, "--test", "tests/test_replay_fact_view.cjs"],
                     [node, "--check", "scripts/decision_review_assets/app.js"],
                     [node, "--test", "tests/test_decision_review_ui.cjs"],
                     [node, "--check", "scripts/coach_app_assets/app.js"],

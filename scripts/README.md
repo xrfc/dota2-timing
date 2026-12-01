@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+2026-12-01：`build_replay_fact_report.py --spec <绝对路径> --spec-sha256 <SHA> --output <新目录>`生成7.42a/6999离线事实报告；workflow负责整组非留出/精确版本预检、来源复验与原子发布，纯投影和页面在data，JS/CSS在`replay_fact_report_assets/`。[命令与字段口径](../docs/replay-fact-report.md)。
+
 2026-12-01：`build_patch_source_delta.py`固定7.42候选、独立7.42a来源和全部变更说明，发布完整差异与待审队列；仅开放来源检查。[命令与边界](../docs/patch742a-source-delta.md)。
 
 2026-11-30：`build_daynight_source.py` 从八场登记旧回执生成 signed HeroID 来源派生与严格新回执，CLI只收参数；[命令与边界](../docs/viewer-wire-and-tree-identity.md#2026-11-30昼夜来源id显式派生)。
