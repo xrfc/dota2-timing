@@ -32,6 +32,7 @@ MODEL_TESTS = {
 DATA_MODEL_TESTS = {
     "test_daynight_source.py",
     "test_viewer_lifecycle.py",
+    "test_viewer_grid.py",
     "test_viewer_wire.py",
     "test_coach_app.py",
     "test_death_risk_tables.py",

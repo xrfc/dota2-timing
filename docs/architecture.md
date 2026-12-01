@@ -62,6 +62,10 @@
 | `shared` | 共享底座 | 131 / 23 | 74 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
 | `awareness` | 路线B 意识决策 | 53 / 3 | 86 |
+
+| `shared` | 共享底座 | 130 / 23 | 74 |
+| `recommend` | 路线A 推荐 | 18 / 36 | 38 |
+| `awareness` | 路线B 意识决策 | 54 / 3 | 86 |
 <!-- /track-table -->
 
 依赖规则：
@@ -163,3 +167,5 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 - 归属表只检查导入关系，不检查数据用途：A线脚本读取B线产物的文件，测试发现不了，靠评审把关。
 - `maintenance`状态是助手判断，没有逐项问用户。
 - 本次整理只更新文档，没有搬迁源码或修改冻结生产者；近期业务改动和验收见阶段总结。
+
+共享层 `data.viewer_grid` 只计算同格诊断；B 线 `sources.viewer_projectiles` 读取弹道消息，`experiments.awareness.viewer_grid` 核验来源、编排及发布。[接口与运行命令](viewer-wire-and-tree-identity.md#2026-11-30-临时视野的候选格网与弹道半径)
