@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><h1>带线决策复盘</h1><p>7.41f · 一号位 · 己方视角</p></div>
+  <div class="brand"><h1>带线决策复盘</h1><p><span id="input-status">输入身份待读取</span> · 一号位 · 己方视角</p></div>
   <label class="case-picker"><span>选择片段</span> <select id="cases"></select></label>
 </header>
 
@@ -47,7 +47,9 @@
   </section>
 
   <section class="panel decision" aria-labelledby="question">
+    <h3>1 · 当时能看到什么</h3>
     <h2 id="question">继续收线，还是先拉开？</h2>
+    <p id="evidence-prompt">先依据决策秒及之前的视野判断。哪条信息当时可见？哪里还不足以建议？可以回答“证据不足”。</p>
     <div class="review-queue">
       <button type="button" id="next-review" disabled>打开下一段抽查</button>
       <span id="review-progress" role="status"></span>
@@ -57,8 +59,8 @@
     <p id="route-signal" hidden></p>
     <p id="support-signal" hidden></p>
 
-    <button type="button" id="preview">直接看分析</button>
     <fieldset id="choices"><legend>自己先判断（可选）</legend><button data-choice="farm">继续收线</button><button data-choice="retreat">先拉开</button><button data-choice="unknown">证据不足</button></fieldset>
+    <button type="button" id="preview">2 · 揭晓实际做了什么</button>
     <p id="first-choice" hidden></p>
 
     <label for="notes" class="notes-label">判断依据或异议（仅此浏览器保存）</label>
@@ -66,12 +68,12 @@
 
     <div id="online-review" hidden><button type="button" id="submit-review">提交本段评审</button> <span id="submit-status" role="status"></span></div>
     <div id="review" hidden>
-      <h3>决策点评</h3>
+      <h3>2 · 实际做了什么</h3>
       <p id="advice"></p>
       <p id="action"></p>
       <p id="assessment"></p>
-      <button id="reveal">揭示之后 20 秒的结果</button>
-      <p id="outcome"></p>
+      <button id="reveal">3 · 揭晓后来发生什么</button>
+      <section id="result-stage" hidden><h3>3 · 后来发生什么</h3><p id="outcome"></p></section>
     </div>
     <p id="error" role="status"></p>
   </section>

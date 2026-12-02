@@ -6,7 +6,7 @@ from threading import Thread
 import pytest
 
 from scripts.outcome_match_report import render, render_input_coverage
-from scripts.outcome_viewer import handler_for, load_reports, read_map
+from scripts.outcome_viewer import handler_for, load_reports, parse_clip, read_map
 
 
 @pytest.fixture
@@ -65,6 +65,65 @@ def test_report_transports_observations_estimates_and_exclusions(report):
     assert "同等级经验变化缺测" in " ".join(clip["notes"])
     assert match["excluded"][0]["reason"] == "前六秒无法按冻结规则识别动作、前六秒死亡"
     assert any("905–906" in line for line in match["coverage"])
+    assert clip["decision_context"] == {
+        "metrics": clip["metrics"],
+        "estimates": clip["rows"][1:],
+        "reasons": [],
+        "recommendation_available": False,
+    }
+
+
+def test_decision_context_is_independent_of_actual_action_outcomes_and_later_notes(report):
+    original = report.read_bytes()
+    baseline = load_reports(report.parent.parent)["matches"][0]
+    section = original.decode("utf-8").split("\n## ")[1]
+    changed = section.replace("观察到的动作：接近队友。", "观察到的动作：保持距离。")
+    changed = changed.replace(
+        "| 录像实况 | 2 | -30 | 缺测 | 否 | 0 | 是 |",
+        "| 录像实况 | 0 | -999 | 999 | 是 | 14 | 否 |",
+    )
+    assert changed != section
+    changed += "\n事后记录：后来阵亡，同等级经验字段缺测原因已改变。\n"
+    before, after = parse_clip(section), parse_clip(changed)
+    assert before["action"] != after["action"]
+    assert before["rows"][0] != after["rows"][0]
+    assert before["notes"] != after["notes"]
+    assert before["decision_context"] == after["decision_context"]
+    assert set(before["decision_context"]) == {
+        "metrics",
+        "estimates",
+        "reasons",
+        "recommendation_available",
+    }
+    reread = load_reports(report.parent.parent)["matches"][0]
+    assert reread["report_sha256"] == baseline["report_sha256"]
+    assert report.read_bytes() == original
+
+
+@pytest.mark.parametrize("reason", ["", "双动作比较证据不足。至少一种动作有效样本不足。"])
+def test_decision_context_preserves_only_registered_comparison_reasons(report, reason):
+    section = report.read_text(encoding="utf-8").split("\n## ")[1]
+    # Keep only the observed row, as emitted for an unsupported comparison.
+    section = "\n".join(
+        line for line in section.splitlines() if not (line.startswith("|") and "估计 |" in line)
+    )
+    section += "\n" + reason + "\n事后缺测：现金净变化未知。\n"
+    clip = parse_clip(section)
+    context = clip["decision_context"]
+    assert context["estimates"] == []
+    assert context["reasons"] == ([reason] if reason else [])
+    assert context["recommendation_available"] is False
+
+
+def test_historical_report_is_labeled_without_changing_its_bytes(report):
+    original = report.read_bytes()
+    match = load_reports(report.parent.parent)["matches"][0]
+    assert match["input_status"]["label"] == "历史报告，无输入收据"
+    assert report.read_bytes() == original
+    report.with_name("input-receipt.json").write_text('{"claimed": "verified"}')
+    match = load_reports(report.parent.parent)["matches"][0]
+    assert match["input_status"]["label"] == "历史报告，输入收据未复验"
+    assert report.read_bytes() == original
 
 
 @pytest.mark.parametrize(
