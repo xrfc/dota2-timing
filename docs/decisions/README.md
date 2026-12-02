@@ -178,3 +178,5 @@
 - [2026-11-27：继续压缩包的下游接入](2026-11-27-replay-bundle-consumption.md)
 - [2026-11-27：按五项建议改进采集/解析并节约空间](2026-11-27-replay-pipeline-storage.md)
 - [2026-11-28 文档收尾与全部PR集成](2026-11-28-integration-closeout.md)
+
+- [2026-12-02优先机制补证与前批遗留](2026-12-02-mechanics-followup.md)。
