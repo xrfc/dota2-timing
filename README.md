@@ -8,6 +8,8 @@
 
 **入口**：[开发计划](docs/development-plan-2026-10-30.md)（唯一进度：§7）· [架构](docs/architecture.md) · [决策记录](docs/decisions/README.md) · [文档索引](docs/README.md) · [变更记录](CHANGELOG.md)
 
+**边开发边学习**：[模型开发与 B 站讲解技能](docs/ml-experiment-guide.md)：解释选型、准备实验卡、复盘阶段结果，提炼带来源与条件的视频学习卡。使用 `$dota-ml-experiment-guide`；首版提供流程和模板，未采集视频或启动真实训练。
+
 ## 项目结构：共享底座＋两条线（U37，2026-11-01）
 
 | 线 | 做什么 | 当前状态 |

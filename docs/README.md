@@ -1,5 +1,7 @@
 # 文档索引
 
+模型与视频学习：[项目技能说明](ml-experiment-guide.md) · [本轮决定](decisions/2026-12-02-model-learning-skill.md)。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
