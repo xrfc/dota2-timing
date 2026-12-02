@@ -137,3 +137,113 @@ test('changing case evidence cannot restore a previous version as a fresh blind 
   assert.equal(run("saved('legacy').first"), undefined);
   assert.equal(run("saved('legacy').previewed"), true);
 });
+
+test('survival and death counterexamples keep lane prompts, selection and actions identical', async () => {
+  async function page(deaths) {
+    const nodes = new Map(), urls = [];
+    const element = id => {
+      if (!nodes.has(id)) nodes.set(id, {});
+      return nodes.get(id);
+    };
+    const context = vm.createContext({
+      document: {getElementById: element}, location: {pathname: '/lane/'}, Image: class {},
+      localStorage: {getItem: () => null, setItem: () => {}},
+      fetch: async url => {
+        if (url === '/reviews') return new Promise(() => {});
+        urls.push(url);
+        return {ok: true, json: async () => url.startsWith('actions/')
+          ? {action: 'farm', lean: 'unknown', detail: '继续收线', reason: '敌方位置未知，证据不足。'}
+          : {death_seconds: deaths, complete: true, lane_last_hits: 2}};
+      }
+    });
+    vm.runInContext(script, context);
+    vm.runInContext("current = {id:'case', history:[{t:900, ally:null, enemies:[]}], ready_names:[], support_opportunity:null}; cases=[current]", context);
+    const selection = JSON.stringify(vm.runInContext('selectReviewGroups(cases)', context));
+    await vm.runInContext('reveal()', context);
+    assert.deepEqual(urls, [], 'a result cannot be revealed before its action');
+    await vm.runInContext('showAnalysis()', context);
+    assert.deepEqual(urls, ['actions/case.json']);
+    assert.equal(element('result-stage').hidden, true);
+    const action = ['advice', 'action', 'assessment'].map(id => element(id).textContent);
+    await vm.runInContext('reveal()', context);
+    assert.equal(element('result-stage').hidden, false);
+    return {selection, action, outcome: element('outcome').textContent};
+  }
+  const alive = await page([]), dead = await page([915]);
+  assert.deepEqual(alive.selection, dead.selection);
+  assert.deepEqual(alive.action, dead.action);
+  assert.notEqual(alive.outcome, dead.outcome);
+});
+
+const outcomeScript = fs.readFileSync(path.join(__dirname, '../scripts/outcome_viewer_assets/app.js'), 'utf8');
+function outcomePage(death) {
+  class Node {
+    constructor(tag) { this.tag = tag; this.children = []; this.textContent = ''; this.dataset = {}; this.events = {}; this.style = {}; }
+    append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children = children; }
+    setAttribute() {}
+    addEventListener(name, callback) { this.events[name] = callback; }
+    querySelectorAll() { return []; }
+    createTHead() { const node = new Node('thead'); this.append(node); return node; }
+    createTBody() { const node = new Node('tbody'); this.append(node); return node; }
+    insertRow() { const node = new Node('tr'); this.append(node); return node; }
+    insertCell() { const node = new Node('td'); this.append(node); return node; }
+    get childElementCount() { return this.children.length; }
+  }
+  const nodes = new Map();
+  const document = {
+    createElement: tag => new Node(tag),
+    getElementById(id) { if (!nodes.has(id)) nodes.set(id, new Node('div')); return nodes.get(id); }
+  };
+  const context = vm.createContext({document, fetch: () => new Promise(() => {}), clearPerspective() {},
+    mountPerspective(target, match, clip) { target.append(new Node(JSON.stringify({match, clip}))); }});
+  vm.runInContext(outcomeScript, context);
+  context.death = death;
+  vm.runInContext(`
+    var permitted = 'evidence';
+    var accesses = [];
+    var clip = {time:'15:00', hero:'斯温', domain:'支援',
+      get action() { accesses.push('action'); if (permitted === 'evidence') throw Error('action read too soon'); return '接近队友'; },
+      get metrics() { if (permitted !== 'outcome') throw Error('metrics read too soon'); return ['线上与野怪补刀','死亡']; },
+      get rows() { accesses.push('rows'); if (permitted !== 'outcome') throw Error('result read too soon'); return [{label:'录像实况', values:['2', death]}]; },
+      get notes() { if (permitted !== 'outcome') throw Error('notes read too soon'); return []; }};
+    current={id:'123',clips:[clip]}; active=0; filter='全部';
+    var selected = preferredClip(current, () => true);
+    var visible = visibleIndices();
+    detail();
+  `, context);
+  function text(node = nodes.get('detail')) { return [node.tag, node.textContent, ...node.children.map(child => text(child))].join('|'); }
+  function button(label, node = nodes.get('detail')) {
+    if (node.tag === 'button' && node.textContent === label) return node;
+    for (const child of node.children) { const found = button(label, child); if (found) return found; }
+  }
+  return {run: code => vm.runInContext(code, context), text, button};
+}
+
+test('B5 workbench reads no result or action before the corresponding reveal', () => {
+  const alive = outcomePage('否'), dead = outcomePage('是');
+  for (const page of [alive, dead]) {
+    assert.equal(page.run('selected'), 0);
+    assert.equal(page.run('JSON.stringify(visible)'), '[0]');
+    assert.equal(page.run('accesses.length'), 0);
+    assert.match(page.text(), /当时能看到什么.*哪条信息当时可见/);
+    assert.ok(page.button('证据不足'));
+    assert.equal(page.button('3 · 揭晓后来发生什么'), undefined);
+  }
+  assert.equal(alive.text(), dead.text());
+  for (const page of [alive, dead]) {
+    page.button('证据不足').events.click();
+    page.run("permitted='action'");
+    page.button('2 · 揭晓实际做了什么').events.click();
+    assert.match(page.text(), /观察到的动作：「接近队友」/);
+    assert.equal(page.run('accesses.join()'), 'action');
+  }
+  assert.equal(alive.text(), dead.text());
+  for (const page of [alive, dead]) {
+    page.run("permitted='outcome'");
+    page.button('3 · 揭晓后来发生什么').events.click();
+  }
+  assert.match(alive.text(), /没有死亡/);
+  assert.match(dead.text(), /发生了死亡/);
+  assert.notEqual(alive.text(), dead.text());
+});

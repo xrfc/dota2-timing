@@ -1,6 +1,7 @@
 """Build a 7.41f lane or jungle decision review from existing non-holdout replay data.
 
-PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py --matches 9080976703 \
+PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py \
+    --root data/demos-2026-11 --matches 9080976703 \
     --out reports/lane-decisions
 Serve the output directory on localhost with python -m http.server --bind 127.0.0.1.
 """
@@ -8,6 +9,7 @@ Serve the output directory on localhost with python -m http.server --bind 127.0.
 import argparse
 import base64
 import gzip
+import hashlib
 import json
 import shutil
 import tempfile
@@ -15,10 +17,11 @@ from functools import lru_cache
 from math import dist
 from pathlib import Path
 
-from check_support_travel import check_review_metadata
+from check_support_travel import MATCH_START_TIMES_741F, PATCH_741F_WINDOW
 from detect_ganks import match_inputs
 from gank_review import MAP, names
 
+from dota_items.contracts.replay_collection import PatchWindow
 from dota_items.data.awareness_split import is_holdout
 from dota_items.data.catch_threat import catch_comparison
 from dota_items.data.death_risk import death_times
@@ -35,6 +38,7 @@ from dota_items.data.lane_decisions_review_v2 import (
 )
 from dota_items.data.replay_bundle_input import load_reference, open_bundle_input
 from dota_items.data.replay_review_input import project_match
+from dota_items.data.source_io import parse_source_json, read_source_bytes
 from dota_items.data.support_arrival import (
     observed_approach,
     support_comparison,
@@ -150,6 +154,7 @@ def build_match(root, mid, means, mode="lane", *, source=None, wave_coverage=Non
         reference = source.receipt()["reference"]
         if reference["match_id"] != mid or reference["patch"] != "7.41f":
             raise ValueError("This review consumer supports exact patch 7.41f only")
+        metadata_time(meta, mid)
         parsed = source.normalized()
         duration = parsed["duration"]
         match = project_match(parsed, source.rows("state"), source_key=reference)
@@ -157,7 +162,7 @@ def build_match(root, mid, means, mode="lane", *, source=None, wave_coverage=Non
         channels = parsed["context"]["channels"]
         del parsed
     else:
-        check_review_metadata(root, mid)
+        legacy_metadata(root, mid)
         match = match_inputs(root, mid, root / "gank-inputs-v2")
         with gzip.open(root / "parsed" / f"{mid}.normalized.json.gz", "rt") as stream:
             parsed = json.load(stream)
@@ -303,27 +308,176 @@ def build_match(root, mid, means, mode="lane", *, source=None, wave_coverage=Non
             yield evidence, action, outcome
 
 
+def check_selection(matches):
+    """Reject the entire selection before even opening a reference or metadata."""
+    errors = []
+    for mid in matches:
+        if type(mid) is not int or mid <= 0:
+            errors.append(f"{mid}: invalid match ID")
+        elif is_holdout(mid):
+            errors.append(f"{mid}: reserved holdout match")
+    if not matches or len(matches) != len(set(matches)):
+        errors.append(f"{matches}: request each match exactly once")
+    if errors:
+        raise ValueError("Batch input rejected: " + "; ".join(errors))
+
+
+def metadata_time(meta, mid, *, historical=False):
+    """Historical registration fills absent time only; it cannot override a conflict."""
+    if not isinstance(meta, dict) or type(meta.get("match_id")) is not int:
+        raise ValueError(f"{mid}: missing or invalid metadata match ID")
+    if meta["match_id"] != mid or type(meta.get("patch")) is not int or meta["patch"] != 60:
+        raise ValueError(f"{mid}: unexpected metadata match or patch (expected cohort 60)")
+    start = meta.get("start_time")
+    source = "metadata"
+    if start is None:
+        start = MATCH_START_TIMES_741F.get(mid) if historical else None
+        source = "historical_registration" if start is not None else "missing"
+    if start is None:
+        raise ValueError(f"{mid}: missing start_time; no permitted historical registration")
+    if type(start) is not int or not PATCH_741F_WINDOW[0] <= start < PATCH_741F_WINDOW[1]:
+        raise ValueError(f"{mid}: start_time outside the 7.41f patch window or invalid")
+    duration = meta.get("duration")
+    if duration is not None and (
+        type(duration) is not int or duration < 0 or start + duration >= PATCH_741F_WINDOW[1]
+    ):
+        raise ValueError(f"{mid}: invalid duration or match ends outside the 7.41f patch window")
+    return {
+        "match_id": mid,
+        "start_time": start,
+        "time_source": source,
+        "metadata_time_status": "missing" if meta.get("start_time") is None else "present",
+    }
+
+
+def legacy_metadata(root, mid):
+    path = root / "meta" / f"{mid}.json"
+    if path.exists():
+        raw = read_source_bytes(path)
+        meta = parse_source_json(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+    else:
+        if mid not in MATCH_START_TIMES_741F:
+            raise ValueError(f"{mid}: missing metadata/start_time; no historical registration")
+        meta, digest = {"match_id": mid, "patch": 60}, None
+    return {
+        **metadata_time(meta, mid, historical=True),
+        "metadata_path": str(path.absolute()),
+        "metadata_sha256": digest,
+        "patch_code": 60,
+        "exact_patch_verified": False,
+        "producer_verified": False,
+    }
+
+
+def preflight_legacy(matches, root):
+    check_selection(matches)
+    rows, errors = [], []
+    for mid in matches:
+        try:
+            rows.append(legacy_metadata(root, mid))
+        except (OSError, ValueError) as error:
+            errors.append(f"{mid}: {error}")
+    if errors:
+        raise ValueError("Batch input rejected: " + "; ".join(errors))
+    return rows
+
+
+def preflight_bundle_metadata(reference):
+    """Read only a pinned manifest and its metadata, never a replay body."""
+    mid = reference["match_id"]
+    raw = read_source_bytes(Path(reference["bundle"]) / "manifest.json", max_bytes=1024**2)
+    if hashlib.sha256(raw).hexdigest() != reference["manifest_sha256"]:
+        raise ValueError(f"{mid}: pinned manifest changed")
+    manifest = parse_source_json(raw)
+    if type(manifest) is not dict or type(manifest.get("identity")) is not dict:
+        raise ValueError(f"{mid}: invalid bundle identity")
+    identity = manifest["identity"]
+    if type(identity.get("match_id")) is not int or identity["match_id"] != mid:
+        raise ValueError(f"{mid}: reference/manifest match identity mismatch")
+    window = PatchWindow.from_dict(identity["patch_window"])
+    if window.patch != "7.41f":
+        raise ValueError(f"{mid}: expected exact patch 7.41f")
+    references = identity["source_references"]
+    if type(references) is not list or len(references) != 3:
+        raise ValueError(f"{mid}: incomplete bundle source references")
+    snapshot = read_source_bytes(Path(references[0]["path"]))
+    if (
+        len(snapshot) != references[0]["size_bytes"]
+        or hashlib.sha256(snapshot).hexdigest() != references[0]["sha256"]
+        or PatchWindow.from_snapshot(
+            snapshot,
+            patch="7.41f",
+            retrieved_at=window.retrieved_at,
+            boundary_buffer_seconds=window.boundary_buffer_seconds,
+        )
+        != window
+    ):
+        raise ValueError(f"{mid}: patch window differs from pinned official snapshot")
+    metadata = references[1]
+    raw = read_source_bytes(Path(metadata["path"]))
+    if len(raw) != metadata["size_bytes"] or hashlib.sha256(raw).hexdigest() != metadata["sha256"]:
+        raise ValueError(f"{mid}: metadata digest or size mismatch")
+    meta = parse_source_json(raw)
+    metadata_time(meta, mid)
+    discovery = identity.get("discovery")
+    if discovery is not None and (
+        type(discovery) is not dict
+        or any(
+            type(discovery.get(key)) is not int or discovery[key] != meta.get(key)
+            for key in ("match_id", "start_time", "duration")
+        )
+    ):
+        raise ValueError(f"{mid}: discovery/metadata identity or time mismatch")
+    reasons = window.match_time_reasons(meta["start_time"], meta.get("duration"), None)
+    if reasons:
+        raise ValueError(f"{mid}: invalid bundle time window: {', '.join(reasons)}")
+
+
 def open_review_sources(matches, reference_paths, compat):
-    """Preflight the complete selection before any replay payload is opened."""
-    if any(type(mid) is not int or mid <= 0 or is_holdout(mid) for mid in matches):
-        raise ValueError("Invalid/holdout matches are excluded before bundle access")
-    references = [load_reference(path) for path in reference_paths]
+    """Preflight all identities/times, then verify all payloads before report creation."""
+    check_selection(matches)
+    references, errors = [], []
+    for path in reference_paths:
+        try:
+            references.append(load_reference(path))
+        except (OSError, ValueError) as error:
+            errors.append(f"requested matches {matches}, reference {path}: {error}")
+    if errors:
+        raise ValueError("Batch input rejected: " + "; ".join(errors))
     ids = [reference["match_id"] for reference in references]
     if len(ids) != len(set(ids)) or set(ids) != set(matches):
-        raise ValueError("Provide exactly one bundle reference for each requested match")
-    if any(reference["patch"] != "7.41f" for reference in references):
-        raise ValueError("This review's map and mechanics support exact patch 7.41f only")
-    producer = current_producer(compat)
-    sources = {
-        reference["match_id"]: open_bundle_input(
-            reference,
-            match_id=reference["match_id"],
-            allowed_patches=("7.41f",),
-            expected_producer=producer,
-            match_allowed=lambda mid: not is_holdout(mid),
-        )
+        raise ValueError(f"{matches}: provide exactly one bundle reference per match; found {ids}")
+    errors = [
+        f"{reference['match_id']}: this review supports exact patch 7.41f only"
         for reference in references
-    }
+        if reference["patch"] != "7.41f"
+    ]
+    if errors:
+        raise ValueError("Batch input rejected: " + "; ".join(errors))
+    for reference in references:
+        try:
+            preflight_bundle_metadata(reference)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            errors.append(f"{reference['match_id']}: {error}")
+    if errors:
+        raise ValueError("Batch input rejected: " + "; ".join(errors))
+    producer = current_producer(compat)
+    sources = {}
+    for reference in references:
+        mid = reference["match_id"]
+        try:
+            sources[mid] = open_bundle_input(
+                reference,
+                match_id=mid,
+                allowed_patches=("7.41f",),
+                expected_producer=producer,
+                match_allowed=lambda mid: not is_holdout(mid),
+            )
+        except (OSError, ValueError) as error:
+            errors.append(f"{mid}: {error}")
+    if errors:
+        raise ValueError("Batch input rejected: " + "; ".join(errors))
     return sources, producer
 
 
@@ -352,6 +506,8 @@ def consumer_identity():
         Path(__file__).with_name("gank_review.py"),
         ROOT / "src/dota_items/storage.py",
         ROOT / "src/dota_items/contracts/death_risk.py",
+        ROOT / "src/dota_items/contracts/replay_collection.py",
+        ROOT / "src/dota_items/data/source_io.py",
         MAP,
         ROOT / "knowledge/awareness/save-means-v2.json",
         ROOT / "knowledge/awareness/map-zones-v1.json",
@@ -372,8 +528,10 @@ def consumer_identity():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    source_args = parser.add_mutually_exclusive_group()
-    source_args.add_argument("--root", type=Path, default=ROOT / "data/demos-2026-11")
+    source_args = parser.add_mutually_exclusive_group(required=True)
+    source_args.add_argument(
+        "--root", type=Path, help="explicit unverified legacy replay directory"
+    )
     source_args.add_argument("--bundle-reference", type=Path, action="append", default=[])
     parser.add_argument("--compat", type=Path, default=DEFAULT_COMPAT)
     parser.add_argument("--matches", nargs="+", required=True, type=int)
@@ -382,13 +540,17 @@ def main():
     args = parser.parse_args()
     if args.out.exists():
         parser.error("choose a new output directory")
-    if any(is_holdout(mid) for mid in args.matches):
-        parser.error("holdout matches are excluded")
+    check_selection(args.matches)
     sources, producer = (
         open_review_sources(args.matches, args.bundle_reference, args.compat)
         if args.bundle_reference
         else ({}, None)
     )
+    legacy = preflight_legacy(args.matches, args.root) if not sources else None
+    input_status = {
+        "kind": "verified_bundle" if sources else "legacy",
+        "label": "已验证 7.41f" if sources else "旧版回放｜未验证生产者",
+    }
     consumer = consumer_identity() if sources else None
     means = read_json(ROOT / "knowledge/awareness/save-means-v2.json")["means"]
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -403,7 +565,12 @@ def main():
         for mid in sorted(set(args.matches)):
             coverage = wave_sampling.setdefault(mid, {}) if args.mode == "wave" else None
             for evidence, action, outcome in build_match(
-                args.root, mid, means, args.mode, source=sources.get(mid), wave_coverage=coverage
+                args.root or ROOT,
+                mid,
+                means,
+                args.mode,
+                source=sources.get(mid),
+                wave_coverage=coverage,
             ):
                 key = f"{mid}-{evidence['hero']}-{evidence['t']}"
                 if args.mode != "lane":
@@ -431,6 +598,7 @@ def main():
             {
                 "schema": f"{args.mode}-decision-review/1",
                 "mode": args.mode,
+                "input_status": input_status,
                 **({"wave_sampling": wave_sampling} if wave_sampling else {}),
                 "names": names(),
                 "cases": sorted(cases, key=lambda c: (c["match"], c["t"], c["hero"])),
@@ -454,6 +622,18 @@ def main():
                     },
                     "training_allowed": False,
                     "limits": "Engineering replay review; not model/map validation",
+                },
+            )
+        else:
+            if preflight_legacy(args.matches, args.root) != legacy:
+                raise ValueError("Legacy metadata changed during consumption")
+            write_json(
+                folder / "legacy-inputs.json",
+                {
+                    "schema": "lane-review-legacy-inputs/1",
+                    "inputs": legacy,
+                    "input_status": input_status,
+                    "training_allowed": False,
                 },
             )
         if args.out.exists():

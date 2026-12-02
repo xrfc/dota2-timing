@@ -67,6 +67,17 @@ def test_report_transports_observations_estimates_and_exclusions(report):
     assert any("905–906" in line for line in match["coverage"])
 
 
+def test_historical_report_is_labeled_without_changing_its_bytes(report):
+    original = report.read_bytes()
+    match = load_reports(report.parent.parent)["matches"][0]
+    assert match["input_status"]["label"] == "历史报告，无输入收据"
+    assert report.read_bytes() == original
+    report.with_name("input-receipt.json").write_text('{"claimed": "verified"}')
+    match = load_reports(report.parent.parent)["matches"][0]
+    assert match["input_status"]["label"] == "历史报告，输入收据未复验"
+    assert report.read_bytes() == original
+
+
 @pytest.mark.parametrize(
     "old,new",
     [

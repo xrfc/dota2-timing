@@ -149,6 +149,14 @@ def parse_report(path):
     return dict(
         id=match_id,
         report_sha256=hashlib.sha256(source).hexdigest(),
+        input_status={
+            "mode": "historical",
+            "label": (
+                "历史报告，输入收据未复验"
+                if path.with_name("input-receipt.json").exists()
+                else "历史报告，无输入收据"
+            ),
+        },
         **data,
         clips=clips,
         coverage=coverage,

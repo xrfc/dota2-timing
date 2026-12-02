@@ -58,6 +58,7 @@ function noteList(items, className = "note-list") {
 
 function banner() {
   byId("matches").value = current.id;
+  byId("input-status").textContent = current.input_status?.label || "历史报告，无输入收据";
   const stats = byId("stats");
   stats.replaceChildren();
   for (const [key, title] of [["opportunities", "候选时刻"], ["eligible", "可复盘"], ["balanced", "可比较"]]) {
@@ -210,14 +211,28 @@ function comparison(clip, estimates) {
   return section;
 }
 
-function clipReading(clip, estimates, comparisonNotes) {
+function evidenceReading(domain) {
   const question = {
     "兵线": "继续收线，还是后撤？",
     "打野": "继续打野，还是离开这片营地？",
     "支援": "要不要向受击的队友靠近？",
   };
   const section = element("section", "clip-reading");
-  section.append(element("h3", "", question[clip.domain]));
+  section.append(element("h3", "", "1 · 当时能看到什么"), element("p", "", question[domain]));
+  section.append(element("p", "", "先看决策秒及之前的地图和可见信息：哪条信息当时可见？哪里还不足以建议？"));
+  const answer = element("p", "blind-answer");
+  for (const label of ["证据不足", "我已有初步判断"]) {
+    const button = element("button", "stage-button", label);
+    button.type = "button";
+    button.addEventListener("click", () => { answer.textContent = "揭晓前的判断：" + label; });
+    section.append(button);
+  }
+  section.append(answer);
+  return section;
+}
+
+function outcomeReading(clip, estimates, comparisonNotes) {
+  const section = element("section", "clip-reading");
   const observed = clip.rows[0].values;
   const death = observed[clip.metrics.indexOf("死亡")];
   const facts = [clip.metrics[0] + " " + observed[0]];
@@ -228,7 +243,7 @@ function clipReading(clip, estimates, comparisonNotes) {
     if (arrival === "是") facts.push("队友受击时已在场");
     if (arrival === "否") facts.push("未记录到与队友受击同秒到场");
   }
-  section.append(element("p", "", `前 6 秒观察到的动作是「${clip.action}」。第 7–20 秒，${facts.join("，")}。`));
+  section.append(element("p", "", `第 7–20 秒，${facts.join("，")}。`));
   if (estimates.length === 2) {
     const metric = clip.domain === "支援" ? "队友受击时到场" : clip.metrics[0];
     const first = clip.metrics.indexOf(metric), risk = clip.metrics.indexOf("死亡");
@@ -255,27 +270,11 @@ function clipReading(clip, estimates, comparisonNotes) {
   return section;
 }
 
-function detail() {
-  const target = byId("detail");
-  clearPerspective();
-  target.replaceChildren();
-  if (active < 0) {
-    target.append(element("p", "empty", "当前筛选下没有片段。可在时间线切换场景。"));
-    return;
-  }
-  const clip = current.clips[active];
-  const indices = visibleIndices();
-  const offset = indices.indexOf(active);
-  const header = element("div", "detail-header");
-  const heading = element("div", "clip-heading");
-  heading.append(element("strong", "big-time", clip.time), element("h2", "", clip.hero), domainTag(clip.domain));
-  const nav = element("div", "nav");
-  nav.append(stepButton("prev", indices[offset - 1]), stepButton("next", indices[offset + 1]));
-  header.append(heading, nav);
+// Read result fields only after the player explicitly reveals the third stage.
+function renderOutcome(target, clip) {
   const estimates = clip.rows.slice(1);
   const comparisonNotes = clip.notes.filter((note) => note.startsWith("双动作比较证据不足。"));
-  target.append(header, clipReading(clip, estimates, comparisonNotes));
-  mountPerspective(target, current.id, clip);
+  target.append(sectionHead("3 · 后来发生什么", "观察窗 7–20 秒"), outcomeReading(clip, estimates, comparisonNotes));
   if (estimates.length === 2) {
     target.append(comparison(clip, estimates));
   } else if (comparisonNotes.length) {
@@ -298,6 +297,45 @@ function detail() {
   target.append(outcomes);
   const notes = clip.notes.filter((note) => !comparisonNotes.includes(note));
   if (notes.length) target.append(noteList(notes, "clip-notes"));
+}
+
+function detail() {
+  const target = byId("detail");
+  clearPerspective();
+  target.replaceChildren();
+  if (active < 0) {
+    target.append(element("p", "empty", "当前筛选下没有片段。可在时间线切换场景。"));
+    return;
+  }
+  const clip = current.clips[active];
+  const indices = visibleIndices();
+  const offset = indices.indexOf(active);
+  const header = element("div", "detail-header");
+  const heading = element("div", "clip-heading");
+  heading.append(element("strong", "big-time", clip.time), element("h2", "", clip.hero), domainTag(clip.domain));
+  const nav = element("div", "nav");
+  nav.append(stepButton("prev", indices[offset - 1]), stepButton("next", indices[offset + 1]));
+  header.append(heading, nav);
+  target.append(header, evidenceReading(clip.domain));
+  mountPerspective(target, current.id, {time: clip.time, hero: clip.hero, domain: clip.domain});
+  const actionButton = element("button", "stage-button", "2 · 揭晓实际做了什么");
+  actionButton.type = "button";
+  const actionStage = element("section", "review-stage");
+  actionButton.addEventListener("click", () => {
+    if (actionButton.disabled) return;
+    actionButton.disabled = true;
+    actionStage.append(sectionHead("2 · 实际做了什么", "前 6 秒"), element("p", "", "观察到的动作：「" + clip.action + "」。"));
+    const resultButton = element("button", "stage-button", "3 · 揭晓后来发生什么");
+    resultButton.type = "button";
+    const resultStage = element("section", "review-stage");
+    resultButton.addEventListener("click", () => {
+      if (resultButton.disabled) return;
+      resultButton.disabled = true;
+      renderOutcome(resultStage, clip);
+    });
+    actionStage.append(resultButton, resultStage);
+  });
+  target.append(actionButton, actionStage);
 }
 
 function render(match, index, name) {
@@ -329,7 +367,7 @@ function select(match, index, name) {
 }
 
 function preferredClip(match, scope) {
-  const preferred = match.clips.findIndex((clip) => scope(clip) && clip.domain === "支援" && clip.rows.length === 3);
+  const preferred = match.clips.findIndex((clip) => scope(clip) && clip.domain === "支援");
   return preferred >= 0 ? preferred : match.clips.findIndex(scope);
 }
 
