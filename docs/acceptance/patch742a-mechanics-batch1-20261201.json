@@ -1,0 +1,511 @@
+{
+  "schema": "patch742a-mechanics-batch1-summary/1",
+  "date": "2026-12-01",
+  "status": "read_only_review_complete_production_consumer_pending",
+  "target_patch": "7.42a",
+  "report": {
+    "path": "reports/patch742a-mechanics-batch1-20261201/batch-review.json",
+    "sha256": "ad3d23d93f25e3448a1591557eb4d7b90c5ceb71f2c5aab8f2cd60e08568d140"
+  },
+  "root_audit": {
+    "path": "reports/patch742a-mechanics-batch1-20261201/root-audit.json",
+    "sha256": "0dab22382d1205761365c21b4c6e82cfcf20740dd4baee0eea81021828313643"
+  },
+  "summary": {
+    "formal_admitted_rows": 0,
+    "new_user_approvals": 0,
+    "new_user_questions": 0,
+    "production_labels_changed": 0,
+    "rows": 41,
+    "runtime_events_verified": 0,
+    "scope_blocker_retained": 1,
+    "scope_narrowing_recommended": 22,
+    "source_difference_label_review_complete": 18
+  },
+  "summary_zh": [
+    "18条仅完成来源差异标签的审阅：5技能中文翻译导致原文bytes变化，英文完整对象及完整KV块不变；原continuity的raw_record_changed仍原样保存。",
+    "23条属性范围中22条仅建议按旧词表与原事实谓词缩窄官方note影响范围；未执行标签修改，也不声称伤害、治疗量或攻击频率不变。",
+    "Riki先天背刺attack_modifier1条旧quote直接依赖自身敏捷倍率，本次基础敏捷30→26，保留official_note_scope_requires_review。",
+    "两个slow历史U98裁定、Jingu四次/天赋与破坏条件、Boundless魔晶instead表达和落点、Mars神杖击杀触发等限制单独保留。",
+    "原3292行仍为2069来源候选/427工程复核/700排除/71证据待补/25既有裁决；所有其他标签、原批准和正式准入门禁不变。"
+  ],
+  "verification": {
+    "baseline_rows_rechecked": 41,
+    "complete_kv_blocks_rechecked": 26,
+    "full_api_objects_rechecked": 52,
+    "json_pointer_values_rechecked": 381,
+    "literal_kv_field_values_rechecked": 18,
+    "note_pointer_texts_rechecked": 32,
+    "source_drift": [],
+    "strict_continuity_reconstruction": {
+      "passed": true,
+      "source_and_producer_files": 1717
+    },
+    "triage_selection_exact": true
+  },
+  "reviewed_source_files": 56,
+  "rows": [
+    {
+      "review_id": "d8ffe6f10fa967a098c7",
+      "subject": "mars_arena_of_blood",
+      "mechanism": "aoe_damage",
+      "baseline_row_sha256": "d0f3df61762c4d9a99a21415cb81d0e3a28084d5dfe7c443625e525835d30000",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "196e13aad5570abc144c",
+      "subject": "monkey_king_boundless_strike",
+      "mechanism": "aoe_damage",
+      "baseline_row_sha256": "02dc6c07d58546c2357e588a6689984a6521e8234c81171c9897004d641af18b",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "audit:monkey_king_jingu_mastery:attack_modifier:base",
+      "subject": "monkey_king_jingu_mastery",
+      "mechanism": "attack_modifier",
+      "baseline_row_sha256": "99cf9421d46d2e82f66d26d2c11827874408a45936c9e0164b04bd89c8590d7c",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "a0f3b6edd97a6fc1364b",
+      "subject": "monkey_king_jingu_mastery",
+      "mechanism": "break_sensitive",
+      "baseline_row_sha256": "683e213c523b3161f88a70f3b16245724a9ab7499458d026b41d8ec199ca8d1f",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "97fbac5f04a1df58a307",
+      "subject": "monkey_king_boundless_strike",
+      "mechanism": "critical",
+      "baseline_row_sha256": "437cd7178a20cfec12714a2495b1fcb2dc8d456c77f5c659c582e24d72e5e290",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "9a4820fac7d975b94fe6",
+      "subject": "mars_arena_of_blood",
+      "mechanism": "displace_other",
+      "baseline_row_sha256": "9bdc97eb924853c1d4a813af01ef20f54af9084900591389196a69ab14a9ee1b",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "audit:disruptor_kinetic_field:ground_zone:base",
+      "subject": "disruptor_kinetic_field",
+      "mechanism": "ground_zone",
+      "baseline_row_sha256": "b6f2a53dacea4fa94579836915ba721d5315bb9a02b5e1cc0a4199d1461ca8ea",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "audit:mars_arena_of_blood:ground_zone:base",
+      "subject": "mars_arena_of_blood",
+      "mechanism": "ground_zone",
+      "baseline_row_sha256": "1f824996164d1780f5a15b6c96ed94fa81d7b23d445be03d8a0b82d4cce91754",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "audit:mars_arena_of_blood:healing:scepter",
+      "subject": "mars_arena_of_blood",
+      "mechanism": "healing",
+      "baseline_row_sha256": "7ff13d91bca63692f295ccdf135f608d2b242dc0eb094005718b4275bbec50ed",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "b98d9cb3f97685b19ed9",
+      "subject": "monkey_king_jingu_mastery",
+      "mechanism": "lifesteal",
+      "baseline_row_sha256": "436714acb07d57a3fafa0c24b5106c99fc310454105b514b33293480be754fb0",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "9d989fbf45a3c4ed4108",
+      "subject": "nyx_assassin_jolt",
+      "mechanism": "mana_burn",
+      "baseline_row_sha256": "a1fb484b78de247e280dbf0a5b207230933ebe840a196f80e493feead4ddaa7a",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "audit:mars_arena_of_blood:mana_gain:scepter",
+      "subject": "mars_arena_of_blood",
+      "mechanism": "mana_gain",
+      "baseline_row_sha256": "ab2cc06c8b296d6cda32b238b94ca83981e7aa20391b2078a65acb0be93162b9",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "62c16e4f124719c724f2",
+      "subject": "monkey_king_boundless_strike",
+      "mechanism": "pierce_evasion",
+      "baseline_row_sha256": "4516e8955abe6da323c306bde07a9f9211e5519c6bfbaa36fe6c6ab9ccd834a9",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "2514a6ca94a0eb37034c",
+      "subject": "monkey_king_boundless_strike",
+      "mechanism": "self_mobility",
+      "baseline_row_sha256": "8b7c9aea0f610cbdbeefbd72f5470b47e97d52058244ded90f317b91131f5dbf",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "audit:disruptor_kinetic_field:slow:base",
+      "subject": "disruptor_kinetic_field",
+      "mechanism": "slow",
+      "baseline_row_sha256": "5694533899d17bea70dece213bdbed1e7a850e557587816ad1ecad6b5024f169",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "audit:mars_arena_of_blood:slow:base",
+      "subject": "mars_arena_of_blood",
+      "mechanism": "slow",
+      "baseline_row_sha256": "2c9485e8e7f271cad04644e65bc43b831b455d755f4037517dcf79e44b7c093b",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "d8f88354b72289484de5",
+      "subject": "monkey_king_boundless_strike",
+      "mechanism": "stun",
+      "baseline_row_sha256": "45a5f474f4cd12a397304a0f6cd69acdeed9a02a30fb5994d727f77d57d3960b",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "ec3f1600895035ca4a62",
+      "subject": "nyx_assassin_jolt",
+      "mechanism": "unit_target_spell",
+      "baseline_row_sha256": "7a0b77cd96810458ea42c61d779bcbb7a99ab9d98c61a20d141c1bfdba6c1051",
+      "original_blockers": [
+        "raw_record_changed"
+      ],
+      "outcome": "source_difference_label_review_complete",
+      "summary_zh": "来源变化已解释为局部中文翻译；完成的是此来源标签的只读审阅，原始字节差异和生产标签不改，不授予语义/补丁准入。"
+    },
+    {
+      "review_id": "61301c830a5a51e4ac9d",
+      "subject": "omniknight_purification",
+      "mechanism": "aoe_damage",
+      "baseline_row_sha256": "d901af16f96ddab903927999815401d689db2049cd77d46a46114e24ff3f9edd",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧谓词是一次洗礼对被治疗友军附近多个敌人造成伤害；描述、radius与heal参数未变。敏捷成长note没有修改其目标/范围/伤害存在条件。"
+    },
+    {
+      "review_id": "c869bc1eb918af888815",
+      "subject": "riki_tricks_of_the_trade",
+      "mechanism": "aoe_damage",
+      "baseline_row_sha256": "471eb30451db08431733b09f0aad693b6e9948fe291e0bd730a7b60b09e0335c",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧quote与aoe_damage词表仅要求一次施法伤及多个敌方单位；interval_targets=2、attack_count=4及固定attack_damage字段未变。保留天赋/背刺/实际伤害交互未验证边界，不宣称完整输出与敏捷无关。"
+    },
+    {
+      "review_id": "7029481b549a6c7eb1eb",
+      "subject": "omniknight_hammer_of_purity",
+      "mechanism": "attack_modifier",
+      "baseline_row_sha256": "3dc828c9d3b07835d4c7c9f4a669e8e0819b7ae9fd2351ff809cfe477cf5c559",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧quote明确攻击附加距离/伤害/减速；ATTACK行为与附加参数未变。敏捷成长不构成新增或移除该攻击附加效果的来源证据。"
+    },
+    {
+      "review_id": "audit:riki_blink_strike:attack_modifier:base",
+      "subject": "riki_blink_strike",
+      "mechanism": "attack_modifier",
+      "baseline_row_sha256": "13767b0c57d5c8b7b04cb6d20e6fb5cf4d5716a4102db4e7757961ff6c619637",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "词表attack_modifier明确定义为普通攻击附带额外效果，旧quote只称发动有额外伤害的攻击；bonus_damage=25/35/45/55未变。可缩窄到原附加效果谓词，不能扩展成该次攻击总伤害不变。"
+    },
+    {
+      "review_id": "audit:riki_innate_backstab:attack_modifier:base",
+      "subject": "riki_innate_backstab",
+      "mechanism": "attack_modifier",
+      "baseline_row_sha256": "b9b18cf0ba9be7a82de92e45f576a72160570d3d544658e68716413ea7c1214b",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_blocker_retained",
+      "summary_zh": "旧quote明确额外伤害量为自身敏捷的一定倍数；官方note与API/KV直接证明敏捷基数30→26。damage_multiplier定义未变不能证明该完整旧quote涉及的数值关系没有影响。保守保留范围blocker；若后续只表达分类存在，须显式记录窄谓词及数字排除，不能本次暗中缩窄。"
+    },
+    {
+      "review_id": "f1be9eae6fb25fee7cef",
+      "subject": "omniknight_degen_aura",
+      "mechanism": "aura",
+      "baseline_row_sha256": "0cc4ddcaf68f9d187f467030755b3e8e9d573320254cddcda9c64bef2608b983",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧条件为附近敌方单位受到持续光环影响、减益免疫例外保留；描述、radius、speed_bonus及notes未变。"
+    },
+    {
+      "review_id": "ab831c4f79f3927654a4",
+      "subject": "omniknight_degen_aura",
+      "mechanism": "break_sensitive",
+      "baseline_row_sha256": "0465861b0b16014670bcede9135e12e3ef2bcab09dfdd921e213eaa1521e94cc",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧字段依据及完整KV的IsBreakable=1均保留；本次唯一英雄note修改敏捷成长，未修改该标记。"
+    },
+    {
+      "review_id": "1c0f948162e6d260cf87",
+      "subject": "omniknight_hammer_of_purity",
+      "mechanism": "break_sensitive",
+      "baseline_row_sha256": "66ebecd435c5a16ff13e44c9f4ffdf454e379816d929e0838aaa0897ba311849",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧U47来源与当前字段重建保留；完整KV的IsBreakable=1未变，敏捷成长note没有修改可破坏标记。不得把历史basis=user:U47变成7.42a新批准。"
+    },
+    {
+      "review_id": "421eadd1b2aeec0d765c",
+      "subject": "riki_tricks_of_the_trade",
+      "mechanism": "channeled",
+      "baseline_row_sha256": "0bc4d45115816da5ad3ee57d8034c8bd4de68fa591e72957d1927c605dcb5ddf",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧谓词为基础技能持续施法；双语CHANNELED/持续施法文字与KV CHANNELLED及AbilityChannelTime均未变。"
+    },
+    {
+      "review_id": "audit:omniknight_guardian_angel:damage_block:base",
+      "subject": "omniknight_guardian_angel",
+      "mechanism": "damage_block",
+      "baseline_row_sha256": "029baebe36c12f3ce4227afa4632f2b286ff2f1a7b0205ac6ab3c61b10b29c34",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧quote是附近友军物理伤害免疫。描述与持续/范围来源未变，敏捷成长不是此效果启用条件；不藉此重判免疫归入damage_block的旧分类。"
+    },
+    {
+      "review_id": "80fc6cc7bad75fe79f8f",
+      "subject": "omniknight_martyr",
+      "mechanism": "debuff_immunity",
+      "baseline_row_sha256": "a6c39853cb8f3fe1363aa3c8213c61e496bbf5b957fb07846500f79dec02ccff",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧谓词是友军受到驱逐期间减益免疫；描述、目标字段和持续参数未变，不涉及敏捷成长数值。"
+    },
+    {
+      "review_id": "56be806b0dc2b10ead01",
+      "subject": "riki_tricks_of_the_trade",
+      "mechanism": "haste",
+      "baseline_row_sha256": "e611e1488739c151d00f6ecda0ff5f53a94a5670e4e79cc9872eb06c3b93c010",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧行明确requires_scepter=true且藏入友方单位期间提供移动速度加成；完整神杖文字、pocket_riki_enabled与scepter_movespeed仍在。基础敏捷/伤害note不修改该升级条件。中英文代词并不独立证明受益者身份，仍需原始语义边界。"
+    },
+    {
+      "review_id": "f292d3b0a154035bc0ec",
+      "subject": "omniknight_hammer_of_purity",
+      "mechanism": "healing",
+      "baseline_row_sha256": "8c1b5b6794b4b85fcca5f4e934f756e2327c8c858194f311a51dd8091dff1360",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧条件是纯洁之锤造成伤害后在指定时间回复；heal_pct/heal_duration和非英雄恢复限制未变。这里只核对恢复规则存在与条件，不声称实际治疗量或每秒恢复不变。"
+    },
+    {
+      "review_id": "949bfed2d0b954a9dba6",
+      "subject": "omniknight_martyr",
+      "mechanism": "healing",
+      "baseline_row_sha256": "fbd31ef29dcc470baf45ca8b5be0ce2f7d5dc80c198233b97cb72bc2d11950be",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧谓词是驱逐期间额外生命恢复；描述及base_hpregen未变，不是普通攻击收益声明。"
+    },
+    {
+      "review_id": "70b1f3ba252f6653b610",
+      "subject": "omniknight_purification",
+      "mechanism": "healing",
+      "baseline_row_sha256": "a6d56dafdcaf19aecd54e568e7b22adff8a551f789588ff0b4e4a6f8f1caad9b",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧谓词是对友方单位施放时恢复生命；原描述及heal参数未变，未断言全能骑士普通攻击、护甲或治疗收益固定。"
+    },
+    {
+      "review_id": "audit:riki_tricks_of_the_trade:invulnerable_untargetable:base",
+      "subject": "riki_tricks_of_the_trade",
+      "mechanism": "invulnerable_untargetable",
+      "baseline_row_sha256": "c0fa54dbc3b4f6ac94665ab1fe942d72d14b35a09bee805587d33c0d174241c1",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧quote只是转移出现实位面；该文字与KV定义完全未变，英雄属性note不增删此状态描述。原quote到无敌/不可选取的语义推断仍为历史依据，本次不补成运行时实证。"
+    },
+    {
+      "review_id": "audit:omniknight_hammer_of_purity:lifesteal:base",
+      "subject": "omniknight_hammer_of_purity",
+      "mechanism": "lifesteal",
+      "baseline_row_sha256": "bb7dd8f82d74516fd2d955e2fb582d62b5bb389161e091316a57f046ef09a219",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧词表允许按攻击/技能伤害恢复自身生命；旧quote、heal_pct/heal_duration与非英雄限制未变。保留旧治疗/吸血分类及其语义边界，不新增分类裁决。"
+    },
+    {
+      "review_id": "5a67628d3653f0541b5f",
+      "subject": "riki_blink_strike",
+      "mechanism": "self_mobility",
+      "baseline_row_sha256": "4d1e0bb208d2250671e3e1f8f9c4300a72d50ce8f3ae6f5ade426a75ae27ca64",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧谓词及条件是施放后传送到目标背后；描述、目标与施放字段未变。基础敏捷/一级伤害note不修改传送声明；同时发生的攻击伤害不纳入本行位移结论。"
+    },
+    {
+      "review_id": "6255aff372e0878243f4",
+      "subject": "omniknight_degen_aura",
+      "mechanism": "slow",
+      "baseline_row_sha256": "308de79882c07be38e3865df85604f6a51124970ce0502532ded39fa75479616",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧谓词是范围内非减益免疫敌人的移动减速；原范围、减速与例外文字未变。"
+    },
+    {
+      "review_id": "f5a8f83fc59e587a654d",
+      "subject": "omniknight_hammer_of_purity",
+      "mechanism": "slow",
+      "baseline_row_sha256": "9abd9907119795a18b5804aa5646a75537d96f5162265ff63870c303f72b5caf",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧谓词为纯洁之锤攻击敌人时短暂减速；movement_slow与duration及目标字段未变。敏捷成长未改变这条触发条件的来源声明。"
+    },
+    {
+      "review_id": "6e048bf97500ad1661b9",
+      "subject": "riki_blink_strike",
+      "mechanism": "slow",
+      "baseline_row_sha256": "e2b790ae42f60f85f05030dcf4fe18604992c212ac9474f704d702b926645220",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧谓词为敌方目标受到短暂减速；slow_pct_tooltip及目标/时长参数未变。基础攻击伤害改动不等于减速机制改动。"
+    },
+    {
+      "review_id": "f2136996ac190ba19044",
+      "subject": "omniknight_hammer_of_purity",
+      "mechanism": "unit_target_spell",
+      "baseline_row_sha256": "f86caaa62206923936bd154b1e96062c41674da90eac1bd0274f4bfc17fadbbe",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧行由当前behavior/target_team字段重建；完整对象及KV的UNIT_TARGET/ENEMY目标字段未变，与敏捷成长参数分离。"
+    },
+    {
+      "review_id": "4c3b3d12268fa524a4c9",
+      "subject": "riki_blink_strike",
+      "mechanism": "unit_target_spell",
+      "baseline_row_sha256": "c6c9225af3d9ad8de1f377a74fd1b488f32bf87ed11bde407ab6bf4fb27cb434",
+      "original_blockers": [
+        "official_note_scope_requires_review"
+      ],
+      "outcome": "scope_narrowing_recommended",
+      "summary_zh": "旧谓词是选择敌方目标施放并产生对应攻击效果；原描述及UNIT_TARGET行为未变。只核对指向施法存在，不解释API target_team=4/target_type=128新枚举含义。"
+    }
+  ],
+  "future_implementation_boundary_zh": [
+    "采用独立审阅schema与固定review_id/base-row SHA/来源SHA/字段pointer；严格读回完整来源和指定差异，不接受任意ignore blocker列表。",
+    "保留原源数据、原阻断标签和review结论；如派生新的审阅状态，分别表达来源差异已说明、scope建议、数值/语义/运行时未认证。",
+    "18条不升级成全对象语义完全等价；22条的排除仅限原谓词，Riki1条继续阻断；既有25待用户裁定不增加成41个新问题。",
+    "这两份AI协作证据不宣称双盲或两种独立AI批准；正式机制准入、用户批准和行动/训练能力另行过既定门禁。"
+  ],
+  "formal_admission_allowed": false,
+  "new_user_approvals": 0,
+  "production_labels_changed": 0,
+  "new_collection_performed": false,
+  "training_or_scoring_performed": false
+}
