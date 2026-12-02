@@ -4,9 +4,9 @@
 
 | 事实 | 本次核验 |
 |---|---|
-| 工作区/暂存 | 当前B5主题`codex/b5-input-preflight-20261202`，首屏结论展示跟进正在本地验收，改动尚未提交。未知未跟踪`.codex-remote-attachments/`保留。VPK另在#73资源分支，未混入本分支。 |
-| 分支检查 | B5输入预检38项、三模式反例3项、页面8项Node及10项Python通过；真实7.41f bundle生成31片段。被测提交`d22ac97`全量4433项pytest及unittest/Ruff/格式/Node通过，10110文件前后无漂移。命令/日志和前后指纹见[新验收](acceptance/b5-input-preflight-20261202.json)。 |
-| main合入 | 2026-12-02串行fetch核实`origin/main=3cfa085`，#63–#66已合入。#67–#74仍开放；本次B5与VPK修复未合入main，没有删除分支。 |
+| 工作区/暂存 | 当前B5主题`codex/b5-input-preflight-20261202`，本轮跟踪改动已提交，暂存区为空。未知未跟踪`.codex-remote-attachments/`保留。VPK另在#73资源分支，未混入本分支。 |
+| 分支检查 | B5首屏结论展示被测提交`f4efe3c`全量4436项pytest及unittest/Ruff/格式/Node通过，10112文件前后无漂移；17项Python专项与11项Node检查通过。[展示验收](acceptance/b5-conclusion-20261202.json)另出；此前整批输入预检、真实bundle31片段和三模式反例见[历史输入验收](acceptance/b5-input-preflight-20261202.json)。 |
+| main合入 | 2026-12-02串行fetch核实`origin/main=3cfa085`，#63–#66已合入。本次B5 #74仍开放，VPK #73独立交付，两项修复未合入main，没有删除分支。 |
 | 正式开放 | 正式知识仍7.41f。7.42/7.42a完整复盘、运行机制准入、跨补丁模型建议均未开放；真实运行对照0，正式准入否。 |
 
 | 已有能力/证据 | 限制 |
