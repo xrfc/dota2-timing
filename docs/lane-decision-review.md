@@ -1,5 +1,17 @@
 # 一号位兵线复盘：继续收线还是后撤
 
+## 2026-12-02输入与展示契约
+
+当前v2入口必须在`--bundle-reference`和显式`--root`之间选择一个；不再默认打开旧目录。先检查整批场次、非留出策略、每场唯一引用及所有元数据，再完整复验bundle的生产者、载荷和质量，全部通过才创建报告。精确补丁只支持7.41f；缺时间、错ID/补丁、越窗、缺包或任何漂移均整批拒绝，不重试旧版。发布前再次复核消费者与生产者身份，保留原`input-receipt.json`格式；页面显示“已验证 7.41f”。
+
+显式旧版目录显示“旧版回放｜未验证生产者”，新报告另写`legacy-inputs.json`，逐场记录`time_source`（metadata或historical_registration）、`metadata_time_status`（present或missing）、时间值和元数据摘要。无登记输入缺时间拒绝；历史时间登记仅补缺，不能覆盖已有错场次、错补丁或越窗。patch=60只核对历史大版本队列，不能证明精确字母补丁。`check_support_travel.py`保持原字节。
+
+页面首屏只展示决策秒及之前证据，允许“证据不足”；随后揭晓实际行动，再揭晓结果。工作台首屏/提示/筛选不读取结果字段。lane/wave/jungle各用一对合成输入固定决策前观察及动作窗口，只把之后存活改为阵亡；真实生成路径的cases.json和actions逐字节一致，只有outcomes中的死亡字段改变。代码隔离不代表玩家已理解。
+
+三份历史玩家样例保持原字节：首场9093024638、第二场9021358613、第三场9031383523。打开位置提示“历史报告，无输入收据”，不向旧报告补写receipt或改变SHA；它们与时间登记表三场不同。第二/三场实际盲看与原话反馈仍待完成，顺序和停止条件见[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。
+
+[新验收](acceptance/b5-input-preflight-20261202.json)绑定被测提交、日志和前后指纹；[消费者演进登记](acceptance/review-consumer-evolution-20261202.json)只允许新输出，不复用旧收据。下文早期病例统计保留为历史记录，评分/取样定义未改。
+
 2026-11-26：B5 已为固定 1,169 场、15,005 个机会补齐[营地事前可见证据](b5-camp-evidence.md)，完整提取与独立核验通过。这是独立证据产物，尚未接入旧复盘页；页面上的最近营地仍仅作地标，不能解释为事前已知有野、可达或能清营。
 
 页面允许直接看分析，也保留先独立判断的入口。直接看分析仅记录已看过；此后提交的意见标记为看过分析后的意见。可选抽看的三个场景仅使用当时装备、队友距离取样。全部片段保留以便查阅，无逐条评分要求。
@@ -15,7 +27,7 @@
 
 分组使用决策秒的四类证据：队友距离、可见近敌或多名敌人失踪、队友受击支援线索、检测到的就绪保命手段。先取片段最多的一组，再优先覆盖尚未出现的证据取值；分数相同优先片段多的组，再按报告顺序。选组不会读取后续动作、结果或评审答案。五组是本次实现的工作量默认值，同组仍可能有不同的正确选择。
 
-点击“直接看分析”后，该片段退出个人盲评候选，系统会找同组的其他片段。离线页面按本机保存的首次意见计数；邀请页面以当前评审人已提交的独立首次意见计数，未提交的判断会优先重新打开。可复用的旧报告只需同步最新版页面资源。进度显示已覆盖的情景组数，用于发现解释缺口；估计整体准确率仍需要单独设计的抽样。
+点击“直接看分析”后，该片段退出个人盲评候选，系统会找同组的其他片段。离线页面按本机保存的首次意见计数；邀请页面以当前评审人已提交的独立首次意见计数，未提交的判断会优先重新打开。本轮不回写历史报告或替换其资源；工作台以当前页面查看原报告，历史SHA保持不变。进度显示已覆盖的情景组数，用于发现解释缺口；估计整体准确率仍需要单独设计的抽样。
 
 ## 取样与判断
 
@@ -34,7 +46,7 @@
 输出目录须为新目录，保留既有报告。使用项目根目录和现有环境：
 
 ```bash
-PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py --matches 9080976703 9081112027 9081112126 --out reports/lane-decisions-local
+PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py --root data/demos-2026-11 --matches 9080976703 9081112027 9081112126 --out reports/lane-decisions-local
 .venv/bin/python -m http.server 8792 --bind 127.0.0.1 --directory reports/lane-decisions-local
 ```
 
@@ -58,7 +70,7 @@ PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py --matches 908
 同一个生成器支持单独构建打野页面。带线仍是默认模式。打野案例用独立的案例 ID 和浏览器笔记键。
 
 ```bash
-PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py --mode jungle --matches 9080976703 9081112027 9081112126 --out reports/jungle-review-local
+PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py --root data/demos-2026-11 --mode jungle --matches 9080976703 9081112027 9081112126 --out reports/jungle-review-local
 .venv/bin/python -m http.server 8794 --bind 127.0.0.1 --directory reports/jungle-review-local
 ```
 

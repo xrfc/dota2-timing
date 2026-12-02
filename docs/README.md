@@ -1,5 +1,7 @@
 # 文档索引
 
+本轮修复：[B5输入与展示契约](lane-decision-review.md#2026-12-02输入与展示契约) · [执行顺序](development-plan-2026-10-30.md#7-状态表唯一进度来源) · [范围决定](decisions/2026-12-02-b5-vpk-repairs.md)。VPK在独立#73主题交付，未混入B5分支。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。

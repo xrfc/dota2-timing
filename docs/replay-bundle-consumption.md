@@ -61,7 +61,7 @@ PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py \
   --out reports/replay-consumer-example/jungle-9081264566
 ```
 
-`--mode` 可为 `lane`、`jungle` 或 `wave`。多场使用多个 `--bundle-reference`，每个请求的比赛必须恰有一份引用；缺失、重复或混入其他比赛会拒绝。`--bundle-reference` 与显式 `--root` 互斥，不会因缺少引用或读取失败而回退到旧目录。旧 `--root` 调用保留原行为，其历史数字 patch 60 检查不能解释为精确字母补丁认证。
+`--mode` 可为 `lane`、`jungle` 或 `wave`。多场使用多个 `--bundle-reference`，每个请求的比赛必须恰有一份引用；缺失、重复或混入其他比赛会拒绝。`--bundle-reference` 与显式 `--root` 互斥，不会因缺少引用或读取失败而回退到旧目录。`--root`现为必须显式选择的旧版模式：整批核对元数据，缺时间仅接受已登记历史例外；新报告逐场写`legacy-inputs.json`并显示“旧版回放｜未验证生产者”。历史数字patch 60检查不能解释为精确字母补丁认证。既有报告不回写。
 
 两个入口均可用 `--compat` 明确兼容目录，默认仍是固定的 `data/replay-pilot-2026-10-22/compat-v1`。它是本地冻结资产，需要符合当前生产者校验，不能替换成任意安装的 Gem 版本。
 
@@ -69,7 +69,7 @@ PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py \
 
 ## 3. 精确版本与时间窗口
 
-当前带线复盘的新输入路径仅支持 **`7.41f`**。选择中的全部引用先检查完比赛 ID、U133 排除和精确补丁，再打开任何 bundle 载荷。读取元数据时还要求对应比赛及数字 patch 60。数字编号不能替代 `7.41f` 身份；`7.41e`、`7.42`、`7.42a` 均不能因解析通过而进入这套 7.41f 地图/机制复盘。
+当前带线复盘的新输入路径仅支持 **`7.41f`**。选择中的全部引用先检查完比赛 ID、U133 排除和精确补丁，再打开任何 bundle 载荷。所有manifest及绑定元数据在正文读取前整批检查：要求对应比赛、数字patch 60及有效start_time/时长，并从固定官方快照重建精确时间窗；既有discovery与元数据矛盾也拒绝。数字编号不能替代 `7.41f` 身份；`7.41e`、`7.42`、`7.42a` 均不能因解析通过而进入这套 7.41f 地图/机制复盘。
 
 通用 `reference` 可以为其他已通过质量检查的补丁创建引用，但每个消费者仍须声明自己的支持集合。本轮没有扩大复盘的版本支持，也没有切换正式地图或知识入口。
 
@@ -111,3 +111,5 @@ PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py \
 - 没有重新解码原 demo、联网补采、训练或读取留出；18 份解析生产者源码与上轮保持一致。当前只对这场长局执行了完整下游真实对账，其他英雄/版本的复盘泛化尚未验证。
 
 完整验收命令仍为 `scripts/check.py --scope all`，最终结果保存在 `reports/replay-consumer-20261127/check-final.log`；验收前后对全部跟踪文件及非忽略未跟踪文件取指纹。源码、专项和全量验收结论以本轮 PR 描述及该日志为准。严格来源保证属于 bundle 模式，旧 `--root` 模式保留历史缓存行为。
+
+2026-12-02修复的输入/展示边界及实测见[当前复盘契约](lane-decision-review.md#2026-12-02输入与展示契约)。新的31片段真实bundle报告只作为输入消费工程回归，不是新的模型评分或玩家理解验收。
