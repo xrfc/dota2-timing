@@ -134,6 +134,11 @@ def _version(steam_raw, manifest_raw):
     }
 
 
+def _requires_external_archive(length, archive_index):
+    """Only a nonempty external body is a dependency; preload is in the directory."""
+    return length > 0 and archive_index != 0x7FFF
+
+
 def _collect(installation):
     installation = Path(installation).resolve(strict=True)
     dota = installation / "game/dota"
@@ -145,7 +150,11 @@ def _collect(installation):
     directory = read_directory(dota / "pak01_dir.vpk")
     entries = [directory[name] for name in RESOURCE_PATHS]
     archive_names = sorted(
-        {f"pak01_{e.archive_index:03d}.vpk" for e in entries if e.archive_index != 0x7FFF}
+        {
+            f"pak01_{e.archive_index:03d}.vpk"
+            for e in entries
+            if _requires_external_archive(e.length, e.archive_index)
+        }
     )
     archives = {name: _digest_file(dota / name) for name in archive_names}
     resources, members = {}, {}
@@ -285,9 +294,11 @@ def _validate_provenance(provenance, resources):
             or member["archive_index"] > 0x7FFF
         ):
             raise ValueError("VPK member size/CRC mismatch")
-        if member["archive_index"] != 0x7FFF:
+        if _requires_external_archive(member["length"], member["archive_index"]):
             archive = f"pak01_{member['archive_index']:03d}.vpk"
             required_archives.add(archive)
+            if archive not in provenance["archives"]:
+                raise ValueError("Missing selected archive metadata")
             if member["offset"] + member["length"] > provenance["archives"][archive]["size"]:
                 raise ValueError("VPK member exceeds archive")
         hashes.append(member["sha256"])
