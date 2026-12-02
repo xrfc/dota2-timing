@@ -176,7 +176,7 @@ test('survival and death counterexamples keep lane prompts, selection and action
 });
 
 const outcomeScript = fs.readFileSync(path.join(__dirname, '../scripts/outcome_viewer_assets/app.js'), 'utf8');
-function outcomePage(death) {
+function outcomePage(death, mode = 'blind', stored = new Map()) {
   class Node {
     constructor(tag) { this.tag = tag; this.children = []; this.textContent = ''; this.dataset = {}; this.events = {}; this.style = {}; }
     append(...children) { this.children.push(...children); }
@@ -196,18 +196,25 @@ function outcomePage(death) {
     getElementById(id) { if (!nodes.has(id)) nodes.set(id, new Node('div')); return nodes.get(id); }
   };
   const context = vm.createContext({document, fetch: () => new Promise(() => {}), clearPerspective() {},
+    URLSearchParams, location: {hash: '#match=123'}, history: {replaceState() {}},
+    localStorage: {getItem: key => stored.get(key), setItem: (key, value) => stored.set(key, value)},
     mountPerspective(target, match, clip) { target.append(new Node(JSON.stringify({match, clip}))); }});
   vm.runInContext(outcomeScript, context);
   context.death = death;
+  context.mode = mode;
   vm.runInContext(`
     var permitted = 'evidence';
     var accesses = [];
     var clip = {time:'15:00', hero:'斯温', domain:'支援',
+      decision_context: {metrics:['线上与野怪补刀','死亡','队友受击时到场'],
+        estimates:[{label:'接近队友估计',values:['1.57','10.0%','15.5%']},
+                   {label:'留在原区域估计',values:['2.19','6.6%','7.4%']}],
+        reasons:[], recommendation_available:false},
       get action() { accesses.push('action'); if (permitted === 'evidence') throw Error('action read too soon'); return '接近队友'; },
       get metrics() { if (permitted !== 'outcome') throw Error('metrics read too soon'); return ['线上与野怪补刀','死亡']; },
       get rows() { accesses.push('rows'); if (permitted !== 'outcome') throw Error('result read too soon'); return [{label:'录像实况', values:['2', death]}]; },
       get notes() { if (permitted !== 'outcome') throw Error('notes read too soon'); return []; }};
-    current={id:'123',clips:[clip]}; active=0; filter='全部';
+    current={id:'123',report_sha256:'original',clips:[clip]}; active=0; filter='全部'; readingMode=mode;
     var selected = preferredClip(current, () => true);
     var visible = visibleIndices();
     detail();
@@ -246,4 +253,43 @@ test('B5 workbench reads no result or action before the corresponding reveal', (
   assert.match(alive.text(), /没有死亡/);
   assert.match(dead.text(), /发生了死亡/);
   assert.notEqual(alive.text(), dead.text());
+});
+
+test('B5 default conclusion compares estimates without consulting actual actions or outcomes', () => {
+  const alive = outcomePage('否', 'summary'), dead = outcomePage('是', 'summary');
+  for (const page of [alive, dead]) {
+    assert.equal(page.run('accesses.length'), 0);
+    assert.match(page.text(), /接近队友.*到场率估计更高，死亡风险也更高/);
+    assert.match(page.text(), /目前暂无明确动作建议/);
+    assert.match(page.text(), /15.5%/);
+    assert.match(page.text(), /6.6%/);
+    assert.equal(page.button('3 · 揭晓后来发生什么'), undefined);
+    page.button('先自己判断').events.click();
+    assert.match(page.text(), /看后练习/);
+  }
+  assert.equal(alive.text(), dead.text());
+});
+
+test('B5 comparison absence explains the gap and never invents an action recommendation', () => {
+  const page = outcomePage('否', 'summary');
+  page.run("clip.decision_context={metrics:[],estimates:[],reasons:['双动作比较证据不足。加权后最大标准化均值差0.316超过门槛']}; detail()");
+  assert.match(page.text(), /暂不能建议该不该靠近队友/);
+  assert.match(page.text(), /历史局势差别仍然较大，无法公平比较/);
+  assert.doesNotMatch(page.text(), /15.5%/);
+  assert.equal(page.run('accesses.length'), 0);
+});
+
+test('B5 records prior exposure across reloads without marking an unseen clip as viewed', () => {
+  const stored = new Map();
+  outcomePage('否', 'summary', stored);
+  const resumed = outcomePage('否', 'blind', stored);
+  assert.match(resumed.text(), /看后练习/);
+  resumed.run("clip.time='16:00'; detail()");
+  assert.doesNotMatch(resumed.text(), /看后练习/);
+  resumed.run("permitted='action'");
+  resumed.button('2 · 揭晓实际做了什么').events.click();
+  resumed.run('detail()');
+  assert.match(resumed.text(), /看后练习/);
+  resumed.run("current.report_sha256='new-report'; detail()");
+  assert.doesNotMatch(resumed.text(), /看后练习/);
 });

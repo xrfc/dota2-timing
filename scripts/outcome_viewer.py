@@ -113,6 +113,12 @@ def parse_clip(section):
         metrics=metrics,
         rows=[dict(label=label, values=values) for label, *values in rows],
         notes=notes,
+        decision_context={
+            "metrics": list(metrics),
+            "estimates": [dict(label=label, values=values) for label, *values in rows[1:]],
+            "reasons": [note for note in notes if note.startswith("双动作比较证据不足。")],
+            "recommendation_available": False,
+        },
     )
 
 
