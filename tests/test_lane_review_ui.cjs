@@ -284,10 +284,14 @@ test('B5 records prior exposure across reloads without marking an unseen clip as
   outcomePage('否', 'summary', stored);
   const resumed = outcomePage('否', 'blind', stored);
   assert.match(resumed.text(), /看后练习/);
+  resumed.button('证据不足').events.click();
+  assert.match(resumed.text(), /看后练习的判断：证据不足/);
   resumed.run("clip.time='16:00'; detail()");
   assert.doesNotMatch(resumed.text(), /看后练习/);
   resumed.run("permitted='action'");
   resumed.button('2 · 揭晓实际做了什么').events.click();
+  resumed.button('证据不足').events.click();
+  assert.match(resumed.text(), /看后练习的判断：证据不足/);
   resumed.run('detail()');
   assert.match(resumed.text(), /看后练习/);
   resumed.run("current.report_sha256='new-report'; detail()");

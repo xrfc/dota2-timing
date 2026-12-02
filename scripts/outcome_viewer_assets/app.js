@@ -223,7 +223,7 @@ function comparison(clip, estimates) {
   return section;
 }
 
-function evidenceReading(domain) {
+function evidenceReading(domain, exposed) {
   const question = {
     "兵线": "继续收线，还是后撤？",
     "打野": "继续打野，还是离开这片营地？",
@@ -236,7 +236,9 @@ function evidenceReading(domain) {
   for (const label of ["证据不足", "我已有初步判断"]) {
     const button = element("button", "stage-button", label);
     button.type = "button";
-    button.addEventListener("click", () => { answer.textContent = "揭晓前的判断：" + label; });
+    button.addEventListener("click", () => {
+      answer.textContent = (exposed() ? "看后练习的判断：" : "揭晓前的判断：") + label;
+    });
     section.append(button);
   }
   section.append(answer);
@@ -415,7 +417,7 @@ function detail() {
     target.append(decisionReading(clip.domain, clip.decision_context));
     markViewed(key);
   } else {
-    target.append(evidenceReading(clip.domain));
+    target.append(evidenceReading(clip.domain, () => wasViewed(key)));
     if (wasViewed(key)) target.append(element("p", "decision-limit", "本段已看过结论或后续信息，这次回答属于看后练习。换一段可先自己判断。"));
   }
   const evidence = element("details", "decision-evidence");
