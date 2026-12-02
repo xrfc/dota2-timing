@@ -1,0 +1,106 @@
+{
+  "schema": "b5-farm-risk-experiment/1",
+  "population": "u191-development-wave-1169-matches-15005-opportunities",
+  "split": {
+    "id": "lane-study-v1",
+    "folds": 5,
+    "unit": "match"
+  },
+  "history_offsets": [
+    -10,
+    -5,
+    0
+  ],
+  "static_features": [
+    "time",
+    "front_distance",
+    "visible_creeps",
+    "hp_fraction",
+    "mana",
+    "ready_saves",
+    "recent_damage"
+  ],
+  "sequence_features": [
+    "visible_enemies",
+    "nearest_visible_enemy",
+    "nearest_ally",
+    "missing_10s",
+    "self_x",
+    "self_y",
+    "wave_front_distance"
+  ],
+  "actions": [
+    "stay_lane",
+    "move_to_jungle"
+  ],
+  "unknown_action": "retain_population; exclude_behavior_and_conditional_income_only",
+  "tasks": [
+    {
+      "name": "behavior_route",
+      "kind": "behavior",
+      "target": "move_to_jungle",
+      "horizon": null,
+      "condition_on_action": false
+    },
+    {
+      "name": "income_creep_30",
+      "kind": "income",
+      "target": "creep_30",
+      "horizon": 30,
+      "condition_on_action": true
+    },
+    {
+      "name": "income_neutral_30",
+      "kind": "income",
+      "target": "neutral_30",
+      "horizon": 30,
+      "condition_on_action": true
+    },
+    {
+      "name": "income_creep_20",
+      "kind": "income",
+      "target": "creep_20",
+      "horizon": 20,
+      "condition_on_action": true
+    },
+    {
+      "name": "income_neutral_20",
+      "kind": "income",
+      "target": "neutral_20",
+      "horizon": 20,
+      "condition_on_action": true
+    },
+    {
+      "name": "risk_death_30",
+      "kind": "risk",
+      "target": "death_30",
+      "horizon": 30,
+      "condition_on_action": false
+    },
+    {
+      "name": "risk_death_20",
+      "kind": "risk",
+      "target": "death_20",
+      "horizon": 20,
+      "condition_on_action": false
+    }
+  ],
+  "income": "classified_counter_increment_from_t; creep_includes_enemy_summons",
+  "risk": "death_event_in_(t,t+horizon]; independent_of_observed_route",
+  "incomplete_windows": "missing_target; never_impute_survival_or_zero_income",
+  "models": [
+    "mean",
+    "tree",
+    "sequence"
+  ],
+  "seed": 191,
+  "max_iter": 100,
+  "promotion": {
+    "status": "not_registered",
+    "minimum_effect": null,
+    "allowed_regression": null,
+    "independent_evaluation": null
+  },
+  "runtime_verified": false,
+  "recommendation_available": false
+}

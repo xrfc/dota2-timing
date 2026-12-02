@@ -1,5 +1,7 @@
 # 文档索引
 
+B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决定](decisions/2026-12-02-b5-experiment-contract.md)。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
