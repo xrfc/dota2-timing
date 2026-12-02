@@ -8,6 +8,8 @@
 
 本页是**当前唯一的架构入口**，替代[模块维护](modular-maintenance.md)的入口职责（该页保留各层API细节与历史验收）。机器可读的归属表在[`src/dota_items/architecture.py`](../src/dota_items/architecture.py)，由`tests/test_architecture.py`强制执行。执行顺序和进度只看[开发计划](development-plan-2026-10-30.md)§7。
 
+2026-12-02新增[模型与视频学习技能](ml-experiment-guide.md)，位于 `.agents/skills/`，仅为助手指导、参考与模板，不是运行时模块，不进入生产者依赖或模块登记。实际训练仍在原代码层；候选学习卡与正式机制入口分别维护。
+
 **决定与建议的区分**：分成两条线、把意识决策作为差异化方向，是用户的决定（[U37](decisions/2026-11-01-two-tracks.md)）。下文的模块归属、依赖规则、迁移策略和目录约定是助手的设计，用户没有逐项确认，可以修改。
 
 ---

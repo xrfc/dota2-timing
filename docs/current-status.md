@@ -1,4 +1,8 @@
-# 当前状态（2026-12-01）
+# 当前状态（2026-12-02）
+
+2026-12-02技能主题：当前分支 `codex/ml-experiment-guide-20261202` 从已含#66的 `origin/main`（`3cfa085`）独立开发[模型与 B 站讲解学习技能](ml-experiment-guide.md)，实现为说明、模板与文档，无视频采集、训练或知识准入。验收见[本轮回执](acceptance/ml-experiment-guide-20261202.json)，不沿用下方历史测试数。
+
+本地另有 `codex/b5-experiment-contract-20261202` 的实现 `0941323` 与验收收尾 `1a23a46`，尚未纳入本技能分支；其任务拆分、合成比较与三场试读不等于真实拟合或旧模型迁移完成。查看该主题须核实对应检出/固定提交；当前分支缺少其文件不代表工作未做。下面保留12月1日研究/工程事实，原“待合并#66”状态由本段基线核实替代。
 
 主线为**一号位意识决策复盘**（U167、U190），路线 A 按 U166 暂缓。执行顺序只看[开发计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。2026-11-28的 #30–#56 共27个PR已完成[阶段集成](integration-closeout-2026-11-28.md)。本轮 #58–#62 已通过[PR #63](https://github.com/xrfc/dota2-timing/pull/63)合入main，来源[PR #64](https://github.com/xrfc/dota2-timing/pull/64)也已按明确授权合并，机制来源复核[PR #65](https://github.com/xrfc/dota2-timing/pull/65)已按新增授权合入main；地图补缺[PR #66](https://github.com/xrfc/dota2-timing/pull/66)已获合并授权，组合验收已通过，按授权执行合并。所有分支保留。
 
