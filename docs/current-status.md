@@ -4,8 +4,8 @@
 
 | 事实 | 本次核验 |
 |---|---|
-| 工作区/暂存 | 资源身份主题`codex/patch742a-resource-identity-20261202`；实现与文档先提交后验收，收尾提交状态见新回执。未知未跟踪`.codex-remote-attachments/`保留。B5另在`codex/b5-input-preflight-20261202`提交，不混入本分支。 |
-| 分支检查 | VPK新专项151项通过；被测提交、全检命令/日志及前后指纹见[独立新验收](acceptance/resource-identity-preload-20261202.json)。旧4549项检查仅属于`afd3454`历史版本，不代替新修复验收。 |
+| 工作区/暂存 | 资源身份主题`codex/patch742a-resource-identity-20261202`；本轮跟踪改动已提交，暂存区为空。未知未跟踪`.codex-remote-attachments/`保留。B5另在`codex/b5-input-preflight-20261202`提交，不混入本分支。 |
+| 分支检查 | VPK被测提交`90c5ea6`通过全量4560项pytest及unittest/Ruff/格式/Node，10119文件前后无漂移；专项151项通过。全检命令/日志及前后指纹见[独立新验收](acceptance/resource-identity-preload-20261202.json)。旧4549项检查仅属于`afd3454`历史版本，不代替新修复验收。 |
 | main合入 | 2026-12-02串行fetch核实`origin/main=3cfa085`，#63–#66已合入。#67–#73仍开放；本次B5与VPK修复没有合入main，没有删除分支。 |
 | 正式开放 | 正式知识仍7.41f。7.42/7.42a完整复盘、运行机制准入、跨补丁模型建议均未开放；真实运行对照0，正式准入否。 |
 
