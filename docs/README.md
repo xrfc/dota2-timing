@@ -1,5 +1,7 @@
 # 文档索引
 
+最新阶段：[7.42a安装资源身份补证](resource-identity-742a.md) · [继续开发范围](decisions/2026-12-02-resource-identity.md)。前批审阅与97行补证见固定[阶段总结](https://github.com/xrfc/dota2-timing/blob/2f1266500cea3b3dad48e483996a851f5454ed8f/docs/mechanics-followup.md)，相关PR尚待合并。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。

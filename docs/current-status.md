@@ -1,4 +1,6 @@
-# 当前状态（2026-12-01）
+# 当前状态（2026-12-02）
+
+2026-12-02最新机制补证：前阶段[全427条审阅 #71](https://github.com/xrfc/dota2-timing/pull/71)及[97行静态补证 #72](https://github.com/xrfc/dota2-timing/pull/72)已交付，尚未合并。本轮从main独立开发[6999安装资源身份](resource-identity-742a.md)，取得Bear能力1888到内部名及熊灵单位槽的静态关联；Portal文字和Bear父层1961仍有缺口，原队列及63个未执行对照不缩减；本轮4549项pytest等全量通过，10117文件无漂移。下面12月1日记录保留其当时状态，当前下一项为最小运行记录器与对照取证。
 
 主线为**一号位意识决策复盘**（U167、U190），路线 A 按 U166 暂缓。执行顺序只看[开发计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。2026-11-28的 #30–#56 共27个PR已完成[阶段集成](integration-closeout-2026-11-28.md)。本轮 #58–#62 已通过[PR #63](https://github.com/xrfc/dota2-timing/pull/63)合入main，来源[PR #64](https://github.com/xrfc/dota2-timing/pull/64)也已按明确授权合并，机制来源复核[PR #65](https://github.com/xrfc/dota2-timing/pull/65)已按新增授权合入main；地图补缺[PR #66](https://github.com/xrfc/dota2-timing/pull/66)已获合并授权，组合验收已通过，按授权执行合并。所有分支保留。
 
