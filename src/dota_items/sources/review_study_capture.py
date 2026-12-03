@@ -26,8 +26,9 @@ from .review_study_clock import (
     pass_receipt,
     validate_clock,
 )
+from .review_study_decoder import build_first_parser, decoder_evidence
 
-SCHEMA = "review-study-capture/2"
+SCHEMA = "review-study-capture/3"
 COORDINATES = "unsigned_cell_space:cell*128+vec"
 SAMPLING = "first_tick_start_before_entity_updates"
 COUNTERS = {
@@ -63,7 +64,7 @@ def _runtime():
     from gem.parser import ReplayParser
 
     root = Path(gem.__file__).resolve().parent
-    return ReplayParser, root
+    return build_first_parser(ReplayParser), root
 
 
 def _number(value):
@@ -165,6 +166,7 @@ def capture_review_study(raw_demo_path, *, emit_frame=None):
     first_parser = parser_type(str(raw_demo_path))
     first = ClockCollector(first_parser)
     first_parser.parse()
+    first_decoder = decoder_evidence(first_parser)
     clock = first.finish(replay_sha256=replay_sha256, compat_manifest_sha256=compatibility)
     mapping, selected = validate_clock(clock)
     del first, first_parser
@@ -214,6 +216,9 @@ def capture_review_study(raw_demo_path, *, emit_frame=None):
     parser.on_tick_start(sample)
     parser.on_combat_log_entry(combat)
     parser.parse()
+    second_decoder = decoder_evidence(parser)
+    if first_decoder != second_decoder:
+        raise ValueError("Research schema decoder changed between passes")
     repeated = second_pass.finish(replay_sha256=replay_sha256, compat_manifest_sha256=compatibility)
     if pass_receipt(repeated) != pass_receipt(clock) or clocks != selected:
         raise ValueError(
@@ -227,6 +232,8 @@ def capture_review_study(raw_demo_path, *, emit_frame=None):
         match_id=parser.match_id,
         compat_manifest_sha256=compatibility,
         game_build=getattr(parser, "game_build", None),
+        decoder_evidence=first_decoder,
+        second_pass_decoder_evidence=second_decoder,
         parser_evidence=clock["parser"],
         clock=clock,
         second_pass=pass_receipt(repeated),

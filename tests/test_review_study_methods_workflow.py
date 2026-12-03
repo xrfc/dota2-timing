@@ -242,7 +242,7 @@ def prepared(package, monkeypatch):
         "hero_identity_source": package["hero_identity"],
     }
     capture = {
-        "schema": "review-study-capture/2",
+        "schema": "review-study-capture/3",
         "sampling": workflow.SAMPLING,
         "match_id": 123,
         "game_build": 6999,

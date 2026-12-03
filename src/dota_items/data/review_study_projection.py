@@ -15,9 +15,10 @@ from dota_items.sources.review_study_clock import (
     validate_clock,
     validate_event_clocks,
 )
+from dota_items.sources.review_study_decoder import validate_decoder_evidence
 
 SCHEMA = "review-study-cases/1"
-CAPTURE_SCHEMA = "review-study-capture/2"
+CAPTURE_SCHEMA = "review-study-capture/3"
 COORDINATES = "unsigned_cell_space:cell*128+vec"
 LANE_CLASSES = {"CDOTA_BaseNPC_Creep_Lane", "CDOTA_BaseNPC_Creep_Siege"}
 HASH = re.compile(r"[a-f0-9]{64}\Z")
@@ -529,6 +530,10 @@ def project_capture(
         or capture["match_id"] <= 0
     ):
         raise ValueError("Invalid research capture identity or coordinate/clock semantics")
+    decoder = validate_decoder_evidence(capture.get("decoder_evidence"))
+    repeated_decoder = validate_decoder_evidence(capture.get("second_pass_decoder_evidence"))
+    if decoder != repeated_decoder or decoder["schema_game_build"] != build:
+        raise ValueError("Research schema decoder evidence differs between passes or build")
     parser = capture.get("parser_evidence", {})
     if (
         capture.get("game_build") != build

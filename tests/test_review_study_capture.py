@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from test_gem_camp_evidence import Entity, world
+from test_review_study_projection import decoder_receipt
 
 from dota_items.sources import review_study_capture as source
 from dota_items.sources.review_study_clock import NATIVE_FIELDS
@@ -26,6 +27,8 @@ def runtime(monkeypatch, scene, steps=None, events=(), parse_error=None, second_
                 (row for row in self.scene.em.entities if row.class_name == name), None
             )
             self.match_id, self.game_build = 123, 6999
+            self.schema_game_build = 6999
+            self.review_study_decoder_evidence = decoder_receipt()
             self.game_start_tick, self.post_game_tick, self.duration_s = 1, steps[-1][0], 2
             self.parse_error, self.truncated_at_tick = parse_error, 99 if parse_error else None
             self._net_tick_seen = True
@@ -95,8 +98,9 @@ def test_full_frame_captures_selected_roster_counters_entity_identity_and_native
     result = source.capture_review_study("unpacked.dem")
     row = result["frames"][0]
     assert len(instances) == 2
-    assert result["schema"] == "review-study-capture/2"
+    assert result["schema"] == "review-study-capture/3"
     assert result["game_build"] == 6999
+    assert result["decoder_evidence"] == result["second_pass_decoder_evidence"] == decoder_receipt()
     assert row["heroes"][0]["player_slot"] == 129
     assert row["heroes"][0]["counters"] == dict(creep=100, neutral=0, last_hits=20)
     assert row["heroes"][0]["entity_serial"] == 439
@@ -180,7 +184,7 @@ def test_streamed_frames_and_gold_events_keep_reception_ticks_and_independent_wi
 )
 def test_two_pass_identity_or_native_clock_change_is_rejected(monkeypatch, change):
     runtime(monkeypatch, world(), second_change=change)
-    with pytest.raises(ValueError, match="changed between passes"):
+    with pytest.raises(ValueError, match="changed between passes|[Dd]ecoder"):
         source.capture_review_study("unpacked.dem")
 
 
@@ -198,3 +202,12 @@ def test_source_change_between_passes_is_rejected(monkeypatch):
     with pytest.raises(ValueError, match="replay changed between"):
         source.capture_review_study("unpacked.dem")
     assert len(instances) == 1
+
+
+def test_two_pass_schema_difference_is_rejected_even_with_same_terminal_build(monkeypatch):
+    def change(parser, index, fields):
+        parser.review_study_decoder_evidence["send_tables_sha256"] = "e" * 64
+
+    runtime(monkeypatch, world(), second_change=change)
+    with pytest.raises(ValueError, match="schema decoder changed between passes"):
+        source.capture_review_study("unpacked.dem")

@@ -300,6 +300,7 @@ MODULES = {
     "sources.gem_replay": ("shared", "active"),
     "sources.review_study_capture": ("shared", "active"),
     "sources.review_study_clock": ("shared", "active"),
+    "sources.review_study_decoder": ("shared", "active"),
     "sources.map_landmark_capture": ("awareness", "active"),
     "sources.map_objective_evidence": ("awareness", "active"),
     "sources.map_runtime_capture": ("awareness", "active"),

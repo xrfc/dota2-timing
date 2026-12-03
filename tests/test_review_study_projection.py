@@ -8,6 +8,16 @@ from dota_items.contracts.review_study import CaseKey as Key
 from dota_items.contracts.review_study import Example, task_spec, validate_example
 from dota_items.data import review_study_projection as projection
 from dota_items.sources.review_study_clock import pass_receipt, seal_clock
+from dota_items.sources.review_study_decoder import STRATEGY
+
+
+def decoder_receipt():
+    return {
+        "strategy": STRATEGY,
+        "schema_game_build": 6999,
+        "send_tables_sha256": "c" * 64,
+        "server_info_sha256": "d" * 64,
+    }
 
 
 def hero(pid, t):
@@ -61,10 +71,12 @@ def capture():
             )
         )
     return dict(
-        schema="review-study-capture/2",
+        schema="review-study-capture/3",
         match_id=100,
         coordinates=projection.COORDINATES,
         game_build=6999,
+        decoder_evidence=decoder_receipt(),
+        second_pass_decoder_evidence=decoder_receipt(),
         compat_manifest_sha256="b" * 64,
         event_time_basis="reception_tick",
         sampling="first_tick_start_before_entity_updates",
@@ -453,14 +465,30 @@ def test_capture_channel_count_and_roster_cannot_be_silently_misjoined():
         project(source)
 
 
-def test_old_capture_schema_cannot_be_reprojected_as_native_clock_evidence():
+@pytest.mark.parametrize("old_schema", ["review-study-capture/1", "review-study-capture/2"])
+def test_old_capture_schema_cannot_be_reprojected_as_native_clock_evidence(old_schema):
     source = bind_clock(capture())
-    source["schema"] = "review-study-capture/1"
+    source["schema"] = old_schema
     with pytest.raises(ValueError, match="capture identity"):
         project_bound(source)
-    source["schema"] = "review-study-capture/2"
+    source["schema"] = "review-study-capture/3"
     del source["clock"]
     with pytest.raises(ValueError, match="clock strategy"):
+        project_bound(source)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        lambda source: source.pop("decoder_evidence"),
+        lambda source: source["decoder_evidence"].update(schema_game_build=0),
+        lambda source: source["second_pass_decoder_evidence"].update(send_tables_sha256="e" * 64),
+    ],
+)
+def test_terminal_build_cannot_replace_matching_schema_decoder_evidence(mutation):
+    source = bind_clock(capture())
+    mutation(source)
+    with pytest.raises(ValueError, match="[Dd]ecoder|schema"):
         project_bound(source)
 
 

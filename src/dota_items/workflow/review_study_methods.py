@@ -26,8 +26,8 @@ from dota_items.data.source_io import MAX_BYTES, parse_source_json, read_source_
 from dota_items.workflow import review_study_modeling as trusted_models
 from dota_items.workflow.review_study_report import decision_for_case
 
-QUALIFICATION_PATH = "knowledge/mechanics/versions/7.42a/review-method-blink-6999-v2.json"
-QUALIFICATION_SHA256 = "487c9a608c121a03c29ea830a6aa1d6c2ac27b965afaf85629063f214c85a9e2"
+QUALIFICATION_PATH = "knowledge/mechanics/versions/7.42a/review-method-blink-6999-v3.json"
+QUALIFICATION_SHA256 = "9e095750f2c20e4c9880ffad37ee6f097b289bd6a7ed131caea84add36cf0611"
 ABILITIES_PRODUCER = "src/dota_items/sources/gem_capture_v3.py"
 SAMPLING = "first_tick_start_before_entity_updates"
 _SEAL = object()
@@ -402,7 +402,7 @@ def _diagnostic(asset, receipt, root, verify):
             use = match["corroborating_use"]
             index = int(use["capture_pointer"].split("/")[-1])
             _require(
-                capture["schema"] == "review-study-capture/2"
+                capture["schema"] in ("review-study-capture/2", "review-study-capture/3")
                 and capture["sampling"] == SAMPLING
                 and capture["match_id"] == match["match_id"]
                 and capture["game_build"] == 6999
@@ -589,7 +589,7 @@ def read_prepared_methods(root, registry, mid, item, *, qualification=None):
         and manifest["build"] == projection["build"] == capture["game_build"]
         and manifest["capture"]["sha256"] == projection["source_sha256"]
         and manifest["protocol_sha256"] == registry["protocol_sha256"]
-        and capture["schema"] == "review-study-capture/2"
+        and capture["schema"] == "review-study-capture/3"
         and capture["sampling"] == SAMPLING,
         "Prepared method capture binding mismatch",
     )

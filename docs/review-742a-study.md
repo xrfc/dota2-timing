@@ -138,3 +138,22 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 累计下载尝试203/300、metadata请求208/600、候选页3/60、snapshot与anchor各1/3。审计发布后压缩原件约10.04GB、派生约7.72GB，均在20GiB/60GiB预算内；原件总量与含历史/失败产物的实际保留量分别记录。60场evaluation仍为downloaded且sealed，没有capture、prepared、parsed或验收模型输出。文件完整性不能代替解析和模型效果验收。
 
 现以现有CLI启动`prepare --partition development --target 140 --max-seconds 86400`。140是包含既有30场的累计目标；86400秒是整批操作时限，为既有实测吞吐留余量，不改变比赛人口、标签窗口或验收门槛。处理首个失败会停下并保留日志，先诊断，不盲目重试。达到140 prepared且无未解决失败、模型输入和规则资产确定后，才执行既定开发比较；60场验收保持封存。
+
+
+### 构建版本与魔法值解码修复（进行中）
+
+两场固定开发原件的[有界头部诊断](acceptance/review-study-decoder-diagnosis-20261203.json)确认：当前Gem在创建SendTables解码器时仍使用build 0，随后才应用pending ServerInfo成为6999。录像原生魔法值字段为20 bit、上限65536，旧构建补丁误把上限设为8192。两场523项字段元数据差异中490项是245个serializer的mana/max_mana，另33项角度编码名称差异须按实际解码函数另审，不能称523种错误。mana已是登记静态特征，不能继续把错误测量交给训练，也不能以仅补页面sidecar代替主输入修正。
+
+第一版头部探针假定bzip2，在读取schema前失败；实际两原件magic均为zstd，002按magic识别后成功。正式流水线原本已按magic分派，本项不是下载损坏。002只读两开发原件的ServerInfo/SendTables，不读实体、胜负或标签，不创建解包文件；完整脚本及输出保留在本地reports。
+
+确认后向本轮自有worker发送SIGINT，子进程清理临时解包后结束，父进程登记失败并退出。停批状态为42 prepared、97 downloaded、1 parse_failed、3历史excluded；主动中断场9114488195不作为数据质量排除，修复后显式重试。60场evaluation仍downloaded/sealed，未拟合、未解封，原件与所有旧成果保留。
+
+新增6999专用build-first组合器，不修改冻结6965修复器或compat包；capture升级3，保存两遍创建schema时的build及ServerInfo/SendTables摘要，projection严格检查两遍证据。修复现有mana含义，不改变研究人口、标签、划分、模型或门槛。下一项：完成修复专项及全检，显式重捕受影响开发集合，逐字段核验并重新先导；技能资格v2仍仅绑定旧生产者，新来源另做003核验与v3登记，然后继续140场准备。当前历史工程009通过数不代表本次修复通过。
+
+修复的[组合010验收](acceptance/review-study-decoder-v3-20261203.json)现已通过：4892项pytest、22项unittest、Ruff/Node，10160文件前后无漂移。003对相同两份真实头部使用新wrapper，确认schema创建build6999、全部最终字段元数据与独立6999一致，两个摘要收据吻合，账本未改。前三场显式重捕已启动（含两场诊断来源）；42个旧prepared全部登记新来源待重捕且保留旧manifest，先完成3场全实体/特征/标签对账再扩大本批。旧先导已移入历史，当前技能资格v2不认证新来源。
+
+前三场[完整真实回归](acceptance/review-study-decoder-real-20261203.json)已通过：7557原始帧（投影时长内7121帧）、50共同案例，151190次资源值检查均符合相同推定20bit格点的旧/新解码；其中150861值变化、329值保持零。仅mana/max_mana与静态mana列发生预期数值变化；其他原帧字段、完整capture时钟/事件、七列时序及全部案例标签/缺失/行动/划分严格相同。推定格点不是再次读取的wire证据，没有乘常数修改旧值。
+
+`method-state-003`仍取同两场17个固定时点及2事件，完整保留17项mana、17项max_mana和17项原帧摘要变化；其他观察字段及事件完全相同。登记[技能资格v3](../knowledge/mechanics/versions/7.42a/review-method-blink-6999-v3.json)，v1/v2保留；真实加载及264项引用末端复验通过，不新增法力足够、路线安全或模型效果资格。当前25个生产者/16个capture来源闭包固定，`recapture --target 27 --max-seconds 86400`已启动，只继续剩余原先导27场（完成后累计30新版prepared），随后重新先导检查，再重捕另外12个旧prepared并准备其余开发原件。主动中断场仍保留待显式重试，60验收封存。
+
+包含来源v3与最终冻结入口的组合011再次通过4892项pytest、22项unittest及Ruff/Node，10163文件无漂移；实际生产者25文件闭包仍固定。全量011与真实头部/前三场对账分别提供工程和数据证据，尚不证明模型效果。原先导剩余27场继续串行重捕；下一项完成30场检查后再推进140开发，验收仍封存。
