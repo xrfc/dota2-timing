@@ -129,3 +129,12 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 新版30场真实报告002已导出465片段，其中26片段具备有来源的闪烁冷却约束；Chrome桌面/390px标准27项与技能补充33项通过，截图已检查。组合007中4805项通过、1项先导门槛测试因误用真实采集网络锁而失败，源码10155文件无漂移；现将该测试的真实锁路径隔离到临时目录，仍检查先导门禁且不打开网络，重新做完整验收。失败007保留，不计为全量通过。
 
 修复后的[组合009](acceptance/review-study-methods-v2-20261203.json)通过4806项pytest、22项unittest及Ruff/Node，10155文件验收前后无漂移；007失败及未启动全检的008格式调整前指纹均保留，未称为通过。真实浏览器归档为`reports/review-study-742a-20261202/browser-method-v2-acceptance-001/`。当前已登记齐140开发/60验收计划，另有3场历史排除；OpenDota分钟余量保护触发后按持久化冷却续接，未重置额度或切换线路绕过限制。已保存的验收原件仍封存，下一项补齐下载及140开发准备，再进行既定比较。
+
+
+### 完整采集核验与开发集准备
+
+[完整采集摘要](acceptance/review-study-collection-20261203.json)及study根`diagnostics/collection-complete-001/receipt.json`记录本阶段边界：140开发原件（30已prepared、110待准备）及60封存验收原件全部到齐，原3 excluded保留，共203个不同摘要的压缩demo、10,044,713,670字节。所有已登记demo的SHA/大小、metadata SHA、目录ID与元数据顶层match_id核验通过；未解压或读取验收录像，内嵌录像身份仍待获准解析时验证。30场accepted pilot的prepared绑定不变，账本字节在核验前后相同。
+
+累计下载尝试203/300、metadata请求208/600、候选页3/60、snapshot与anchor各1/3。审计发布后压缩原件约10.04GB、派生约7.72GB，均在20GiB/60GiB预算内；原件总量与含历史/失败产物的实际保留量分别记录。60场evaluation仍为downloaded且sealed，没有capture、prepared、parsed或验收模型输出。文件完整性不能代替解析和模型效果验收。
+
+现以现有CLI启动`prepare --partition development --target 140 --max-seconds 86400`。140是包含既有30场的累计目标；86400秒是整批操作时限，为既有实测吞吐留余量，不改变比赛人口、标签窗口或验收门槛。处理首个失败会停下并保留日志，先诊断，不盲目重试。达到140 prepared且无未解决失败、模型输入和规则资产确定后，才执行既定开发比较；60场验收保持封存。
