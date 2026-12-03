@@ -189,6 +189,7 @@ def study(tmp_path, monkeypatch):
     assets.mkdir(parents=True)
     (assets / "index.html").write_text("synthetic template")
     (repository / "scripts/review_study.py").write_text("# synthetic CLI fixture\n")
+    _json(repository / workflow.METHOD_QUALIFICATION_ASSET, {"synthetic": "method qualification"})
     _json(repository / "heroes.json", {"synthetic": True})
     _json(repository / "compat.json", {"synthetic": True})
     monkeypatch.setattr(
@@ -272,6 +273,10 @@ def test_freeze_preserves_all_tasks_and_uses_only_three_primary_candidates(train
     assert len(manifest["training_prepared"]) == 140
     assert manifest["producer_binding"]["template_assets"]
     assert manifest["source_snapshots"]
+    method_asset = workflow.METHOD_QUALIFICATION_ASSET
+    assert manifest["producer_binding"]["template_assets"][method_asset] == file_hash(
+        Path(manifest["source_snapshots"][method_asset]["path"])
+    )
     assert set(workflow.load_frozen_models(root)) == set(PRIMARY_TASKS)
     assert read_registry(root)["evaluation_state"] == "sealed"
 

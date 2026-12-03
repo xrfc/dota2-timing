@@ -59,6 +59,7 @@ PIPELINE_MODULES = (
     "dota_items.contracts.review_conclusion",
 )
 ASSET_DIRECTORY = "scripts/review_study_assets"
+METHOD_QUALIFICATION_ASSET = "knowledge/mechanics/versions/7.42a/review-method-blink-6999-v1.json"
 
 
 def _root(value):
@@ -103,6 +104,9 @@ def producer_binding():
     if not files:
         raise ValueError("Review template assets are missing")
     files.append(REPOSITORY / "scripts/review_study.py")
+    # Method qualification is separate from model quality, but its presentation
+    # rules must be frozen before the independent evaluation is opened.
+    files.append(REPOSITORY / METHOD_QUALIFICATION_ASSET)
     if any(path.is_symlink() or not path.is_file() for path in files):
         raise ValueError("Review template assets must be explicit files")
     dependencies = {}

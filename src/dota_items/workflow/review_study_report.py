@@ -9,7 +9,7 @@ import hashlib
 import json
 import math
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -26,6 +26,7 @@ from dota_items.contracts.review_conclusion import (
     ReviewEligibility,
     ReviewPrediction,
 )
+from dota_items.contracts.review_method import MethodObservation, MethodSourceQualification
 from dota_items.contracts.review_study import (
     ACTIONS,
     HISTORY_OFFSETS,
@@ -38,6 +39,7 @@ from dota_items.contracts.review_study import (
     task_spec,
 )
 from dota_items.data.review_study_conclusions import build_conclusion, clip_id
+from dota_items.data.review_study_methods import assess_method
 from dota_items.data.source_io import parse_source_json, read_source_bytes
 
 ASSETS = Path(__file__).resolve().parents[3] / "scripts" / "review_study_assets"
@@ -275,7 +277,7 @@ def decision_for_case(projection, case, *, protocol_sha256):
     )
 
 
-def derive_action_evidence(projection, case, *, decision):
+def derive_action_evidence(projection, case, *, decision, methods=()):
     """Only visible lane resources can currently be certified from this projection.
 
     Straight-line distances, nearby spawners and ready-save counts do not establish
@@ -369,10 +371,52 @@ def derive_action_evidence(projection, case, *, decision):
         ActionCondition("move_to_jungle", "camp_clearance_feasible", "unknown", (state,)),
         ActionCondition("move_to_jungle", "jungle_exit_feasible", "unknown", tuple(history)),
     )
+    _require(
+        type(methods) in (tuple, list), "Methods must be explicit observation/qualification pairs"
+    )
+    method_facts, method_changes, seen_methods = {}, [], set()
+    for pair in methods:
+        _require(type(pair) in (tuple, list) and len(pair) == 2, "Invalid method evidence pair")
+        observation, qualification = pair
+        _require(
+            type(observation) is MethodObservation
+            and observation.decision == decision
+            and observation.source_sha256 == projection["source_sha256"]
+            and observation.tick == case["evidence"]["tick"],
+            "Method evidence differs from the decision's original frame",
+        )
+        _require(observation.method not in seen_methods, "Duplicate method observation")
+        seen_methods.add(observation.method)
+        _require(
+            qualification is None or type(qualification) is MethodSourceQualification,
+            "Expected independent method source qualification",
+        )
+        assessment = assess_method(observation=observation, qualification=qualification)
+        limited = assessment["status"] == "cooldown_limited"
+        code = f"method_{'cooldown_limited' if limited else 'record'}_{observation.method}"
+        text = assessment["fact_text"]
+        if limited:
+            text += "；" + assessment["constraint_text"]
+            method_changes.extend(assessment["change_conditions"])
+        else:
+            text += "；完整施放条件尚未确认，不能当作已就绪。"
+        evidence = fact(code, text)
+        names = (
+            ("lane_exit_feasible", "jungle_exit_feasible")
+            if observation.method == "antimage_blink"
+            else ("lane_clearance_feasible", "camp_clearance_feasible")
+        )
+        for name in names:
+            method_facts.setdefault(name, []).append(evidence)
+    conditions = tuple(
+        replace(condition, evidence=(*condition.evidence, *method_facts.get(condition.name, ())))
+        for condition in conditions
+    )
     return ActionEvidence(
         decision,
         conditions,
         change_conditions=(
+            *dict.fromkeys(method_changes),
             "若计划短留，先确认收线需要的时间和可用撤离路径；这些条件成立后，再考虑继续收线。",
             "若准备转野，先确认目标营地当前资源、可达通路和清理能力；仅有营地位置还不够。",
             "敌方最新露头、队友接应或脱身手段变化后，重新核对原方案的暴露时间与撤离条件。",
@@ -575,7 +619,13 @@ def _model_limits(context, decisions, allowed, report_matches):
 
 
 def build_report(
-    projections, *, protocol_sha256, predictions=(), eligibilities=(), model_context=None
+    projections,
+    *,
+    protocol_sha256,
+    predictions=(),
+    eligibilities=(),
+    model_context=None,
+    methods=(),
 ):
     """Build three independent payload collections, never importing a fitted model.
 
@@ -616,6 +666,23 @@ def build_report(
     model_limits = _model_limits(
         model_context, decisions, allowed, {projection["match_id"] for projection in projections}
     )
+    _require(
+        type(methods) in (tuple, list), "Methods must be explicit observation/qualification pairs"
+    )
+    method_groups, method_ids = {key: [] for key in cases}, set()
+    for pair in methods:
+        _require(type(pair) in (tuple, list) and len(pair) == 2, "Invalid method evidence pair")
+        observation, qualification = pair
+        _require(
+            type(observation) is MethodObservation
+            and observation.decision.key in cases
+            and observation.decision == decisions[observation.decision.key],
+            "Extra or mismatched method observation",
+        )
+        identity = observation.decision.key, observation.method
+        _require(identity not in method_ids, "Duplicate method observation")
+        method_ids.add(identity)
+        method_groups[observation.decision.key].append((observation, qualification))
     clips, actions, outcomes = [], [], []
     for key, (projection, case) in cases.items():
         decision = decisions[key]
@@ -626,7 +693,9 @@ def build_report(
             decision=decision,
             predictions=grouped[key],
             eligibility=eligibility,
-            action_evidence=derive_action_evidence(projection, case, decision=decision),
+            action_evidence=derive_action_evidence(
+                projection, case, decision=decision, methods=method_groups[key]
+            ),
         )
         conclusion["limits"] = model_limits.get(key, []) + conclusion["limits"]
         action, outcome = _after(conclusion, case)

@@ -48,6 +48,10 @@ DIAGNOSTIC_CODES = frozenset(
         "visible_history_minus_5",
         "visible_history_current",
         "visible_geometry_limits",
+        "method_record_antimage_blink",
+        "method_record_juggernaut_blade_fury",
+        "method_cooldown_limited_antimage_blink",
+        "method_cooldown_limited_juggernaut_blade_fury",
     )
 )
 
@@ -102,6 +106,13 @@ def _reading(prediction):
 
 def _diagnostic_headline(conditions, action_evidence):
     """State the specific known fact and missing premise, without choosing an action."""
+    method_codes = {
+        evidence.code for condition in action_evidence.conditions for evidence in condition.evidence
+    }
+    if "method_cooldown_limited_antimage_blink" in method_codes:
+        return "闪烁的新施放尚受冷却限制；暂不能计作就绪退路，两路线优先次序仍未定"
+    if "method_cooldown_limited_juggernaut_blade_fury" in method_codes:
+        return "剑刃风暴的新施放尚受冷却限制；不能据此否定已生效效果或其他清理手段"
     statuses = {(row["action"], row["name"]): row["status"] for row in conditions}
     visible = next(
         (

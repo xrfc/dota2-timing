@@ -23,6 +23,7 @@ from dota_items.data.review_study_registry import (
 )
 from dota_items.data.source_io import parse_source_json, read_source_bytes
 from dota_items.modeling.awareness import review_study as modeling
+from dota_items.workflow import review_study_methods as trusted_methods
 from dota_items.workflow import review_study_modeling as trusted_models
 from dota_items.workflow import review_study_report as report
 
@@ -256,11 +257,17 @@ def export_study_report(root, destination, partition="development", max_matches=
             items = items[:max_matches]
         if not items:
             raise ValueError("No prepared matches exist in the requested report partition")
-        projections, bindings = [], []
+        projections, bindings, method_pairs, method_audits = [], [], [], []
+        method_qualification = trusted_methods.load_method_qualification(root)
         for mid, item in items:
-            checked = trusted_models.validate_prepared_match(root, registry, mid, item)
+            method_result = trusted_methods.read_prepared_methods(
+                root, registry, mid, item, qualification=method_qualification
+            )
+            checked = method_result["prepared"]
             projections.append(checked["projection"])
             bindings.append(checked["binding"])
+            method_pairs.extend(method_result["pairs"])
+            method_audits.append(method_result["audit"])
         predictions, eligibility, artifacts, call_bindings = (), (), {}, []
         if bundle is not None:
             predictions, eligibility, artifacts, call_bindings = _prediction_dtos(
@@ -272,6 +279,7 @@ def export_study_report(root, destination, partition="development", max_matches=
             protocol_sha256=registry["protocol_sha256"],
             predictions=predictions,
             eligibilities=eligibility,
+            methods=method_pairs,
             model_context={
                 name: context[name]
                 for name in ("validation_status", "training_matches_in_report", "task_validation")
@@ -286,6 +294,7 @@ def export_study_report(root, destination, partition="development", max_matches=
         for _mid, item in items:
             verified_reference(item["parsed"], root)
             verified_reference(item["prepared"], root)
+        trusted_methods.revalidate_method_qualification(method_qualification)
         receipt = dict(
             schema=SCHEMA,
             protocol_sha256=registry["protocol_sha256"],
@@ -294,6 +303,8 @@ def export_study_report(root, destination, partition="development", max_matches=
             matches=len(items),
             cases=sum(len(p["cases"]) for p in projections),
             prepared=bindings,
+            method_evidence=method_audits,
+            method_constraint_scope="current_snapshot_direct_new_cast_not_route_preference",
             evaluation_state=registry["evaluation_state"],
             evaluation_receipt=final_reference,
             product_advice_admitted=False,

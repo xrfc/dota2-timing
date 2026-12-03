@@ -10,7 +10,14 @@ from http.client import HTTPConnection
 import pytest
 
 from dota_items.contracts.review_conclusion import ReviewEligibility, ReviewPrediction
+from dota_items.contracts.review_method import (
+    REQUIRED_CERTIFICATIONS,
+    MethodObservation,
+    MethodSourceQualification,
+    observation_digest,
+)
 from dota_items.contracts.review_study import SEQUENCE_FEATURES, STATIC_FEATURES, fold_for
+from dota_items.data.review_study_methods import BASE_CONFIG_SHA256, METHOD_CONFIGS
 from dota_items.workflow import review_study_report as report
 
 PROTOCOL = "a" * 64
@@ -236,6 +243,97 @@ def test_invalid_record_flags_counts_and_distances_are_not_explained_as_facts(ch
     change(value["cases"][0])
     with pytest.raises(ValueError):
         bundle(value)
+
+
+def method_pair(value, *, qualified=True):
+    case = value["cases"][0]
+    case["key"]["hero"] = "npc_dota_hero_antimage"
+    decision = report.decision_for_case(value, case, protocol_sha256=PROTOCOL)
+    observation = MethodObservation(
+        decision,
+        "antimage_blink",
+        decision.key.t,
+        case["evidence"]["tick"],
+        SOURCE,
+        "f" * 64,
+        hero_entity_index=17,
+        hero_entity_serial=2,
+        hero_index=0,
+        ability_index=1,
+        level=3,
+        cooldown=2.5,
+        charges=0,
+        in_phase=False,
+    )
+    qualification = (
+        MethodSourceQualification(
+            decision,
+            observation.method,
+            observation_digest(observation),
+            source_build=6999,
+            base_config_sha256=BASE_CONFIG_SHA256,
+            method_config_sha256=METHOD_CONFIGS[observation.method][1],
+            receipt_sha256="d" * 64,
+            certified_fields=REQUIRED_CERTIFICATIONS,
+            no_charge_config_verified=True,
+        )
+        if qualified
+        else None
+    )
+    return observation, qualification
+
+
+@pytest.mark.parametrize("qualified", [False, True])
+def test_method_constraint_is_shown_without_certifying_either_route_or_model(qualified):
+    value = projection()
+    pair = method_pair(value, qualified=qualified)
+    result = report.build_report([value], protocol_sha256=PROTOCOL, methods=[pair])
+    clip = result.public["clips"][0]
+    method_rows = [row for row in clip["reasons"] if row["code"].startswith("method_")]
+    assert len(method_rows) == 1
+    assert method_rows[0]["direction"] == "diagnostic" and method_rows[0]["action"] is None
+    assert method_rows[0]["source_sha256"] == SOURCE and method_rows[0]["observed_at"] == 900
+    assert "2.5" in method_rows[0]["text"]
+    assert ("method_cooldown_limited" in method_rows[0]["code"]) is qualified
+    assert ("闪烁的新施放尚受冷却限制" in clip["headline"]) is qualified
+    assert clip["preferred_action"] is None and clip["level"] == "insufficient_evidence"
+    assert clip["eligibility"]["capability"] == "unavailable"
+    assert sum(row["status"] == "unknown" for row in clip["conditions"]) == 7
+    if qualified:
+        assert any("刷新" in text for text in clip["change_conditions"])
+
+
+def test_method_explanation_does_not_inspect_action_or_future_payloads():
+    value = projection()
+    pair = method_pair(value)
+    case = value["cases"][0]
+    original = report.derive_action_evidence(value, case, decision=pair[0].decision, methods=[pair])
+    for field in ("action", "observed", "labels", "missing_reasons"):
+        case[field] = object()
+    assert (
+        report.derive_action_evidence(value, case, decision=pair[0].decision, methods=[pair])
+        == original
+    )
+
+
+@pytest.mark.parametrize("field,value", [("tick", 27002), ("source_sha256", "e" * 64)])
+def test_method_from_another_frame_or_capture_is_rejected(field, value):
+    projected = projection()
+    observation, _ = method_pair(projected, qualified=False)
+    observation = replace(observation, **{field: value})
+    with pytest.raises(ValueError, match="original frame"):
+        report.build_report([projected], protocol_sha256=PROTOCOL, methods=[(observation, None)])
+
+
+def test_duplicate_or_self_declared_method_results_are_rejected():
+    value = projection()
+    pair = method_pair(value)
+    with pytest.raises(ValueError, match="Duplicate method"):
+        report.build_report([value], protocol_sha256=PROTOCOL, methods=[pair, pair])
+    with pytest.raises(ValueError, match="pair"):
+        report.build_report(
+            [value], protocol_sha256=PROTOCOL, methods=[{"status": "cooldown_limited"}]
+        )
 
 
 def test_registered_projection_protocol_is_checked_against_explicit_caller_protocol():

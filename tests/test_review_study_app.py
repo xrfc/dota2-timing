@@ -77,6 +77,19 @@ def study(tmp_path, monkeypatch):
 
     monkeypatch.setattr(app.trusted_models, "validate_prepared_match", validate_prepared)
     monkeypatch.setattr(app.trusted_models, "load_frozen_bundle", must_not_load)
+    monkeypatch.setattr(app.trusted_methods, "load_method_qualification", lambda _root: None)
+    monkeypatch.setattr(app.trusted_methods, "revalidate_method_qualification", lambda token: None)
+
+    def read_methods(registered_root, registry, mid, item, *, qualification):
+        assert qualification is None
+        return {
+            "prepared": validate_prepared(registered_root, registry, mid, item),
+            "pairs": (),
+            "unknown": (),
+            "audit": {"match_id": int(mid), "scope": "synthetic_method_boundary"},
+        }
+
+    monkeypatch.setattr(app.trusted_methods, "read_prepared_methods", read_methods)
     return root, validated
 
 
@@ -189,6 +202,9 @@ def test_diagnostic_export_binds_prepared_sources_and_records_no_model(study):
     assert receipt["validation_status"] == "no_frozen_model"
     assert receipt["training_sample_review"] is False
     assert receipt["product_advice_admitted"] is False
+    assert receipt["method_evidence"] == [
+        {"match_id": validated[0], "scope": "synthetic_method_boundary"}
+    ]
     assert receipt["model_artifacts"] == {}
     saved = load(verified_reference(receipt["receipt"], root))
     assert saved == {key: value for key, value in receipt.items() if key != "receipt"}

@@ -8,6 +8,8 @@
 
 2026-12-02新增[7.42a复盘研究](review-742a-study.md)：`sources.review_study_capture`是独立原始捕获器，`sources.review_study_clock`记录并核验原生包末时钟，供两遍捕获共享时间轴；`contracts.review_study`固定研究口径，`data.review_study_*`处理记账、投影、工件和结论；`modeling.awareness.review_study*`仅处理训练与纯预测；`workflow.review_study_*`串接有界采集、准入、一次验收和报告。CLI为`scripts/review_study.py`，不改26个冻结来源；显式`recapture`重读开发原件、保留旧来源，不冒充旧capture兼容。页面首次响应仅含事前信息，实际动作和结果通过独立载荷揭示。
 
+2026-12-03的技能条件小包独立于模型输入：`contracts.review_method`约束当时观察及来源资格，`data.review_study_methods`仅判断具体手段的当前冷却限制，`workflow.review_study_methods`通过公共准备校验读取原帧并验证来源。报告复用现有理由、条件及改判字段，不把技能限制写成整条路线不可行。研究专用的6999基础闪烁资格JSON随结论规则冻结；它不修改全局正式机制入口或模型效果资格，捕获及投影生产者不依赖这三模块。
+
 本页是**当前唯一的架构入口**，替代[模块维护](modular-maintenance.md)的入口职责（该页保留各层API细节与历史验收）。机器可读的归属表在[`src/dota_items/architecture.py`](../src/dota_items/architecture.py)，由`tests/test_architecture.py`强制执行。执行顺序和进度只看[开发计划](development-plan-2026-10-30.md)§7。
 
 **决定与建议的区分**：分成两条线、把意识决策作为差异化方向，是用户的决定（[U37](decisions/2026-11-01-two-tracks.md)）。下文的模块归属、依赖规则、迁移策略和目录约定是助手的设计，用户没有逐项确认，可以修改。
@@ -63,7 +65,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 145 / 23 | 77 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 72 / 3 | 90 |
+| `awareness` | 路线B 意识决策 | 75 / 3 | 90 |
 <!-- /track-table -->
 
 依赖规则：
