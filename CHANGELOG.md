@@ -2,6 +2,8 @@
 
 ## 2026-12-03：7.42a一号位复盘研究实施中
 
+新capture/3报告的[真实页面核验](docs/acceptance/review-study-plans-browser-v3-20261203.json)通过标准27项、条件/技能64项；桌面及390px窄屏共20张截图已查看。465例双方案、3255项未知前提及具体目标关系保留，未授予模型效果或路线优先。此前主动中断场重试成功，继续140场开发准备。
+
 修正解码器回归对本机保留兼容包的环境假设：分别验证已安装Gem与本机固定包，完整保留译码断言；固定包缺失才跳过额外本机用例。专项82项及[组合013](docs/acceptance/review-study-ci-portability-20261203.json)通过4955项pytest、22项unittest及Ruff/全部Node，10167文件无漂移。实际捕获生产者不变，云端复验待执行。42场旧来源已全部重捕，新报告465例均有条件方案，真实页面复核与剩余98场准备继续。
 
 capture/3首30场先导与逐案例审计通过，465共同案例仅mana列预期变化，既有标签缺失和野怪收入差额保留；继续其余12旧来源重捕。显式条件方案组合012通过4954项pytest、22项unittest及Ruff/Node，10165文件无漂移；真实新版页面、拟合及独立效果仍待验收。[新版先导](docs/acceptance/review-study-pilot-v3-20261203.json) · [条件方案工程](docs/acceptance/review-study-conditional-plans-20261203.json)。
