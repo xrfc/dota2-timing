@@ -611,7 +611,7 @@ def _model_limits(context, decisions, allowed, report_matches):
         common.append("任务验证：" + "；".join(task_notes) + "。")
     return {
         key: (
-            ["样本用途：本场比赛参与过模型训练；这是训练样本回看，不能作为独立泛化验证。"]
+            ["样本用途：本场比赛属于模型开发数据；这是开发样本回看，不能作为独立泛化验证。"]
             if key.match in training
             else []
         )

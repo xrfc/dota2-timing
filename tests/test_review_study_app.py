@@ -261,7 +261,7 @@ def test_model_context_keeps_prepared_matches_with_no_opportunities(study, monke
     assert empty_mid in receipt["training_matches_in_report"]
     clips = load(destination / "review.json")["clips"]
     assert len(clips) == receipt["cases"]
-    assert all(any("训练样本回看" in note for note in clip["limits"]) for clip in clips)
+    assert all(any("开发样本回看" in note for note in clip["limits"]) for clip in clips)
 
 
 def test_prediction_calls_never_use_observed_action_or_labels(study, monkeypatch):
@@ -286,7 +286,7 @@ def test_prediction_calls_never_use_observed_action_or_labels(study, monkeypatch
     assert clip["preferred_action"] is None
     assert clip["eligibility"]["capability"] == "research-prediction"
     assert clip["eligibility"]["receipt_sha256"] == bundle["reference"]["sha256"]
-    assert any("训练样本回看，不能作为独立泛化验证" in note for note in clip["limits"])
+    assert any("开发样本回看，不能作为独立泛化验证" in note for note in clip["limits"])
     assert any("独立验证尚未完成" in note for note in clip["limits"])
     assert any("未完成独立验收" in note for note in clip["limits"])
     assert len(clip["model_readings"]) == 5
@@ -352,7 +352,7 @@ def test_final_evaluation_review_is_not_training_or_product_admission(study, mon
         for value in receipt["task_validation"].values()
     )
     clip = load(root / "reports" / state / "review.json")["clips"][0]
-    assert not any("训练样本回看" in note for note in clip["limits"])
+    assert not any("开发样本回看" in note for note in clip["limits"])
     assert any(
         ("独立验收未通过" if state == "completed" else "独立验证流程失败") in note
         for note in clip["limits"]
@@ -384,7 +384,7 @@ def test_completed_validation_reference_is_retained_for_training_sample_review(s
     assert receipt["evaluation_receipt"] == ref
     assert receipt["validation_status"] == "independent_completed"
     clip = load(root / "reports" / "development-after-evaluation" / "review.json")["clips"][0]
-    assert any("训练样本回看" in note for note in clip["limits"])
+    assert any("开发样本回看" in note for note in clip["limits"])
     assert any("独立验收未通过" in note for note in clip["limits"])
 
 

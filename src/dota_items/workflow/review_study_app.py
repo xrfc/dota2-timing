@@ -206,7 +206,7 @@ def _model_context(registry, bundle, match_ids, partition):
             for name in models
         },
         interpretation=(
-            "训练比赛回看，不能作为独立泛化验证。"
+            "开发比赛回看，不能作为独立泛化验证。"
             if overlap
             else "独立验证结束后的样本回看；模型通过状态见各任务验证回执。"
             if partition == "evaluation"

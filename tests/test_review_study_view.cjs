@@ -145,16 +145,16 @@ test('hero display uses Chinese identity names while keys and unknown-name fallb
 
 test('training and task validation limits are visible before any reveal and follow clip selection', async () => {
   const data = report();
-  data.clips[0].limits = ['训练样本回看，不能作为独立泛化验证。', '野怪30秒收入：未完成独立验收。'];
+  data.clips[0].limits = ['开发样本回看，不能作为独立泛化验证。', '野怪30秒收入：未完成独立验收。'];
   data.clips[1].limits = ['独立验证流程失败。', '30秒观察性死亡风险：独立验收未通过。'];
   const p = boot(data); await flush();
   assert.equal(p.elements.limits.hidden, false);
-  assert.match(p.elements.limits.textContent, /训练样本回看[\s\S]*未完成独立验收/);
+  assert.match(p.elements.limits.textContent, /开发样本回看[\s\S]*未完成独立验收/);
   assert.ok(html.indexOf('id="headline"') < html.indexOf('id="limits"'));
   assert.ok(html.indexOf('id="limits"') < html.indexOf('class="reading-grid"'));
   p.elements.clips.children[1].click();
   assert.match(p.elements.limits.textContent, /独立验证流程失败[\s\S]*独立验收未通过/);
-  assert.ok(!p.elements.limits.textContent.includes('训练样本回看'));
+  assert.ok(!p.elements.limits.textContent.includes('开发样本回看'));
   assert.deepEqual(p.requests, ['review.json']);
 });
 

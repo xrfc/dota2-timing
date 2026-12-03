@@ -413,7 +413,7 @@ def test_verified_model_status_is_visible_but_does_not_grant_advice(
     )
     clip = result.public["clips"][0]
     notes = " ".join(clip["limits"])
-    assert "训练样本回看" in notes and "不能作为独立泛化验证" in notes
+    assert "开发样本回看" in notes and "不能作为独立泛化验证" in notes
     assert stage_text in notes and task_text in notes
     assert "30秒观察性死亡风险" in notes
     assert clip["level"] == "insufficient_evidence" and clip["preferred_action"] is None
@@ -443,8 +443,8 @@ def test_training_review_warning_belongs_only_to_the_matching_clip():
             "task_validation": {"risk_death_30": None},
         },
     )
-    assert "训练样本回看" in " ".join(result.public["clips"][0]["limits"])
-    assert "训练样本回看" not in " ".join(result.public["clips"][1]["limits"])
+    assert "开发样本回看" in " ".join(result.public["clips"][0]["limits"])
+    assert "开发样本回看" not in " ".join(result.public["clips"][1]["limits"])
 
 
 @pytest.mark.parametrize(
