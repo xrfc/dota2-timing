@@ -107,6 +107,22 @@ test('training and task validation limits are visible before any reveal and foll
   assert.deepEqual(p.requests, ['review.json']);
 });
 
+test('neutral predecision facts keep their time and source without becoming action support', async () => {
+  const data = report();
+  const evidence = {code: 'visible_history_minus_10', text: '队伍视野内未见存活敌方英雄（0名）；最近存活队友直线距离未知。',
+    observed_at: 890, source_sha256: input, kind: 'derived'};
+  data.clips[0].reasons = [{...evidence, action: null, direction: 'diagnostic'}];
+  data.clips[0].conditions[3].evidence = [evidence];
+  const p = boot(data); await flush();
+  assert.equal(p.elements.app.hidden, false);
+  assert.match(content(p.elements.reasons), /14:50 · 队伍视野内未见[\s\S]*0名[\s\S]*距离未知/);
+  assert.match(content(p.elements.reasons), /事前记录汇总 · 来源 cccccccccccc/);
+  assert.ok(all(p.elements.reasons).some(row => row.title?.includes(input)));
+  assert.ok(all(p.elements.conditions).some(row => row.title?.includes('visible_history_minus_10')));
+  assert.equal(data.clips[0].conditions[3].status, 'unknown');
+  assert.deepEqual(p.requests, ['review.json']);
+});
+
 test('actual action and outcome require separate ordered clicks with exact source bindings', async () => {
   const p = boot(); await flush();
   await p.elements['reveal-outcome'].click();

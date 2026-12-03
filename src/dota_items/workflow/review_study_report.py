@@ -21,7 +21,6 @@ from dota_items.contracts.review_conclusion import (
     REPORT_SCHEMA,
     ActionCondition,
     ActionEvidence,
-    ActionReason,
     Evidence,
     ReviewDecision,
     ReviewEligibility,
@@ -29,7 +28,10 @@ from dota_items.contracts.review_conclusion import (
 )
 from dota_items.contracts.review_study import (
     ACTIONS,
+    HISTORY_OFFSETS,
     PATCH,
+    SEQUENCE_FEATURES,
+    STATIC_FEATURES,
     TASK_NAMES,
     CaseKey,
     fold_for,
@@ -281,22 +283,95 @@ def derive_action_evidence(projection, case, *, decision):
     """
     expected = decision_for_case(projection, case, protocol_sha256=decision.protocol_sha256)
     _require(decision == expected, "Evidence/decision input binding mismatch")
+    static = dict(zip(STATIC_FEATURES, case["static"], strict=True))
+
+    def fact(code, text, *, at=decision.key.t, kind="derived"):
+        return Evidence(decision.key, code, text, at, projection["source_sha256"], kind)
+
     count = len(case["evidence"]["visible_creeps"])
-    conditions, reasons = (), ()
-    if count:
-        known = Evidence(
-            decision.key,
-            "visible_lane_resources",
-            f"眼前可见{count}个敌方兵线单位。",
-            decision.key.t,
-            projection["source_sha256"],
+    resource = fact(
+        "visible_lane_resources",
+        f"眼前可见{count}个敌方兵线单位。"
+        if count
+        else "眼前可见0个敌方兵线单位；未看见不证明资源不存在。",
+        kind="visible",
+    )
+    hp, damage = static["hp_fraction"], static["recent_damage"]
+    _require(damage is None or damage in (0, 1), "Recent damage must be a record flag")
+    health_text = "当前生命比例未知" if hp is None else f"当前生命为最大生命的{hp * 100:.1f}%"
+    damage_text = (
+        "近4秒敌方英雄伤害记录无法判定"
+        if damage is None
+        else "近4秒有敌方英雄伤害记录（记录标记1，不是伤害量）"
+        if damage == 1
+        else "近4秒未记录到敌方英雄伤害（记录标记0，不代表未受任何伤害）"
+    )
+    state = fact(
+        "current_health_and_damage",
+        health_text + "；" + damage_text + "。仅使用决策快照之前的伤害记录。",
+    )
+    history = []
+    codes = {
+        -10: "visible_history_minus_10",
+        -5: "visible_history_minus_5",
+        0: "visible_history_current",
+    }
+    for offset, values in zip(HISTORY_OFFSETS, case["sequence"], strict=True):
+        fields = dict(zip(SEQUENCE_FEATURES, values, strict=True))
+        visible = fields["visible_enemies"]
+        enemy, ally = fields["nearest_visible_enemy"], fields["nearest_ally"]
+        _require(
+            visible is None or type(visible) is int and visible >= 0,
+            "Visible enemy count must be a nonnegative integer or missing",
         )
-        conditions = (ActionCondition("stay_lane", "lane_resource_present", "met", (known,)),)
-        reasons = (ActionReason("stay_lane", "supports", known),)
+        _require(
+            all(value is None or value >= 0 for value in (enemy, ally)),
+            "Observed distances must be nonnegative or missing",
+        )
+        visible_text = (
+            "队伍可见的存活敌方英雄人数未知"
+            if visible is None
+            else "队伍视野内未见存活敌方英雄（0名）"
+            if visible == 0
+            else f"队伍可见且可定位的存活敌方英雄：{visible}名"
+        )
+        enemy_text = (
+            "最近可见敌方距离不适用（未见存活敌方英雄）"
+            if enemy is None and visible == 0
+            else "最近可见敌方直线距离未知"
+            if enemy is None
+            else f"最近可见敌方直线距离{enemy:g}游戏单位"
+        )
+        ally_text = (
+            "最近存活队友直线距离未知（无可用目标或状态、位置证据不全）"
+            if ally is None
+            else f"最近存活队友直线距离{ally:g}游戏单位"
+        )
+        history.append(
+            fact(
+                codes[offset],
+                "；".join((visible_text, enemy_text, ally_text)) + "。",
+                at=decision.key.t + offset,
+            )
+        )
+    history.append(
+        fact(
+            "visible_geometry_limits",
+            "敌方可见记录和队友距离均覆盖全地图；直线距离不能证明通路可达、支援耗时或脱身条件，未见敌方不代表安全。",
+        )
+    )
+    conditions = (
+        ActionCondition(
+            "stay_lane", "lane_resource_present", "met" if count else "unknown", (resource,)
+        ),
+        ActionCondition("stay_lane", "lane_clearance_feasible", "unknown", (state,)),
+        ActionCondition("stay_lane", "lane_exit_feasible", "unknown", tuple(history)),
+        ActionCondition("move_to_jungle", "camp_clearance_feasible", "unknown", (state,)),
+        ActionCondition("move_to_jungle", "jungle_exit_feasible", "unknown", tuple(history)),
+    )
     return ActionEvidence(
         decision,
         conditions,
-        reasons,
         change_conditions=(
             "若计划短留，先确认收线需要的时间和可用撤离路径；这些条件成立后，再考虑继续收线。",
             "若准备转野，先确认目标营地当前资源、可达通路和清理能力；仅有营地位置还不够。",

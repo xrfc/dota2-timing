@@ -39,6 +39,17 @@ PRIMARY_PREDICTIONS = (
     *((task, action) for task in ("income_creep_30", "income_neutral_30") for action in ACTIONS),
     ("risk_death_30", None),
 )
+# These facts describe the scene; their presence is never a relative action advantage.
+DIAGNOSTIC_CODES = frozenset(
+    (
+        "visible_lane_resources",
+        "current_health_and_damage",
+        "visible_history_minus_10",
+        "visible_history_minus_5",
+        "visible_history_current",
+        "visible_geometry_limits",
+    )
+)
 
 
 def clip_id(decision):
@@ -175,31 +186,40 @@ def build_conclusion(*, decision, predictions, action_evidence, eligibility):
     elif eligibility.capability == "research-prediction":
         missing.append("当前资格限于研究预测，尚未具备产品行动建议资格。")
 
+    directional = [
+        reason for reason in action_evidence.reasons if reason.evidence.code not in DIAGNOSTIC_CODES
+    ]
     reasons = [
         {
             "action": reason.action,
             "direction": reason.direction,
             **_evidence(reason.evidence),
         }
-        for reason in action_evidence.reasons
+        for reason in directional
     ]
+    shown = {reason.evidence for reason in directional}
     for condition in action_evidence.conditions:
         if condition.status == "unmet":
             reasons.extend(
                 {"action": condition.action, "direction": "opposes", **_evidence(evidence)}
                 for evidence in condition.evidence
             )
+            shown.update(condition.evidence)
+    facts = [
+        *(reason.evidence for reason in action_evidence.reasons if reason not in directional),
+        *(evidence for condition in action_evidence.conditions for evidence in condition.evidence),
+    ]
+    for evidence in facts:
+        if evidence not in shown:
+            reasons.append({"action": None, "direction": "diagnostic", **_evidence(evidence)})
+            shown.add(evidence)
     tradeoffs = list(map(_evidence, action_evidence.tradeoffs))
     preferred, level = None, "insufficient_evidence"
     headline = "先核对关键条件，再比较收线与离线转野"
     if not missing:
         viable = [action for action, allowed in feasible.items() if allowed]
-        positive = {
-            reason.action for reason in action_evidence.reasons if reason.direction == "supports"
-        }
-        negative = {
-            reason.action for reason in action_evidence.reasons if reason.direction == "opposes"
-        }
+        positive = {reason.action for reason in directional if reason.direction == "supports"}
+        negative = {reason.action for reason in directional if reason.direction == "opposes"}
         if not viable:
             headline = "两条路线都存在未满足的前提，先检查撤离条件"
         elif len(viable) == 1:

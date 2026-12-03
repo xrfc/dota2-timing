@@ -215,8 +215,12 @@ def _index(tick_starts, packet_ends, identity):
         second = mapping[tick][0]
         _require(second >= 0, "Native clock is negative after the game-start marker")
         if last is None or second != last:
+            # The game-start marker may arrive after second zero. Keep the
+            # first observed sample; never backfill it with pregame entities.
+            # Continuous samples thereafter are this implementation's support
+            # boundary, not a research-protocol inclusion criterion.
             _require(
-                second == (0 if last is None else last + 1),
+                last is None or second == last + 1,
                 "Native clock is missing a sampled game second",
             )
             selected.append([second, tick, net])
@@ -233,6 +237,9 @@ def _index(tick_starts, packet_ends, identity):
         unavailable_prefix_callbacks=unavailable_prefix,
         mapped_ticks=len(mapping),
         selected_frames=len(selected),
+        first_observed_second=selected[0][0],
+        initial_missing_seconds_count=selected[0][0],
+        initial_missing_seconds_range=([0, selected[0][0] - 1] if selected[0][0] else None),
         last_observed_second=last,
         selected_frames_sha256=clock_digest(selected),
         game_start_time_s=anchor,

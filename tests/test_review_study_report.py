@@ -10,7 +10,7 @@ from http.client import HTTPConnection
 import pytest
 
 from dota_items.contracts.review_conclusion import ReviewEligibility, ReviewPrediction
-from dota_items.contracts.review_study import fold_for
+from dota_items.contracts.review_study import SEQUENCE_FEATURES, STATIC_FEATURES, fold_for
 from dota_items.workflow import review_study_report as report
 
 PROTOCOL = "a" * 64
@@ -145,6 +145,97 @@ def test_default_export_is_honest_diagnostic_with_seven_specific_condition_gaps(
     identity = clip["clip_id"]
     assert result.after_action[identity]["action"] == "stay_lane"
     assert result.after_outcome[identity]["unchosen_outcomes"] == "unknown"
+
+
+def test_bound_predecision_facts_explain_zero_missing_and_history_without_directional_claims():
+    value = projection()
+    case = value["cases"][0]
+    case["static"][STATIC_FEATURES.index("hp_fraction")] = 0.625
+    case["static"][STATIC_FEATURES.index("recent_damage")] = 1
+    entries = [(0, None, 0), (None, None, None), (1, 0, 2345.125)]
+    for frame, historical, (visible, enemy, ally) in zip(
+        case["sequence"], case["evidence"]["history"], entries, strict=True
+    ):
+        for name, measured in (
+            ("visible_enemies", visible),
+            ("nearest_visible_enemy", enemy),
+            ("nearest_ally", ally),
+        ):
+            frame[SEQUENCE_FEATURES.index(name)] = measured
+        if visible in (0, None):
+            historical["visible_enemies"] = []
+        else:
+            historical["visible_enemies"][0]["pos"] = [
+                frame[SEQUENCE_FEATURES.index("self_x")],
+                frame[SEQUENCE_FEATURES.index("self_y")],
+            ]
+    decision = report.decision_for_case(value, case, protocol_sha256=PROTOCOL)
+    facts = report.derive_action_evidence(value, case, decision=decision)
+    assert facts.reasons == ()  # Even a visible resource is not a comparative advantage.
+    clip = bundle(value).public["clips"][0]
+    rows = {row["code"]: row for row in clip["reasons"]}
+    assert len(rows) == len(clip["reasons"]) == 6
+    assert all(row["action"] is None and row["direction"] == "diagnostic" for row in rows.values())
+    assert all(row["source_sha256"] == SOURCE for row in rows.values())
+    assert "62.5%" in rows["current_health_and_damage"]["text"]
+    assert "记录标记1，不是伤害量" in rows["current_health_and_damage"]["text"]
+    first, missing, current = (
+        rows[name]
+        for name in (
+            "visible_history_minus_10",
+            "visible_history_minus_5",
+            "visible_history_current",
+        )
+    )
+    assert [row["observed_at"] for row in (first, missing, current)] == [890, 895, 900]
+    assert "0名" in first["text"] and "距离不适用" in first["text"]
+    assert "队友直线距离0游戏单位" in first["text"]
+    assert "人数未知" in missing["text"] and "敌方直线距离未知" in missing["text"]
+    assert "无可用目标或状态、位置证据不全" in missing["text"]
+    assert "敌方直线距离0游戏单位" in current["text"]
+    assert "队友直线距离2345.12游戏单位" in current["text"]
+    assert "未见敌方不代表安全" in rows["visible_geometry_limits"]["text"]
+    assert sum(row["status"] == "unknown" for row in clip["conditions"]) == 7
+    assert clip["level"] == "insufficient_evidence" and clip["preferred_action"] is None
+
+
+@pytest.mark.parametrize(
+    "hp,damage,health_text,damage_text",
+    [
+        (None, None, "生命比例未知", "伤害记录无法判定"),
+        (0, 0, "最大生命的0.0%", "记录标记0，不代表未受任何伤害"),
+        (1.02, 1, "最大生命的102.0%", "记录标记1，不是伤害量"),
+    ],
+)
+def test_health_and_damage_diagnostics_do_not_clamp_or_replace_unknown_with_zero(
+    hp, damage, health_text, damage_text
+):
+    value = projection()
+    value["cases"][0]["static"][STATIC_FEATURES.index("hp_fraction")] = hp
+    value["cases"][0]["static"][STATIC_FEATURES.index("recent_damage")] = damage
+    row = next(
+        row
+        for row in bundle(value).public["clips"][0]["reasons"]
+        if row["code"] == "current_health_and_damage"
+    )
+    assert health_text in row["text"] and damage_text in row["text"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda case: case["static"].__setitem__(STATIC_FEATURES.index("recent_damage"), 35),
+        lambda case: case["sequence"][0].__setitem__(
+            SEQUENCE_FEATURES.index("visible_enemies"), 0.5
+        ),
+        lambda case: case["sequence"][0].__setitem__(SEQUENCE_FEATURES.index("nearest_ally"), -1),
+    ],
+)
+def test_invalid_record_flags_counts_and_distances_are_not_explained_as_facts(change):
+    value = projection()
+    change(value["cases"][0])
+    with pytest.raises(ValueError):
+        bundle(value)
 
 
 def test_registered_projection_protocol_is_checked_against_explicit_caller_protocol():
@@ -304,9 +395,11 @@ def test_decision_helper_never_even_inspects_the_future_namespace():
     value = projection()
     case = value["cases"][0]
     first = report.decision_for_case(value, case, protocol_sha256=PROTOCOL)
+    original_facts = report.derive_action_evidence(value, case, decision=first)
     for field in ("observed", "action", "labels", "missing_reasons"):
         case[field] = object()  # Cannot be serialized, iterated, or treated as a record.
     assert report.decision_for_case(value, case, protocol_sha256=PROTOCOL) == first
+    assert report.derive_action_evidence(value, case, decision=first) == original_facts
 
 
 @pytest.mark.parametrize(

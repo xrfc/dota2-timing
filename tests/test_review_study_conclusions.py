@@ -116,6 +116,38 @@ def test_explicit_directional_evidence_supports_conditional_tendency(decision):
     assert "因果" in result["limits"][0]
 
 
+def test_resource_presence_is_diagnostic_even_if_a_caller_marks_it_supportive(decision):
+    resource = evidence(decision, "眼前可见3个敌方兵线单位。", "visible_lane_resources")
+    facts = ActionEvidence(
+        decision,
+        complete_conditions(decision),
+        (ActionReason("stay_lane", "supports", resource),),
+    )
+    result = conclude(decision, facts=facts)
+    assert result["level"] == "insufficient_evidence"
+    assert result["preferred_action"] is None
+    row = next(row for row in result["reasons"] if row["code"] == resource.code)
+    assert row["action"] is None and row["direction"] == "diagnostic"
+    assert row["source_sha256"] == SOURCE and row["observed_at"] == 899
+    assert row["kind"] == "visible"
+
+
+def test_shared_partial_condition_facts_are_displayed_once_without_satisfying_conditions(decision):
+    fact = evidence(decision, "最近存活队友直线距离300游戏单位。", "visible_history_current")
+    conditions = tuple(
+        ActionCondition(action, name, "unknown", (fact,))
+        for action, name in (
+            ("stay_lane", "lane_exit_feasible"),
+            ("move_to_jungle", "jungle_exit_feasible"),
+        )
+    )
+    result = conclude(decision, facts=ActionEvidence(decision, conditions))
+    rows = [row for row in result["reasons"] if row["code"] == fact.code]
+    assert len(rows) == 1 and rows[0]["direction"] == "diagnostic"
+    assert all(row["status"] == "unknown" for row in result["conditions"])
+    assert result["preferred_action"] is None
+
+
 def test_competing_supported_evidence_preserves_tradeoff(decision):
     facts = ActionEvidence(
         decision,

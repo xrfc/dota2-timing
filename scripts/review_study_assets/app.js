@@ -184,7 +184,9 @@ function validateEvidence(evidence, clip, directional = false) {
   } else {
     requireValue(["visible", "derived"].includes(evidence.kind) && integer(evidence.observed_at) &&
       evidence.observed_at <= clip.decision_key.t && digest(evidence.source_sha256));
-    if (directional) requireValue(Object.hasOwn(actionLabels, evidence.action) && ["supports", "opposes"].includes(evidence.direction));
+    if (directional) requireValue(
+      (evidence.action === null && evidence.direction === "diagnostic") ||
+      (Object.hasOwn(actionLabels, evidence.action) && ["supports", "opposes"].includes(evidence.direction)));
   }
 }
 
@@ -317,12 +319,33 @@ function renderConditions(clip) {
       state.setAttribute("data-state", condition.status);
       top.append(element("strong", "", condition.label), state);
       row.append(top);
-      for (const evidence of condition.evidence) row.append(element("p", "evidence-note",
-        `${clockLabel(evidence.observed_at)} · ${evidence.kind === "derived" ? "推断" : "可见记录"} · ${evidence.text}`));
+      for (const evidence of condition.evidence) {
+        const note = element("p", "evidence-note", `${clockLabel(evidence.observed_at)} · ${evidence.text}`);
+        note.append(evidenceSource(evidence));
+        row.append(note);
+      }
       group.append(row);
     }
     byId("conditions").append(group);
   }
+}
+
+function evidenceSource(evidence) {
+  const note = element("span", "evidence-source",
+    `${evidence.kind === "derived" ? "事前记录汇总" : "可见记录"} · 来源 ${evidence.source_sha256.slice(0, 12)}`);
+  note.title = `${evidence.code} · SHA-256 ${evidence.source_sha256}`;
+  return note;
+}
+
+function renderReasons(clip) {
+  const target = byId("reasons"); target.replaceChildren();
+  for (const reason of clip.reasons) {
+    const observed = reason.observed_at !== null;
+    const row = element("li", "", (observed ? clockLabel(reason.observed_at) + " · " : "") + reason.text);
+    if (observed) row.append(evidenceSource(reason));
+    target.append(row);
+  }
+  if (!clip.reasons.length) target.append(element("li", "empty", "尚无足够的方向性证据。"));
 }
 
 function renderPredictions(clip) {
@@ -353,7 +376,7 @@ function selectClip(clip) {
   byId("headline").textContent = clip.headline;
   byId("level").textContent = levelLabels[clip.level];
   byId("level").setAttribute("data-level", clip.level);
-  list("reasons", clip.reasons.map(row => row.text), "尚无足够的方向性证据。");
+  renderReasons(clip);
   list("tradeoffs", clip.tradeoffs.map(row => row.text), "当前没有可展示的代价比较；请先核对两条路线的成立条件。");
   list("change-conditions", clip.change_conditions, "补充当前资源与撤离条件后重新比较。");
   list("missing", clip.missing_evidence, "");

@@ -39,6 +39,39 @@ def test_native_clock_keeps_original_ticks_and_complete_first_samples():
     assert selected == [[0, 1, 2985], [1, 31, 3015], [2, 61, 3045]]
     assert value["parser"]["post_game_seconds"] == 2
     assert value["summary"]["selected_frames"] == 3
+    assert value["summary"]["first_observed_second"] == 0
+    assert value["summary"]["initial_missing_seconds_count"] == 0
+    assert value["summary"]["initial_missing_seconds_range"] is None
+
+
+@pytest.mark.parametrize("first", [1, 1_000_000])
+def test_initial_missing_seconds_are_bounded_evidence_not_inserted_samples(first):
+    starts = [[tick, tick + 2984 + first * 30] for tick in (1, 31, 61)]
+    value = seal(starts)
+    mapping, selected = clock.validate_clock(value)
+    assert selected == [[first + index, tick, net] for index, (tick, net) in enumerate(starts)]
+    assert mapping[1][0] == first
+    assert value["summary"]["first_observed_second"] == first
+    assert value["summary"]["initial_missing_seconds_count"] == first
+    assert value["summary"]["initial_missing_seconds_range"] == [0, first - 1]
+    assert value["summary"]["selected_frames"] == 3
+    value["summary"]["initial_missing_seconds_count"] = 0
+    with pytest.raises(ValueError, match="binding changed"):
+        clock.validate_clock(value)
+
+
+def test_positive_initial_second_does_not_admit_a_later_internal_gap():
+    with pytest.raises(ValueError, match="missing a sampled"):
+        seal([[1, 3015], [61, 3075]])
+
+
+def test_pregame_zero_is_not_backfilled_and_negative_game_sample_is_rejected():
+    value = seal(parser={**identity(), "game_start_tick": 31})
+    assert clock.validate_clock(value)[1] == [[1, 31, 3015], [2, 61, 3045]]
+    assert value["summary"]["initial_missing_seconds_range"] == [0, 0]
+    ends = [[tick, tick + 2984, [False, 0, 0, 101.0]] for tick in (1, 31, 61)]
+    with pytest.raises(ValueError, match="negative after"):
+        seal(ends=ends)
 
 
 def test_pause_baseline_increment_is_read_natively_without_gem_interval_sums():
