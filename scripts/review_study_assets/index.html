@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>收线与离线 · 一号位复盘</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#detail">跳到当前片段</a>
+  <header class="masthead">
+    <a class="wordmark" href="./">DOTA <span>复盘笔记</span></a>
+    <span class="edition">一号位 · 7.42a</span>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">从当时的信息出发</p>
+      <h1>这一波，收完再走？</h1>
+      <p>先看条件与取舍，再揭示实际行动和后续结果。</p>
+    </div>
+    <p id="status" class="status" role="status">正在读取复盘片段…</p>
+    <div id="app" class="workbench" hidden>
+      <aside class="timeline" aria-label="复盘片段">
+        <div class="section-top"><h2>片段</h2><span id="clip-count"></span></div>
+        <div id="clips" class="clip-list"></div>
+      </aside>
+      <article id="detail" class="detail" aria-live="polite">
+        <div class="case-heading"><p id="case-context" class="eyebrow"></p><span id="level" class="badge"></span></div>
+        <h2 id="headline" class="headline"></h2>
+        <p id="limits" class="model-context"></p>
+        <div class="reading-grid">
+          <section><h3>为什么这样看</h3><ul id="reasons"></ul></section>
+          <section><h3>取舍与待核代价</h3><ul id="tradeoffs"></ul></section>
+          <section><h3>什么变化会改判</h3><ul id="change-conditions"></ul></section>
+        </div>
+        <section id="missing-panel" class="missing-panel"><h3>还需要核对</h3><ul id="missing"></ul></section>
+        <details class="evidence-panel"><summary>逐项查看行动前提</summary><div id="conditions" class="condition-grid"></div></details>
+        <details class="evidence-panel"><summary>模型看到了什么</summary><div id="predictions"></div><p id="eligibility" class="fine-print"></p></details>
+        <section id="retreat-panel" class="retreat-panel" hidden><h3>撤离的条件分支</h3><ul id="retreat"></ul></section>
+        <section class="reveal-panel" aria-label="分步揭示">
+          <div class="section-top"><h3>接下来发生了什么</h3><span id="exposure" class="exposure"></span></div>
+          <p>实际结果只对应玩家选过的路线。其他路线的结果仍然未知。</p>
+          <button id="reveal-action" type="button" class="primary">1 · 揭示实际行动</button>
+          <p id="reveal-status" role="status"></p>
+          <div id="actual-action" class="revealed" hidden></div>
+          <button id="reveal-outcome" type="button" class="secondary" hidden>2 · 揭示后续结果</button>
+          <div id="actual-outcome" class="revealed" hidden></div>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer>先保存理由，再用结果检查遗漏。</footer>
+</body>
+</html>

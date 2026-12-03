@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 MODEL_TESTS = {
+    "test_review_study_modeling.py",
+    "test_review_study_modeling_workflow.py",
     "test_lineup_analysis.py",
     "test_lineup_comparison.py",
     "test_model_foundation.py",
@@ -30,6 +32,11 @@ MODEL_TESTS = {
 # These suites exercise model APIs and data/application adapters together. Keep
 # their existing data coverage while also running them in the modeling scope.
 DATA_MODEL_TESTS = {
+    "test_review_study_app.py",
+    "test_review_study_registry.py",
+    "test_review_study_processing.py",
+    "test_review_study_conclusions.py",
+    "test_review_study_report.py",
     "test_daynight_source.py",
     "test_viewer_lifecycle.py",
     "test_viewer_grid.py",
@@ -153,6 +160,9 @@ def main() -> int:
                     [node, "--test", "tests/test_coach_app_ui.cjs"],
                     [node, "--test", "tests/test_lane_review_ui.cjs"],
                     [node, "--test", "tests/test_b5_trial_notebook_ui.cjs"],
+                    [node, "--check", "scripts/review_study_assets/app.js"],
+                    [node, "--check", "scripts/acceptance/review_study_browser.cjs"],
+                    [node, "--test", "tests/test_review_study_view.cjs"],
                 ]
             )
         else:
