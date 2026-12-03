@@ -11,8 +11,8 @@ from types import MappingProxyType
 
 from dota_items.contracts.review_study import ACTIONS, PATCH, CaseKey, task_spec
 
-CONCLUSION_SCHEMA = "review-study-conclusion/1"
-REPORT_SCHEMA = "review-study-report/1"
+CONCLUSION_SCHEMA = "review-study-conclusion/2"
+REPORT_SCHEMA = "review-study-report/2"
 ACTION_SCHEMA = "review-study-after-action/1"
 OUTCOME_SCHEMA = "review-study-after-outcome/1"
 LEVELS = ("conditional_tendency", "tradeoff", "insufficient_evidence")

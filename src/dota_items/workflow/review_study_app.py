@@ -11,6 +11,7 @@ from dota_items.contracts.review_conclusion import ReviewEligibility, ReviewPred
 from dota_items.contracts.review_study import ACTIONS, LIMITS, CaseKey, Example, task_spec
 from dota_items.data.review_study_artifacts import (
     ACCOUNTING_RESERVE,
+    source_closure,
     verified_reference,
     write_json_bounded,
 )
@@ -274,6 +275,7 @@ def export_study_report(root, destination, partition="development", max_matches=
                 projections, registry["protocol_sha256"], bundle
             )
         context = _model_context(registry, bundle, [int(mid) for mid, _ in items], partition)
+        plan_producers = source_closure(("dota_items.data.review_study_plans",))
         rendered = report.build_report(
             projections,
             protocol_sha256=registry["protocol_sha256"],
@@ -295,6 +297,9 @@ def export_study_report(root, destination, partition="development", max_matches=
             verified_reference(item["parsed"], root)
             verified_reference(item["prepared"], root)
         trusted_methods.revalidate_method_qualification(method_qualification)
+        if source_closure(("dota_items.data.review_study_plans",)) != plan_producers:
+            raise ValueError("Conditional plan rules changed during report generation")
+        plan_rows = [clip["conditional_plans"] for clip in rendered.public["clips"]]
         receipt = dict(
             schema=SCHEMA,
             protocol_sha256=registry["protocol_sha256"],
@@ -308,6 +313,23 @@ def export_study_report(root, destination, partition="development", max_matches=
             evaluation_state=registry["evaluation_state"],
             evaluation_receipt=final_reference,
             product_advice_admitted=False,
+            conditional_plan_scope="explicit_premises_not_current_feasibility",
+            conditional_plan_rule=dict(
+                name="visible_lane_choice/1", producer=plan_producers, training_allowed=False
+            ),
+            conditional_plan_coverage=dict(
+                total_cases=len(plan_rows),
+                anchored_cases=sum(row["status"] == "available" for row in plan_rows),
+                insufficient_anchor_cases=sum(
+                    row["status"] == "insufficient_anchors" for row in plan_rows
+                ),
+                plans_by_action={
+                    action: sum(
+                        plan["action"] == action for row in plan_rows for plan in row["plans"]
+                    )
+                    for action in ACTIONS
+                },
+            ),
             prediction_support_meaning="callability_only_not_local_comparability",
             prediction_input_bindings=call_bindings,
             **context,
@@ -319,5 +341,7 @@ def export_study_report(root, destination, partition="development", max_matches=
         if available < 0:
             raise ValueError("Research report exceeds the remaining derived storage budget")
         receipt["export"] = report.export_report(rendered, destination, max_bytes=available)
+        if source_closure(("dota_items.data.review_study_plans",)) != plan_producers:
+            raise ValueError("Conditional plan rules changed during report publication")
         reference = write_json_bounded(root, destination / "study-receipt.json", receipt)
         return {**receipt, "receipt": reference}

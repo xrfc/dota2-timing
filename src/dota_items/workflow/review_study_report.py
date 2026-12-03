@@ -40,6 +40,7 @@ from dota_items.contracts.review_study import (
 )
 from dota_items.data.review_study_conclusions import build_conclusion, clip_id
 from dota_items.data.review_study_methods import assess_method
+from dota_items.data.review_study_plans import build_conditional_plans, validate_conditional_plans
 from dota_items.data.source_io import parse_source_json, read_source_bytes
 
 ASSETS = Path(__file__).resolve().parents[3] / "scripts" / "review_study_assets"
@@ -77,6 +78,7 @@ CLIP_FIELDS = {
     "model_readings",
     "eligibility",
     "limits",
+    "conditional_plans",
 }
 EVIDENCE_FIELDS = {"code", "text", "observed_at", "source_sha256", "kind"}
 READING_FIELDS = {
@@ -689,13 +691,19 @@ def build_report(
         eligibility = allowed.get(key) or ReviewEligibility(
             decision, "unavailable", reason_codes=("no_verified_model_eligibility",)
         )
+        action_evidence = derive_action_evidence(
+            projection, case, decision=decision, methods=method_groups[key]
+        )
         conclusion = build_conclusion(
             decision=decision,
             predictions=grouped[key],
             eligibility=eligibility,
-            action_evidence=derive_action_evidence(
-                projection, case, decision=decision, methods=method_groups[key]
-            ),
+            action_evidence=action_evidence,
+        )
+        conclusion["conditional_plans"] = build_conditional_plans(
+            decision=decision,
+            action_evidence=action_evidence,
+            predecision=_predecision(projection, case, protocol_sha256=protocol_sha256),
         )
         conclusion["limits"] = model_limits.get(key, []) + conclusion["limits"]
         action, outcome = _after(conclusion, case)
@@ -755,6 +763,7 @@ def _public_shape(public):
                 _fields(item, EVIDENCE_FIELDS, "Unexpected condition evidence fields")
         for reading in clip["model_readings"]:
             _fields(reading, READING_FIELDS, "Unexpected model reading fields")
+        validate_conditional_plans(clip["conditional_plans"], clip)
         _fields(
             clip["eligibility"],
             {"capability", "receipt_sha256", "reason_codes"},

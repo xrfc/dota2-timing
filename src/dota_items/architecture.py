@@ -159,6 +159,7 @@ MODULES = {
     "data.review_study_artifacts": ("awareness", "active"),
     "data.review_study_conclusions": ("awareness", "active"),
     "data.review_study_methods": ("awareness", "active"),
+    "data.review_study_plans": ("awareness", "active"),
     "data.review_study_projection": ("awareness", "active"),
     "data.review_study_registry": ("awareness", "active"),
     "data.patch_asset_evidence": ("shared", "active"),

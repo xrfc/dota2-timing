@@ -154,6 +154,42 @@ def test_default_export_is_honest_diagnostic_with_seven_specific_condition_gaps(
     assert result.after_outcome[identity]["unchosen_outcomes"] == "unknown"
 
 
+def test_conditional_plans_keep_targets_and_unknown_premises_without_admitting_preference():
+    value = projection()
+    clip = bundle(value).public["clips"][0]
+    plans = clip["conditional_plans"]
+    assert plans["status"] == "available"
+    assert plans["source_sha256"] == value["source_sha256"]
+    assert plans["tick"] == value["cases"][0]["evidence"]["tick"]
+    lane, jungle = plans["plans"]
+    assert lane["target"]["entities"] == value["cases"][0]["evidence"]["visible_creeps"]
+    assert jungle["target"] == {"kind": "unconfirmed_camp", "entities": []}
+    declared = {(row["action"], row["name"]): row["status"] for row in clip["conditions"]}
+    for plan in plans["plans"]:
+        assert plan["anchor_codes"] == ["visible_lane_resources"]
+        assert len(plan["prerequisites"]) == 4
+        for premise in plan["prerequisites"]:
+            assert premise["status"] == declared[plan["action"], premise["name"]]
+    assert clip["preferred_action"] is None
+    assert clip["eligibility"]["capability"] == "unavailable"
+
+
+@pytest.mark.parametrize("tamper", ("future", "source", "promoted", "camp_target"))
+def test_public_plan_validation_rejects_future_fields_and_false_certainty(tamper):
+    public = bundle().public
+    plans = public["clips"][0]["conditional_plans"]
+    if tamper == "future":
+        plans["future_outcome"] = "must not leak"
+    elif tamper == "source":
+        plans["source_sha256"] = "e" * 64
+    elif tamper == "promoted":
+        plans["plans"][1]["prerequisites"][0]["status"] = "met"
+    else:
+        plans["plans"][1]["target"]["entities"] = deepcopy(plans["plans"][0]["target"]["entities"])
+    with pytest.raises(ValueError):
+        report._public_shape(public)
+
+
 def test_bound_predecision_facts_explain_zero_missing_and_history_without_directional_claims():
     value = projection()
     case = value["cases"][0]

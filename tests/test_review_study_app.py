@@ -202,6 +202,17 @@ def test_diagnostic_export_binds_prepared_sources_and_records_no_model(study):
     assert receipt["validation_status"] == "no_frozen_model"
     assert receipt["training_sample_review"] is False
     assert receipt["product_advice_admitted"] is False
+    assert receipt["conditional_plan_scope"] == "explicit_premises_not_current_feasibility"
+    assert receipt["conditional_plan_coverage"] == {
+        "total_cases": 1,
+        "anchored_cases": 1,
+        "insufficient_anchor_cases": 0,
+        "plans_by_action": {"stay_lane": 1, "move_to_jungle": 1},
+    }
+    assert (
+        "src/dota_items/data/review_study_plans.py" in receipt["conditional_plan_rule"]["producer"]
+    )
+    assert receipt["conditional_plan_rule"]["training_allowed"] is False
     assert receipt["method_evidence"] == [
         {"match_id": validated[0], "scope": "synthetic_method_boundary"}
     ]

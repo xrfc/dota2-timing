@@ -135,12 +135,44 @@ function heroName(canonical) { return Object.hasOwn(heroNames, canonical) ? hero
 
 const byId = id => document.getElementById(id);
 const actionLabels = {stay_lane: "继续收线", move_to_jungle: "离线转野"};
-const levelLabels = {conditional_tendency: "条件倾向", tradeoff: "存在取舍", insufficient_evidence: "证据不足"};
+const levelLabels = {conditional_tendency: "条件倾向", tradeoff: "存在取舍", insufficient_evidence: "路线排序未确定"};
 const conditionStates = {met: "已核对", unmet: "前提不满足", unknown: "未知"};
 const conditionNames = {
   stay_lane: ["lane_resource_present", "lane_accessible", "lane_clearance_feasible", "lane_exit_feasible"],
   move_to_jungle: ["camp_resource_present", "jungle_route_reachable", "camp_clearance_feasible", "jungle_exit_feasible"],
 };
+const conditionLabels = Object.freeze({
+  "lane_resource_present": "眼前兵线资源存在",
+  "lane_accessible": "兵线位置可达",
+  "lane_clearance_feasible": "具备在窗口内收线的能力",
+  "lane_exit_feasible": "收线后的撤离条件可核对",
+  "camp_resource_present": "目标营地当前资源存在",
+  "jungle_route_reachable": "到达目标营地的路径与耗时可核对",
+  "camp_clearance_feasible": "具备清理目标营地的能力",
+  "jungle_exit_feasible": "转野后的撤离条件可核对"
+});
+const conditionalPlanText = Object.freeze({
+  "statements": {
+    "stay_lane": "若这些具体兵线单位可交互，且可在计划停留窗口内处理并确认撤离办法，可将短留收线列为候选。",
+    "move_to_jungle": "若确认一个具体营地的当前资源、到达通路、清理能力及离开办法，可将离线转野列为候选。"
+  },
+  "limitations": {
+    "stay_lane": "可见目标仅证明当前选择场景；未满足或未知的执行前提仍须核对，不表示现在能处理完、能安全撤离或此方案更优。",
+    "move_to_jungle": "当前兵线事实只说明为何比较这两条路线，不证明野怪存在；目标营地尚未确认，不表示转野现在可执行或更优。"
+  },
+  "blink": "本快照闪烁的新施放受冷却限制，暂不能计作就绪退路；冷却、刷新或升级等状态变化后重新核对，不据此否定整条路线或未来30秒。",
+  "nextChecks": [
+    "核对这些具体兵线单位能否交互、计划停留多久，以及处理后准备从哪里离开。",
+    "若考虑转野，先确认具体目标营地及其当前资源，再核对到达、清理和离开办法。",
+    "目标、敌方露头、路径或拟用手段变化后重新核对；当前两条方案保持并列。"
+  ],
+  "noAnchor": "缺少具体可见兵线目标与同源资源事实的完整锚点，暂不生成通用路线方案；先核对当前快照，未见或未知不证明资源不存在。",
+  "limits": [
+    "方案列出的执行前提仍须核实；未知仍为未知，不表示当前已经可执行。",
+    "方案不排序，不证明某条路线更安全、收益更高或改变动作的因果优势。",
+    "条件方案只依据当时事实；预测效果与局部可比性须分别核验，后续结果不作为事前理由。"
+  ]
+});
 const taskNames = new Set(["behavior_route", ...[30, 20].flatMap(h => [`income_creep_${h}`, `income_neutral_${h}`, `risk_death_${h}`])]);
 const digest = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 const text = value => typeof value === "string" && value.trim().length > 0;
@@ -202,11 +234,98 @@ function validateReading(reading) {
     Number.isFinite(reading.value) && reading.value >= 0 && (expected === "income" || reading.value <= 1) && reading.missing_reason === null);
 }
 
+function planAnchors(clip) {
+  return [...clip.reasons, ...clip.conditions.flatMap(condition => condition.evidence)]
+    .filter(evidence => evidence.code === "visible_lane_resources");
+}
+
+function sameStrings(value, expected) {
+  return Array.isArray(value) && value.length === expected.length && value.every((text, index) => text === expected[index]);
+}
+
+function validateConditionalPlans(value, clip) {
+  fields(value, ["schema", "status", "scope", "rule", "source_sha256", "tick", "observer_team",
+    "plans", "next_checks", "limits"]);
+  requireValue(value.schema === "review-study-conditional-plans/1" &&
+    value.scope === "explicit_premises_not_current_feasibility" && value.rule === "visible_lane_choice/1" &&
+    ["available", "insufficient_anchors"].includes(value.status));
+  requireValue(digest(value.source_sha256) && integer(value.tick) && [2, 3].includes(value.observer_team) &&
+    Array.isArray(value.plans) && sameStrings(value.limits, conditionalPlanText.limits));
+  const facts = [...clip.reasons, ...clip.conditions.flatMap(condition => condition.evidence)];
+  requireValue(facts.some(evidence => evidence.source_sha256 === value.source_sha256 && evidence.observed_at === clip.decision_key.t) &&
+    facts.every(evidence => evidence.source_sha256 === null || evidence.source_sha256 === value.source_sha256));
+  const anchors = planAnchors(clip);
+  requireValue(anchors.every(evidence => evidence.kind === "visible" &&
+    evidence.source_sha256 === value.source_sha256 && evidence.observed_at === clip.decision_key.t));
+  const resource = clip.conditions.find(condition => condition.name === "lane_resource_present");
+  const resourceAnchors = resource.evidence.filter(evidence => evidence.code === "visible_lane_resources");
+  requireValue(resourceAnchors.length <= 1 && clip.reasons.filter(evidence => evidence.code === "visible_lane_resources").length <= 1);
+  const blinkCode = "method_cooldown_limited_antimage_blink";
+  const blinkFacts = facts.filter(evidence => evidence.code === blinkCode);
+  requireValue(blinkFacts.every(evidence => evidence.kind === "derived" && evidence.observed_at === clip.decision_key.t));
+  const sameEvidence = (left, right) => ["code", "text", "observed_at", "source_sha256", "kind"].every(name => left[name] === right[name]);
+  const boundBlinkFacts = [];
+  for (const reason of clip.reasons) if (["visible_lane_resources", blinkCode].includes(reason.code)) {
+    requireValue(reason.action === null && reason.direction === "diagnostic");
+  }
+  for (const condition of clip.conditions) if (condition.evidence.some(evidence => evidence.code === blinkCode)) {
+    requireValue(["lane_exit_feasible", "jungle_exit_feasible"].includes(condition.name));
+    for (const evidence of condition.evidence.filter(evidence => evidence.code === blinkCode)) {
+      requireValue(clip.reasons.some(reason => sameEvidence(reason, evidence)));
+      boundBlinkFacts.push(evidence);
+    }
+  }
+  requireValue(blinkFacts.every(evidence => boundBlinkFacts.some(bound => sameEvidence(bound, evidence))));
+  if (value.status === "insufficient_anchors") {
+    requireValue(value.plans.length === 0 && sameStrings(value.next_checks, [conditionalPlanText.noAnchor]) &&
+      (resourceAnchors.length === 0 || resource.status !== "met"));
+    return;
+  }
+  requireValue(value.plans.length === 2 && anchors.length > 0 && resourceAnchors.length === 1 &&
+    sameStrings(value.next_checks, conditionalPlanText.nextChecks));
+  for (const [index, plan] of value.plans.entries()) {
+    fields(plan, ["action", "target", "anchor_codes", "statement", "prerequisites", "limitation"]);
+    requireValue(plan.action === Object.keys(actionLabels)[index] && plan.statement === conditionalPlanText.statements[plan.action] &&
+      plan.limitation === conditionalPlanText.limitations[plan.action] + (blinkFacts.length ? conditionalPlanText.blink : ""));
+    requireValue(Array.isArray(plan.anchor_codes) && plan.anchor_codes.length === 1 &&
+      plan.anchor_codes[0] === "visible_lane_resources");
+    fields(plan.target, ["kind", "entities"]);
+    requireValue(Array.isArray(plan.target.entities));
+    const lane = plan.action === "stay_lane";
+    requireValue(plan.target.kind === (lane ? "visible_lane_units" : "unconfirmed_camp") &&
+      (lane ? plan.target.entities.length > 0 : plan.target.entities.length === 0));
+    const identities = new Set();
+    for (const entity of plan.target.entities) {
+      fields(entity, ["entity_index", "entity_serial", "pos"]);
+      requireValue(integer(entity.entity_index) && integer(entity.entity_serial) &&
+        Array.isArray(entity.pos) && entity.pos.length === 2 &&
+        entity.pos.every(number => typeof number === "number" && Number.isFinite(number)) &&
+        !identities.has(entity.entity_index));
+      identities.add(entity.entity_index);
+    }
+    requireValue(Array.isArray(plan.prerequisites) && plan.prerequisites.length === 4);
+    for (const [position, prerequisite] of plan.prerequisites.entries()) {
+      fields(prerequisite, ["name", "status", "label"]);
+      const expected = clip.conditions.find(condition => condition.action === plan.action &&
+        condition.name === conditionNames[plan.action][position]);
+      requireValue(prerequisite.name === expected.name && prerequisite.status === expected.status &&
+        prerequisite.label === expected.label);
+    }
+    if (lane) {
+      const message = `眼前可见${plan.target.entities.length}个敌方兵线单位。`;
+      requireValue(resource.status === "met" && resource.evidence.some(evidence => evidence.code === "visible_lane_resources") &&
+        anchors.every(evidence => evidence.text === message) &&
+        clip.reasons.some(evidence => evidence.code === "visible_lane_resources" &&
+          evidence.action === null && evidence.direction === "diagnostic"));
+    }
+  }
+}
+
 function validateClip(clip, protocol) {
   fields(clip, ["schema", "clip_id", "decision_key", "patch", "build", "protocol_sha256", "input_sha256",
     "level", "headline", "preferred_action", "reasons", "conditions", "tradeoffs", "change_conditions",
-    "missing_evidence", "retreat_conditions", "model_readings", "eligibility", "limits"]);
-  requireValue(clip.schema === "review-study-conclusion/1" && clip.protocol_sha256 === protocol);
+    "missing_evidence", "retreat_conditions", "model_readings", "eligibility", "limits", "conditional_plans"]);
+  requireValue(clip.schema === "review-study-conclusion/2" && clip.protocol_sha256 === protocol);
   validateIdentity(clip);
   requireValue(Object.hasOwn(levelLabels, clip.level) && text(clip.headline));
   requireValue(clip.level === "conditional_tendency" ? Object.hasOwn(actionLabels, clip.preferred_action) : clip.preferred_action === null);
@@ -216,15 +335,18 @@ function validateClip(clip, protocol) {
   clip.tradeoffs.forEach(e => validateEvidence(e, clip));
   requireValue(Array.isArray(clip.conditions) && clip.conditions.length === 8);
   const identities = new Set();
-  for (const condition of clip.conditions) {
+  for (const [index, condition] of clip.conditions.entries()) {
     fields(condition, ["action", "name", "label", "status", "evidence"]);
-    requireValue(conditionNames[condition.action]?.includes(condition.name) && text(condition.label) &&
+    const action = Object.keys(actionLabels)[Math.floor(index / 4)];
+    requireValue(condition.action === action && condition.name === conditionNames[action][index % 4] &&
+      condition.label === conditionLabels[condition.name] &&
       Object.hasOwn(conditionStates, condition.status) && Array.isArray(condition.evidence));
     requireValue(condition.status === "unknown" || condition.evidence.length > 0);
     const key = condition.action + ":" + condition.name;
     requireValue(!identities.has(key)); identities.add(key);
     condition.evidence.forEach(e => validateEvidence(e, clip));
   }
+  validateConditionalPlans(clip.conditional_plans, clip);
   requireValue(Array.isArray(clip.model_readings));
   const readings = new Set();
   for (const reading of clip.model_readings) {
@@ -243,7 +365,7 @@ function validateClip(clip, protocol) {
 
 function validateReport(value) {
   fields(value, ["schema", "patch", "protocol_sha256", "clips"], ["title"]);
-  requireValue(value.schema === "review-study-report/1" && value.patch === "7.42a" && digest(value.protocol_sha256) && Array.isArray(value.clips));
+  requireValue(value.schema === "review-study-report/2" && value.patch === "7.42a" && digest(value.protocol_sha256) && Array.isArray(value.clips));
   requireValue(value.title === undefined || text(value.title));
   const identities = new Set();
   for (const clip of value.clips) {
@@ -348,6 +470,48 @@ function renderReasons(clip) {
   if (!clip.reasons.length) target.append(element("li", "empty", "尚无足够的方向性证据。"));
 }
 
+function renderConditionalPlans(clip) {
+  const value = clip.conditional_plans, target = byId("conditional-plan-cards");
+  target.replaceChildren();
+  byId("conditional-plan-summary").textContent = value.status === "available"
+    ? "下面是带前提的两种方案，未确认当前可执行，也未确定哪条更好。条件方案不代表模型验收通过；模型状态见上方说明。"
+    : "当前缺少可绑定的具体目标，不生成路线方案。先补齐下列信息，再讨论行动。";
+  for (const plan of value.plans) {
+    const card = element("section", "conditional-plan");
+    card.setAttribute("data-action", plan.action);
+    card.append(element("h4", "", actionLabels[plan.action]), element("p", "plan-statement", plan.statement));
+    card.append(element("h5", "", "已知事实"));
+    const facts = element("ul", "plan-facts");
+    const anchor = planAnchors(clip)[0];
+    const fact = element("li", "", `${clockLabel(anchor.observed_at)} · ${anchor.text}`);
+    fact.append(evidenceSource(anchor)); facts.append(fact); card.append(facts);
+    const lane = plan.target.kind === "visible_lane_units";
+    card.append(element("p", "plan-target", lane
+      ? `方案目标：眼前这组可见兵线，共${plan.target.entities.length}个单位。`
+      : "方案目标：待确认的一个具体营地；当前没有该营地的资源证据。"));
+    if (lane) {
+      const details = element("details", "plan-target-details");
+      details.append(element("summary", "", "核对目标身份与位置"));
+      const identities = element("ul");
+      for (const entity of plan.target.entities) identities.append(element("li", "",
+        `单位 ${entity.entity_index} · 序号 ${entity.entity_serial} · 位置 (${entity.pos.join(", ")})`));
+      details.append(identities); card.append(details);
+    }
+    card.append(element("h5", "", "执行前需要成立的条件"));
+    const prerequisites = element("ul", "plan-prerequisites");
+    for (const prerequisite of plan.prerequisites) {
+      const row = element("li", "", prerequisite.label + "：");
+      const labels = {met: "已核对", unmet: "当前不满足", unknown: "待确认"};
+      const state = element("span", "plan-prerequisite-state", labels[prerequisite.status]);
+      state.setAttribute("data-state", prerequisite.status); row.append(state); prerequisites.append(row);
+    }
+    card.append(prerequisites, element("p", "plan-limitation", plan.limitation));
+    target.append(card);
+  }
+  list("conditional-next-checks", value.next_checks, "");
+  byId("conditional-plan-limits").textContent = value.limits.join("\n");
+}
+
 function renderPredictions(clip) {
   const target = byId("predictions"); target.replaceChildren();
   for (const [kind, title] of [["behavior", "行为参照"], ["income", "按路线条件估计的收入"], ["risk", "局面的观察性风险"]]) {
@@ -365,6 +529,7 @@ function renderPredictions(clip) {
     target.append(group);
   }
   if (!clip.model_readings.length) target.append(element("p", "empty", "当前片段没有通过资格核对的模型估计。"));
+  else target.append(element("p", "fine-print", "尚未认证两条路线在这个局面的局部可比性，也没有单个片段的置信区间；全局指标不能代替这些证据。"));
   const scopes = {unavailable: "仅展示事前证据诊断。", "research-prediction": "模型用于研究性复盘，不能据此给出产品行动建议。", "product-advice": "已通过本次目标版本的模型使用资格；行动结论仍受所列证据条件限制。"};
   byId("eligibility").textContent = scopes[clip.eligibility.capability];
 }
@@ -384,7 +549,7 @@ function selectClip(clip) {
   list("retreat", clip.retreat_conditions, "");
   byId("retreat-panel").hidden = clip.retreat_conditions.length === 0;
   byId("limits").textContent = clip.limits.join("\n");
-  renderConditions(clip); renderPredictions(clip);
+  renderConditionalPlans(clip); renderConditions(clip); renderPredictions(clip);
   byId("actual-action").replaceChildren(); byId("actual-action").hidden = true;
   byId("actual-outcome").replaceChildren(); byId("actual-outcome").hidden = true;
   byId("reveal-action").disabled = false;
