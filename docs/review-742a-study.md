@@ -180,7 +180,9 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 
 PR #77的[云端检查47078671925](https://github.com/xrfc/dota2-timing/actions/runs/47078671925)发现本机兼容包路径断言不适用于无`data/`的检出：3.11为4935通过、18跳过、1失败，3.12因矩阵快速失败取消，portable-workflow通过。该用例在路径断言处停止，尚未运行合成译码检查，不能据此判定实际解码器出错。
 
-修正仅涉及测试：同一合成ServerInfo/SendTables与20bit码流分别验证声明安装的`gem-dota==0.10.0`和本机固定兼容包。已安装依赖的隔离回归始终运行并核对实际distribution路径；只有固定兼容包文件确实缺失时，额外本机用例才明确跳过，原8192/新65536、译码、收据和无全局修改断言均保留。本地专项82项及[串行组合013](acceptance/review-study-ci-portability-20261203.json)通过：4955项pytest、22项unittest、Ruff/全部Node，10167文件无漂移。生产25文件闭包未改；修正后的云端复验尚待执行。
+修正仅涉及测试：同一合成ServerInfo/SendTables与20bit码流分别验证声明安装的`gem-dota==0.10.0`和本机固定兼容包。已安装依赖的隔离回归始终运行并核对实际distribution路径；只有固定兼容包文件确实缺失时，额外本机用例才明确跳过，原8192/新65536、译码、收据和无全局修改断言均保留。本地专项82项及[串行组合013](acceptance/review-study-ci-portability-20261203.json)通过：4955项pytest、22项unittest、Ruff/全部Node，10167文件无漂移。生产25文件闭包未改。
+
+提交`fda4f4e8ccde5515d408cd32e6c36f3e607982b1`的[云端复验47084891168](https://github.com/xrfc/dota2-timing/actions/runs/47084891168)已全部通过：Python3.11与3.12各4936通过/19跳过，Windows107＋6通过，3.12的学习页面浏览器通过。修复提交`e238535`的前一轮复验也全通过。六份终态日志及checkout绑定已归档，本地收据`reports/review-study-742a-20261202/ci-head-fda4f4e8-001/receipt.json`的SHA为`fad182ebe6e54db249a7871cf317ee6e51d1a9051381aa1fbe8c5be5e121cc0e`。安静模式日志直接证明总数，未逐名打印用例PASS/SKIP；安装依赖用例必跑的解释来自绑定源码中没有跳过分支。CI的学习页面检查不替代下文真实复盘页面核验。
 
 42场旧来源均已完成capture/3重捕且无新增失败；首30场公开/2报告已导出，465案例均有绑定现场对象的两条条件方案。真实桌面与390px复核正在执行，尚无冻结模型。已继续剩余98场开发准备，包含唯一此前主动中断场的显式重试；60场独立验收仍封存。
 

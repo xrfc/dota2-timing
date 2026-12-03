@@ -6,7 +6,7 @@
 
 显式条件方案已接入公开报告/2，[组合012](acceptance/review-study-conditional-plans-20261203.json)通过4954项pytest、22项unittest及Ruff/全部Node，10165文件无漂移。新capture/3报告的[真实页面核验](acceptance/review-study-plans-browser-v3-20261203.json)已通过标准27项及条件/技能64项，覆盖1440px桌面和390px窄屏。具体目标、未知前提和并列方案分别展示，不授予当前可执行性或路线相对优先；模型效果仍待验收。
 
-另修正云端检出没有本机兼容包时的测试假设：已安装Gem的回归继续完整运行，固定包额外回归在来源缺失时明确跳过；[组合013](acceptance/review-study-ci-portability-20261203.json)通过4955项pytest、22项unittest及Ruff/全部Node，10167文件无漂移。生产实现未改，云端复验待完成。见[环境边界](review-742a-study.md#云端解码器回归的环境边界)。
+另修正云端检出没有本机兼容包时的测试假设：已安装Gem的回归继续完整运行，固定包额外回归在来源缺失时明确跳过；[组合013](acceptance/review-study-ci-portability-20261203.json)通过4955项pytest、22项unittest及Ruff/全部Node，10167文件无漂移。提交`fda4f4e8`的[云端复验](https://github.com/xrfc/dota2-timing/actions/runs/47084891168)已三项全通过：3.11/3.12各4936通过、19跳过，Windows通过；生产实现未改。见[环境边界](review-742a-study.md#云端解码器回归的环境边界)。
 
 | 阶段 | 当前状态与下一步 |
 |---|---|
