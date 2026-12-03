@@ -18,6 +18,7 @@ def main(argv=None):
         "download",
         "prepare",
         "reproject",
+        "recapture",
         "pilot",
         "recover",
         "exclude",
@@ -34,12 +35,12 @@ def main(argv=None):
             command.add_argument("--max-seconds", type=int, default=900)
         if name == "discover":
             command.add_argument("--full", action="store_true")
-        if name in ("download", "prepare", "reproject"):
+        if name in ("download", "prepare", "reproject", "recapture"):
             command.add_argument(
                 "--partition", choices=("development", "evaluation"), default="development"
             )
             command.add_argument("--target", type=int, default=30)
-        if name in ("prepare", "reproject"):
+        if name in ("prepare", "reproject", "recapture"):
             command.add_argument("--max-seconds", type=int, default=7200)
             command.add_argument("--retry-failed", action="store_true")
         if name == "exclude":
@@ -106,6 +107,12 @@ def main(argv=None):
         if args.partition != "development" or args.retry_failed:
             parser.error("Reprojection is only available for completed development captures")
         result = reproject_development(args.root, target=args.target, max_seconds=args.max_seconds)
+    elif args.command == "recapture":
+        from dota_items.workflow.review_study_processing import recapture_development
+
+        if args.partition != "development" or args.retry_failed:
+            parser.error("Recapture only replaces previously prepared development captures")
+        result = recapture_development(args.root, target=args.target, max_seconds=args.max_seconds)
     elif args.command == "pilot":
         from dota_items.workflow.review_study_processing import check_pilot
 

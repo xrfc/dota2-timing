@@ -118,6 +118,23 @@ def _reusable_capture(root, item):
     return origin
 
 
+def _recapture_source(root, registry, mid, item):
+    origin_reference = item.get("recapture_origin")
+    if origin_reference is None:
+        return None
+    origin = load(verified_reference(origin_reference, root))
+    if (
+        item["partition"] != "development"
+        or origin.get("schema") != "review-study-preparation/1"
+        or origin.get("match_id") != mid
+        or origin.get("partition") != "development"
+        or origin.get("protocol_sha256") != registry["protocol_sha256"]
+        or any(origin.get(key) != item.get(key) for key in ("demo", "metadata"))
+    ):
+        raise ValueError("Recapture source differs from its original development input")
+    return origin_reference
+
+
 def capture_worker(root, mid, attempt):
     """Called in the registered compatibility process, under its parent's study lock."""
     from dota_items.sources.gem_replay import MAX_DEMO_BYTES, prepared_demo
@@ -136,6 +153,7 @@ def capture_worker(root, mid, attempt):
         raise ValueError("Independent evaluation payload is sealed")
     metadata = _metadata(root, registry, mid)
     demo = verified_reference(item["demo"], root)
+    recapture_origin = _recapture_source(root, registry, mid, item)
     sources = source_closure(PRODUCERS)
     saved_sources = _save_sources(root, attempt, sources)
     compatibility_reference = reference(COMPATIBILITY / "manifest.json")
@@ -208,6 +226,8 @@ def capture_worker(root, mid, attempt):
         verified_reference(ref)
     if source_closure(PRODUCERS) != sources:
         raise ValueError("Research producer changed during capture/projection")
+    if recapture_origin is not None:
+        verified_reference(recapture_origin, root)
     manifest = {
         "schema": "review-study-preparation/1",
         "match_id": mid,
@@ -223,6 +243,7 @@ def capture_worker(root, mid, attempt):
         "producer": sources,
         "capture_producer": source_closure(CAPTURE_PRODUCERS),
         "capture_origin": capture_origin,
+        "recapture_origin": recapture_origin,
         "source_snapshots": saved_sources,
         "compat_manifest_sha256": capture["compat_manifest_sha256"],
         "compat_manifest": compatibility_reference,
@@ -285,7 +306,15 @@ def _run_worker(root, mid, attempt, *, deadline):
                 raise
 
 
-def prepare(root, *, partition="development", target=30, max_seconds=7200, retry_failed=False):
+def prepare(
+    root,
+    *,
+    partition="development",
+    target=30,
+    max_seconds=7200,
+    retry_failed=False,
+    _recapture_ids=None,
+):
     root = Path(root).resolve()
     if partition not in ("development", "evaluation"):
         raise ValueError("Unknown study partition")
@@ -305,16 +334,34 @@ def prepare(root, *, partition="development", target=30, max_seconds=7200, retry
             )
         if retry_failed and partition != "development":
             raise ValueError("Independent evaluation cannot be revised after opening")
+        selected = None if _recapture_ids is None else set(_recapture_ids)
+        if selected is not None and (
+            partition != "development"
+            or registry.get("modeling")
+            or any(
+                mid not in registry["matches"]
+                or registry["matches"][mid]["partition"] != "development"
+                or not registry["matches"][mid].get("recapture_pending")
+                for mid in selected
+            )
+        ):
+            raise ValueError("Recapture cohort must contain registered pending development inputs")
         deadline = time.monotonic() + max_seconds
         for mid, item in sorted(registry["matches"].items(), key=lambda pair: pair[1]["ordinal"]):
             count = sum(
-                value["partition"] == partition and value["status"] == "prepared"
-                for value in registry["matches"].values()
+                value["partition"] == partition
+                and value["status"] == "prepared"
+                and (selected is None or key in selected)
+                for key, value in registry["matches"].items()
             )
             if count >= target or time.monotonic() >= deadline:
                 break
             statuses = {"downloaded", "parse_failed"} if retry_failed else {"downloaded"}
-            if item["partition"] != partition or item["status"] not in statuses:
+            if (
+                item["partition"] != partition
+                or item["status"] not in statuses
+                or (selected is not None and mid not in selected)
+            ):
                 continue
             attempt = root / "prepared" / mid / uuid.uuid4().hex
             attempt.mkdir(parents=True)
@@ -337,6 +384,7 @@ def prepare(root, *, partition="development", target=30, max_seconds=7200, retry
                     capture=manifest["capture"],
                     prepared=manifest["prepared"],
                 )
+                item.pop("recapture_pending", None)
                 save_registry(root, registry)
                 record_event(
                     root,
@@ -408,6 +456,96 @@ def reproject_development(root, *, target=140, max_seconds=7200):
     return prepare(root, target=target, max_seconds=max_seconds)
 
 
+def recapture_development(root, *, target=30, max_seconds=7200):
+    """Reparse original development bytes after a capture fix; retain old evidence.
+
+    This is unavailable after training or evaluation starts. Unlike reprojection,
+    it never reuses old frames, and it invalidates the old pilot acceptance.
+    Previously excluded inputs retain their disposition and are not re-admitted.
+    """
+    if type(target) is not int or not 0 < target <= LIMITS["development_matches"]:
+        raise ValueError("Recapture target exceeds the development quota")
+    if type(max_seconds) is not int or max_seconds <= 0:
+        raise ValueError("Recapture requires a positive time budget")
+    root = Path(root).resolve()
+    with study_lock(root):
+        registry = read_registry(root)
+        if registry["evaluation_state"] != "sealed" or registry.get("modeling"):
+            raise ValueError("Recapture requires the pre-training development stage")
+        expected = source_closure(CAPTURE_PRODUCERS)
+        revisions = []
+        for mid, item in registry["matches"].items():
+            if item["partition"] != "development" or item["status"] != "prepared":
+                continue
+            origin = load(verified_reference(item["parsed"], root))
+            if origin.get("capture_producer") == expected:
+                continue
+            if (
+                origin.get("schema") != "review-study-preparation/1"
+                or origin.get("match_id") != int(mid)
+                or origin.get("partition") != "development"
+                or origin.get("protocol_sha256") != registry["protocol_sha256"]
+                or not origin.get("capture_producer")
+            ):
+                raise ValueError("Recapture origin identity or producer is incomplete")
+            for key in ("demo", "metadata", "capture", "prepared"):
+                if origin.get(key) != item.get(key):
+                    raise ValueError("Recapture origin differs from registered inputs")
+                verified_reference(origin[key], root)
+            verified_reference(origin["frames"], root)
+            sources, snapshots = origin["producer"], origin["source_snapshots"]
+            if set(sources) != set(snapshots) or any(
+                sources.get(name) != sha for name, sha in origin["capture_producer"].items()
+            ):
+                raise ValueError("Recapture origin producer snapshot closure is incomplete")
+            for name, saved in snapshots.items():
+                verified_reference(saved, root)
+                if saved["sha256"] != sources[name]:
+                    raise ValueError("Recapture origin source snapshot differs from producer")
+            revisions.append((mid, item, item["parsed"]))
+        # Verify the complete batch before changing any match's disposition.
+        for _, item, origin_reference in revisions:
+            item.setdefault("capture_revision_history", []).append(origin_reference)
+            item.update(
+                status="downloaded", recapture_origin=origin_reference, recapture_pending=True
+            )
+            item.pop("reuse_capture", None)
+        if revisions:
+            if registry.get("pilot"):
+                registry.setdefault("pilot_history", []).append(registry.pop("pilot"))
+            save_registry(root, registry)
+            for mid, _, origin_reference in revisions:
+                record_event(
+                    root,
+                    "development_recapture_planned",
+                    match_id=int(mid),
+                    prior_preparation=origin_reference,
+                    replacement_capture_producer=expected,
+                )
+        cohort = [
+            mid
+            for mid, item in registry["matches"].items()
+            if item["partition"] == "development" and item.get("recapture_pending")
+        ]
+        if not cohort:
+            return {
+                "counts": dict(
+                    Counter(
+                        item["status"]
+                        for item in registry["matches"].values()
+                        if item["partition"] == "development"
+                    )
+                ),
+                "storage": storage_bytes(root),
+            }
+    return prepare(
+        root,
+        target=min(target, len(cohort)),
+        max_seconds=max_seconds,
+        _recapture_ids=cohort,
+    )
+
+
 def recover_development(root):
     """Recover orphaned attempts only after proving their own worker lock is free."""
     root = Path(root).resolve()
@@ -442,6 +580,7 @@ def recover_development(root):
                         capture=manifest["capture"],
                         prepared=manifest["prepared"],
                     )
+                    item.pop("recapture_pending", None)
                 else:
                     item.update(status="parse_failed", preparation_error="InterruptedWorker")
                 save_registry(root, registry)

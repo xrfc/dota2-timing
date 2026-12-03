@@ -313,3 +313,167 @@ def test_exclusion_requires_failed_never_admitted_input_and_bound_evidence(tmp_p
     assert recorded["matches"][mid]["demo"] == {"sha256": "a" * 64}
     assert recorded["counters"] == registry["counters"]
     assert recorded["evaluation_state"] == "sealed"
+
+
+def historical_captures(root):
+    registry = read_registry(root)
+    snapshot = write_json_bounded(root, root / "old-source.json", {"producer": "old"})
+    sources = {"src/old_capture.py": snapshot["sha256"]}
+    for mid, item in registry["matches"].items():
+        if item["status"] != "prepared":
+            continue
+        item["demo"] = write_json_bounded(root, root / f"demo-{mid}.json", {"demo": mid})
+        item["metadata"] = write_json_bounded(root, root / f"meta-{mid}.json", {"id": mid})
+        origin = load(verified_reference(item["parsed"], root))
+        origin.update(
+            schema="review-study-preparation/1",
+            partition="development",
+            capture_producer=sources,
+            producer=sources,
+            source_snapshots={"src/old_capture.py": snapshot},
+            demo=item["demo"],
+            metadata=item["metadata"],
+        )
+        item["parsed"] = write_json_bounded(root, root / f"old-manifest-{mid}.json", origin)
+        item["reuse_capture"] = item["parsed"]
+    registry["pilot"] = write_json_bounded(root, root / "old-pilot.json", {"old": True})
+    registry["counters"]["download_attempts"] = 7
+    save_registry(root, registry)
+    return registry
+
+
+def test_recapture_preserves_originals_and_counts_but_requires_new_pilot(tmp_path, monkeypatch):
+    root = registered(tmp_path, count=3)
+    monkeypatch.setattr(processing, "_run_worker", worker)
+    processing.prepare(root, target=2)
+    before = historical_captures(root)
+    untouched_id = next(
+        mid for mid, item in before["matches"].items() if item["status"] == "downloaded"
+    )
+    before["matches"][untouched_id]["status"] = "excluded"
+    save_registry(root, before)
+    observed = []
+
+    def new_worker(root, mid, attempt, **kwargs):
+        current = read_registry(root)
+        item = current["matches"][str(mid)]
+        assert "reuse_capture" not in item
+        assert item["recapture_origin"] == before["matches"][str(mid)]["parsed"]
+        verified_reference(item["recapture_origin"], root)
+        assert "pilot" not in current
+        observed.append(mid)
+        worker(root, mid, attempt, **kwargs)
+
+    monkeypatch.setattr(processing, "_run_worker", new_worker)
+    assert processing.recapture_development(root, target=2)["counts"] == {
+        "prepared": 2,
+        "excluded": 1,
+    }
+    after = read_registry(root)
+    assert len(observed) == 2
+    assert after["counters"] == before["counters"]
+    assert after["pilot_history"] == [before["pilot"]]
+    assert after["matches"][untouched_id] == before["matches"][untouched_id]
+    for mid in map(str, observed):
+        assert after["matches"][mid]["parsed"] != before["matches"][mid]["parsed"]
+        assert after["matches"][mid]["capture_revision_history"] == [
+            before["matches"][mid]["parsed"]
+        ]
+        for field in ("demo", "metadata", "parsed", "capture", "prepared"):
+            verified_reference(before["matches"][mid][field], root)
+    with pytest.raises(ValueError, match="reference"):
+        require_pilot(root, after)
+
+
+@pytest.mark.parametrize("stage", ["training", "evaluation"])
+def test_recapture_cannot_revise_started_research(tmp_path, monkeypatch, stage):
+    root = registered(tmp_path)
+    registry = read_registry(root)
+    if stage == "training":
+        registry["modeling"] = {"runs": ["started"]}
+        save_registry(root, registry)
+    else:
+        registry_io.begin_evaluation(root, freeze_sha256="a" * 64)
+    before = (root / "registry.json").read_bytes()
+    monkeypatch.setattr(processing, "prepare", lambda *a, **kw: pytest.fail("prepared inputs"))
+    with pytest.raises(ValueError, match="pre-training"):
+        processing.recapture_development(root)
+    assert (root / "registry.json").read_bytes() == before
+
+
+def test_recapture_verifies_entire_batch_before_mutating_any_match(tmp_path, monkeypatch):
+    root = registered(tmp_path, count=2)
+    monkeypatch.setattr(processing, "_run_worker", worker)
+    processing.prepare(root)
+    before = historical_captures(root)
+    last = list(before["matches"].values())[-1]
+    origin = load(verified_reference(last["parsed"], root))
+    verified_reference(origin["frames"], root).write_bytes(b"changed")
+    original_registry = (root / "registry.json").read_bytes()
+    with pytest.raises(ValueError, match="SHA-256"):
+        processing.recapture_development(root)
+    assert (root / "registry.json").read_bytes() == original_registry
+
+
+def test_recapture_does_not_open_sealed_evaluation_sources(tmp_path, monkeypatch):
+    root = registered(tmp_path, partition="evaluation")
+    before = (root / "registry.json").read_bytes()
+    monkeypatch.setattr(processing, "verified_reference", lambda *a: pytest.fail("opened holdout"))
+    assert processing.recapture_development(root)["counts"] == {}
+    assert (root / "registry.json").read_bytes() == before
+
+
+def test_recapture_never_prepares_unrelated_downloads_before_its_cohort(tmp_path, monkeypatch):
+    root = registered(tmp_path, count=2)
+    monkeypatch.setattr(processing, "_run_worker", worker)
+    processing.prepare(root, target=1)
+    before = historical_captures(root)
+    prepared_id = next(
+        mid for mid, item in before["matches"].items() if item["status"] == "prepared"
+    )
+    downloaded_id = next(
+        mid for mid, item in before["matches"].items() if item["status"] == "downloaded"
+    )
+    before["matches"][prepared_id]["ordinal"] = 1
+    before["matches"][downloaded_id]["ordinal"] = 0
+    save_registry(root, before)
+    seen = []
+
+    def recapture_worker(root, mid, attempt, **kwargs):
+        seen.append(str(mid))
+        worker(root, mid, attempt, **kwargs)
+
+    monkeypatch.setattr(processing, "_run_worker", recapture_worker)
+    processing.recapture_development(root, target=1)
+    after = read_registry(root)
+    assert seen == [prepared_id]
+    assert after["matches"][downloaded_id] == before["matches"][downloaded_id]
+    assert not after["matches"][prepared_id].get("recapture_pending")
+
+
+def test_recapture_with_no_revisions_does_not_start_fresh_downloads(tmp_path, monkeypatch):
+    root = registered(tmp_path)
+    before = (root / "registry.json").read_bytes()
+    monkeypatch.setattr(processing, "_run_worker", lambda *a, **kw: pytest.fail("fresh parse"))
+    assert processing.recapture_development(root)["counts"] == {"downloaded": 1}
+    assert (root / "registry.json").read_bytes() == before
+
+
+def test_resumed_recapture_rechecks_its_origin_before_opening_capture(tmp_path, monkeypatch):
+    root = registered(tmp_path)
+    monkeypatch.setattr(processing, "_run_worker", worker)
+    processing.prepare(root)
+    before = historical_captures(root)
+    monkeypatch.setattr(processing, "prepare", lambda *a, **kw: {"deferred": True})
+    processing.recapture_development(root)
+    registry = read_registry(root)
+    mid, item = next(iter(registry["matches"].items()))
+    attempt = root / "resumed"
+    attempt.mkdir()
+    item.update(status="processing", processing_attempt=str(attempt))
+    save_registry(root, registry)
+    verified_reference(before["matches"][mid]["parsed"], root).write_text("{}")
+    monkeypatch.setattr(processing, "_metadata", lambda *a: {"match_id": int(mid)})
+    monkeypatch.setattr(processing, "_save_sources", lambda *a: pytest.fail("capture started"))
+    with pytest.raises(ValueError, match="SHA-256"):
+        processing.capture_worker(root, int(mid), attempt)

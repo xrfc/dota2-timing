@@ -8,6 +8,8 @@ No frozen producer or protocol implementation is modified by this producer.
 import math
 from pathlib import Path
 
+from dota_items.storage import file_hash
+
 from .gem_camp_evidence import (
     TEAM_CLASSES,
     _observers,
@@ -16,10 +18,16 @@ from .gem_camp_evidence import (
     _unit,
     verify_compatibility,
 )
-from .gem_capture import require_complete_parse
 from .gem_capture_v3 import LANE_CREEPS, NULL_HANDLE, _abilities, _items
+from .review_study_clock import (
+    EVENT_TYPES,
+    ClockCollector,
+    event_header,
+    pass_receipt,
+    validate_clock,
+)
 
-SCHEMA = "review-study-capture/1"
+SCHEMA = "review-study-capture/2"
 COORDINATES = "unsigned_cell_space:cell*128+vec"
 SAMPLING = "first_tick_start_before_entity_updates"
 COUNTERS = {
@@ -48,7 +56,6 @@ EVENT_FIELDS = (
     "visible_dire",
     "will_reincarnate",
 )
-EVENT_TYPES = {"GOLD", "DEATH", "DAMAGE", "ABILITY", "ITEM", "BUYBACK"}
 
 
 def _runtime():
@@ -63,33 +70,6 @@ def _number(value):
     if value is not None and (type(value) not in (int, float) or not math.isfinite(value)):
         raise ValueError("Research capture has a nonnumeric scalar")
     return value
-
-
-def _end_evidence(parser):
-    require_complete_parse(parser)
-    names = (
-        "match_id",
-        "game_build",
-        "game_start_tick",
-        "post_game_tick",
-        "duration_s",
-        "truncated_at_tick",
-    )
-    result = {name: getattr(parser, name, None) for name in names}
-    result["parse_error"] = None
-    if any(type(result[k]) is not int or result[k] <= 0 for k in ("match_id", "game_build")):
-        raise ValueError("Research parser lacks observed match/build identity")
-    start, end = result["game_start_tick"], result["post_game_tick"]
-    if type(start) is not int or type(end) is not int or end <= start:
-        raise ValueError("Research parser lacks complete game-end evidence")
-    result["post_game_seconds"] = parser.game_clock.game_seconds_at(end)
-    if (
-        type(result["post_game_seconds"]) is not int
-        or result["post_game_seconds"] <= 0
-        or result["truncated_at_tick"] is not None
-    ):
-        raise ValueError("Research parser has incomplete terminal clock evidence")
-    return result
 
 
 def _equipment(hero, em, names):
@@ -171,7 +151,7 @@ def _frame(parser, second, net_tick):
 
 
 def capture_review_study(raw_demo_path, *, emit_frame=None):
-    """Parse once; return evidence, or emit frames and return only final metadata.
+    """Verify native time, then sample original pre-update entities on a second pass.
 
     A sink receives provisional frames. Its owner must publish only after this
     function returns successfully. Missing opening ticks are not backfilled.
@@ -181,32 +161,34 @@ def capture_review_study(raw_demo_path, *, emit_frame=None):
         raise TypeError("emit_frame must be callable")
     parser_type, root = _runtime()
     compatibility = verify_compatibility(root)
+    replay_sha256 = file_hash(Path(raw_demo_path))
+    first_parser = parser_type(str(raw_demo_path))
+    first = ClockCollector(first_parser)
+    first_parser.parse()
+    clock = first.finish(replay_sha256=replay_sha256, compat_manifest_sha256=compatibility)
+    mapping, selected = validate_clock(clock)
+    del first, first_parser
+    if file_hash(Path(raw_demo_path)) != replay_sha256:
+        raise ValueError("Research replay changed between clock and entity passes")
     parser = parser_type(str(raw_demo_path))
-    frames, clocks, events, identities = [], [], [], {}
-    last = None
+    second_pass = ClockCollector(parser)
+    frames, clocks, events, identities, sampled = [], [], [], {}, set()
+    selected_by_tick = {tick: (second, net) for second, tick, net in selected}
 
     def sample(net_tick):
-        nonlocal last
-        second = parser.game_time_s
-        if second is None:
+        tick = parser.tick
+        if tick not in selected_by_tick or tick in sampled:
             return
-        if type(second) is not int:
-            raise ValueError("Research sample requires an integer game second")
-        if last is not None and second < last:
-            raise ValueError("Research sample clock moved backwards")
-        if second == last:
-            return
-        last = second
-        if second < 0:
-            return
-        if type(parser.tick) is not int or type(net_tick) is not int:
-            raise ValueError("Research sample requires replay and network ticks")
+        second, expected_net = selected_by_tick[tick]
+        if type(net_tick) is not int or net_tick != expected_net:
+            raise ValueError("Research sample differs from its verified native clock tick")
+        sampled.add(tick)
         row = _frame(parser, second, net_tick)
         for hero in row["heroes"]:
             identity = (hero["hero"], hero["team"], hero["slot"], hero["resource_index"])
             if identities.setdefault(hero["player_slot"], identity) != identity:
                 raise ValueError("Research selected hero roster changed")
-        clocks.append((second, parser.tick))
+        clocks.append([second, tick, net_tick])
         if emit_frame is None:
             frames.append(row)
         else:
@@ -215,37 +197,46 @@ def capture_review_study(raw_demo_path, *, emit_frame=None):
     def combat(entry):
         if entry.log_type not in EVENT_TYPES:
             return
-        if type(entry.tick) is not int:
-            raise ValueError("Research event lacks a tick")
+        _kind, tick, wire, timestamp = event_header(entry)
+        if tick not in mapping:
+            raise ValueError("Research event lacks its verified native packet clock")
         event = {name: getattr(entry, name, None) for name in EVENT_FIELDS}
-        event["tick"] = entry.tick
+        event.update(
+            tick=tick,
+            t=mapping[tick][0],
+            wire_game_time_s=wire,
+            wire_timestamp_s=timestamp,
+            native_minus_wire_seconds=None if wire is None else mapping[tick][0] - wire,
+        )
         # Combat wire names are retained; absent entity handles are not invented.
         events.append(event)
 
     parser.on_tick_start(sample)
     parser.on_combat_log_entry(combat)
     parser.parse()
-    parser_evidence = _end_evidence(parser)
-    for second, tick in clocks:
-        if parser.game_clock.game_seconds_at(tick) != second:
-            raise ValueError("Research final clock disagrees with sample")
-    for event in events:
-        event["t"] = parser.game_clock.game_seconds_at(event["tick"])
-        if type(event["t"]) is not int:
-            raise ValueError("Research combat event clock unavailable")
+    repeated = second_pass.finish(replay_sha256=replay_sha256, compat_manifest_sha256=compatibility)
+    if pass_receipt(repeated) != pass_receipt(clock) or clocks != selected:
+        raise ValueError(
+            "Research clock callbacks, identity, endpoint or sampling changed between passes"
+        )
+    if file_hash(Path(raw_demo_path)) != replay_sha256:
+        raise ValueError("Research replay changed during the entity pass")
     verify_compatibility(root)
     result = dict(
         schema=SCHEMA,
         match_id=parser.match_id,
         compat_manifest_sha256=compatibility,
         game_build=getattr(parser, "game_build", None),
-        parser_evidence=parser_evidence,
+        parser_evidence=clock["parser"],
+        clock=clock,
+        second_pass=pass_receipt(repeated),
+        event_time_basis="reception_tick",
         sampling=SAMPLING,
         coordinates=COORDINATES,
         omniscient=True,
         training_allowed=False,
         frame_count=len(clocks),
-        last_observed_second=last,
+        last_observed_second=clocks[-1][0],
         roster=[
             dict(player_slot=slot, hero=v[0], team=v[1], slot=v[2], resource_index=v[3])
             for slot, v in sorted(identities.items())

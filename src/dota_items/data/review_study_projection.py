@@ -10,9 +10,14 @@ from collections import Counter
 from itertools import pairwise
 
 from dota_items.contracts.review_study import PATCH, TASK_NAMES, fold_for
+from dota_items.sources.review_study_clock import (
+    pass_receipt,
+    validate_clock,
+    validate_event_clocks,
+)
 
 SCHEMA = "review-study-cases/1"
-CAPTURE_SCHEMA = "review-study-capture/1"
+CAPTURE_SCHEMA = "review-study-capture/2"
 COORDINATES = "unsigned_cell_space:cell*128+vec"
 LANE_CLASSES = {"CDOTA_BaseNPC_Creep_Lane", "CDOTA_BaseNPC_Creep_Siege"}
 HASH = re.compile(r"[a-f0-9]{64}\Z")
@@ -540,6 +545,15 @@ def project_capture(
         or abs(parser["duration_s"] - duration) > 2
     ):
         raise ValueError("Observed parser match/build/end evidence disagrees with metadata")
+    clock = capture.get("clock")
+    clock_map, selected = validate_clock(clock)
+    if (
+        capture.get("event_time_basis") != "reception_tick"
+        or clock["parser"] != parser
+        or clock["compat_manifest_sha256"] != capture.get("compat_manifest_sha256")
+        or capture.get("second_pass") != pass_receipt(clock)
+    ):
+        raise ValueError("Research capture lacks matching complete native-clock passes")
     for binding in (map_context, save_means):
         if binding is not None:
             _binding(binding, patch, build)
@@ -550,6 +564,11 @@ def project_capture(
         t, tick = raw.get("t"), raw.get("tick")
         if type(t) is not int or t <= previous or type(tick) is not int or tick <= previous_tick:
             raise ValueError("Research frame seconds/ticks must strictly increase")
+        if (
+            frame_count > len(selected)
+            or [t, tick, raw.get("net_tick")] != selected[frame_count - 1]
+        ):
+            raise ValueError("Research frame differs from its first native tick-start sample")
         previous, previous_tick = t, tick
         if t < 0 or t > duration:
             continue
@@ -602,6 +621,7 @@ def project_capture(
     if (
         type(capture.get("frame_count")) is not int
         or capture["frame_count"] != frame_count
+        or frame_count != len(selected)
         or type(capture.get("last_observed_second")) is not int
         or capture["last_observed_second"] != previous
     ):
@@ -630,6 +650,7 @@ def project_capture(
         type(e.get("t")) is not int or type(e.get("tick")) is not int for e in events
     ):
         raise ValueError("Research events require clock and tick identities")
+    validate_event_clocks(events, clock, clock_map)
     gold_reasons = _gold_stream(events, roster, counters)
     positions, position_reasons = infer_position_one(table, roster)
     histories, seen, cases, next_time = {}, {}, [], {}

@@ -7,6 +7,7 @@ import pytest
 from dota_items.contracts.review_study import CaseKey as Key
 from dota_items.contracts.review_study import Example, task_spec, validate_example
 from dota_items.data import review_study_projection as projection
+from dota_items.sources.review_study_clock import pass_receipt, seal_clock
 
 
 def hero(pid, t):
@@ -53,24 +54,26 @@ def capture():
             dict(
                 t=t,
                 tick=t * 30 + 1,
-                net_tick=t * 30 + 100,
+                net_tick=t * 30 + 2985,
                 heroes=[hero(pid, t) for pid in range(10)],
                 units=units,
                 camps=[],
             )
         )
     return dict(
-        schema="review-study-capture/1",
+        schema="review-study-capture/2",
         match_id=100,
         coordinates=projection.COORDINATES,
         game_build=6999,
+        compat_manifest_sha256="b" * 64,
+        event_time_basis="reception_tick",
         sampling="first_tick_start_before_entity_updates",
         omniscient=True,
         parser_evidence=dict(
             match_id=100,
             game_build=6999,
-            game_start_tick=0,
-            post_game_tick=30000,
+            game_start_tick=1,
+            post_game_tick=27901,
             post_game_seconds=930,
             duration_s=930,
             parse_error=None,
@@ -98,10 +101,48 @@ def capture():
     )
 
 
-def project(source, **kwargs):
+def bind_clock(source):
+    """Authenticate generated synthetic events; tests of tampering bypass this factory."""
+    ticks = sorted(
+        {row["tick"] for row in source["frames"]}
+        | {row["tick"] for row in source["events"]}
+        | {
+            source["parser_evidence"]["game_start_tick"],
+            source["parser_evidence"]["post_game_tick"],
+        }
+    )
+    starts = [[tick, tick + 2984] for tick in ticks]
+    ends = [[tick, net, [False, 0, 0, 100.0]] for tick, net in starts]
+    headers = []
+    for event in source["events"]:
+        event.setdefault("wire_game_time_s", None)
+        event.setdefault("wire_timestamp_s", None)
+        event["native_minus_wire_seconds"] = (
+            None if event["wire_game_time_s"] is None else event["t"] - event["wire_game_time_s"]
+        )
+        headers.append(
+            [event["log_type"], event["tick"], event["wire_game_time_s"], event["wire_timestamp_s"]]
+        )
+    source["clock"] = seal_clock(
+        starts,
+        ends,
+        source["parser_evidence"],
+        headers,
+        replay_sha256="c" * 64,
+        compat_manifest_sha256="b" * 64,
+    )
+    source["second_pass"] = pass_receipt(source["clock"])
+    return source
+
+
+def project_bound(source, **kwargs):
     return projection.project_capture(
         source, patch="7.42a", build=6999, source_sha256="a" * 64, duration=930, **kwargs
     )
+
+
+def project(source, **kwargs):
+    return project_bound(bind_clock(source), **kwargs)
 
 
 def test_keyed_cases_use_classified_increments_and_observer_features():
@@ -255,10 +296,10 @@ def test_duplicate_and_clock_changes_are_rejected():
     source["frames"][900]["heroes"].append(source["frames"][900]["heroes"][0])
     with pytest.raises(ValueError, match="duplicate"):
         project(source)
-    source = capture()
+    source = bind_clock(capture())
     source["frames"][900]["tick"] = source["frames"][899]["tick"]
     with pytest.raises(ValueError, match="strictly increase"):
-        project(source)
+        project_bound(source)
 
 
 def test_observed_build_and_complete_end_cannot_be_overridden_by_caller():
@@ -410,3 +451,41 @@ def test_capture_channel_count_and_roster_cannot_be_silently_misjoined():
     source["roster"][0]["hero"] = "other_hero"
     with pytest.raises(ValueError, match="roster disagrees"):
         project(source)
+
+
+def test_old_capture_schema_cannot_be_reprojected_as_native_clock_evidence():
+    source = bind_clock(capture())
+    source["schema"] = "review-study-capture/1"
+    with pytest.raises(ValueError, match="capture identity"):
+        project_bound(source)
+    source["schema"] = "review-study-capture/2"
+    del source["clock"]
+    with pytest.raises(ValueError, match="clock strategy"):
+        project_bound(source)
+
+
+def test_frame_and_event_clocks_must_match_the_retained_callback_inventory():
+    source = bind_clock(capture())
+    source["frames"][900]["tick"] += 1
+    source["frames"][900]["net_tick"] += 1
+    with pytest.raises(ValueError, match="first native tick-start"):
+        project_bound(source)
+    source = bind_clock(capture())
+    source["events"][0]["t"] += 1
+    with pytest.raises(ValueError, match="native reception clock"):
+        project_bound(source)
+    source = bind_clock(capture())
+    source["events"].pop()
+    with pytest.raises(ValueError, match="clock-pass callbacks"):
+        project_bound(source)
+
+
+def test_second_pass_and_compatibility_cannot_claim_another_native_clock():
+    source = bind_clock(capture())
+    source["second_pass"]["map_sha256"] = "f" * 64
+    with pytest.raises(ValueError, match="matching complete"):
+        project_bound(source)
+    source = bind_clock(capture())
+    source["compat_manifest_sha256"] = "f" * 64
+    with pytest.raises(ValueError, match="matching complete"):
+        project_bound(source)
