@@ -299,13 +299,22 @@ def test_evidence_rejects_missing_field(key):
         validate_decoder_evidence(value)
 
 
-def test_real_pinned_gem_schema_and_quantizer_in_isolated_process():
+@pytest.mark.parametrize("gem_source", ("installed", "recorded_compat"))
+def test_real_pinned_gem_schema_and_quantizer_in_isolated_process(gem_source, tmp_path):
     # Synthetic protobuf and wire words only; never open a real recording.
     root = Path(__file__).resolve().parents[1]
     compat = root / "data/replay-pilot-2026-10-22/compat-v1"
+    pythonpath = [str(root / "src")]
+    if gem_source == "recorded_compat":
+        parser_path = compat / "gem/parser.py"
+        if not parser_path.exists() and not parser_path.is_symlink():
+            pytest.skip("Local recorded compat-v1 is absent; installed Gem is tested separately")
+        assert parser_path.is_file(), "Recorded compat-v1 parser is not a file"
+        pythonpath.insert(0, str(compat))
     program = r"""
 import hashlib
 import sys
+from importlib import metadata
 from pathlib import Path
 from google.protobuf.internal.encoder import _VarintBytes
 from gem.binary.reader import BitReader
@@ -315,7 +324,14 @@ from gem.proto.netmessages_pb2 import CSVCMsg_FlattenedSerializer, CSVCMsg_Serve
 import gem.parser as parser_module
 from dota_items.sources.review_study_decoder import build_first_parser, decoder_evidence
 
-assert Path(parser_module.__file__).resolve() == Path(sys.argv[1]).resolve() / 'gem/parser.py'
+if sys.argv[1] == 'installed':
+    distribution = metadata.distribution('gem-dota')
+    assert distribution.version == '0.10.0'
+    expected_parser = Path(distribution.locate_file('gem/parser.py')).resolve()
+else:
+    assert sys.argv[1] == 'recorded_compat'
+    expected_parser = Path(sys.argv[2]).resolve() / 'gem/parser.py'
+assert Path(parser_module.__file__).resolve() == expected_parser
 originals = (ReplayParser._on_send_tables, ReplayParser._on_server_info,
              parser_module.parse_send_tables, parser_module.EntityManager)
 message = CSVCMsg_FlattenedSerializer()
@@ -359,11 +375,12 @@ assert decoder_evidence(new) == evidence
 """
     env = dict(
         os.environ,
-        PYTHONPATH=os.pathsep.join((str(compat), str(root / "src"))),
+        PYTHONPATH=os.pathsep.join(pythonpath),
         PYTHONDONTWRITEBYTECODE="1",
     )
     result = subprocess.run(
-        [sys.executable, "-c", program, str(compat)],
+        [sys.executable, "-c", program, gem_source, str(compat)],
+        cwd=tmp_path,
         env=env,
         check=False,
         capture_output=True,
