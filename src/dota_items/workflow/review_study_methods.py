@@ -22,16 +22,17 @@ from dota_items.contracts.review_method import (
 from dota_items.data.mechanics_source_blocks import ability_definition_blocks
 from dota_items.data.review_study_artifacts import REPOSITORY, verified_reference
 from dota_items.data.review_study_methods import BASE_CONFIG_SHA256, METHOD_CONFIGS, SCOPE
-from dota_items.data.source_io import parse_source_json, read_source_bytes
+from dota_items.data.source_io import MAX_BYTES, parse_source_json, read_source_bytes
 from dota_items.workflow import review_study_modeling as trusted_models
 from dota_items.workflow.review_study_report import decision_for_case
 
-QUALIFICATION_PATH = "knowledge/mechanics/versions/7.42a/review-method-blink-6999-v1.json"
-QUALIFICATION_SHA256 = "8c011a261cc4207e74a02e4c359b1ac504e8f449fe1b52d5a8083958cb66dd24"
+QUALIFICATION_PATH = "knowledge/mechanics/versions/7.42a/review-method-blink-6999-v2.json"
+QUALIFICATION_SHA256 = "487c9a608c121a03c29ea830a6aa1d6c2ac27b965afaf85629063f214c85a9e2"
 ABILITIES_PRODUCER = "src/dota_items/sources/gem_capture_v3.py"
 SAMPLING = "first_tick_start_before_entity_updates"
 _SEAL = object()
 _MAX_LINE = 64 * 1024**2
+_MAX_CAPTURE_BYTES = 256 * 1024**2
 
 
 def _canonical(value):
@@ -60,15 +61,15 @@ def _path(ref, root):
     return path
 
 
-def _bytes(ref, root):
+def _bytes(ref, root, *, max_bytes=None):
     path = verified_reference(ref, root)
-    value = read_source_bytes(path)
+    value = read_source_bytes(path, max_bytes=MAX_BYTES if max_bytes is None else max_bytes)
     _require(_sha(value) == ref["sha256"], "Method source changed while reading")
     return value
 
 
-def _json(ref, root):
-    return parse_source_json(_bytes(ref, root))
+def _json(ref, root, *, max_bytes=None):
+    return parse_source_json(_bytes(ref, root, max_bytes=max_bytes))
 
 
 @dataclass(frozen=True, slots=True)
@@ -397,7 +398,7 @@ def _diagnostic(asset, receipt, root, verify):
                     "Diagnostic observation differs from its actual original frame",
                 )
         if available["capture"]:
-            capture = _json(match["capture"], root)
+            capture = _json(match["capture"], root, max_bytes=_MAX_CAPTURE_BYTES)
             use = match["corroborating_use"]
             index = int(use["capture_pointer"].split("/")[-1])
             _require(
@@ -564,7 +565,7 @@ def read_prepared_methods(root, registry, mid, item, *, qualification=None):
     checked = trusted_models.validate_prepared_match(root, registry, mid, item)
     projection = checked["projection"]
     manifest = _json(item["parsed"], root)
-    capture = _json(manifest["capture"], root)
+    capture = _json(manifest["capture"], root, max_bytes=_MAX_CAPTURE_BYTES)
     _require(
         manifest["compat_manifest"]["sha256"]
         == manifest["compat_manifest_sha256"]

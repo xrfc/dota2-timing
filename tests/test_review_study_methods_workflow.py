@@ -12,6 +12,7 @@ from test_review_study_report import projection
 from dota_items.contracts.review_method import REQUIRED_CERTIFICATIONS
 from dota_items.data import review_study_methods as rules
 from dota_items.data.review_study_artifacts import reference
+from dota_items.data.source_io import AuditInputError
 from dota_items.workflow import review_study_methods as workflow
 
 HERO = "npc_dota_hero_antimage"
@@ -623,3 +624,78 @@ def test_complete_compatibility_sources_appear_in_qualification_audit(package):
     assert all(str(path) in paths for path in (package["repo"] / "compat/gem").rglob("*.py"))
     assert token.audit()["compatibility"] == package["compatibility"]
     assert token.audit()["hero_identity_source"] == package["hero_identity"]
+
+
+@pytest.fixture
+def scaled_read_limits(monkeypatch):
+    """Keep actual bounded file reads, scaling only 64/256 MiB constants to KiB."""
+    assert workflow.MAX_BYTES == 64 * 1024**2
+    assert workflow._MAX_CAPTURE_BYTES == 256 * 1024**2
+    ordinary, capture = 16 * 1024, 64 * 1024
+    monkeypatch.setattr(workflow, "MAX_BYTES", ordinary)
+    monkeypatch.setattr(workflow, "_MAX_CAPTURE_BYTES", capture)
+    return ordinary, capture
+
+
+def _replace_diagnostic_capture(package, padding_bytes):
+    """Re-sign only synthetic fixtures, preserving their complete reference chain."""
+    match = package["match"]
+    capture_path = Path(match["capture"]["path"])
+    capture = json.loads(capture_path.read_bytes())
+    capture["engineering_padding"] = "x" * padding_bytes
+    match["capture"] = _write(capture_path, capture)
+    manifest_path = Path(match["manifest"]["path"])
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest["capture"] = match["capture"]
+    match["manifest"] = _write(manifest_path, manifest)
+    package["asset"]["diagnostic_matches"][0]["manifest_sha256"] = match["manifest"]["sha256"]
+    receipt_path = Path(package["asset"]["diagnostic_receipt"]["path"])
+    package["asset"]["diagnostic_receipt"] = _write(receipt_path, package["receipt"])
+    package["publish_asset"]()
+    return capture_path
+
+
+def test_current_capture_above_ordinary_bound_uses_capture_limit(prepared, scaled_read_limits):
+    ordinary, capture_limit = scaled_read_limits
+    prepared["capture"]["engineering_padding"] = "x" * ordinary
+    prepared["publish"]()
+    ref = prepared["manifest"]["capture"]
+    assert ordinary < Path(ref["path"]).stat().st_size <= capture_limit
+    # The same real bytes fail the unchanged general input boundary.
+    with pytest.raises(AuditInputError):
+        workflow._json(ref, prepared["root"])
+    result = prepared["read"]()
+    assert len(result["pairs"]) == 1 and result["pairs"][0][1] is not None
+
+
+def test_current_capture_above_capture_bound_is_rejected(prepared, scaled_read_limits):
+    _, capture_limit = scaled_read_limits
+    prepared["capture"]["engineering_padding"] = "x" * capture_limit
+    prepared["publish"]()
+    assert Path(prepared["manifest"]["capture"]["path"]).stat().st_size > capture_limit
+    with pytest.raises(AuditInputError):
+        prepared["read"]()
+
+
+def test_diagnostic_capture_above_ordinary_bound_uses_capture_limit(package, scaled_read_limits):
+    ordinary, capture_limit = scaled_read_limits
+    path = _replace_diagnostic_capture(package, ordinary)
+    assert ordinary < path.stat().st_size <= capture_limit
+    assert workflow.load_method_qualification(package["root"]).admitted
+
+
+def test_diagnostic_capture_above_capture_bound_is_rejected(package, scaled_read_limits):
+    _, capture_limit = scaled_read_limits
+    path = _replace_diagnostic_capture(package, capture_limit)
+    assert path.stat().st_size > capture_limit
+    with pytest.raises(AuditInputError):
+        workflow.load_method_qualification(package["root"])
+
+
+def test_ordinary_manifest_retains_smaller_bound(prepared, scaled_read_limits):
+    ordinary, capture_limit = scaled_read_limits
+    prepared["manifest"]["engineering_padding"] = "x" * ordinary
+    prepared["publish"]()
+    assert ordinary < Path(prepared["item"]["parsed"]["path"]).stat().st_size <= capture_limit
+    with pytest.raises(AuditInputError):
+        prepared["read"]()

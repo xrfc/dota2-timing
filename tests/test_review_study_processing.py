@@ -159,6 +159,10 @@ def test_pilot_does_not_accept_all_missing_labels(tmp_path, monkeypatch):
 
 def test_full_discovery_and_evaluation_download_require_pilot(tmp_path, monkeypatch):
     root = registered(tmp_path)
+    # Exercise real lock behavior without touching the user's active network lock.
+    monkeypatch.setattr(
+        "dota_items.workflow.replay_collection.RUNTIME", tmp_path / "network-runtime"
+    )
     monkeypatch.setattr(collection, "_clients", lambda *args: pytest.fail("network opened"))
     with pytest.raises(ValueError, match="reference"):
         collection.discover(root, pilot=False)

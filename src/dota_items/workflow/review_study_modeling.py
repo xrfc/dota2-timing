@@ -59,7 +59,7 @@ PIPELINE_MODULES = (
     "dota_items.contracts.review_conclusion",
 )
 ASSET_DIRECTORY = "scripts/review_study_assets"
-METHOD_QUALIFICATION_ASSET = "knowledge/mechanics/versions/7.42a/review-method-blink-6999-v1.json"
+METHOD_QUALIFICATION_ASSET = "knowledge/mechanics/versions/7.42a/review-method-blink-6999-v2.json"
 
 
 def _root(value):
