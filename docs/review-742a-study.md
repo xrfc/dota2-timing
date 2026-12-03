@@ -193,3 +193,15 @@ PR #77的[云端检查47078671925](https://github.com/xrfc/dota2-timing/actions/
 20张截图已查看，桌面双卡并列、窄屏纵向排列，没有发现遮挡、截断或横向溢出；详细证据文字较小且内容较长，不把视觉检查称为玩家理解反馈。初始内容不请求后果，实际动作和结果仍分别揭示。报告SHA为`5ce85cf5983050a239378293451b31e1dfb42017544962f5390dd6f3e21ba00e`，研究导出收据SHA为`d321c0c2754e35fa9ed8b5f0a9c79be3b1a9da7adf6b253bc05f7a05d389b2b5`，组合浏览器收据SHA为`613583a2be40a915e590566a5babdd6e42e87d3c8a7fc99843838b628331b4d9`。
 
 当前已能展示“眼前具体对象是什么、两种方案分别需要什么前提、下一步核对什么”，尚未证明任何路线更好。下一步仍是补齐140开发、按固定协议比较并冻结模型；三个主任务满足开发门槛后，才消耗60场一次独立验收，再对其真实结论重新核对。
+
+### 开发准备中断恢复
+
+2026-12-03会话中断后，核对到原监督进程及全部研究worker均已退出，登记为88场prepared、1场processing、51场downloaded；这不是新增样本排除。未完成场9114486028保留15418066字节的部分帧文件且没有manifest。公开`recover`入口取得研究锁和该worker锁后，将其明确登记为`InterruptedWorker`；随后以相同原件运行`prepare --target 140 --max-seconds 86400 --retry-failed`，新批日志为本地`reports/review-study-742a-20261202/prepare-development-rest-004.log`。
+
+该场重试已完成1765帧、10案例，累计89场后继续其余开发准备。已完成88场及旧部分产物全部保留，未重新下载、替换比赛、增补排除或改变研究协议；60场仍sealed，尚未训练。恢复收据`reports/review-study-742a-20261202/interruption-recovery-002.json`的SHA为`f2cde440abf09e3c1b0271df492aacab40d0f02b1a7607780bdd85af3cbecd5d`。恢复仅适用于开发准备，不增加独立验收次数。
+
+### 独立报告页面检查准备
+
+本地`reports/review-study-742a-20261202/review-study-independent-browser.cjs`已完成源码审阅、语法检查和65项纯合成测试，SHA为`df88de65a725d8813f20ddded0f4f2f696be3d72bf3203b9f4d8cca31e289e92`。尚未读取真实验收内容或启动浏览器；这些检查不计为独立效果或真实页面通过。初版快照保留，审核收据为同目录`review-study-independent-browser.source-audit-001.json`。
+
+该脚本只接受评分已完成的完整60场报告，先核对指定SHA的导出回执，再读取白名单内的最终汇总回执和freeze元数据；不读取registry、模型pickle、逐例预测/标签或后续行动载荷。三个任务的实际通过状态与浏览器工程通过分别记录，技能零案例标为未覆盖；按公开事前顺序选择第一个具体目标案例，核对模型表达、未知前提、140/60不交叠、冻结模板及浏览器实际收到的HTML/JS/CSS字节。它不重新计算指标或认证原帧真值，标准27项分步揭示仍须单独运行。
