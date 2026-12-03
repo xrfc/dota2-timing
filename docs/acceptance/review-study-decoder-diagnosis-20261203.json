@@ -1,0 +1,81 @@
+{
+  "schema": "review-study-decoder-diagnosis/1",
+  "scope": "Two fixed development replay headers; no entity decoding or holdout access",
+  "probe_script": "reports/review-study-742a-20261202/mana-header-probe-002.py",
+  "probe_script_sha256": "30f2e3abd4e8904e34700f8d71458b223d9142e90391f4a41357674960adacf8",
+  "probe_result": "reports/review-study-742a-20261202/mana-header-probe-002.result.json",
+  "probe_result_sha256": "06b41ba5ad8f67d0b403235d9efd34e426f48728086167bfe9049f95d46c8fed",
+  "results": [
+    {
+      "match_id": 9114490335,
+      "compression": "zstd",
+      "schema_build": 0,
+      "terminal_build": 6999,
+      "compressed_prefix_bytes": 327698,
+      "decompressed_prefix_bytes": 318598,
+      "send_tables_sha256": "be35f41ab7d1cb2ed3c713b456582fcd1b1aa1438d11e3b935409bef1476524c",
+      "field_metadata_differences": 523,
+      "changed_field_names": {
+        "m_angRotation": 2,
+        "m_flMana": 245,
+        "m_flMaxMana": 245,
+        "m_angInitialAngles": 28,
+        "m_vLightDirection": 1,
+        "m_ragAngles": 2
+      },
+      "mana_quantizer": {
+        "bit_count": 20,
+        "old_high": 8192,
+        "native_high": 65536,
+        "flags": 0,
+        "lattice_step": 0.06250005960470162,
+        "not_a_rounding_error_bound": true
+      }
+    },
+    {
+      "match_id": 9114490644,
+      "compression": "zstd",
+      "schema_build": 0,
+      "terminal_build": 6999,
+      "compressed_prefix_bytes": 327698,
+      "decompressed_prefix_bytes": 332776,
+      "send_tables_sha256": "be35f41ab7d1cb2ed3c713b456582fcd1b1aa1438d11e3b935409bef1476524c",
+      "field_metadata_differences": 523,
+      "changed_field_names": {
+        "m_angRotation": 2,
+        "m_flMana": 245,
+        "m_flMaxMana": 245,
+        "m_angInitialAngles": 28,
+        "m_vLightDirection": 1,
+        "m_ragAngles": 2
+      },
+      "mana_quantizer": {
+        "bit_count": 20,
+        "old_high": 8192,
+        "native_high": 65536,
+        "flags": 0,
+        "lattice_step": 0.06250005960470162,
+        "not_a_rounding_error_bound": true
+      }
+    }
+  ],
+  "initial_probe_failure": {
+    "script": "reports/review-study-742a-20261202/mana-header-probe-001.py",
+    "reason": "Assumed bzip2; actual original magic is zstd; failed before reading replay schema."
+  },
+  "development_stop": {
+    "receipt": "reports/review-study-742a-20261202/prepare-development-full-001.stop.json",
+    "prepared": 42,
+    "downloaded": 97,
+    "parse_failed": 1,
+    "excluded": 3,
+    "interrupted_match": 9114488195,
+    "reason": "Controlled SIGINT to owned worker; parent registered failure and exited; no data-quality exclusion."
+  },
+  "evaluation_matches": 60,
+  "evaluation_state": "sealed",
+  "training_started": false,
+  "repair_status": "implementation_in_progress",
+  "prior_outputs_retained": true,
+  "research_protocol_changed": false
+}
