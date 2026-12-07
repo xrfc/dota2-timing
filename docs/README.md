@@ -12,7 +12,7 @@
 
 2026-12-01五项补证已本地整合，组合验收已通过，已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游7.42更新已在#66补缺；[11月30日查询](acceptance/map-upstream-20261130.json)仅作历史记录。
 
-近期开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)。
+近期开发全景：[阶段总结与架构债复核（2026-12-07）](development-review-2026-12-07.md) · [当前入口矩阵](architecture.md#6-检查与入口)；[11月27日复核](development-review-2026-11-27.md)保留为历史快照。
 
 当前7.42原始字段补证：[树事件、树索引与视距来源](patch-tree-probe.md) · [本轮授权](decisions/2026-11-27-tree-probe.md)。
 

@@ -1,8 +1,8 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-01）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-07）
 
 2026-11-28组合更新：M1契约／纯推理已入本次集成；原26个U191来源保持冻结，当前工程复盘使用版本化入口。[迁移与低耦合边界](integration-closeout-2026-11-28.md#集成中的实际冲突)。下文历史评审计数只代表当时，当前统计由登记表生成。
 
-当前产品优先级：路线B一号位意识决策复盘；路线A暂停，保留代码和历史能力。近期代码、证据成果及结构评审集中见[2026-11-27阶段总结](development-review-2026-11-27.md)。本页描述当前结构，历史每轮验收保留在各专项文档。
+当前产品优先级：路线B一号位意识决策复盘；路线A暂停，保留代码和历史能力。近期代码、证据成果及结构评审集中见[2026-12-07阶段总结与架构债](development-review-2026-12-07.md)；[11月27日总结](development-review-2026-11-27.md)保留为历史快照。本页描述当前结构，历史每轮验收保留在各专项文档。
 
 路线 B 的行动比较、因素表和逐段复核格式见[决策总架构](decision-framework.md)。
 
@@ -51,7 +51,7 @@
 | 来源 | `sources` | 解析外部实体与版本；不导入data/modeling/workflow |
 | 证据/投影 | `data` | 时序、身份、可知性、质量、冻结快照；不导入modeling/workflow |
 | 契约/传输 | `contracts`、`handoff` | 只用标准库；不导入任何业务层 |
-| 学习/推理 | `modeling` | 消费批准快照；不导入data/sources；推理不加载训练库 |
+| 学习/推理 | `modeling` | 消费批准快照；不导入data/sources；推理与训练入口隔离是目标，M1已实现，7.42a研究链仍有AD3待完善 |
 | 编排 | `experiments`、`workflow` | 协调下层；叶子模块不得反向导入 |
 | 规则原型 | `recommendation` | 自有契约与规则；不调用训练模型 |
 | 入口/展示 | `scripts/`及`*_assets/` | CLI、本地HTTP、静态页 |
@@ -90,13 +90,13 @@
 
 | 区域 | 共享底座 | 路线A | 路线B |
 |---|---|---|---|
-| sources | OpenDota、采集预算、采集历史、Gem解析（`gem_*`） | — | 决策时点状态抓取（`decision_state_capture`、`decision_mana`）、坐标身份 |
-| data | `source_io`、校验/清洗/上下文/observer、pipeline、`patch_time`、生产者迁移、装备登记、**MK机制**（`mechanics*`） | 比赛级表`match_table`/`match_snapshot`、购买队列与快照、可行性审计、英雄特性v1 | `decision_*`证据与状态、`replay_*`可知性与回放投影、`tick_alignment` |
-| contracts/handoff | 其余全部 | — | `contracts/death_risk`（死亡风险表的特征名和契约） |
-| modeling | `_validation`、`evaluation` | 规格、批处理、训练、估计器、制品、推理、`item_timing`、`situational_*`、阵容分析、购买实验 | `awareness/death_risk_eval`（死亡风险的交叉验证、指标、报警统计；2026-11-18） |
+| sources | OpenDota、采集预算、采集历史、Gem解析（`gem_*`）、研究原始捕获／时钟／解码适配（`review_study_*`） | — | 决策时点状态抓取（`decision_state_capture`、`decision_mana`）、坐标身份 |
+| data | `source_io`、校验/清洗/上下文/observer、pipeline、`patch_time`、生产者迁移、装备登记、**MK机制**（`mechanics*`） | 比赛级表`match_table`/`match_snapshot`、购买队列与快照、可行性审计、英雄特性v1 | `decision_*`、`replay_*`、`tick_alignment`及`review_study_*`研究账本／投影／结论 |
+| contracts/handoff | 通用任务、数值、阵容、录像／版本身份契约及handoff | — | `contracts/death_risk`、`action_outcomes`及`review_study/review_conclusion/review_method` |
+| modeling | `_validation`、`evaluation` | 规格、批处理、训练、估计器、制品、推理、`item_timing`、`situational_*`、阵容分析、购买实验 | `awareness/death_risk_eval`、M1的`action_features/models/values/evaluation`、研究`review_study*` |
 | experiments | 包本身 | `whole_log`（仅维护） | `awareness/death_risk_tables`（死亡风险表的生成条件和读取检查） |
 | recommendation | — | 7.41f规则原型（仅维护） | — |
-| workflow | coach工作区（prepare/observe/doctor） | — | — |
+| workflow | coach工作区（prepare/observe/doctor） | — | `review_study_*`采集／准备／模型／技能／报告与应用编排 |
 | scripts | 环境、检查、录像入库、MK构建与复核 | 8780 coach_app、训练/快照/采集 | 回放器、决策评审页（8768–8770）、状态探针、tick对齐 |
 
 ### 3.1 7.42候选证据链（当前实现）
@@ -162,7 +162,22 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 ## 6. 检查与入口
 
 - 全量检查不变：`scripts/check.py --scope all`。新增的`test_docs_links.py`检查所有非归档Markdown的相对链接（`data/`、`reports/`等本地证据路径除外），和`test_architecture.py`一起进入各scope的共享测试。
-- 运行入口：路线A `scripts/coach_app.py`（8780）；路线B `scripts/replay_viewer.py`、`scripts/decision_review.py`（8768–8770，历史评审包）、`scripts/gank_review.py`（8771，B0抽查回放页）。
+
+当前入口以这张表区分用途；端口是既有约定，不表示服务当前正在运行。脚本导航引用本表，旧阶段命令保留在各专项文档。
+
+| 入口 | 补丁／产物范围 | 用途及当前状态 |
+|---|---|---|
+| `scripts/review_study.py` | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
+| `scripts/lane_decision_review_v2.py` | 旧B5的7.41f冻结通道 | 兵线／打野事前证据与分步后果评审包，不能替代7.42a研究入口；[旧复盘说明](lane-decision-review.md) |
+| `scripts/replay_viewer.py` | 输入包明确绑定的录像证据 | 地图证据查看，不能仅凭可查看就授予模型或行动建议资格；[查看器说明](replay-viewer.md) |
+| `scripts/decision_review.py`、`scripts/gank_review.py` | 各自绑定的历史评审包／B0样本 | 人工证据评审、历史抽查（8768–8771），不作为新版研究的统一入口 |
+| `scripts/coach_app.py` | 既有A线赛前产物，版本以绑定为准 | 赛前页（8780）；A线暂停，B线尚未并入该外壳 |
+
+研究中的 `--root` 在 `status`等阶段指研究根，在 `serve`指已导出的报告目录，不能混用。本次仅补全导航，未启动任何服务或研究阶段。
+
+### 当前架构债的导航
+
+[12月7日复核](development-review-2026-12-07.md#3-架构债清单与完成标准)登记AD1–AD8：单研究协议与复合候选、模型／消费者／展示冻结身份、研究推理依赖、准备恢复状态接纳、解析环境可复建、旧M2–M4／CLI迁移、报告与外壳、文档导航检查。前3项在下一轮获准后的实现设计中优先处理；后续按组件演进处理，不据此改变Q17或冻结来源。入口表和过时表述已在本轮文档中纠正，其余工程项尚未实施。
 
 ## 7. 局限
 
