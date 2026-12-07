@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 MODEL_TESTS = {
+    "test_review_study_candidates.py",
+    "test_review_study_inference.py",
+    "test_review_study_training.py",
     "test_review_study_modeling.py",
     "test_review_study_modeling_workflow.py",
     "test_lineup_analysis.py",
@@ -32,6 +35,11 @@ MODEL_TESTS = {
 # These suites exercise model APIs and data/application adapters together. Keep
 # their existing data coverage while also running them in the modeling scope.
 DATA_MODEL_TESTS = {
+    "test_review_study_artifacts.py",
+    "test_review_study_bindings.py",
+    "test_review_study_engineering.py",
+    "test_review_study_versions.py",
+    "test_review_study_versions_io.py",
     "test_review_study_app.py",
     "test_review_study_registry.py",
     "test_review_study_processing.py",
