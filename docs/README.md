@@ -2,6 +2,8 @@
 
 当前研究：[7.42a一号位复盘协议与交付](review-742a-study.md) · [计划确认](decisions/2026-12-02-review-742a-study.md)。
 
+下一轮：[具体候选、特征、训练验证与行动比较出口（2026-12-07，待确认）](review-742a-study.md#下一轮实验具体方案2026-12-07待确认)。本次仅补全文档，未批准或执行新训练。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
@@ -27,7 +29,7 @@
 
 [一号位兵线意识复盘与取样口径](lane-decision-review.md)
 
-**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-12-01）。
+**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-12-07）。
 
 **从这里开始**：[开发计划](development-plan-2026-10-30.md)（唯一进度：§7）· [架构](architecture.md) · [决策记录](decisions/README.md) · [变更记录](../CHANGELOG.md)
 
