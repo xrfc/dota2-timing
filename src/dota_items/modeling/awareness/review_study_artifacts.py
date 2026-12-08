@@ -15,6 +15,7 @@ import stat
 from dataclasses import InitVar, asdict, dataclass, replace
 from pathlib import Path
 
+from dota_items.contracts import review_q17
 from dota_items.contracts.artifact_versions import (
     ArtifactIdentity,
     CompatibilityRequest,
@@ -53,6 +54,8 @@ def _contract(version, value):
 def _protocol(contents, identity):
     if type(identity) is not ContractIdentity or sha256(contents) != identity.sha256:
         raise ValueError("Protocol bytes differ from the expected identity")
+    if identity.version == review_q17.SCHEMA:
+        return review_q17.approved_protocol(contents)
     value = parse_json(contents)
     version = resolve_protocol(value, expected_sha256=identity.sha256)
     if version != identity.version:
@@ -61,9 +64,12 @@ def _protocol(contents, identity):
 
 
 def _contracts(protocol, state):
-    reference = protocol.get("reference_protocol", protocol)
+    reference = protocol.get("original_design", protocol.get("reference_protocol", protocol))
     candidate_spec(state["candidate"], state["task"])
-    if protocol["schema"] != ENGINEERING_SCHEMA and state["candidate"] not in reference["models"]:
+    if protocol["schema"] == review_q17.SCHEMA:
+        if protocol["candidates"].get(state["task"]) != state["candidate"]:
+            raise ValueError("Candidate is not part of the approved Q17 study")
+    elif protocol["schema"] != ENGINEERING_SCHEMA and state["candidate"] not in reference["models"]:
         raise ValueError("Candidate is not part of this exact study protocol")
     task = next(row for row in reference["tasks"] if row["name"] == state["task"])
     features = {
@@ -77,7 +83,7 @@ def _contracts(protocol, state):
         "unknown": reference["unknown"],
     }
     split = {name: reference[name] for name in ("partition", "split", "seed")}
-    if protocol["schema"] == ENGINEERING_SCHEMA:
+    if protocol["schema"] in (ENGINEERING_SCHEMA, review_q17.SCHEMA):
         split.update(
             calibration_split=protocol["calibration_split"], seed_rules=protocol["seed_rules"]
         )

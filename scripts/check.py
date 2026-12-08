@@ -35,6 +35,7 @@ MODEL_TESTS = {
 # These suites exercise model APIs and data/application adapters together. Keep
 # their existing data coverage while also running them in the modeling scope.
 DATA_MODEL_TESTS = {
+    "test_review_q17.py",
     "test_review_study_artifacts.py",
     "test_review_study_bindings.py",
     "test_review_study_engineering.py",

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+**Q17已获准。** 用户批准两个固定对照及满足全部条件后使用原60场验收一次。当前进度看[Q17交付](review-q17.md)。下文“待确认”为授权前历史。
+
 当前主题为[7.42a一号位复盘研究](review-742a-study.md)，草稿[PR #77](https://github.com/xrfc/dota2-timing/pull/77)。用户已批准最多200场新录像、140开发/60独立验收、先30场检查、保留原件及新版单独训练；[决定](decisions/2026-12-02-review-742a-study.md)。关机安排已取消。
 
 **前三项架构债工程完成：**按[新增授权](decisions/2026-12-07-review-study-architecture.md)，AD1协议／复合候选、AD2模型／消费者／展示身份、AD3训练推理边界已新增独立实现，见[接口、命令与验证记录](review-study-architecture.md)。组合通过5119项pytest、22项unittest及Ruff／全部Node，10191文件验收期间无漂移；11248项研究文件摘要不变。旧冻结链保留，合成工程入口不接管真实研究，未新训练或解封60场。AD4–AD8继续按[阶段复核](development-review-2026-12-07.md)维护；研究下一步仍是Q17评审。

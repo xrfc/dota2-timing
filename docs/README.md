@@ -2,7 +2,7 @@
 
 当前研究：[7.42a一号位复盘协议与交付](review-742a-study.md) · [计划确认](decisions/2026-12-02-review-742a-study.md)。
 
-下一轮：[具体候选、特征、训练验证与行动比较出口（2026-12-07，待确认）](review-742a-study.md#下一轮实验具体方案2026-12-07待确认)。已获准先处理[前三项架构债的工程实现](review-study-architecture.md)，真实训练仍未批准或执行。
+[Q17批准记录、执行命令与研究结果](review-q17.md) · [原案](review-742a-study.md#下一轮实验具体方案2026-12-07待确认) · [AD1–AD3接口](review-study-architecture.md)。
 
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 

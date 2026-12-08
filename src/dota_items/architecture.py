@@ -52,6 +52,7 @@ MODULES = {
     "contracts.review_method": ("awareness", "active"),
     "contracts.review_study": ("awareness", "active"),
     "contracts.review_study_bindings": ("awareness", "active"),
+    "contracts.review_q17": ("awareness", "active"),
     "contracts.review_study_versions": ("awareness", "active"),
     "contracts.tasks": ("shared", "active"),
     "data": ("shared", "active"),
@@ -164,6 +165,7 @@ MODULES = {
     "data.review_study_plans": ("awareness", "active"),
     "data.review_study_projection": ("awareness", "active"),
     "data.review_study_registry": ("awareness", "active"),
+    "data.review_q17_ledger": ("awareness", "active"),
     "data.review_study_versions": ("awareness", "active"),
     "data.patch_asset_evidence": ("shared", "active"),
     "data.patch_assets": ("shared", "active"),
@@ -336,6 +338,9 @@ MODULES = {
     "workflow.replay_collection": ("shared", "active"),
     "workflow.review_study_collection": ("awareness", "active"),
     "workflow.review_study_app": ("awareness", "active"),
+    "workflow.review_q17": ("awareness", "active"),
+    "workflow.review_q17_freeze": ("awareness", "active"),
+    "workflow.review_q17_inputs": ("awareness", "active"),
     "workflow.review_study_engineering": ("awareness", "active"),
     "workflow.review_study_modeling": ("awareness", "active"),
     "workflow.review_study_methods": ("awareness", "active"),
@@ -351,6 +356,7 @@ MODULES = {
 # scripts/<name>.py -> track (scripts are entry points; layer rules do not apply)
 SCRIPTS = {
     "review_study": "awareness",
+    "review_q17": "awareness",
     "review_study_engineering": "awareness",
     "accept_replays": "shared",
     "align_replay_ticks": "awareness",
