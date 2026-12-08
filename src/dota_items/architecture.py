@@ -356,6 +356,7 @@ MODULES = {
 # scripts/<name>.py -> track (scripts are entry points; layer rules do not apply)
 SCRIPTS = {
     "review_study": "awareness",
+    "diagnose_review_q17": "awareness",
     "review_q17": "awareness",
     "review_study_engineering": "awareness",
     "accept_replays": "shared",
