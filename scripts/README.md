@@ -2,7 +2,7 @@
 
 已批准的Q17使用 [review_q17.py](review_q17.py)，命令与结果见[研究记录](../docs/review-q17.md)。以下工程入口继续保留。
 
-2026-12-08当前入口以[架构入口矩阵](../docs/architecture.md#6-检查与入口)为准：`review_study.py`用于独立7.42a研究及已导出报告，`lane_decision_review_v2.py`用于旧7.41f B5。两者的数据、模型与验收身份分别绑定，不能替换使用。新增`review_study_engineering.py protocol`查看精确协议，`self-check --destination <不存在的新目录>`验证构造状态的工件／预测／展示链，见[工程接口](../docs/review-study-architecture.md#3-命令与复验)。该入口没有真实训练或验收命令，Q17仍待确认。
+2026-12-08当前入口以[架构入口矩阵](../docs/architecture.md#6-检查与入口)为准：`review_study.py`用于独立7.42a研究及已导出报告，`lane_decision_review_v2.py`用于旧7.41f B5。两者的数据、模型与验收身份分别绑定，不能替换使用。新增`review_study_engineering.py protocol`查看精确协议，`self-check --destination <不存在的新目录>`验证构造状态的工件／预测／展示链，见[工程接口](../docs/review-study-architecture.md#3-命令与复验)。该工程入口没有真实训练或验收命令；获准的Q17使用上方独立入口。
 
 2026-12-01：`build_mechanics_patch_continuity.py`与`build_map_upstream_supplement.py`分别发布严格来源绑定的机制复核和上游地图补缺；来源只作工程审阅，未开放正式准入。[机制命令](../docs/patch742a-mechanics-continuity.md) · [地图命令](../docs/map742-upstream-supplement.md)。
 
