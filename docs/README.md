@@ -1,5 +1,7 @@
 # 文档索引
 
+[开发研究中断恢复的状态表、命令与验收](review-study-recovery.md)。
+
 [11个PR的合并审查与架构债](integration-review-2026-12-09.md)。
 
 阶段回顾先看[阶段总结索引与完整性](stage-summaries.md)；本次补齐[7.42a三场工程回归总结](replay742a-regression.md)。后续每阶段按[统一模板](validation-and-delivery.md#阶段总结模板)收尾，当前排期仍看计划§7。

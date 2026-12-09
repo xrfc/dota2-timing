@@ -34,6 +34,10 @@
 
 独立验收失败后保存结果，该批仅作历史回归；后续正式验收需要新封存样本。达到预算仍未达标时报告已通过能力与具体缺口，不改门槛、不复用考卷、不自动扩采。执行次序及实际状态见唯一计划§7。
 
+## 开发准备与研究恢复
+
+当前开发准备及中断接手使用独立入口。Q17 只收尾已有折，早期建模未决时返回原运行号。下节保留原研究执行记录。[操作、证据要求与单次验收边界](review-study-recovery.md)
+
 ## 当前实现与操作
 
 独立入口为`scripts/review_study.py`，复用已有`.venv`与`compat-v1`；未安装新依赖。以下命令在仓库根目录运行，网络使用已有匿名请求预算；`--max-seconds`限制该批解析总时长，达到时仅终止本任务自己的子进程，保留部分产物和失败状态。
@@ -42,7 +46,7 @@
 PYTHONPATH=src .venv/bin/python scripts/review_study.py status --root data/review-study-742a-20261202
 PYTHONPATH=src .venv/bin/python scripts/review_study.py discover --root data/review-study-742a-20261202 --route proxy
 PYTHONPATH=src .venv/bin/python scripts/review_study.py download --root data/review-study-742a-20261202 --partition development --target 30 --route proxy
-PYTHONPATH=src .venv/bin/python scripts/review_study.py prepare --root data/review-study-742a-20261202 --partition development --target 30
+PYTHONPATH=src .venv/bin/python scripts/review_study_recovery.py prepare --root data/review-study-742a-20261202 --target 30
 PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review-study-742a-20261202
 ```
 

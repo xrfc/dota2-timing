@@ -110,6 +110,7 @@ def test_current_entrypoints_have_one_registered_and_navigable_row():
     expected = {
         "review_study",
         "review_q17",
+        "review_study_recovery",
         "diagnose_review_q17",
         "review_study_engineering",
         "b5_experiment",
