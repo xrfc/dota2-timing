@@ -47,6 +47,7 @@ DATA_MODEL_TESTS = {
     "test_review_study_app.py",
     "test_review_study_registry.py",
     "test_review_study_processing.py",
+    "test_review_study_recovery.py",
     "test_review_study_conclusions.py",
     "test_review_study_report.py",
     "test_daynight_source.py",

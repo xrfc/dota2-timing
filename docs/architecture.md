@@ -69,7 +69,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 95 / 3 | 95 |
+| `awareness` | 路线B 意识决策 | 97 / 3 | 96 |
 <!-- /track-table -->
 
 依赖规则：
@@ -182,6 +182,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [b5_experiment.py](../scripts/b5_experiment.py) | B5独立实验协议 | 来源预检、样本准备与合成模型比较。[接口](b5-experiment.md) |
 | [outcome_viewer.py](../scripts/outcome_viewer.py) | 旧B5玩家样例 | 展示证据与动作取舍，分步揭示实况。[接口](b5-trial-notebook.md) |
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
+| [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
 | [diagnose_review_q17.py](../scripts/diagnose_review_q17.py) | 路线B，只读开发诊断 | 重放已保存的外折组件并复算误差与可靠性分箱，输出 JSON。[接口与结果](review-q17-diagnostics.md) |
 | [review_q17.py](../scripts/review_q17.py) | 真实Q17开发对照 | `preflight`核实输入，`develop`经父授权及累计拟合账本执行；[协议、命令与输出](review-q17.md) |
 | [review_study_engineering.py](../scripts/review_study_engineering.py) | 新版本接口的构造状态／合成证据 | `protocol`查看精确描述，`self-check --destination <新目录>`验证工件、预测与展示修订；不接受真实研究输入、不提供训练／验收命令；[接口与验证](review-study-architecture.md) |

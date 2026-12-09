@@ -2,6 +2,8 @@
 
 用户在2026-12-08批准按原案运行两个候选，原60场满足全部条件后只验收一次。[用户决定](decisions/2026-12-08-review-q17.md) · [机器预登记](../configs/acceptance/review-q17.json) · [候选与门槛全文](review-742a-study.md#下一轮实验具体方案2026-12-07待确认)。
 
+中断后核对既有拟合使用 `review_study_recovery.py recover-q17`。只有明确运行获准的开发排期时才使用下方 `develop`。[中断出口与例子](review-study-recovery.md)
+
 ## 运行身份与入口
 
 协议 `review-study-q17/1`，文件 SHA-256 为 `e215c68e248b506c6a39b38e715275a3da0877874c18094878070e74c78f5572`。协议固定父授权、封存账本检查点、原开发收据、freeze 和140场准备来源清单，也绑定用户决定原文。两个候选使用AD1的同一套折、种子及编排，模型使用AD3的前向。Q17只为指定任务与候选接入AD2工件格式。creep旧工件仍使用原身份。

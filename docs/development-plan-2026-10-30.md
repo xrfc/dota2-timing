@@ -410,6 +410,10 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-09 AD4 研究中断恢复
+
+按[本轮决定](decisions/2026-12-09-study-recovery.md)补齐开发录像准备的原子接纳，以及 Q17 已扣步骤的独立恢复。训练和验收预算沿原账本累计，Q18 仍在提案阶段。[中断状态表与复验入口](review-study-recovery.md)
+
 ### 2026-12-09 组合审查与架构整改
 
 用户授权审查并在核验后合并本次11个PR。各主题、固定输入、架构债优先级与复验记录见[集成总结](integration-review-2026-12-09.md)。研究下一项仍是审阅Q18的有界方案，真实拟合和原60场独立验收按原条件管理。以下日期段记录当时状态。
