@@ -299,15 +299,25 @@ def test_evidence_rejects_missing_field(key):
         validate_decoder_evidence(value)
 
 
-@pytest.mark.parametrize("gem_source", ("installed", "recorded_compat"))
+@pytest.mark.parametrize("gem_source", ("installed", "recorded_compat", "rebuilt_compat"))
 def test_real_pinned_gem_schema_and_quantizer_in_isolated_process(gem_source, tmp_path):
     # Synthetic protobuf and wire words only; never open a real recording.
     root = Path(__file__).resolve().parents[1]
     compat = root / "data/replay-pilot-2026-10-22/compat-v1"
     pythonpath = [str(root / "src")]
-    if gem_source == "recorded_compat":
+    if gem_source == "rebuilt_compat":
+        compat = tmp_path / "compat-v1"
+        subprocess.run(
+            [sys.executable, str(root / "scripts/build_replay_compat.py"), "--output", str(compat)],
+            check=True,
+        )
+    if gem_source != "installed":
         parser_path = compat / "gem/parser.py"
-        if not parser_path.exists() and not parser_path.is_symlink():
+        if (
+            gem_source == "recorded_compat"
+            and not parser_path.exists()
+            and not parser_path.is_symlink()
+        ):
             pytest.skip("Local recorded compat-v1 is absent; installed Gem is tested separately")
         assert parser_path.is_file(), "Recorded compat-v1 parser is not a file"
         pythonpath.insert(0, str(compat))
@@ -329,7 +339,7 @@ if sys.argv[1] == 'installed':
     assert distribution.version == '0.10.0'
     expected_parser = Path(distribution.locate_file('gem/parser.py')).resolve()
 else:
-    assert sys.argv[1] == 'recorded_compat'
+    assert sys.argv[1] in ('recorded_compat', 'rebuilt_compat')
     expected_parser = Path(sys.argv[2]).resolve() / 'gem/parser.py'
 assert Path(parser_module.__file__).resolve() == expected_parser
 originals = (ReplayParser._on_send_tables, ReplayParser._on_server_info,
@@ -345,6 +355,13 @@ send_tables = CDemoSendTables(data=_VarintBytes(len(inner)) + inner)
 payload = send_tables.SerializeToString(deterministic=True)
 server = CSVCMsg_ServerInfo(game_dir='/game/dota_v6999/dota', max_classes=512)
 expected_server_sha = hashlib.sha256(server.SerializeToString(deterministic=True)).hexdigest()
+unsupported = CSVCMsg_ServerInfo(game_dir='/game/dota_v7000/dota', max_classes=512)
+try:
+    build_first_parser(ReplayParser)(b'')._on_server_info(unsupported)
+except ValueError as exc:
+    assert 'Unaudited ServerInfo game build' in str(exc)
+else:
+    raise AssertionError("Accepted unaudited native build")
 old, new = ReplayParser(b''), build_first_parser(ReplayParser)(b'')
 for parser in (old, new):
     parser._on_server_info(server)

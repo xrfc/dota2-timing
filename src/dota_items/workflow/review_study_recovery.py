@@ -15,7 +15,8 @@ from dota_items.data.review_study_registry import (
     study_lock,
 )
 from dota_items.data.source_io import parse_source_json, read_source_bytes
-from dota_items.workflow.review_study_processing import _run_worker
+from dota_items.workflow.review_study_environment import preflight
+from dota_items.workflow.review_study_processing import COMPATIBILITY, _run_worker
 
 
 def _attempt_path(root, mid, value):
@@ -173,6 +174,9 @@ def prepare_development(root, *, target=30, max_seconds=7200, retry_failed=False
             previous = item["status"]
             if previous != "downloaded" and not (retry_failed and previous == "parse_failed"):
                 continue
+            preflight(COMPATIBILITY)
+            if time.monotonic() >= deadline:
+                break
             attempt = root / "prepared" / mid / uuid.uuid4().hex
             if attempt != attempt.resolve():
                 raise ValueError("Preparation directory must not use symlinks")

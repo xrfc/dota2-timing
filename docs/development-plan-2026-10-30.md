@@ -410,6 +410,10 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-09 AD5 解析环境重建与开发预检
+
+按[本轮决定](decisions/2026-12-09-replay-environment.md)核对公开 wheel 与本机冻结目录，293 个文件相等。新版开发准备逐次预检通过后才登记和派发。接线依赖 #79 原提交。串行全库与干净 CI 的提交级结果见交付 PR；Q18 真实拟合与合并另行决定。[重建命令与 build 证据](review-study-recovery.md#ad5-固定解析环境的重建与预检)
+
 ### 2026-12-09 AD4 研究中断恢复
 
 按[本轮决定](decisions/2026-12-09-study-recovery.md)补齐开发录像准备的原子接纳，以及 Q17 已扣步骤的独立恢复。训练和验收预算沿原账本累计，Q18 仍在提案阶段。[中断状态表与复验入口](review-study-recovery.md)

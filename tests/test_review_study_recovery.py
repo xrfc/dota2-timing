@@ -29,6 +29,8 @@ class Crash(BaseException):
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     monkeypatch.setattr(registry_io, "AUTHORIZATION_ANCHOR", tmp_path / "authority.json")
+    # These crash tests isolate attempt publication. AD5 tests exercise the real preflight.
+    monkeypatch.setattr(recovery, "preflight", lambda compat: None)
     root = registered(tmp_path)
     registry = read_registry(root)
     registry["snapshot"] = reference(root / "protocol.json")

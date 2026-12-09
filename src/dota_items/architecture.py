@@ -367,6 +367,7 @@ MODULES = {
     "workflow.review_study_modeling": ("awareness", "active"),
     "workflow.review_study_methods": ("awareness", "active"),
     "workflow.review_study_processing": ("awareness", "active"),
+    "workflow.review_study_environment": ("awareness", "active"),
     "workflow.review_study_recovery": ("awareness", "active"),
     "workflow.review_study_report": ("awareness", "active"),
     "workflow.replay_processing": ("shared", "active"),

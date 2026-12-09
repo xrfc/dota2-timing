@@ -37,3 +37,42 @@ PYTHONPATH=src .venv/bin/python scripts/review_study_recovery.py prepare --root 
 Q17 恢复沿用原训练器的锁顺序、开发输入预检、扣费键和回执读取规则。先验证所有已登记步骤的扣费，再逐个核验或关闭已有步骤。恢复过程不调度训练、不产生晋级结论。未链接的结果文件可供核查，只有账本里绑定摘要的回执可以复用。[Q17 恢复实现](../src/dota_items/workflow/review_q17_recovery.py) · [原拟合协议与结果](review-q17.md)
 
 专项测试在临时授权目录模拟进程中断、锁占用、回执损坏、重投影、冻结训练和消费后重入。覆盖新旧准备入口的交接、缺失账本、Q17 扣费后中断、回执写入但尚未链接、连续两次恢复和未开始折。它验证恢复语义，模型效果仍以原开发及独立验收记录为准。[中断回归](../tests/test_review_study_recovery.py) · [本轮授权](decisions/2026-12-09-study-recovery.md)
+
+## AD5 固定解析环境的重建与预检
+
+`prepare` 在研究锁内为每个可启动的开发尝试单独预检。它先检查封存状态、建模状态和未结尝试，再以解析子进程相同的解释器、工作目录和包搜索顺序运行只读探针。成功后才建尝试目录、登记 `processing`、启动解析。预检失败时错误会指出缺失路径、摘要、依赖或回调。修复环境后可以重试，账本和剩余额度仍是原值。`recover` 可以在解析环境缺失时核对已经落盘的回执。
+
+### 在另一台机器上复建
+
+使用本仓库的相同提交、Linux 或 WSL、Python 3.11 或 3.12。已有项目环境先运行预检。新机器可用项目安装命令 `python -m pip install -e '.[dev,replay,data]'` 准备依赖。五个精确版本覆盖 Gem、protobuf、zstandard、python-snappy 和 cramjam。项目的 replay 安装组会选取这些版本，预检按 6999 的独立版本清单复核。解释器具体补丁版本列在预检回执中。
+
+原料是 PyPI 的 `gem_dota-0.10.0-py3-none-any.whl`，SHA-256 为 `d92f629a5e8f36a461df037894d9bb28dded3d3e30ff55f3aa4be9a068f497e0`。构建脚本复制已安装的 0.10.0 来源，应用其登记的 fixed8 修复和 64 位 match ID 修复。离线机器可以预备相同 wheel 和适配其 Python／平台的依赖。[发行来源](https://pypi.org/project/gem-dota/0.10.0/) · [修补脚本与上游提交](../scripts/build_replay_compat.py)
+
+在仓库根运行下面的命令可以用新目录复验，无需研究授权文件或录像。
+
+```bash
+mkdir -p reports
+trial=$(mktemp -d reports/ad5-rebuild.XXXXXX)
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/build_replay_compat.py --output "$trial/compat-v1"
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python scripts/review_study_recovery.py preflight --compat "$trial/compat-v1"
+```
+
+新版准备入口沿用冻结 worker 的固定位置。在干净检出上，将构建命令的输出设为 `data/replay-pilot-2026-10-22/compat-v1` 即可就位。输出目录须尚未存在。对本机已有目录只运行下面第一条命令。第二条运行合成回归。
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python scripts/review_study_recovery.py preflight
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_review_study_environment.py tests/test_review_study_decoder.py tests/test_replay_compat.py tests/test_review_study_recovery.py
+```
+
+### 身份与证据范围
+
+| 核验层级 | 可复核的证据 |
+|---|---|
+| Gem 来源与实际导入 | 复用原身份检查。manifest SHA-256 须为 `3f6e9ee2c222869adce45c6dfef757e719c9576bfdde82927e76d6868c47403d`，190 个 Python 文件逐项命中，`gem` 及 `gem.parser` 指向本次指定的固定目录。另逐项核对 102 个包资源。解释器生成的字节码缓存不计入源包比较。[资源清单](../configs/replay/compat-v1-resources.json) |
+| 依赖与回调 | 回执列出五个发行包的实际版本。以空输入构造 Gem 基类，核验 ServerInfo、SendTables、包末、tick 开始、战斗日志、parse 六个调用入口，以及待处理 ServerInfo 的初始状态。合成解码另验证回调调用和 20 位 mana 量化。[版本清单](../configs/replay/6999-requirements.txt) |
+| 预检能确认的 build | 按已登记 SHA-256 读取游戏文件镜像的 steam.inf，ClientVersion 与 ServerVersion 必须各出现一次且等于适配器支持的 6999。回执只填目标 build，单场观察值为 null。[版本来源及提交](../knowledge/game-files/snapshots/2026-12-01/manifest.json) |
+| 单场录像身份 | 只有 worker 读取原生 ServerInfo 才能从 game_dir 取得该场 build。冻结解码器先核对初始消息，再用 SendTables 构建 schema，记录确定性序列化 ServerInfo 与 SendTables 载荷的摘要。两遍捕获必须一致。错误 build 在这一阶段会留下解析尝试记录。[解码实现](../src/dota_items/sources/review_study_decoder.py) |
+
+本机以现有 .venv 和另行下载、核对 SHA-256 后解开的公开 wheel 分别在新目录重建。两次均与冻结目录的 293 个文件逐项相等，含 manifest、190 个 Python 文件和 102 个资源。固定目录与重建目录的预检均通过。专项涵盖其他安装路径、包缺失、源码／资源／清单漂移、依赖、回调和错误 build，以及失败前后合成账本及存储计数。Linux CI 从约束安装的依赖重建到临时目录，运行同一预检及 6999 合成解码。旧固定目录在干净检出上缺失时，仅其本机专项跳过；重建分支必须通过。具体提交的 CI 结果见草稿 PR 检查。
+
+解析器和目标 build 来源可随代码重建。真实准备还依赖已授权研究目录、原登记及引用路径、对应录像、元数据和补丁快照。原研究 140 场开发已完成，60 场独立验收封存；本轮验收使用合成输入。AD5 接线基于 [AD4 草稿 #79](https://github.com/xrfc/dota2-timing/pull/79) 的原提交 `d6c1b70`。
