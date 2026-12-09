@@ -1,0 +1,113 @@
+{
+  "schema": "resource-identity-preload-acceptance/1",
+  "date": "2026-12-02",
+  "summary": {
+    "engineering_full_checks": "passed",
+    "runtime_cases_executed": 0,
+    "formal_mechanics_admitted": false
+  },
+  "full_suite": {
+    "after_path": "reports/repair-acceptance-20261202/vpk-full-r1/fingerprints-after.json",
+    "after_sha256": "e41d0b3df6bbf994f391b6c26fc2b4e1c913d1b146fe39c55716d17bebc7b8d9",
+    "before_path": "reports/repair-acceptance-20261202/vpk-full-r1/fingerprints-before.json",
+    "before_sha256": "e41d0b3df6bbf994f391b6c26fc2b4e1c913d1b146fe39c55716d17bebc7b8d9",
+    "branch": "codex/patch742a-resource-identity-20261202",
+    "command": [
+      ".venv/bin/python",
+      "scripts/check.py",
+      "--scope",
+      "all"
+    ],
+    "elapsed_seconds": 204.93425353801285,
+    "environment": {
+      "NO_PROXY": "*",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "src",
+      "no_proxy": "*",
+      "unset": [
+        "http_proxy",
+        "https_proxy",
+        "HTTP_PROXY",
+        "HTTPS_PROXY"
+      ]
+    },
+    "exit_code": 0,
+    "files_checked": 10119,
+    "formal_mechanics_admitted": false,
+    "full_engineering_checks_passed": true,
+    "log_path": "reports/repair-acceptance-20261202/vpk-full-r1/check.log",
+    "log_sha256": "f00867ea3b5893eb865c746ad4fde839cdda7fb97712f3944efa5229bc1a028a",
+    "pytest_passed": 4560,
+    "runtime_cases_executed": 0,
+    "runtime_verified": false,
+    "schema": "serial-engineering-acceptance/1",
+    "scoring_run": false,
+    "source_drift": [],
+    "tested_commit": "90c5ea6f8d4374c18c49fc2784b5691fcb5fd234",
+    "training_run": false,
+    "worktree_status_before": "?? .codex-remote-attachments/\n"
+  },
+  "focused_tests_passed": 151,
+  "focused_command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_resource_identity_io.py",
+    "tests/test_resource_identity.py",
+    "tests/test_vpk_reader.py"
+  ],
+  "implementation": {
+    "path": "src/dota_items/data/resource_identity_io.py",
+    "sha256": "514619c4389263eebfdb516eb932a78e9d9d74b3e1a4da258d9cd923a4afe41e"
+  },
+  "e2e_real_analyzer": true,
+  "e2e_synthetic_resources": 7,
+  "preload_only_missing_volume": true,
+  "external_body_volume_required": true,
+  "static_semantics": "Bear UnitAbilities 1888 resolves to lone_druid_spirit_bear_summon_druid and bear Ability4",
+  "offline_verification_without_installation": true,
+  "negative_cases": [
+    "missing_body_volume",
+    "external_body_offset_out_of_range",
+    "preload_crc",
+    "body_crc",
+    "published_member_tampering",
+    "offline_inventory_missing_archive",
+    "offline_range",
+    "offline_crc",
+    "offline_size",
+    "dependent_volume_unselected_byte_drift"
+  ],
+  "protected_evidence": {
+    "docs/acceptance/resource-identity-742a-20261202.json": "bd406700f9c51e70c6df4508ba39766d0106c1a5608ebe053c2e162351b36885",
+    "knowledge/mechanics/reviews/patch742a-resource-identity-20261202/identity.json": "d507d1ae14089ce3d32bc0ea817300bef845d70ba66f3d2ad20becbe8807c419",
+    "data/patch742a-resource-identity-20261202/capture-r1/identity.json": "d507d1ae14089ce3d32bc0ea817300bef845d70ba66f3d2ad20becbe8807c419",
+    "data/patch742a-resource-identity-20261202/capture-r1/resources/scripts/npc/npc_ability_ids.txt": "50c6b086f8be333992e2b3cf439693ac0c3c817b4f52d7f4b6d60c06981b6e7b",
+    "data/patch742a-resource-identity-20261202/capture-r1/resources/scripts/npc/npc_heroes.txt": "03a201c16c98a1c2b7f26717f95b55d860d01affa8a9b7b283a243961ff7ceff",
+    "data/patch742a-resource-identity-20261202/capture-r1/resources/scripts/npc/npc_units.txt": "0e2bec55c9ae6b940eace5d505ba64441f2c9c28a99e1578297ca5cea64ed54f",
+    "data/patch742a-resource-identity-20261202/capture-r1/resources/scripts/npc/heroes/npc_dota_hero_visage.txt": "732b909450c910a19c7581c1d18e643c3a81caa3c18e70908b3a5bd44f672e0f",
+    "data/patch742a-resource-identity-20261202/capture-r1/resources/scripts/npc/heroes/npc_dota_hero_lone_druid.txt": "74c3fddbfbe1207f12148907f356fafe0091e59105ce7d27930a7f1b7afecd33",
+    "data/patch742a-resource-identity-20261202/capture-r1/resources/scripts/npc/heroes/npc_dota_hero_abyssal_underlord.txt": "7fd5280c9b15901ac39fb246389e03647b9c48ce7c89eea8d0e129c8fe2af6c4",
+    "data/patch742a-resource-identity-20261202/capture-r1/resources/resource/localization/abilities_english.txt": "eb0f8e8951f9ca9ec1c18d854e64504c00ab6e276a3c7c2b7e0d81a4e00023b6"
+  },
+  "protected_evidence_unchanged": true,
+  "old_packet_migration_registered": false,
+  "runtime_cases_executed": 0,
+  "runtime_verified": false,
+  "formal_mechanics_admitted": false,
+  "training_run": false,
+  "scoring_run": false,
+  "post_full_changes": "acceptance/status documentation only; separately checked before publication",
+  "old_producer_refusal": {
+    "record": "reports/repair-acceptance-20261202/vpk-old-producer-rejection.json",
+    "sha256": "c07d96e8d3f48aadc140f1cb9572657b31601b583e091ef7e4623dcf805e79f8"
+  },
+  "post_documentation_checks": {
+    "pytest_passed": 100,
+    "log_path": "reports/repair-acceptance-20261202/vpk-post-docs.log",
+    "log_sha256": "bbf8be7cec508ad0888e184710f750f857f2b7f3cafcdd94bbd663a9b1db6ca0"
+  }
+}

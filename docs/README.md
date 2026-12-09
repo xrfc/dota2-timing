@@ -2,6 +2,10 @@
 
 阶段回顾先看[阶段总结索引与完整性](stage-summaries.md)；本次补齐[7.42a三场工程回归总结](replay742a-regression.md)。后续每阶段按[统一模板](validation-and-delivery.md#阶段总结模板)收尾，当前排期仍看计划§7。
 
+本轮修复：[VPK依赖与新验收](resource-identity-742a.md#2026-12-02外卷依赖修复) · [执行顺序](development-plan-2026-10-30.md#7-状态表唯一进度来源) · [范围决定](decisions/2026-12-02-b5-vpk-repairs.md)。B5在独立主题交付，未混入资源分支。
+
+最新阶段：[7.42a安装资源身份补证](resource-identity-742a.md) · [继续开发范围](decisions/2026-12-02-resource-identity.md)。前批审阅与97行补证见固定[阶段总结](https://github.com/xrfc/dota2-timing/blob/2f1266500cea3b3dad48e483996a851f5454ed8f/docs/mechanics-followup.md)，相关PR尚待合并。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
 本轮下一阶段：[7.42a离线事实报告、字段口径与命令](replay-fact-report.md) · [整理与开发授权范围](decisions/2026-12-01-next-stage-facts.md)。机制复核[#65](https://github.com/xrfc/dota2-timing/pull/65)和上游地图补缺[#66](https://github.com/xrfc/dota2-timing/pull/66)已按明确授权合入main；事实报告独立新PR尚未合并。

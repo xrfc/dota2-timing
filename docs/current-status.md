@@ -1,5 +1,24 @@
 # 当前状态（2026-12-02）
 
+执行顺序、下一步与停止条件只看[开发计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。这里分开记录工作区、分支验收、main与正式开放，不用一个“完成”替代四件事。
+
+| 事实 | 本次核验 |
+|---|---|
+| 工作区/暂存 | 资源身份主题`codex/patch742a-resource-identity-20261202`；本轮跟踪改动已提交，暂存区为空。未知未跟踪`.codex-remote-attachments/`保留。B5另在`codex/b5-input-preflight-20261202`提交，不混入本分支。 |
+| 分支检查 | VPK被测提交`90c5ea6`通过全量4560项pytest及unittest/Ruff/格式/Node，10119文件前后无漂移；专项151项通过。全检命令/日志及前后指纹见[独立新验收](acceptance/resource-identity-preload-20261202.json)。旧4549项检查仅属于`afd3454`历史版本，不代替新修复验收。 |
+| main合入 | 2026-12-02串行fetch核实`origin/main=3cfa085`，#63–#66已合入。#67–#73仍开放；本次B5与VPK修复没有合入main，没有删除分支。 |
+| 正式开放 | 正式知识仍7.41f。7.42/7.42a完整复盘、运行机制准入、跨补丁模型建议均未开放；真实运行对照0，正式准入否。 |
+
+| 已有能力/证据 | 限制 |
+|---|---|
+| B5三场109候选、65可复盘片段、29双动作展示；输入预检及分步揭晓修复在独立B5主题，真实7.41f bundle新生成31片段 | 第二/三场真人理解反馈尚缺；旧三份报告无输入收据并保持原SHA，三场不是新的独立最终评价 |
+| U191固定开发与原337场单次评分；M1纯推理与版本契约已实现 | 原337场不能重评为独立验收；M2–M4待交付，真实兼容矩阵为空，未证明因果行动优势 |
+| 7.42a双语256文件、149装备响应/566目录、6999镜像132文件、92条说明与3292行连续性复核、3场6999工程回归 | 来源复用不等于机制准入；API精确版本仍需独立绑定 |
+| 6999原生2394树表与6989 XYZ双射；八场viewer协议52487片段及候选格网、弹道实体核验 | 6993全表兼容、技能归属及有效视距未认证；不重复采集6999树表 |
+| [资源身份](resource-identity-742a.md)七成员及Bear 1888静态关联；新实现区分纯预载与真实外卷依赖 | Portal原文及Bear父层1961缺口仍在；427队列及63个未执行运行对照不减少，旧包不更新 |
+
+冻结26来源、原337场评分状态及[正式7.41f入口](../knowledge/mechanics/current.json)保持原有边界。[来源成果](patch742a-source-delta.md) · [机制复核](patch742a-mechanics-continuity.md) · [架构](architecture.md) · [文档索引](README.md)。
+
 主线为**一号位意识决策复盘**（U167、U190），路线 A 按 U166 暂缓。执行顺序只看[开发计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。2026-11-28的 #30–#56 共27个PR已完成[阶段集成](integration-closeout-2026-11-28.md)。本轮 #58–#62 已通过[PR #63](https://github.com/xrfc/dota2-timing/pull/63)合入main，来源[PR #64](https://github.com/xrfc/dota2-timing/pull/64)也已按明确授权合并，机制来源复核[PR #65](https://github.com/xrfc/dota2-timing/pull/65)已按新增授权合入main；地图补缺[PR #66](https://github.com/xrfc/dota2-timing/pull/66)已通过组合验收并按授权合并。所有分支保留。
 
 主线为**一号位意识决策复盘**（U167、U190），路线 A 按 U166 暂缓。执行顺序只看[开发计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。2026-11-28的 #30–#56 共27个PR已完成[阶段集成](integration-closeout-2026-11-28.md)。本轮 #58–#62 已通过[PR #63](https://github.com/xrfc/dota2-timing/pull/63)合入main，来源[PR #64](https://github.com/xrfc/dota2-timing/pull/64)也已按明确授权合并，机制来源复核[PR #65](https://github.com/xrfc/dota2-timing/pull/65)已按新增授权合入main；地图补缺[PR #66](https://github.com/xrfc/dota2-timing/pull/66)已按明确授权合入main。所有分支保留。

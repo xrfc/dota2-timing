@@ -117,6 +117,8 @@ API与专项验收依次见[绑定](patch-asset-binding.md)、[行动资产](pat
 
 2026-11-30协议片段：共享 `data.viewer_lifecycle` 复用冻结成员重放并保留原始包内重置，`data.viewer_lifecycle_io` 负责严格来源／输出闭包，B线 `experiments.awareness.viewer_lifecycle` 注入用途检查并发布；薄CLI为 `build_viewer_lifecycle.py`。段不等于物理来源，单位／type语义仍待认证。
 
+2026-12-02安装资源身份：共享`sources.vpk_reader`只读取有界VPK字节；共享`data.resource_identity`解析保留命名域的静态证据，`data.resource_identity_io`绑定安装元数据／分卷／成员／生产者并发布与复验；薄CLI为`inspect_resource_identity.py`。不修改旧机制生产者与正式入口，详见[资源身份阶段](resource-identity-742a.md)。
+
 ### 3.2 已知的归属取舍
 
 - **MK机制知识放在共享底座**：A线用它推导针对装触发条件，B线用它判断敌方抓人能力与逃生手段。

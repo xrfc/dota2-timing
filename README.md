@@ -4,6 +4,8 @@
 
 当前状态：[docs/current-status.md](docs/current-status.md)（做完了什么、正在跑什么、接下来做什么）。已完成3场6999工程回归，可查看[7.42a离线事实报告](docs/replay-fact-report.md)；状态、余额与槽位变化保留全知观察边界。
 
+当前状态：[docs/current-status.md](docs/current-status.md)（工作区、验收提交、main 合入与正式开放分别记录）。
+
 只做**赛前准备**和**赛后复盘**，不做实战实时辅助。这个项目也是用户学习机器学习的实践：数据、标签、划分、模型和指标的关键选择都写在文档里。
 
 **入口**：[开发计划](docs/development-plan-2026-10-30.md)（唯一进度：§7）· [架构](docs/architecture.md) · [决策记录](docs/decisions/README.md) · [文档索引](docs/README.md) · [变更记录](CHANGELOG.md)
@@ -13,6 +15,7 @@
 | 线 | 做什么 | 当前状态 |
 |---|---|---|
 | **共享底座** | 来源读取与采集预算、存储与哈希、契约、录像解析与清洗、**MK机制知识**（官方原文→机制规则→推导）、通用评估 | MK初版完成；7.42a独立来源已合入main，机制复核与地图补缺已通过#65/#66按授权合入main |
+| **共享底座** | 来源读取与采集预算、存储与哈希、契约、录像解析与清洗、**MK机制知识**（官方原文→机制规则→推导）、通用评估 | MK初版完成；已取得7.42a双语来源、完整差异与6999安装资源身份。正式知识仍为7.41f |
 | **路线A 推荐** | 机器学习相关的阵容、出装、针对装、对线推荐；复盘里“同线上表现的出装时间对照”（U13） | M1完成、M2结案；路线A整体暂缓（U166），恢复由用户决定 |
 | **路线B 意识决策** | 差异化方向：防被抓、是否参团、集合抓人，只用当时可知的信息评价决策 | 当前主线为一号位行动复盘；见[行动架构](docs/decision-framework.md)及[当前状态](docs/current-status.md) |
 
@@ -20,16 +23,22 @@
 
 ## 当前可用
 
+B5输入预检和分步展示修复位于独立`codex/b5-input-preflight-20261202`主题，尚未合入main；资源主题不包含其代码。分支与验收状态见[当前状态](docs/current-status.md)。
+
 | 入口 | 线 | 内容 | 限制 |
 |---|---|---|---|
 | `scripts/coach_app.py`（8780） | A | “出装节奏参照”和“赛前·针对装”两页，高分段基线 | 主宰支持阵容与已见装备输入；机制触发及行为参照，非最优装备模型 |
 | `scripts/replay_viewer.py` | B | 13场录像的全知/天辉/夜魇回放 | 证据浏览工具，不给建议 |
-| `scripts/decision_review.py`（8768–8770） | B | R1两个支援/刷钱案例的评审包 | 人工案例，非训练标签 |
+| `scripts/lane_decision_review_v2.py` | B | 生成当前7.41f复盘报告 | bundle需整批复验；旧目录须显式选择，未验证生产者 |
+| `scripts/outcome_viewer.py` | B | 查看B5三场玩家样例，逐步揭晓证据、行动和结果 | 历史报告无输入收据；真人理解反馈尚未完成 |
+| `scripts/decision_review.py`（8768–8770） | B | R1历史支援/刷钱案例 | 历史人工案例，非当前B5入口或训练标签 |
 | `knowledge/mechanics/` | 共享 | 机制词表v15、复核后事实v26、规则v13、派生层v17（档案、克制关系候选，草稿），统一入口`current.json`、交叉复核记录 | 初版已完成；正式入口仍为7.41f，7.42候选待验收 |
 
 7.42候选地图与行动资产见[适配说明](docs/patch-review-assets.md)，八场营地、目标复活与视野见[补证说明](docs/patch-evidence-followup.md)。[决策时证据接口](docs/patch-decision-evidence.md)按实际时间/tick和观察队伍过滤信息；[机制准入](docs/mechanics-evidence-admission.md)已消费14条补证，保留条件和交互门。
 
 八场[昼夜来源ID派生、viewer协议片段与候选格网](docs/viewer-wire-and-tree-identity.md)、[弹道轨迹及实体核验](docs/viewer-projectile-motion.md)已实现；[7.42a／6999原生2394树表](docs/tree-identity-crossbuild-audit.md)已核验，6993完整兼容和有效视距仍未知。#58–#62经#63合入main，7.42a来源#64已合并；[机制复核#65](docs/patch742a-mechanics-continuity.md)与[上游7.42地图补缺#66](docs/map742-upstream-supplement.md)已按授权合入main，所有分支保留。3场事实报告在独立新PR交付，尚未合并，正式7.42／7.42a完整行动复盘仍未开放。
+
+八场[昼夜来源ID派生、viewer协议片段与候选格网](docs/viewer-wire-and-tree-identity.md)、[弹道轨迹及实体核验](docs/viewer-projectile-motion.md)已实现；[7.42a／6999原生2394树表](docs/tree-identity-crossbuild-audit.md)已核验，6993完整兼容和有效视距仍未知。#58–#62已通过PR #63合入main；独立7.42a双语256文件、149装备原响应与566项目录、6999镜像132文件、完整差异及3场6999工程回归已取得，安装资源七成员身份补证见[PR #73](https://github.com/xrfc/dota2-timing/pull/73)。正式知识仍为7.41f。正式7.42／7.42a完整复盘未开放；执行顺序、下一步和停止条件只看[计划§7](docs/development-plan-2026-10-30.md#7-状态表唯一进度来源)。
 
 模型和冻结数据不随Git分发（`data/`、`reports/`是本地证据），干净克隆不能直接复现真实预测。
 
