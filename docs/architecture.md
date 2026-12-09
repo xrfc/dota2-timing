@@ -179,3 +179,9 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 2026-12-02机制审阅：共享`data.mechanics_review_evidence`核对登记的逐行原文和结构证据，`data.mechanics_review`保留原行/阻断并生成独立审阅结论，`data.mechanics_review_io`固定登记与全部来源/生产者，薄CLI为`build_mechanics_review.py`。原continuity与准入生产者不变；[接口与阶段证据](mechanics-review-consumer.md)。
 
 2026-12-02第二批机制参数证据：共享 `data.mechanics_parameter_review` 验证6技能21旧行的官方说明/API/KV数值；`data.mechanics_parameter_review_io` 重建上游、发布与严格读取，CLI只收参数。保留完整旧行、原阻断和封闭能力，不依赖尚未合并#69；见[阶段总结](mechanics-parameter-review.md)。
+
+2026-12-02第三批固定机制审阅包：共享 `data.mechanics_review_packet` 重核8主体20旧行的完整来源差异；`mechanics_review_packet_io` 校验固定包与历史continuity闭包，`verify_mechanics_review_packet.py` 为薄CLI。人工assessment与可重建evidence分开，不提供动态发布或正式准入；见[阶段总结](mechanics-review-packet.md)。
+
+2026-12-02第四批接续：`data.mechanics_review_packet_cases`登记7主体27行固定选择器，现有纯构建器按显式批次重算，IO按登记路径/SHA绑定批次；第三批包不变，来源、人工解释与覆盖统计分别核对。见[第四批总结](mechanics-review-packet-batch4.md)。
+
+2026-12-02全部机制审阅收尾：共享 `data.mechanics_review_sources` 提供完整API/KV与整英雄上下文差异，保留重复键和原数组位置；`data.mechanics_review_closure` 验证固定318行选择、原作用域和7工程依赖。IO仍使用登记固定包和严格上游读取，所有能力关闭；[阶段总结](mechanics-review-completion.md)。

@@ -8,6 +8,8 @@
 
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
 
+7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md) · [第三批直接参数审阅包](mechanics-review-packet.md) · [20条逐行审查](reviews/patch742a-direct-parameters-20261202.md) · [第四批范围/伤害/移速总结](mechanics-review-packet-batch4.md) · [27条逐行审查](reviews/patch742a-range-damage-movement-20261202.md)。
+
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md) · [第二批冷却/耗魔参数证据](mechanics-parameter-review.md)。
 
 第二批逐行边界：[6技能21条独立审阅](reviews/patch742a-parameter-review-20261202.md)。
@@ -202,3 +204,5 @@
 - [U191交接](handoff/codex-outcome-autotrain-2026-11-22.md)
 - [长程开发交接](handoff/long-development-prompt.md)
 - [11月26日架构评审](reviews/2026-11-26-stage-and-architecture.md)
+
+7.42a剩余318条全覆盖收尾：[总阶段总结](mechanics-review-completion.md) · [第5批79条](reviews/patch742a-completion-batch5-20261202.md) · [第6批142条](reviews/patch742a-completion-batch6-20261202.md) · [第7批97条](reviews/patch742a-completion-batch7-20261202.md)。

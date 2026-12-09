@@ -38,7 +38,13 @@
 
 事实报告[PR #67](https://github.com/xrfc/dota2-timing/pull/67)已完成r2和真实Chrome验收，固定提交`cdc6b61e3079d2be439b9ad75a4518af398a1112`：4507项pytest、22项unittest等全量通过，10119文件无漂移；262项浏览器检查、22张截图中8张助手视觉核对。原r1保留、3份事实JSON不变；本地入口`reports/patch742a-fact-report-20261201/r2/index.html`。#67与阶段文档[PR #68](https://github.com/xrfc/dota2-timing/pull/68)均尚未合并，代码/文档按各自固定提交审阅。
 
+按用户接受的排期，#58–#62已通过#63合入main；本轮独立7.42a来源、完整差异和能力登记已完成；全库4299项pytest等检查通过，10086文件无漂移。用户已批准并完成3场7.42a/build6999工程回归，7164秒state/extras行、核心字段缺失0；5380条adapter诊断全部归因为开局前或时长外尾端样本，不训练、不评分。记录见本地 `reports/patch742a-mechanics-20261201/replay-execution/acceptance-final.json`。机制来源复核已通过PR #65合入main：2069来源复用候选、427工程复核，原主题4373项pytest等检查通过、10097文件无漂移，见[机制复核](patch742a-mechanics-continuity.md)。地图补缺PR #66已按授权合并，组合验收4409项pytest、22项unittest及Ruff/Node通过，10104文件无漂移；上述单主题通过数不代替组合验收。M2–M4的合成工程验证可并行推进。树身份与有效视野按具体能力保留门禁，不阻塞独立来源、解析准备和其他事实功能。新的训练目标、收益权衡、跨版本训练与新独立验收数据仍须明确研究决定。
+
 首批41条机制证据已只读核对：18条解释文字差异，22条建议限定范围缩窄，力丸背刺1条因敏捷基数变化保留阻断。[严格审阅接口](mechanics-review-consumer.md)现已完成，r1实际发布、严格读回及1732文件复验通过；98专项、137浏览器检查、全量4507项pytest与22项unittest等通过，10115文件无漂移。原427条队列与正式准入不变，下一项为本批外386条工程项；新主题PR尚未合并。
+
+事实报告[PR #67](https://github.com/xrfc/dota2-timing/pull/67)已完成r2、全量与真实Chrome验收；阶段索引[PR #68](https://github.com/xrfc/dota2-timing/pull/68)、首批41条严格接口[PR #69](https://github.com/xrfc/dota2-timing/pull/69)、第二批21条参数复核[PR #70](https://github.com/xrfc/dota2-timing/pull/70)均已保存，尚未合并。各独立分支验收不冒称组合结果。
+
+按用户最新要求已完成[剩余318条全覆盖](mechanics-review-completion.md)：104主体分为第5批79行来源变化、第6批142行英雄/天赋范围、第7批97行交互及工程依赖，沿用[PR #71](https://github.com/xrfc/dota2-timing/pull/71)固定包接口。前四批109条与旧包保留；本轮三批与前序互斥，累计427条、未审阅0；53条来源变化、216条作用域上下文、49条明确缺口均有逐行解释和后续动作。五包CLI及独立交叉审查通过，全量4632项pytest、22项unittest及Ruff／格式／Node通过，10135文件无漂移。覆盖完成不等于准入或运行时兼容。原427生效工程队列、正式7.41f知识入口、26冻结来源及337场评分状态不变。
 
 事实报告已推送为[PR #67](https://github.com/xrfc/dota2-timing/pull/67)，并接入#65/#66合并后的main；该PR仍未合并，其代码不在当前main内。固定提交`cdc6b61e3079d2be439b9ad75a4518af398a1112`已完成r2全量回归及真实Windows Chrome验收：262项交互断言通过，22张截图中8张经助手视觉核对；修复手机宽度下的溢出与刻度缩小。3份事实JSON保持不变，未声称用户人工体验验收。本地入口为 `reports/patch742a-fact-report-20261201/r2/index.html`，详见[固定验收摘要](https://github.com/xrfc/dota2-timing/blob/cdc6b61e3079d2be439b9ad75a4518af398a1112/docs/acceptance/replay-facts-browser-20261201.json)。
 

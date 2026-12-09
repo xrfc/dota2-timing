@@ -432,6 +432,9 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 ### 下一步（接手从这里开始）
 
 1. **已完成 #58–#62 组合验收与集成**：4248项pytest、22项unittest及Ruff/Node全通过，9270文件前后无漂移；487个独立来源及4个历史Git对象复验通过。用户明确同意后通过[PR #63](https://github.com/xrfc/dota2-timing/pull/63)合入main，所有分支保留；[整合说明](evidence-integration-20261201.md)。
+2. **按最新授权完成剩余318条全部机制复核**：前四批109条已有各自固定证据，#69/#70/#71尚未合并。用户要求本轮全部推进，见[决定](decisions/2026-12-02-complete-mechanics-review.md)。剩余104主体分79条来源变化、142条英雄/天赋范围、97条交互/工程依赖；沿#71统一固定包接口，旧包字节不变。[总阶段总结与分批明细](mechanics-review-completion.md)记录每条条件、原阻断、解释及缺口；本轮逐行审阅、三包固定、五包CLI及独立审查已完成，全量4632项pytest、22项unittest及Ruff／格式／Node通过，10135文件无漂移。累计审阅427／未覆盖0，但原427生效队列、71补证、25既有裁决及正式准入不变。下一项依据49条优先缺口及前四批历史记录整理最小补证与裁定准备，不继续按“未覆盖”取样，不新采集、训练或改研究口径。
+3. **有界回归与事实报告已完成**：3场精确7.42a/build6999、7164秒工程覆盖已完成，累计采集额度已用完，不训练或评分。事实报告[PR #67](https://github.com/xrfc/dota2-timing/pull/67)已完成r2、4507项pytest/22项unittest及262项真实Chrome检查；阶段文档[PR #68](https://github.com/xrfc/dota2-timing/pull/68)与#67/#69/#70均待合并，各独立验收不代替组合结果。树身份、有效视野和行动模型按具体能力保留门禁。
+
 2. **第二批参数证据复核**：#64来源、#65机制连续性和#66地图补缺均已按授权合入main；正式能力仍关闭。首批41条只读审阅及[严格接口#69](https://github.com/xrfc/dota2-timing/pull/69)已完成且待合并。已从main独立完成第二批6技能21条冷却/耗魔官方说明、完整双语API及KV对账，实际发布/严格读回、1724文件复验和全量4522项pytest/22项unittest等通过，10113文件无漂移；[阶段总结与验收](mechanics-parameter-review.md)。本批与首批无重叠，累计审阅62条、尚有365条未覆盖，原427生效队列、71补证和25既有裁决不变；下一项继续按参数与来源冲突选择小批，不新采集或训练。
 3. **有界回归与事实报告已完成**：3场精确7.42a/build6999、7164秒覆盖已完成，累计采集额度已用完；仅工程事实核验，不训练或评分。事实报告[PR #67](https://github.com/xrfc/dota2-timing/pull/67)固定提交`cdc6b61e3079d2be439b9ad75a4518af398a1112`完成r2、全量4507项pytest/22项unittest及262项真实Chrome检查。阶段文档[PR #68](https://github.com/xrfc/dota2-timing/pull/68)与#67/#69均未合并；各独立分支验收不代替组合结果。树身份、有效视野和行动模型仍按具体能力登记门禁。
 
