@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+当前研究、B5、事实报告和机制复验命令统一列在[架构入口矩阵](../docs/architecture.md#6-检查与入口)。
+
 2026-12-01：`build_replay_fact_report.py --spec <绝对路径> --spec-sha256 <SHA> --output <新目录>`生成7.42a/6999离线事实报告；workflow负责整组非留出/精确版本预检、来源复验与原子发布，纯投影和页面在data，JS/CSS在`replay_fact_report_assets/`。[命令与字段口径](../docs/replay-fact-report.md)。
 
 2026-12-02：`inspect_resource_identity.py`只读6999安装VPK中的7个指定资源，发布新本地身份包，支持固定SHA离线复验及当前安装再核验；不启动游戏，不开放机制能力。[命令与边界](../docs/resource-identity-742a.md)。
@@ -32,9 +34,7 @@
 
 静态地标补提取：`capture_map_landmarks.py --replay-manifest <固定manifest> --manifest-sha256 <SHA> --patch 7.42 --compat <已有兼容目录> --output <新目录>`。只读取已有非留出demo，产出`capture.json`与来源回执，当前需Linux无覆盖原子发布支持。
 
-生成一号位兵线或打野决策复盘页使用 lane_decision_review_v2.py（必须显式选择 --bundle-reference 或旧版 --root；打野用 --mode jungle），见[口径与命令](../docs/lane-decision-review.md)。
-
-生成旧7.41f B5一号位兵线或打野复盘页使用 `lane_decision_review_v2.py`（打野用 `--mode jungle`），见[口径与命令](../docs/lane-decision-review.md)；独立7.42a研究使用下方 `review_study.py` 入口。
+7.41f B5使用 `lane_decision_review_v2.py`，必须显式选择 `--bundle-reference` 或旧版 `--root`。打野用 `--mode jungle`。见[口径与命令](../docs/lane-decision-review.md)。
 
 > 2026-10-27对照包增量：当前8769改为两例[支援/刷钱对照与试标草稿](../docs/decision-comparison-2026-10-27.md)，新增双方同刻可见血量、队友库存、TP到场条件拆解与草稿下载。蓝量已定位schema版本初始化导致范围65536→8192的问题，但未修正旧数据/生产者；敌方装备/CD、完整施放、合法落点/路径及数值收益仍未齐。旧包/旧结果保留，非盲评、非正式标签，不授权训练；后文旧状态按原阶段解释。
 

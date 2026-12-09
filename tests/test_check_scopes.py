@@ -1,6 +1,7 @@
 """Module checks remain conservative and the full check remains the acceptance gate."""
 
 import importlib.util
+import subprocess
 from pathlib import Path
 
 from test_architecture import imports
@@ -9,6 +10,18 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("repository_check", ROOT / "scripts/check.py")
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
+
+
+def test_terminated_check_still_fails_when_later_checks_pass(monkeypatch):
+    monkeypatch.setattr(check.sys, "argv", ["check.py", "--scope", "learning"])
+    monkeypatch.setattr(check.shutil, "which", lambda name: None)
+    statuses = iter((-9, 0))
+    monkeypatch.setattr(
+        check.subprocess,
+        "run",
+        lambda command, **kwargs: subprocess.CompletedProcess(command, next(statuses)),
+    )
+    assert check.main() == 137
 
 
 def test_module_scopes_cover_all_test_files():

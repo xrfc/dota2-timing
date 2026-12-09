@@ -1,5 +1,7 @@
 # 文档索引
 
+[11个PR的合并审查与架构债](integration-review-2026-12-09.md)。
+
 阶段回顾先看[阶段总结索引与完整性](stage-summaries.md)；本次补齐[7.42a三场工程回归总结](replay742a-regression.md)。后续每阶段按[统一模板](validation-and-delivery.md#阶段总结模板)收尾，当前排期仍看计划§7。
 
 本轮修复：[VPK依赖与新验收](resource-identity-742a.md#2026-12-02外卷依赖修复) · [执行顺序](development-plan-2026-10-30.md#7-状态表唯一进度来源) · [范围决定](decisions/2026-12-02-b5-vpk-repairs.md)。B5在独立主题交付，未混入资源分支。
@@ -26,19 +28,17 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
 
-7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md) · [第三批直接参数审阅包](mechanics-review-packet.md) · [20条逐行审查](reviews/patch742a-direct-parameters-20261202.md) · [第四批范围/伤害/移速总结](mechanics-review-packet-batch4.md) · [27条逐行审查](reviews/patch742a-range-damage-movement-20261202.md)。
+相关复验：[第三批直接参数审阅包](mechanics-review-packet.md) · [20条逐行审查](reviews/patch742a-direct-parameters-20261202.md) · [第四批范围/伤害/移速总结](mechanics-review-packet-batch4.md) · [27条逐行审查](reviews/patch742a-range-damage-movement-20261202.md)。
 
-7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md) · [第二批冷却/耗魔参数证据](mechanics-parameter-review.md)。
+相关复验：[第二批冷却/耗魔参数证据](mechanics-parameter-review.md)。
 
 第二批逐行边界：[6技能21条独立审阅](reviews/patch742a-parameter-review-20261202.md)。
 
-7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md) · [首批审阅严格复验](mechanics-review-consumer.md)。
+相关复验：[首批审阅严格复验](mechanics-review-consumer.md)。
 
 本轮执行：[五项证据整合与组合验收](evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
 
 2026-12-01五项补证已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游7.42更新已在#66对照；[11月30日查询](acceptance/map-upstream-20261130.json)为历史证据。
-
-历史开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)为当时快照；近期六阶段总结入口见上方索引。
 
 近期开发全景：[阶段总结与架构债复核（2026-12-07）](development-review-2026-12-07.md) · [当前入口矩阵](architecture.md#6-检查与入口)；[11月27日复核](development-review-2026-11-27.md)保留为历史快照。
 
