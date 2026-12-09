@@ -2,6 +2,8 @@
 
 2026-11-24，第 1、2 项已实现，第 3 项完成三场录像的字段盘点。评分对象是带动作和条件的结构化主张。前六秒识别出的实际动作、后十四秒的结果在事后核验阶段使用。已确认的开发集、逐场五折和 U191 后果定义见[原研究](https://github.com/xrfc/dota2-timing/blob/7ca2ae3d14edae67042634f820a9456827d78ce1/docs/outcome-autotrain.md)。
 
+2026-12-02工作台新增首屏历史估计比较和“暂不能建议”原因；沿用以下建议门槛，没有新增权重或动作排序。三场报告的`decision_context.recommendation_available`均为false；一句话比较仅解释原数值的取舍，见[展示契约](lane-decision-review.md#2026-12-02工作台结论入口)。
+
 ## 运行
 
 在仓库根目录使用现有环境。第二条命令的参数指向已保存的三个开发折外预测目录的共同父目录，每个场景下应有 `summary.json`、`predictions.jsonl` 和 `development.joblib`。模型文件只计算指纹。标签默认取本机 `reports/outcome-labels`、`reports/outcome-domains`，也可用 `--reports` 指向另一份已核验的相同输入。

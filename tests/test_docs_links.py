@@ -12,9 +12,18 @@ FENCE = re.compile(r"```.*?```|~~~.*?~~~", re.S)
 
 
 def maintained_markdown():
-    listed = subprocess.run(
-        ["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.split()
+    listed = (
+        subprocess.run(
+            ["git", "ls-files", "-z", "*.md"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        .stdout.rstrip("\0")
+        .split("\0")
+    )
     return [ROOT / name for name in listed if not name.startswith("docs/archive/")]
 
 
@@ -84,6 +93,38 @@ def test_every_maintained_doc_is_indexed():
         if path.parent == decisions and path.name != "README.md" and path not in decision_index
     ]
     assert not unlisted, "List these in docs/decisions/README.md:\n" + "\n".join(unlisted)
+
+
+def test_current_entrypoints_have_one_registered_and_navigable_row():
+    from dota_items.architecture import SCRIPTS
+
+    architecture = (ROOT / "docs/architecture.md").read_text(encoding="utf-8")
+    heading = "## 6. 检查与入口"
+    assert architecture.splitlines().count(heading) == 1
+    section = architecture.split(heading + "\n", 1)[1].split("\n### ", 1)[0]
+    rows = [line for line in section.splitlines() if line.startswith("| [")]
+    names = [name for row in rows for name in re.findall(r"\]\(\.\./scripts/(\w+)\.py\)", row)]
+    assert len(names) == len(set(names))
+    assert set(names) <= set(SCRIPTS)
+    # Public research, retrospective review and evidence readers can evolve independently.
+    expected = {
+        "review_study",
+        "review_q17",
+        "diagnose_review_q17",
+        "review_study_engineering",
+        "b5_experiment",
+        "lane_decision_review_v2",
+        "outcome_viewer",
+        "build_replay_fact_report",
+        "build_mechanics_review",
+        "build_mechanics_parameter_review",
+        "verify_mechanics_review_packet",
+        "verify_mechanics_followup",
+        "inspect_resource_identity",
+    }
+    assert expected <= set(names)
+    script_index = (ROOT / "scripts/README.md").read_text(encoding="utf-8")
+    assert "](../docs/architecture.md#6-检查与入口)" in script_index
 
 
 def test_october_archive_navigation_resolves_while_original_bytes_are_preserved():

@@ -113,6 +113,12 @@ def parse_clip(section):
         metrics=metrics,
         rows=[dict(label=label, values=values) for label, *values in rows],
         notes=notes,
+        decision_context={
+            "metrics": list(metrics),
+            "estimates": [dict(label=label, values=values) for label, *values in rows[1:]],
+            "reasons": [note for note in notes if note.startswith("双动作比较证据不足。")],
+            "recommendation_available": False,
+        },
     )
 
 
@@ -149,6 +155,14 @@ def parse_report(path):
     return dict(
         id=match_id,
         report_sha256=hashlib.sha256(source).hexdigest(),
+        input_status={
+            "mode": "historical",
+            "label": (
+                "历史报告，输入收据未复验"
+                if path.with_name("input-receipt.json").exists()
+                else "历史报告，无输入收据"
+            ),
+        },
         **data,
         clips=clips,
         coverage=coverage,

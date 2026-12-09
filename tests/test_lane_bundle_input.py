@@ -63,6 +63,7 @@ def test_selection_injects_expected_producer_and_policy(review, monkeypatch):
     ref = {"match_id": MID, "patch": "7.41f"}
     producer = {"schema": "test/1"}
     monkeypatch.setattr(review, "load_reference", lambda path: ref)
+    monkeypatch.setattr(review, "preflight_bundle_metadata", lambda reference: None)
     monkeypatch.setattr(review, "current_producer", lambda compat: producer)
     calls = []
 
@@ -164,6 +165,30 @@ def test_success_publishes_receipt_with_explicit_source(review, publication):
     assert (publication.out / "cases.json").exists()
     assert receipt["outputs"]["cases.json"] == review.file_hash(publication.out / "cases.json")
     assert "input-receipt.json" not in receipt["outputs"]
+    assert json.loads((publication.out / "cases.json").read_text())["input_status"] == {
+        "kind": "verified_bundle",
+        "label": "已验证 7.41f",
+    }
+
+
+def test_legacy_publication_records_missing_time_registration(
+    review, publication, monkeypatch, tmp_path
+):
+    mid = 9080976703
+    root = tmp_path / "legacy"
+    (root / "meta").mkdir(parents=True)
+    (root / "meta" / f"{mid}.json").write_text(json.dumps({"match_id": mid, "patch": 60}))
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["review", "--root", str(root), "--matches", str(mid), "--out", str(publication.out)],
+    )
+    review.main()
+    record = json.loads((publication.out / "legacy-inputs.json").read_text())
+    assert record["input_status"]["label"] == "旧版回放｜未验证生产者"
+    assert record["inputs"][0]["time_source"] == "historical_registration"
+    assert record["inputs"][0]["metadata_time_status"] == "missing"
+    assert not (publication.out / "input-receipt.json").exists()
 
 
 def test_consumer_identity_includes_indirect_control_and_contract_code(review, monkeypatch):

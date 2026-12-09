@@ -1,0 +1,88 @@
+{
+  "action_advice": false,
+  "build": 6999,
+  "certified_fields": [
+    "owner_identity",
+    "pre_update_tick",
+    "method_identity",
+    "level",
+    "remaining_cooldown",
+    "charge_count",
+    "in_phase"
+  ],
+  "configuration_rule": {
+    "AbilityChargeRestoreTime": "0",
+    "AbilityCharges": "0",
+    "base": "ability_base",
+    "exact_method_has_no_charge_override": true
+  },
+  "diagnostic_matches": [
+    {
+      "manifest_sha256": "20f5bb3d513fe9edb9f73ecac99aeb6852b5d7b9e64a093ca9f614d8109ca3ba",
+      "match_id": 9114490335
+    },
+    {
+      "manifest_sha256": "75c7f8c7d8e4ae37d24ca615d8187827e72682aa1d701373e93287a24cf1116c",
+      "match_id": 9114490644
+    }
+  ],
+  "diagnostic_receipt": {
+    "path": "diagnostics/method-state-003/receipt.json",
+    "sha256": "291a0a8144a1fb3f41ffd609716f2dc00c61c2adedd31e235268ef5e03086bf0"
+  },
+  "diagnostic_script": {
+    "path": "diagnostics/method-state-003/diagnostic-script.py",
+    "sha256": "53d87ec556d78e5734e49d5570645a75ae978f3f7421f7b90b6e5f2efdeea4d7"
+  },
+  "field_semantics": {
+    "charges": "m_nAbilityCurrentCharges",
+    "cooldown": "round(m_fCooldown,2)",
+    "in_phase": "m_bInAbilityPhase",
+    "level": "m_iLevel"
+  },
+  "formal_advice": false,
+  "hero": "npc_dota_hero_antimage",
+  "limitations": [
+    "Only exact antimage_blink is qualified; antimage_mana_overload and juggernaut_blade_fury are not.",
+    "No-charge qualification combines build-6999 common base and complete Anti-Mage KV with runtime charges=0; null charge_restore is not evidence of absence of charges.",
+    "Recorded cd=0 never certifies readiness; positive cooldown constrains only a direct new cast with learned level 1..4, charges=0 and in_phase=false.",
+    "Owner hero, exact name, original frame/list pointer and producer are bound; the ability row has no independently verified ability entity handle/serial.",
+    "Historical engineering countdown/use windows are not selected training or recommendation times; later events never enter case observations.",
+    "The diagnostic registry digest records a historical unchanged state and is not compared with the current registry.",
+    "This research method package grants no global formal advice, action advice, route feasibility, causal superiority or model eligibility.",
+    "Capture3 uses build6999 before constructing both schema decoders. Comparison to method-state-002 preserves changed mana/max_mana and whole-frame digests explicitly; complete ability rows, owner/tick and corroborating events remain equal. Mana affordability is not certified by this method package."
+  ],
+  "method": "antimage_blink",
+  "mirror": {
+    "commit": "894488b02beb5c67f694c1530befc4ff1722ed75",
+    "name": "SteamDatabase/GameTracking-Dota2",
+    "third_party": true
+  },
+  "no_charge_config_verified": true,
+  "patch": "7.42a",
+  "repository_sources": {
+    "abilities_producer": {
+      "path": "src/dota_items/sources/gem_capture_v3.py",
+      "sha256": "e8ebeb2c52b6568d56979c7854a685fdb1e658acd4e7848515b12e3d597a040e"
+    },
+    "base_config": {
+      "path": "knowledge/game-files/snapshots/2026-12-01/sources/scripts/npc/npc_abilities.txt",
+      "sha256": "b177bb91247f9d9b279378773cc0250c6aca5cf3952bb3b7ec7845fdb1671478"
+    },
+    "method_config": {
+      "path": "knowledge/game-files/snapshots/2026-12-01/sources/scripts/npc/heroes/npc_dota_hero_antimage.txt",
+      "sha256": "cb325e48bdd42b036161ef2f8b0f2a513cace776202f9a7a03d46d9407a37f9e"
+    },
+    "mirror_manifest": {
+      "path": "knowledge/game-files/snapshots/2026-12-01/manifest.json",
+      "sha256": "a1a14dd18403f7d58a46b1c0c425b19012dca0845a503be6b537571f107796c4"
+    },
+    "steam": {
+      "path": "knowledge/game-files/snapshots/2026-12-01/sources/steam.inf",
+      "sha256": "0dd6eaabf93656bf06a4c9e807726318bedb4e079f789b96ee79d0f5377c8798"
+    }
+  },
+  "schema": "review-study-method-qualification/1",
+  "scope": "current_snapshot_direct_new_cast",
+  "training_allowed": false
+}

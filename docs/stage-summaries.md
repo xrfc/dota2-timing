@@ -1,0 +1,73 @@
+# 阶段总结索引与完整性
+
+[11个PR的合并审查与架构债](integration-review-2026-12-09.md)记录12月9日组合范围和架构复验。下文保留12月1–2日各主题当时的合并状态。
+
+本页汇总阶段总结与证据入口，供回顾和交接；当前任务顺序仍只在[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)维护。每个阶段收尾时更新原主题文档的总结，并在本页登记；不按会话重复创建状态页。用户要求见[阶段总结决定](decisions/2026-12-01-stage-summaries.md)。
+
+## 阶段总结应覆盖什么
+
+沿用[交付标准与模板](validation-and-delivery.md#阶段总结模板)：目标与授权、数据/版本范围、实际交付、验证与证据、局限/未决、复现入口、决定/学习点、下一步。没有涉及模型或真实数据的阶段写明不适用及理由；涉及数据或模型时说明当前口径、选择理由、局限和备选。
+
+实施、自动验收、实际使用验收、合并和研究能力分别记录。必要验收未做时，阶段写“实现完成／验收待补”，并给出待做动作；文档齐全和测试数量都不能替代实际验证。暂停或未完成的阶段也须留总结，说明已做到哪里和接续条件。
+
+## 近期阶段覆盖核查（2026-12-01至12-02）
+
+检查对象为已合入main的#63–#66、已完成的3场6999回归，以及尚未合并的[事实报告#67](https://github.com/xrfc/dota2-timing/pull/67)。#67按固定提交`cdc6b61e3079d2be439b9ad75a4518af398a1112`读取；它的实现和文档尚不属于main。机制复核随后扩展到第7批，当前累计427条已审阅、未审阅0，固定提交和各批历史计数见下表。以下为文档核查快照，不是新的执行排期。
+
+| 阶段 | 总结与验证入口 | 文档覆盖和剩余工作 |
+|---|---|---|
+| 五项工程证据组合，#63含#58–#62 | [组合总结](evidence-integration-20261201.md) · [验收](acceptance/evidence-integration-20261201.json) | 目标、五项范围、保留历史方式、测试/来源核验、能力边界和后续均有记录；已合并 |
+| 7.42a独立来源与差异，#64 | [主题总结](patch742a-source-delta.md) · [验收](acceptance/patch742a-source-delta-20261201.json) | 固定来源、覆盖人口、API版本缺口、差异、命令和测试完整；旧“回归待做”语句已标为阶段历史；已合并 |
+| 7.42a机制来源连续性，#65 | [主题总结](patch742a-mechanics-continuity.md) · [验收](acceptance/patch742a-mechanics-20261201.json) | 3292行、2069复用候选/427工程复核、旧裁定/14行条件、严格读取与限制清楚；已合并，机制正式准入仍关闭 |
+| 上游7.42地图补缺，#66 | [主题总结](map742-upstream-supplement.md) · [验收](acceptance/map742-upstream-20261201.json) · [65/66组合](acceptance/patch742a-integration-20261201.json) | 来源、对账、8350高度差、格网/营地解释和未证机制完整；已合并，原生树ID兼容不扩大 |
+| 3场7.42a/6999工程回归 | [独立阶段总结](replay742a-regression.md) · [可分发摘要](acceptance/replay742a-regression-20261201.json) | 本次补齐：此前预算与结果分散在决定、计划和本地报告；现在集中记录筛选/排除、累计用量、时钟诊断、覆盖缺口与复核入口；采集已结束 |
+| 7.42a离线事实报告，#67 | [固定版本文档](https://github.com/xrfc/dota2-timing/blob/cdc6b61e3079d2be439b9ad75a4518af398a1112/docs/replay-fact-report.md) · [固定验收摘要](https://github.com/xrfc/dota2-timing/blob/cdc6b61e3079d2be439b9ad75a4518af398a1112/docs/acceptance/replay-facts-browser-20261201.json) | r2实现、全量自动检查和真实Windows Chrome验收完成：262项交互断言、22张截图、8张助手视觉核对，修复窄屏溢出与刻度过小；3份事实JSON不变。PR未合并，不冒称用户人工体验完成 |
+| 首批41条机制证据审阅 | [阶段总结](patch742a-mechanics-continuity.md#2026-12-01阶段总结首批41条证据审阅) · [摘要](acceptance/patch742a-mechanics-batch1-20261201.json) | 18条来源差异解释、22条范围缩窄建议、1条力丸背刺保留阻断；只读证据阶段已完成，后续严格消费者见下行；原427队列与正式准入不变 |
+| 首批41条机制审阅严格复验，#69 | [严格接口阶段总结](https://github.com/xrfc/dota2-timing/blob/40faea55b145270a7b7720575f0745d66b057aad/docs/mechanics-review-consumer.md) · [固定验收](https://github.com/xrfc/dota2-timing/blob/40faea55b145270a7b7720575f0745d66b057aad/docs/acceptance/mechanics-review-consumer-20261202.json) | 已发布r1并完成1732来源/生产者复验、41行独立对账、137项真实Chrome检查和全量回归；原427条队列及正式准入不变，PR未合并 |
+| 第二批21条冷却/耗魔参数证据，#70 | [第二批参数阶段总结](https://github.com/xrfc/dota2-timing/blob/7836c51723e6452b5789d16bbd887fd2de77e55a/docs/mechanics-parameter-review.md) · [固定验收](https://github.com/xrfc/dota2-timing/blob/7836c51723e6452b5789d16bbd887fd2de77e55a/docs/acceptance/mechanics-parameter-review-20261202.json) | 6技能的官方说明、24完整双语API对象和12完整KV定义完成数值对账；实际发布/严格读回、独立审计和全量验收通过。与首批41条无重叠，累计审阅62条，原427工程队列及正式准入不变；PR未合并 |
+| 第三批20条直接参数审阅包，#71 | [第三批固定包总结](https://github.com/xrfc/dota2-timing/blob/d97174cc16958c217d922716c071af46eec548a8/docs/mechanics-review-packet.md) · [固定验收](https://github.com/xrfc/dota2-timing/blob/d97174cc16958c217d922716c071af46eec548a8/docs/acceptance/mechanics-review-packet-20261202.json) | 8主体20行，30完整API对象、16KV定义、9条直接说明；1726文件完整复验、独立审计与全量验收通过。保留成长项API覆盖缺口及单条冰眼旧引文冲突，累计覆盖82条；原427生效队列不变，PR未合并 |
+| 第四批27条范围/伤害/移速审阅包，#71接续 | [第四批固定包总结](https://github.com/xrfc/dota2-timing/blob/c579221a170d6997cff867b7a1f9f6cd09c24c45/docs/mechanics-review-packet-batch4.md) · [第四批验收](https://github.com/xrfc/dota2-timing/blob/c579221a170d6997cff867b7a1f9f6cd09c24c45/docs/acceptance/mechanics-review-packet-batch4-20261202.json) | 7主体27行，28完整API对象、14KV定义、7条说明；44数值差异（含8添加/8删除）及1文本变化。双包完整复验、独立审阅与全量验收通过；保留条件、两条历史措辞冲突和旧补丁批准边界。累计覆盖109条、尚余318条，原427队列不变；沿用同PR验证器，第三批包不改，PR未合并 |
+| 第5批79条完整来源变化，#71接续 | [逐行总结](https://github.com/xrfc/dota2-timing/blob/f10b46048a6d195264fe4ea24167d90af88f7be5/docs/reviews/patch742a-completion-batch5-20261202.md) · [全部复核阶段总结](https://github.com/xrfc/dota2-timing/blob/f10b46048a6d195264fe4ea24167d90af88f7be5/docs/mechanics-review-completion.md) · [固定验收](https://github.com/xrfc/dota2-timing/blob/f10b46048a6d195264fe4ea24167d90af88f7be5/docs/acceptance/mechanics-review-completion-20261202.json) | 24主体79行，50来源变化／12作用域上下文／17缺口；完整来源、逐行条件、原阻断及下一动作分别留存。累计覆盖188／未审阅239。三包独立审计、五包CLI及全量通过；原427生效队列不变，PR未合并 |
+| 第6批142条英雄与天赋作用域，#71接续 | [逐行总结](https://github.com/xrfc/dota2-timing/blob/f10b46048a6d195264fe4ea24167d90af88f7be5/docs/reviews/patch742a-completion-batch6-20261202.md) · [全部复核阶段总结](https://github.com/xrfc/dota2-timing/blob/f10b46048a6d195264fe4ea24167d90af88f7be5/docs/mechanics-review-completion.md) · [固定验收](https://github.com/xrfc/dota2-timing/blob/f10b46048a6d195264fe4ea24167d90af88f7be5/docs/acceptance/mechanics-review-completion-20261202.json) | 50主体142行，136作用域上下文／6缺口；完整来源、逐行条件、原阻断及下一动作分别留存。累计覆盖330／未审阅97。三包独立审计、五包CLI及全量通过；原427生效队列不变，PR未合并 |
+| 第7批97条反射、复制与工程依赖，#71接续 | [逐行总结](https://github.com/xrfc/dota2-timing/blob/f10b46048a6d195264fe4ea24167d90af88f7be5/docs/reviews/patch742a-completion-batch7-20261202.md) · [全部复核阶段总结](https://github.com/xrfc/dota2-timing/blob/f10b46048a6d195264fe4ea24167d90af88f7be5/docs/mechanics-review-completion.md) · [固定验收](https://github.com/xrfc/dota2-timing/blob/f10b46048a6d195264fe4ea24167d90af88f7be5/docs/acceptance/mechanics-review-completion-20261202.json) | 30主体97行，3来源变化／68作用域上下文／26缺口；完整来源、逐行条件、原阻断及下一动作分别留存。累计覆盖427／未审阅0；第7批使用仅修正字段名文字的r2。三包独立审计、五包CLI及全量通过；原427生效队列不变，PR未合并 |
+| 优先补证及前批遗留，#72 | [机制补证阶段总结](https://github.com/xrfc/dota2-timing/blob/2f1266500cea3b3dad48e483996a851f5454ed8f/docs/mechanics-followup.md) · [41主体与63对照](https://github.com/xrfc/dota2-timing/blob/2f1266500cea3b3dad48e483996a851f5454ed8f/docs/reviews/mechanics-followup-20261202.md) · [固定验收](https://github.com/xrfc/dota2-timing/blob/2f1266500cea3b3dad48e483996a851f5454ed8f/docs/acceptance/mechanics-followup-20261202.json) | 49优先缺口＋前四批48遗留＝97行/41主体；全109筛查的其余61行不视为通过。1591主体引用、63未执行对照、1739文件CLI、95专项及4504项pytest等全量通过，10117文件无漂移。PA字段/Open Wounds时长等勘误作为新记录；候选未自动应用，身份/反射/运行缺口保留，PR未合并 |
+
+共同授权入口为[7.42a开发决定](decisions/2026-12-01-patch742a-development.md)，学习记录在[项目笔记](../learning/docs/project-ml-notes.md)。原六阶段及补入的九步机制阶段均有上述八类信息；本次对回归文档补齐后，不再依赖聊天回忆预算和结果。事实报告现已有真实浏览器操作与截图证据；新增首批41条只读机制审阅及后续严格消费者，均有独立阶段证据；第5–7批接续完成318条后累计覆盖427条、未审阅0；本轮53来源变化、216上下文、49明确缺口，见[49条优先补证清单](https://github.com/xrfc/dota2-timing/blob/f10b46048a6d195264fe4ea24167d90af88f7be5/knowledge/mechanics/reviews/patch742a-completion-20261202/followups-r2.json)。覆盖闭合不改变正式准入，所有原阻断保留。
+
+## 本次发现与维护结果
+
+| 维度 | 核查结论 | 处理 |
+|---|---|---|
+| 技术记录与来源 | 最近主题有明确版本、输入、产物、数值和局限，较完整 | 保留原主题和固定验收，不重写历史结果 |
+| 阶段可查找性 | 原索引分散，3场回归缺独立总结 | 建立本索引，补回归主题与可分发摘要 |
+| 当前流程一致性 | 部分指南仍指旧roadmap、main单分支和逐次推送许可 | 统一到计划§7及U135；共享工作区按实际冲突协调 |
+| 完成状态 | 自动检查、实际UI验收、PR合并容易被一个“完成”覆盖 | 明确#67自动及真实浏览器验收通过、PR未合并；首批机制证据准备和严格消费者已分别验收，正式准入未改变 |
+| 自动文档检查 | 已有索引/文件链接检查 | 不验证锚点、外部URL、本地忽略目录是否齐备，也不判断正文事实；须配合内容核查 |
+| 新机器复现 | 原录像、报告和冻结模型不随Git分发 | 公开摘要可审阅；实际重建仍需本地来源、固定环境和历史Git对象，未声称干净克隆即可复现 |
+
+首次语义核查覆盖近期六阶段与当前协作/交付入口，后续补入首批机制证据、严格接口及第二至七批来源与机制核验及优先补证；更早阶段仅检查总结入口存在，未逐份重审全部历史结论。不使用文件数量或链接通过率推算“文档完成百分比”。
+
+本次文档维护验证：43项文档链接、架构和冻结入口检查通过，`git diff --check`通过；回归原总结及15项引用、固定compat清单摘要复验通过。上述为首次纯文档验证；随后#67在其独立功能分支完成r2全量和真实浏览器验收，本分支只按固定提交更新摘要。41条机制证据只读复验未改生产标签。交付采用独立文档主题PR，合并仍按U135；严格生产接口已另行验收，接续本批外工程项；具体排期见计划§7。
+
+## 更早阶段的回顾入口
+
+| 阶段 | 主入口 | 阅读边界 |
+|---|---|---|
+| 2026-11-28研究、B5、M1与27个PR集成 | [阶段收尾](integration-closeout-2026-11-28.md) | 原337场已评分，26来源冻结；完整PR清单和实际冲突保留 |
+| 2026-11-27六轮7.42适配与架构复核 | [阶段总结](development-review-2026-11-27.md) | 日期快照内的未合并/下一步按当时解释，当前状态读计划§7 |
+| U191行动后果研究 | [研究结果](outcome-autotrain.md) | 独立评分与因果收益边界分别记录 |
+| B5复盘、评分器与营地条件 | [B5评分器](b5-decision-scoring.md) · [营地条件](b5-camp-conditions.md) | 实现、案例与真实玩家反馈分开，未完成反馈保留 |
+| 行动模型迁移M1 | [M1契约与纯推理](action-model-m1.md) | M2–M4尚未完成，真实兼容矩阵为空 |
+| 早期路线A与MK | [历史阶段记录](plan-history.md) · [M1数据卡](m1-data-card.md) · [M2结果](m2-results.md) · [M2b结果](m2b-results.md) · [机制维护](knowledge-maintenance.md) | 作为历史入口保留，本次不认证所有旧阶段均已满足现行总结模板 |
+
+2026-12-02第二批登记：本阶段文档分支串行全量4409项pytest、22项unittest及Ruff/格式/Node通过，10110文件前后无漂移。随后只补最终排期和验收文字，生产源码与资产未改；这些检查不包含#70独立分支的113项新测试，不将两分支通过数累加。
+
+2026-12-02第三批登记：本阶段文档分支串行4409项pytest、22项unittest及Ruff/格式/Node再次通过，10110文件无漂移；随后只补本条验收文字。#71的4520项pytest和1726文件复验在其独立分支完成，不将不同分支计数累加或称为组合验收。
+
+2026-12-02第四批登记：本阶段文档分支串行4409项pytest、22项unittest及Ruff/格式/Node通过，10110文件无漂移；192.587秒。随后仅补本条验收文字，生产源码与资产未改。#71第三、四批当前4570项pytest及双包1728／1727文件复验在其功能分支完成，不将不同分支结果相加或称为组合验收。
+
+2026-12-02全部队列登记：本阶段文档分支串行全量4409项pytest、22项unittest及Ruff／格式／Node通过，10110文件无漂移，190.802秒。随后仅补本条验收文字并重查文档链接。#71固定提交`f10b46048a6d195264fe4ea24167d90af88f7be5`的4632项pytest及第3–7批五包完整复验在其功能分支完成；两个分支的测试数不相加，不称为未合并PR的组合验收。
+
+当前补证阶段：[PR #72](https://github.com/xrfc/dota2-timing/pull/72)从main独立完成97行静态补证与63个最小对照准备，完整原行、候选和全部门禁保留。前序427条审阅覆盖仍为427／0，但49条优先缺口并未据此全部解决。下一阶段准备候选事实修订审查，并在可核验目标版本环境中按对照取证；具体限制见[机制补证阶段总结](https://github.com/xrfc/dota2-timing/blob/2f1266500cea3b3dad48e483996a851f5454ed8f/docs/mechanics-followup.md)。
+
+2026-12-02优先补证登记：本阶段文档分支串行全量4409项pytest、22项unittest及Ruff／格式／Node通过，10110文件无漂移，190.472秒。随后仅补本条验收文字并复查链接。#72固定提交`2f1266500cea3b3dad48e483996a851f5454ed8f`的4504项pytest、1739文件复验和95专项在其功能分支完成；不能相加或称为未合并PR的组合验收。

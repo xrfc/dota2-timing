@@ -1,0 +1,267 @@
+{
+  "schema": "b5-experiment-engineering-acceptance/1",
+  "date": "2026-12-02",
+  "tested_commit": "0941323ee4098316dbd4951574796de3336ebc0d",
+  "branch": "codex/b5-experiment-contract-20261202",
+  "base_main_commit": "3cfa085eb7edefc953771e1bf705e7cbe9ca66fd",
+  "summary": {
+    "engineering": "工程全检通过",
+    "runtime_and_admission": "真实运行对照 0；正式准入否"
+  },
+  "full_engineering_checks_passed": true,
+  "full_check": {
+    "after_path": "reports/b5-experiment-20261202/full-check-r1/fingerprints-after.json",
+    "after_sha256": "b1efb78ff534e875d5f60431577f04f710b3ecb3d1cfa7bf59293632bd327a5e",
+    "before_path": "reports/b5-experiment-20261202/full-check-r1/fingerprints-before.json",
+    "before_sha256": "b1efb78ff534e875d5f60431577f04f710b3ecb3d1cfa7bf59293632bd327a5e",
+    "branch": "codex/b5-experiment-contract-20261202",
+    "command": [
+      ".venv/bin/python",
+      "scripts/check.py",
+      "--scope",
+      "all"
+    ],
+    "elapsed_seconds": 204.72295524900255,
+    "environment": {
+      "NO_PROXY": "*",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "src",
+      "no_proxy": "*",
+      "unset": [
+        "http_proxy",
+        "https_proxy",
+        "HTTP_PROXY",
+        "HTTPS_PROXY"
+      ]
+    },
+    "exit_code": 0,
+    "files_checked": 10121,
+    "formal_mechanics_admitted": false,
+    "full_engineering_checks_passed": true,
+    "log_path": "reports/b5-experiment-20261202/full-check-r1/check.log",
+    "log_sha256": "af8fcf2ad8e9b01e7acbc1b768cd82f3e4611fa9c632a0e670fd922f594b28bc",
+    "pytest_passed": 4494,
+    "runtime_cases_executed": 0,
+    "runtime_verified": false,
+    "schema": "serial-engineering-acceptance/1",
+    "source_drift": [],
+    "tested_commit": "0941323ee4098316dbd4951574796de3336ebc0d",
+    "worktree_status_before": "?? .codex-remote-attachments/\n"
+  },
+  "full_check_record": {
+    "path": "reports/b5-experiment-20261202/full-check-r1/acceptance.json",
+    "sha256": "f51c34b2a69c31703e265aaa03f8d78a58f6c13f9a43aa71b427c8154d027f5d"
+  },
+  "environment": {
+    "path": "reports/b5-experiment-20261202/environment.json",
+    "sha256": "7e06f0e673f3609e11ae9fb832a63086fffbfc846e49fe4ffbeda42c1cc3cfa9"
+  },
+  "focused_check": {
+    "passed": 128,
+    "log": {
+      "path": "reports/b5-experiment-20261202/focused-check.log",
+      "sha256": "645e5aa748d19ab52d34336f2d784063d3840d563a42914b0d0032e2d9cf769d"
+    }
+  },
+  "synthetic": {
+    "command": "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/b5_experiment.py synthetic --out reports/b5-experiment-20261202/synthetic-r2",
+    "receipt": {
+      "path": "reports/b5-experiment-20261202/synthetic-r2/receipt.json",
+      "sha256": "da26c76c3678b039f0c61de8497c96b10c51d97d7bf26313e25a6f6f8e6830f5"
+    },
+    "log": {
+      "path": "reports/b5-experiment-20261202/synthetic-r2.log",
+      "sha256": "48d4e012be097a1a53faa0cc29ca1303bd62bbf63a166d23ec40ac7ecd9832f5"
+    },
+    "matches": 40,
+    "opportunities": 80,
+    "tasks": 7,
+    "families": [
+      "mean",
+      "tree",
+      "sequence"
+    ],
+    "folds": 5,
+    "sequence_budget_stops_by_task": {
+      "behavior_route": 0,
+      "income_creep_20": 5,
+      "income_creep_30": 5,
+      "income_neutral_20": 5,
+      "income_neutral_30": 5,
+      "risk_death_20": 0,
+      "risk_death_30": 0
+    },
+    "budget_stop_is_convergence": false,
+    "determinism": "test compares two complete synthetic publications byte-for-byte in the same environment"
+  },
+  "source_preflight": {
+    "command": "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/b5_experiment.py inspect --out reports/b5-experiment-20261202/source-inspection-r2",
+    "receipt": {
+      "path": "reports/b5-experiment-20261202/source-inspection-r2/receipt.json",
+      "sha256": "6a5f720cca66b234ea4d115f25709be5fdecdd0c801497e49e81735f2ced14c8"
+    },
+    "log": {
+      "path": "reports/b5-experiment-20261202/source-inspection-r2.log",
+      "sha256": "ec8a7a18d19d604e73046af5fe3892575986a21a110bdc41dae95dddc23235cf"
+    },
+    "exact_patch_reverified": false,
+    "historical_closure_reexecuted": false,
+    "historical_closure_reference_only": true,
+    "matches": 1169,
+    "opportunities": 15005,
+    "payload_verification": "deferred_until_prepare_reads_each_match",
+    "pending_research_decisions": {
+      "allowed_regression": null,
+      "independent_evaluation": null,
+      "minimum_effect": null,
+      "status": "not_registered"
+    },
+    "real_training_ready": false,
+    "replay_bodies_read": 0,
+    "schema": "b5-experiment-source-inspection/1"
+  },
+  "real_read_path_smoke": {
+    "command": "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/b5_experiment.py prepare --smoke-matches 3 --out reports/b5-experiment-20261202/prepare-smoke-r2",
+    "receipt": {
+      "path": "reports/b5-experiment-20261202/prepare-smoke-r2/receipt.json",
+      "sha256": "619efad2a9cedc3453dbbb735e3573f75135064edd80ba4915e8e46313f9433f"
+    },
+    "coverage": {
+      "path": "reports/b5-experiment-20261202/prepare-smoke-r2/coverage.json",
+      "sha256": "20a78f62e0ab8c142ad1edf4afefd568b9b6d4e7a29ac8776cd99b6c0ee3a694"
+    },
+    "log": {
+      "path": "reports/b5-experiment-20261202/prepare-smoke-r2.log",
+      "sha256": "16c0f5654246ca687b9b097712ae0fb1ad285f4205d5832ba49e7f0fe26fb86b"
+    },
+    "selected_matches": [
+      9080976703,
+      9081103876,
+      9081112085
+    ],
+    "selection": "first_three_sorted_registered_development_matches; read-path smoke only",
+    "opportunities": 37,
+    "actions": {
+      "move_to_jungle": 5,
+      "stay_lane": 15,
+      "unknown": 17
+    },
+    "task_coverage": {
+      "behavior_route": {
+        "eligible": 20,
+        "eligible_matches": 3,
+        "missing": 17,
+        "missing_reasons": {
+          "unknown_action": 17
+        },
+        "rows": 37
+      },
+      "income_creep_20": {
+        "eligible": 20,
+        "eligible_matches": 3,
+        "missing": 17,
+        "missing_reasons": {
+          "unknown_action": 17
+        },
+        "rows": 37
+      },
+      "income_creep_30": {
+        "eligible": 20,
+        "eligible_matches": 3,
+        "missing": 17,
+        "missing_reasons": {
+          "unknown_action": 17
+        },
+        "rows": 37
+      },
+      "income_neutral_20": {
+        "eligible": 20,
+        "eligible_matches": 3,
+        "missing": 17,
+        "missing_reasons": {
+          "unknown_action": 17
+        },
+        "rows": 37
+      },
+      "income_neutral_30": {
+        "eligible": 20,
+        "eligible_matches": 3,
+        "missing": 17,
+        "missing_reasons": {
+          "unknown_action": 17
+        },
+        "rows": 37
+      },
+      "risk_death_20": {
+        "eligible": 37,
+        "eligible_matches": 3,
+        "missing": 0,
+        "missing_reasons": {},
+        "rows": 37
+      },
+      "risk_death_30": {
+        "eligible": 36,
+        "eligible_matches": 3,
+        "missing": 1,
+        "missing_reasons": {
+          "event_state_conflict": 1
+        },
+        "rows": 37
+      }
+    },
+    "full_population": false,
+    "raw_demo_reads": 0,
+    "derived_bodies_read": 9,
+    "historical_patch_null": "gem-adapter/3.1 preserves patch=null; contradictory non-null patch rejected",
+    "exact_patch_reverified": false,
+    "historical_raw_accounting_audit_reexecuted": false
+  },
+  "preservation": {
+    "evidence": {
+      "path": "reports/b5-experiment-20261202/protected-and-artifacts.json",
+      "sha256": "630a446dacd51a59d996b84e014501ecd4689d237bbfaa5113eac0a6d6fafab2"
+    },
+    "frozen_sources": 26,
+    "frozen_source_drift": [],
+    "protected_files": 19,
+    "protected_file_drift": [],
+    "artifacts": {
+      "source-inspection-r2": {
+        "receipt_sha256": "6a5f720cca66b234ea4d115f25709be5fdecdd0c801497e49e81735f2ced14c8",
+        "mismatches": [],
+        "source_files": 2358,
+        "producer_and_config_files": 14
+      },
+      "prepare-smoke-r2": {
+        "receipt_sha256": "619efad2a9cedc3453dbbb735e3573f75135064edd80ba4915e8e46313f9433f",
+        "mismatches": [],
+        "source_files": 2367,
+        "producer_and_config_files": 14
+      },
+      "synthetic-r2": {
+        "receipt_sha256": "da26c76c3678b039f0c61de8497c96b10c51d97d7bf26313e25a6f6f8e6830f5",
+        "mismatches": [],
+        "source_files": 0,
+        "producer_and_config_files": 13
+      }
+    }
+  },
+  "synthetic_training_executed": true,
+  "real_training_executed": false,
+  "full_population_new_label_preparation_executed": false,
+  "real_model_effectiveness_verified": false,
+  "independent_evaluation_executed": false,
+  "holdout_337_read_or_rescored": false,
+  "runtime_cases_executed": 0,
+  "formal_admission": false,
+  "recommendation_available": false,
+  "pending_research_decisions": [
+    "minimum_effect",
+    "allowed_regression",
+    "independent_evaluation"
+  ],
+  "notes": [
+    "All reports/data artifacts are local evidence and not distributed by Git.",
+    "New tasks do not certify historical M2-M4 migration equivalence or real model compatibility."
+  ]
+}

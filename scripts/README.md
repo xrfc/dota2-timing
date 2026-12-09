@@ -1,5 +1,17 @@
 # 脚本职责导航
 
+当前研究、B5、事实报告和机制复验命令统一列在[架构入口矩阵](../docs/architecture.md#6-检查与入口)。
+
+2026-12-01：`build_replay_fact_report.py --spec <绝对路径> --spec-sha256 <SHA> --output <新目录>`生成7.42a/6999离线事实报告；workflow负责整组非留出/精确版本预检、来源复验与原子发布，纯投影和页面在data，JS/CSS在`replay_fact_report_assets/`。[命令与字段口径](../docs/replay-fact-report.md)。
+
+2026-12-02：`inspect_resource_identity.py`只读6999安装VPK中的7个指定资源，发布新本地身份包，支持固定SHA离线复验及当前安装再核验；不启动游戏，不开放机制能力。[命令与边界](../docs/resource-identity-742a.md)。
+
+2026-12-02：`b5_experiment.py`提供协议检查、整批来源预检、已有派生标签准备和合成基线比较；当前入口不拟合真实录像数据、不生成建议。[命令与口径](../docs/b5-experiment.md)。
+
+已批准的Q17使用 [review_q17.py](review_q17.py)，命令与结果见[研究记录](../docs/review-q17.md)。[diagnose_review_q17.py](diagnose_review_q17.py)只读已存开发产物，输出[误差和概率箱诊断](../docs/review-q17-diagnostics.md)。
+
+2026-12-08当前入口以[架构入口矩阵](../docs/architecture.md#6-检查与入口)为准：`review_study.py`用于独立7.42a研究及已导出报告，`lane_decision_review_v2.py`用于旧7.41f B5。两者的数据、模型与验收身份分别绑定，不能替换使用。新增`review_study_engineering.py protocol`查看精确协议，`self-check --destination <不存在的新目录>`验证构造状态的工件／预测／展示链，见[工程接口](../docs/review-study-architecture.md#3-命令与复验)。该工程入口没有真实训练或验收命令；获准的Q17使用上方独立入口。
+
 2026-12-01：`build_mechanics_patch_continuity.py`与`build_map_upstream_supplement.py`分别发布严格来源绑定的机制复核和上游地图补缺；来源只作工程审阅，未开放正式准入。[机制命令](../docs/patch742a-mechanics-continuity.md) · [地图命令](../docs/map742-upstream-supplement.md)。
 
 2026-12-01：`build_patch_source_delta.py`固定7.42候选、独立7.42a来源和全部变更说明，发布完整差异与待审队列；仅开放来源检查。[命令与边界](../docs/patch742a-source-delta.md)。
@@ -22,7 +34,7 @@
 
 静态地标补提取：`capture_map_landmarks.py --replay-manifest <固定manifest> --manifest-sha256 <SHA> --patch 7.42 --compat <已有兼容目录> --output <新目录>`。只读取已有非留出demo，产出`capture.json`与来源回执，当前需Linux无覆盖原子发布支持。
 
-生成一号位兵线或打野决策复盘页使用 lane_decision_review_v2.py（打野用 --mode jungle），见[口径与命令](../docs/lane-decision-review.md)。
+7.41f B5使用 `lane_decision_review_v2.py`，必须显式选择 `--bundle-reference` 或旧版 `--root`。打野用 `--mode jungle`。见[口径与命令](../docs/lane-decision-review.md)。
 
 > 2026-10-27对照包增量：当前8769改为两例[支援/刷钱对照与试标草稿](../docs/decision-comparison-2026-10-27.md)，新增双方同刻可见血量、队友库存、TP到场条件拆解与草稿下载。蓝量已定位schema版本初始化导致范围65536→8192的问题，但未修正旧数据/生产者；敌方装备/CD、完整施放、合法落点/路径及数值收益仍未齐。旧包/旧结果保留，非盲评、非正式标签，不授权训练；后文旧状态按原阶段解释。
 
@@ -32,9 +44,11 @@
 
 从仓库根目录执行，复用`.venv`。一般使用`PYTHONPATH=src .venv/bin/python scripts/名称.py --help`；Windows先设置`$env:PYTHONPATH = "src"`，再用`.venv\Scripts\python.exe`。`--help`不是执行真实任务许可；少数历史批处理入口没有通用help，先阅读相应说明和脚本。
 
-## 按线归属（2026-11-01，U37）
+## 按线归属（2026-11-01，U37历史导航）
 
 每个脚本的线登记在[`src/dota_items/architecture.py`](../src/dota_items/architecture.py)的`SCRIPTS`，`tests/test_architecture.py`检查覆盖完整且不跨线导入。新增脚本须先登记。设计见[架构](../docs/architecture.md)。
+
+下表保留该阶段导航，不是当前完整脚本清单；当前归属以登记表为准，日常运行先看当前入口矩阵及下方常用入口。
 
 | 线 | 脚本 |
 |---|---|
@@ -47,6 +61,7 @@
 | 用途 | 入口 | 前提/文档 |
 |---|---|---|
 | 完整验收 | `check.py` | 单写者窗口；模块scope不代替all |
+| 独立7.42a研究与报告 | [review_study.py](review_study.py) | [协议与命令](../docs/review-742a-study.md)；`status --root <研究根目录>`，`serve --root <已导出报告目录> --port 18742`。两种root含义不同；其他阶段按研究授权执行 |
 | 单阵容/A-B | `lineup_analysis.py` / `lineup_comparison.py` | 本地冻结模型/快照；[案例说明](../docs/lineup-comparison-review-2026-10-25.md) |
 | 前瞻采集 | `collect_evaluation_cohort.py` | 冻结协议、预算与窗口；[执行方案](../docs/evaluation-execution-proposal-2026-10-23.md)；本次整理不执行run |
 | 录像tick导出 | `align_replay_ticks.py` | 原始/cleaned/manifest及冻结Gem兼容目录；[质量报告](../docs/replay-quality-2026-10-26.md) |

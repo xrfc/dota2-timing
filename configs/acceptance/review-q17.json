@@ -1,0 +1,369 @@
+{
+  "acceptance": {
+    "consume": "before reading any payload; subsequent technical failure consumes use",
+    "requires": [
+      "three primary development passes",
+      "all final models and presentation frozen",
+      "exact source and consumer verification"
+    ],
+    "source": "original sealed 60 from parent ledger",
+    "uses": 1
+  },
+  "baseline": "same keyed original held-out mean predictions from authenticated development receipt",
+  "budget": {
+    "income_neutral_30": {
+      "development": {
+        "tree_classifier": 5,
+        "tree_regressor": 5
+      },
+      "final": {
+        "tree_classifier": 1,
+        "tree_regressor": 1
+      }
+    },
+    "risk_death_30": {
+      "development": {
+        "sequence": 20,
+        "sigmoid": 5
+      },
+      "final": {
+        "sequence": 4,
+        "sigmoid": 1
+      }
+    }
+  },
+  "build": 6999,
+  "calibration_split": {
+    "folds": 3,
+    "id": "review-742a-calibration-inner-v1",
+    "unit": "match"
+  },
+  "candidates": {
+    "income_neutral_30": "two_stage_tree",
+    "risk_death_30": "calibrated_sequence"
+  },
+  "decision": {
+    "path": "docs/decisions/2026-12-08-review-q17.md",
+    "sha256": "f28665358539bddb619f0955fe860d10db09bdd2e7e34cadeea754e053969104"
+  },
+  "evaluation_weights": "equal matches; equal known cases within match",
+  "execution": {
+    "calibrated_sequence": {
+      "base_architecture": {
+        "activation": "tanh",
+        "filters": 8,
+        "loss": "equal case binary cross entropy",
+        "penalty": "0.5 * 0.01 * sum(kernel and non-bias head weights squared)",
+        "pooling": "temporal_mean",
+        "scaling": "training pool median imputation, scale and missing indicators per existing sequence implementation",
+        "width": 2
+      },
+      "base_sequence_l2_regularization": 0.01,
+      "class_weight": null,
+      "each_training_pool_requires_both_classes": true,
+      "ftol": 1e-08,
+      "initial_parameters": {
+        "a": 1.0,
+        "b": 0.0
+      },
+      "inner_oof_requires_complete_known_case_coverage": true,
+      "l2_regularization": 0.0,
+      "loss": "binary_cross_entropy",
+      "max_iter": 1000,
+      "optimizer": "L-BFGS-B",
+      "output": "expit(a * raw_score + b)",
+      "raw_score": "sequence_logit",
+      "reuse_global_oof_allowed": false,
+      "sample_weight": "equal_per_case",
+      "successful_optimization_required": true,
+      "task": "risk_death_30"
+    },
+    "two_stage_tree": {
+      "both_routes_require_positive_cases": true,
+      "classifier_loss": "log_loss",
+      "condition_on_action": "both_components",
+      "constant_fallback_allowed": false,
+      "minimum_positive_cases": 40,
+      "nonzero_parameters": {
+        "categorical_features": "from_dtype",
+        "class_weight": null,
+        "early_stopping": false,
+        "interaction_cst": null,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.1,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": "base_seed_for_this_fold_or_final",
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "occurrence_requires_both_classes": true,
+      "occurrence_target": "known_target > 0",
+      "output": "p * max(positive_prediction, 0)",
+      "positive_parameters": {
+        "categorical_features": "from_dtype",
+        "early_stopping": false,
+        "interaction_cst": null,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.1,
+        "loss": "squared_error",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "quantile": null,
+        "random_state": "base_seed_for_this_fold_or_final",
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "positive_pool": "known_target > 0",
+      "probability_threshold": null,
+      "regressor_loss": "squared_error",
+      "sample_weight": "equal_per_case_within_component",
+      "task": "income_neutral_30"
+    }
+  },
+  "failure": {
+    "additional_candidate_search_allowed": false,
+    "automatic_retries": 0,
+    "component_failure": "entire_candidate_ineligible; retain_all_denominators",
+    "empty_validation_fold": "entire_candidate_ineligible",
+    "missing_targets": "exclude_from_fit; never_impute",
+    "observed_training_features_required": true,
+    "preprocessing_scope": "component_training_pool_only"
+  },
+  "final_fit": "only on task development pass; same nested structure; any failure disqualifies task",
+  "historical_creep": "retain verified original artifact; no refit or search",
+  "metrics": {
+    "income": [
+      "mae",
+      "p90_absolute_error"
+    ],
+    "paired": "one-sided percentile upper bound < 0 using 5000 match bootstrap replicates, seed 191, alpha 0.05/3",
+    "risk": [
+      "brier",
+      "log_loss",
+      "ece_5_equal_width"
+    ],
+    "secondary": "no degradation"
+  },
+  "original_design": {
+    "actions": [
+      "stay_lane",
+      "move_to_jungle"
+    ],
+    "cross_patch_training": false,
+    "evaluation": {
+      "candidate_selection": "development_only",
+      "match_equal_weight": true,
+      "same_valid_examples": true,
+      "uses": 1
+    },
+    "historical_holdout_reuse": false,
+    "history_offsets": [
+      -10,
+      -5,
+      0
+    ],
+    "income": "classified_counter_increment_from_t; creep_includes_enemy_summons",
+    "limits": {
+      "candidate_pages": 60,
+      "derived_bytes": 64424509440,
+      "development_matches": 140,
+      "download_attempts": 300,
+      "download_bytes": 21474836480,
+      "evaluation_matches": 60,
+      "metadata_requests": 600,
+      "pilot_matches": 30
+    },
+    "models": [
+      "mean",
+      "tree",
+      "sequence"
+    ],
+    "partition": {
+      "development_buckets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "id": "review-742a-partition-v1",
+      "modulus": 10,
+      "unit": "match"
+    },
+    "patch": "7.42a",
+    "population": {
+      "game_mode": 22,
+      "lobby_type": 7,
+      "min_avg_rank_tier": 70,
+      "min_duration_seconds": 900,
+      "position": 1
+    },
+    "primary_tasks": [
+      "income_creep_30",
+      "income_neutral_30",
+      "risk_death_30"
+    ],
+    "promotion": {
+      "calibration_edges": [
+        0,
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1
+      ],
+      "family_alpha": 0.05,
+      "match_bootstrap_replicates": 5000,
+      "minimum_death_matches": 10,
+      "minimum_deaths": 30,
+      "minimum_examples_per_route": 20,
+      "minimum_matches": 20,
+      "minimum_matches_per_route": 5,
+      "minimum_relative_improvement": 0.05,
+      "paired_delta": "candidate_minus_baseline; upper_one_sided_bound_below_zero",
+      "primary_comparisons": 3,
+      "secondary_regression_allowed": 0.0
+    },
+    "retain_compressed_demo": true,
+    "risk": "death_event_in_(t,t+horizon]; independent_of_observed_route",
+    "schema": "review-study-742a/1",
+    "seed": 191,
+    "sequence": {
+      "filters": 8,
+      "ftol": 1e-08,
+      "max_iter": 1000,
+      "optimizer": "L-BFGS-B",
+      "successful_optimization_required": true,
+      "width": 2
+    },
+    "sequence_features": [
+      "visible_enemies",
+      "nearest_visible_enemy",
+      "nearest_ally",
+      "missing_10s",
+      "self_x",
+      "self_y",
+      "wave_front_distance"
+    ],
+    "split": {
+      "folds": 5,
+      "id": "review-742a-fold-v1",
+      "unit": "match"
+    },
+    "static_features": [
+      "time",
+      "front_distance",
+      "visible_creeps",
+      "hp_fraction",
+      "mana",
+      "ready_saves",
+      "recent_damage"
+    ],
+    "tasks": [
+      {
+        "condition_on_action": false,
+        "horizon": null,
+        "kind": "behavior",
+        "name": "behavior_route",
+        "target": "move_to_jungle"
+      },
+      {
+        "condition_on_action": true,
+        "horizon": 30,
+        "kind": "income",
+        "name": "income_creep_30",
+        "target": "creep_30"
+      },
+      {
+        "condition_on_action": true,
+        "horizon": 30,
+        "kind": "income",
+        "name": "income_neutral_30",
+        "target": "neutral_30"
+      },
+      {
+        "condition_on_action": true,
+        "horizon": 20,
+        "kind": "income",
+        "name": "income_creep_20",
+        "target": "creep_20"
+      },
+      {
+        "condition_on_action": true,
+        "horizon": 20,
+        "kind": "income",
+        "name": "income_neutral_20",
+        "target": "neutral_20"
+      },
+      {
+        "condition_on_action": false,
+        "horizon": 30,
+        "kind": "risk",
+        "name": "risk_death_30",
+        "target": "death_30"
+      },
+      {
+        "condition_on_action": false,
+        "horizon": 20,
+        "kind": "risk",
+        "name": "risk_death_20",
+        "target": "death_20"
+      }
+    ],
+    "tree": {
+      "early_stopping": false,
+      "learning_rate": 0.1,
+      "max_iter": 100,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 20
+    },
+    "unknown": "retain_population; missing_targets_never_imputed"
+  },
+  "parent": {
+    "authority_sha256": "198ea59c064001955a286d5838043653b4690c07245dd769f851a5597f536fc1",
+    "development_match_list_sha256": "e7aafb4990fdfb3f652f5ba422563e5081cb2d8e1e9546534e0a32286ff3c86e",
+    "development_receipt_sha256": "7161d8136f58cd7abaa0ce271b0633b649f3909ad6fb4b235e44ab2cab1d8294",
+    "freeze_sha256": "3977a9dcad2610f844a96d056546c80907b6860b58d98a92199f3af2e6f0556b",
+    "preflight_sha256": "81edd04bf3f92a1a1a1f9133d5fc216c51ed5a3c86c69c96f1e6c0bab3653e9f",
+    "protocol_sha256": "b62236da29bab3ff19d6c35bd1d595ddd03bbd097de05eb73dceddbe1608015c",
+    "run": "e9f294553bf8471cb3e9a245699af621",
+    "schema": "review-study-742a/1",
+    "sealed_registry_sha256": "864722d58fcf54a20e437e5357ca9c89948d969056a41aae105ba05347467f32",
+    "training_prepared_sha256": "7e21c61b4f000d4f710a811fc7d853f4db8cca5d2062d2e8d2f51732a37b76b0"
+  },
+  "preprocessing": {
+    "action": "income only; encoded stay_lane=0 move_to_jungle=1",
+    "holdout_score": "all known targets; exclude missing targets without imputation",
+    "ordering": "match, hero, decision_time",
+    "tree": "columns observed in each component training pool only; retain missing entries"
+  },
+  "schema": "review-study-q17/1",
+  "seed_rules": {
+    "base": "191 + outer_fold; final: 191",
+    "inner": "191 + 5 + 3 * outer_fold + inner_fold; final: 191 + 20 + inner_fold"
+  },
+  "stop": "no extra seed, parameter, feature or candidate; no retry after an attempted fit; second task may finish independently",
+  "validation": "complete five grouped folds, compare all known targets including zeros"
+}

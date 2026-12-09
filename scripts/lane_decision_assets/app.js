@@ -5,6 +5,7 @@ const lanes = {top: '上路', mid: '中路', bot: '下路'};
 let jungle = false;
 let labels = {farm: '继续收线', retreat: '先拉开', unknown: '证据不足'};
 let cases = [], names = {}, current, revision = 0;
+let revealedAction;
 const zh = hero => names[hero] || hero;
 const map = new Image();
 const storageKey = id => (jungle ? 'jungle-review-v1:' : 'lane-review-v1:') + location.pathname + ':' + id;
@@ -391,7 +392,9 @@ async function showAnalysis() {
   if (seq !== revision) return;
   if (!saved().first) { save({previewed:true}); refreshReviewQueue(); }
   if (portal) localStorage.setItem(lastAnalysisKey(current.id), caseVersions[current.id]);
-  el('review').hidden = false; el('outcome').textContent = ''; el('reveal').disabled = false;
+  revealedAction = current.id;
+  el('review').hidden = false; el('result-stage').hidden = true;
+  el('outcome').textContent = ''; el('reveal').disabled = false;
   el('advice').textContent = (jungle ? '当时的行动依据：' : '事前规则草案：' + labels[a.lean] + '。') + a.reason;
   el('action').textContent = '录像动作：' + a.detail;
   el('assessment').textContent = a.action === 'unknown' || a.lean === 'unknown'
@@ -400,9 +403,11 @@ async function showAnalysis() {
     : '实际动作与草案倾向不同。可用队友技能、兵线收益或撤退路线反驳这一判断。';
 }
 async function reveal() {
+  if (revealedAction !== current.id) return;
   const seq = revision;
   const o = await read('outcomes/' + current.id + '.json');
   if (seq !== revision) return;
+  el('result-stage').hidden = false;
   el('outcome').textContent = o.death_seconds.length ? '死亡时间：' + o.death_seconds.map(time).join('、')
     : o.complete ? '随后 20 秒内没有死亡记录。' : '录像结束，后续观察窗口不完整。';
   el('outcome').textContent += jungle ? ' 观察窗内亲自击杀野怪 '+o.jungle_last_hits+' 个。' : ' 观察窗内记录到 ' + o.lane_last_hits + ' 个敌方线上小兵补刀。';
@@ -420,7 +425,8 @@ async function reveal() {
   el('reveal').disabled = true;
 }
 function openCase() {
-  ++revision; current = cases[Number(el('cases').value)]; resetView();
+  ++revision; revealedAction = undefined;
+  current = cases[Number(el('cases').value)]; resetView();
   history.replaceState(null, '', '#' + current.id);
   el('first-choice').hidden = true;
   el('title').textContent = zh(current.hero) + ' · ' + (jungle ? '野区' : lanes[current.lane]) + ' · ' + time(current.t);
@@ -488,6 +494,7 @@ async function loadPage() {
   return packet;
 }
 loadPage().then(doc => {
+  el('input-status').textContent = doc.input_status?.label || '历史报告，无输入收据';
   if (doc.mode==='wave') {
     document.title = '兵线取舍复盘';
     document.querySelector('h1').textContent = document.title;

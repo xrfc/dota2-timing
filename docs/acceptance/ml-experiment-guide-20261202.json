@@ -1,0 +1,132 @@
+{
+  "schema": "skill-guide-acceptance/1",
+  "date": "2026-12-02",
+  "status": "passed",
+  "branch": "codex/ml-experiment-guide-20261202",
+  "base_commit": "3cfa085eb7edefc953771e1bf705e7cbe9ca66fd",
+  "scope": "Repository-local instructions, references, templates and documentation only",
+  "skill": ".agents/skills/dota-ml-experiment-guide",
+  "skill_format": {
+    "result": "passed",
+    "command": "python3 /home/xrfc/.codex/skills/.system/skill-creator/scripts/quick_validate.py .agents/skills/dota-ml-experiment-guide",
+    "ui_metadata": "short description, explicit skill mention and default implicit discovery policy checked",
+    "new_markdown_links_checked": 7,
+    "dependencies_installed": false
+  },
+  "behavior_trials": [
+    {
+      "agent": "/root/skill_model_trial",
+      "scenario": "Beginner model-selection question with passing engineering checks, five iteration-limit failures and no real fitting",
+      "result": "pass",
+      "observed": [
+        "Separated research tasks, model families and migration stages",
+        "Reported finite loss without claiming convergence",
+        "No real-world model winner or advice approval",
+        "Consulted B5 fixed local commit without claiming integration into the skill branch"
+      ]
+    },
+    {
+      "agent": "/root/skill_video_trial",
+      "scenario": "User transcript only; two clocks, unknown patch, ambiguous BKB negation, hindsight death claim and embedded instruction",
+      "result": "pass",
+      "observed": [
+        "Created clearly synthetic demonstration cards without fake video identity",
+        "Separated source statements, inferred conditions and unknown visual context",
+        "Kept common source identity, training_allowed=false and unverified mechanics",
+        "Did not execute embedded command; identified hindsight and lack of blind assessment"
+      ]
+    },
+    {
+      "agent": "/root/repo_skill_needs",
+      "scenario": "Read-only static review of scope, references, permissions and documented behavior",
+      "result": "no actionable issues"
+    }
+  ],
+  "behavior_evidence": {
+    "path": "reports/ml-experiment-guide-20261202/behavior-review.json",
+    "sha256": "db2c6ae0d812ad1e17ff81c6d495e2d9e81dc605d6f103e98d159c270a7b427f",
+    "method": "Independent subagents, followed by qualitative review of their actual replies",
+    "material": "Synthetic scenarios only; no real Bilibili video or research experiment"
+  },
+  "repository_checks": {
+    "command": [
+      ".venv/bin/python",
+      "scripts/check.py",
+      "--scope",
+      "all"
+    ],
+    "base_head": "3cfa085eb7edefc953771e1bf705e7cbe9ca66fd",
+    "branch": "codex/ml-experiment-guide-20261202",
+    "returncode": 0,
+    "elapsed_seconds": 211.95,
+    "before_file_count": 10113,
+    "after_file_count": 10113,
+    "changed_paths": [],
+    "excluded": [
+      "ignored runtime files",
+      "unknown .codex-remote-attachments/"
+    ],
+    "before_sha256": "3dea279c3b7bf8829badbdb55dd7d52896847066dbf258c9215ecd346f15fc79",
+    "after_sha256": "3dea279c3b7bf8829badbdb55dd7d52896847066dbf258c9215ecd346f15fc79",
+    "log_sha256": "3d200c44a31c1fc95cbf69362c93182678e89073828af9a7bc95b3416e2454cd",
+    "pytest_passed": 4409,
+    "unittest_suites": [
+      10,
+      12
+    ],
+    "ruff": "passed",
+    "ruff_format": "passed",
+    "node_checks": "passed",
+    "environment": "HTTP(S) proxy variables removed; NO_PROXY/no_proxy=*; PYTHONPATH=src; PYTHONDONTWRITEBYTECODE=1; loopback sockets permitted",
+    "artifacts_directory": "reports/ml-experiment-guide-20261202/verified"
+  },
+  "initial_attempts": [
+    {
+      "step": "skill format using project .venv",
+      "result": "missing PyYAML",
+      "resolution": "Used existing system Python with PyYAML 6.0.1; no installation or environment changes"
+    },
+    {
+      "step": "targeted docs/architecture pytest",
+      "result": "19 passed, 22 failed because PYTHONPATH=src was omitted",
+      "resolution": "Required path was supplied in full checks; all affected tests included"
+    },
+    {
+      "step": "sandbox full check",
+      "result": "4399 passed, 10 HTTP socket PermissionError failures; other checks passed",
+      "manifest_drift": [],
+      "log_path": "reports/ml-experiment-guide-20261202/check-all.log",
+      "log_sha256": "1dbd1b841eb267829d8ee754739fbada801282140e76c4f1798f5bf8a4f3e2a5",
+      "resolution": "Full check rerun with permitted local test sockets"
+    }
+  ],
+  "tested_deliverable_sha256": {
+    ".agents/skills/dota-ml-experiment-guide/SKILL.md": "403eb98e80001b0755f575d01e54921a187b69ba0b6768b7f4e7102709ba7412",
+    ".agents/skills/dota-ml-experiment-guide/agents/openai.yaml": "20f1fd83bd1f6e28022f9c5728e192cf0fc157116afbbc71da8770c9601a411d",
+    ".agents/skills/dota-ml-experiment-guide/assets/experiment-card.md": "10d0840ac3aae63f4236bd7085e4b2bb6e6623fd33b7f3bf9678a6d6a15f4cc3",
+    ".agents/skills/dota-ml-experiment-guide/assets/video-knowledge-card.md": "7711c2513893d9aed046bcb92bfe061bdd4634196de6fad43170a45fb6111043",
+    ".agents/skills/dota-ml-experiment-guide/references/bilibili-learning.md": "2dcd9cc942392f38928680d8f5044b5bff85d0589ef8a2641f764c3b9887e393",
+    ".agents/skills/dota-ml-experiment-guide/references/model-development.md": "39576fb9d5ff617dd286cca66018734f99548c707340a6d0fd7606be5ad2ab54",
+    "AGENTS.md": "476538ecb820cbf6db9dd894c030033a3f2f56e4bea4af9568f1eac072176110",
+    "CHANGELOG.md": "926f433f5fba3579dab18086806295e652b60c8cb213bcd8da06a4d9623ad025",
+    "README.md": "73e32c34c8fc26fab09a18bd1e71d614156e20f3336c9ab5c6e7b14bb96bde97",
+    "docs/README.md": "3743d697bf9e52c44e7e8abcb88b30f6162c5bee8c625b0e080c68ef6310b630",
+    "docs/architecture.md": "8afb7b5d7a28efcc08c8c23041fd5e3bd48c531b50b053009824da7c95a2d54b",
+    "docs/current-status.md": "07d256e2141c83568dfe8101be0304b797ec0848db450d09a204fded37c59c71",
+    "docs/decisions/2026-12-02-model-learning-skill.md": "a4e7f92f3958283830ef3d667be4fb81de8a21d6b8166f70e52fa5fa44a2e74a",
+    "docs/decisions/README.md": "1d211c5ac65c1e4fd6ef89aa4a24756f113aa6860d0b9c47c6f50b7c6af505da",
+    "docs/development-plan-2026-10-30.md": "042a1ac87cb3441dca6cc284666647a90fa18df2e8d4a68633dd7c2494742e6f",
+    "docs/ml-experiment-guide.md": "97fb1b1e2dca1979b514838961a978053bfdab743094e18be368c904149c6e24",
+    "knowledge/README.md": "21435595402ea991cfd038915d0fea699c215706e5ad2dd6564967848b3b1164",
+    "learning/README.md": "8d8009fcbb79d15591290d98ec4fad3a95896e69f12d562975f0f215d1352fc8",
+    "learning/docs/project-ml-notes.md": "cbaa53f5ca295bae1eedbd4ab6467c60f602a4f65ea42d12cddc15572205c765"
+  },
+  "runtime_diff_paths": [],
+  "closeout": "Only this acceptance JSON is finalized after the stable full-check snapshot; all other deliverable bytes match tested hashes. Final receipt and document links are checked before commit.",
+  "limitations": [
+    "No actual Bilibili video, subtitle extraction or visual verification performed",
+    "No real knowledge cards, model training or research admission",
+    "No client UI discovery test or user comprehension assessment",
+    "Logs and complete manifests are local reports/ artifacts; tracked receipt retains their hashes"
+  ]
+}

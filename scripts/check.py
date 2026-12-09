@@ -11,6 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 MODEL_TESTS = {
+    "test_review_study_candidates.py",
+    "test_review_study_inference.py",
+    "test_review_study_training.py",
+    "test_review_study_modeling.py",
+    "test_review_study_modeling_workflow.py",
     "test_lineup_analysis.py",
     "test_lineup_comparison.py",
     "test_model_foundation.py",
@@ -30,6 +35,20 @@ MODEL_TESTS = {
 # These suites exercise model APIs and data/application adapters together. Keep
 # their existing data coverage while also running them in the modeling scope.
 DATA_MODEL_TESTS = {
+    "test_b5_experiment_data.py",
+    "test_b5_experiment_io.py",
+    "test_review_q17.py",
+    "test_diagnose_review_q17.py",
+    "test_review_study_artifacts.py",
+    "test_review_study_bindings.py",
+    "test_review_study_engineering.py",
+    "test_review_study_versions.py",
+    "test_review_study_versions_io.py",
+    "test_review_study_app.py",
+    "test_review_study_registry.py",
+    "test_review_study_processing.py",
+    "test_review_study_conclusions.py",
+    "test_review_study_report.py",
     "test_daynight_source.py",
     "test_viewer_lifecycle.py",
     "test_viewer_grid.py",
@@ -58,6 +77,7 @@ def module_paths(scope):
         "test_task_contracts.py",
         "test_artifact_versions.py",
         "test_action_outcomes_contract.py",
+        "test_b5_experiment_contract.py",
         "test_replay_collection_contract.py",
     }
     selected = {
@@ -141,19 +161,12 @@ def main() -> int:
     if args.scope in ("all", "engineering", "data"):
         node = shutil.which("node")
         if node:
+            # Each UI suite runs in its own Node process, as before.
+            scripts = sorted((ROOT / "scripts").glob("*_assets/*.js"))
+            scripts += sorted((ROOT / "scripts/acceptance").glob("*.cjs"))
+            commands.extend([node, "--check", str(path)] for path in scripts)
             commands.extend(
-                [
-                    [node, "--check", "scripts/replay_viewer_assets/app.js"],
-                    [node, "--test", "tests/test_replay_viewer_ui.cjs"],
-                    [node, "--check", "scripts/decision_review_assets/app.js"],
-                    [node, "--test", "tests/test_decision_review_ui.cjs"],
-                    [node, "--check", "scripts/coach_app_assets/app.js"],
-                    [node, "--check", "scripts/gank_review_assets/app.js"],
-                    [node, "--check", "scripts/lane_decision_assets/app.js"],
-                    [node, "--test", "tests/test_coach_app_ui.cjs"],
-                    [node, "--test", "tests/test_lane_review_ui.cjs"],
-                    [node, "--test", "tests/test_b5_trial_notebook_ui.cjs"],
-                ]
+                [node, "--test", str(path)] for path in sorted((ROOT / "tests").glob("test_*.cjs"))
             )
         else:
             print("Node.js unavailable: replay viewer UI logic checks skipped.", flush=True)
@@ -166,7 +179,9 @@ def main() -> int:
     for command in commands:
         print("Running: " + " ".join(command), flush=True)
         result = subprocess.run(command, cwd=ROOT, env=env, check=False)
-        exit_code = max(exit_code, result.returncode)
+        # On POSIX, termination by a signal is reported as a negative number.
+        status = result.returncode if result.returncode >= 0 else 128 - result.returncode
+        exit_code = max(exit_code, status)
     return exit_code
 
 

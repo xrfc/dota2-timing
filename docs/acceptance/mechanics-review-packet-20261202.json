@@ -1,0 +1,125 @@
+{
+  "schema": "mechanics-review-packet-acceptance/1",
+  "date": "2026-12-02",
+  "target_patch": "7.42a",
+  "status": "passed",
+  "packet": {
+    "path": "knowledge/mechanics/reviews/patch742a-batch3-20261202/review.json",
+    "sha256": "b3e15ef46a626bb680535b635e09daafd73c0cd1a2c0eb5a08bd6fae026499c5"
+  },
+  "cli_verification": {
+    "path": "reports/patch742a-mechanics-batch3-20261202/verification-r1.json",
+    "sha256": "2b7876257823c4e8c3b451291b50cdeaf6db31416f117b3ca61d00719102a66c"
+  },
+  "cli_run": {
+    "path": "reports/patch742a-mechanics-batch3-20261202/cli-run.json",
+    "sha256": "2409acb490220764a780eaa905615364a082a153a4630c91df98fcb021544e37"
+  },
+  "assembly": {
+    "path": "reports/patch742a-mechanics-batch3-20261202/assembly.json",
+    "sha256": "06ff3b99c27d29c16b7d7e541748019cf34d8298e78e6ae00f2e3969fdfa0ad7"
+  },
+  "assembly_script": {
+    "path": "reports/patch742a-mechanics-batch3-20261202/build_packet.py",
+    "sha256": "020d3b4d89ef9427c40371f51965e30f18f11c0720dd45436403c32bf9f8d0c5"
+  },
+  "independent_audit": {
+    "path": "reports/patch742a-mechanics-batch3-20261202/independent-audit.json",
+    "sha256": "b2b494bb1c9b893be0a65950631f47c22703a1ea70161cf68c9c6b15b0f65f63"
+  },
+  "audit_script": {
+    "path": "reports/patch742a-mechanics-batch3-20261202/audit_packet.py",
+    "sha256": "9cf4025328447026efd28625f4c5c46bf0e0a4039a93ef4c7604da2172ba36c9"
+  },
+  "manual_review": {
+    "path": "docs/reviews/patch742a-direct-parameters-20261202.md",
+    "sha256": "fdaccfb475a221353123c550a6cf4303adf5a34d50343a44c6d8fd6fd740478e"
+  },
+  "summary": {
+    "engineering_review_rows_unchanged": 427,
+    "engineering_rows_outside_this_packet": 407,
+    "formal_admitted_rows": 0,
+    "new_user_approvals": 0,
+    "production_labels_changed": 0,
+    "rows": 20,
+    "runtime_events_verified": 0,
+    "subjects": 8
+  },
+  "verification": {
+    "api_changed_numeric_leaves": 25,
+    "baseline_rows_rechecked": 20,
+    "complete_api_objects_rechecked": 30,
+    "complete_kv_definitions_rechecked": 16,
+    "kv_changed_scalars": 10,
+    "official_notes_rechecked": 92,
+    "parameter_notes_reconciled": 9,
+    "source_drift": [],
+    "source_files_rechecked": 41
+  },
+  "coverage": {
+    "current": 20,
+    "effective_queue_unchanged": 427,
+    "previous": 62,
+    "union": 82,
+    "unreviewed": 345
+  },
+  "used_files": 1726,
+  "specialist_tests": {
+    "source_reconstruction": 58,
+    "registered_packet_io": 53,
+    "total": 111
+  },
+  "new_collection_performed": false,
+  "formal_use_allowed": false,
+  "action_review_allowed": false,
+  "training_allowed": false,
+  "scoring_allowed": false,
+  "patch_admission_allowed": false,
+  "target_user_approval": false,
+  "manual_outcomes": {
+    "parameter_change_documented": 18,
+    "source_coverage_gap_retained": 1,
+    "historical_quote_conflict_retained": 1
+  },
+  "runtime_events_verified": 0,
+  "browser_acceptance": "not_applicable_no_ui_change",
+  "historical_verifier_reconstruction_supported": false,
+  "git_base": "3cfa085eb7edefc953771e1bf705e7cbe9ca66fd",
+  "branch_scope": "independent_of_unmerged_pr_67_68_69_70",
+  "limitations": [
+    "本包仅核对固定来源及完整差异，不自动裁定旧机制标签、语义不受影响或运行时行为。",
+    "原条件、历史批准状态、旧引文及所有原阻断原样保存；不产生准入或解除阻断建议。",
+    "Sven与Naga的成长项在登记API对象中不展示；该维度只由完整KV定义及官方说明核对。",
+    "来源版本边界沿用原continuity；数字对应不等于精确安装版本或整份地图机制认证。"
+  ],
+  "validation": {
+    "full_check": {
+      "path": "reports/patch742a-mechanics-batch3-20261202/validation/full-check.json",
+      "sha256": "f12ab1d1565087a977a838feb807df28b4f5a9a8462204e4033290e8273887ab",
+      "command": [
+        ".venv/bin/python",
+        "scripts/check.py",
+        "--scope",
+        "all"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 253.21026966800127,
+      "files_checked": 10114,
+      "source_drift": [],
+      "before_sha256": "06853ac91949601e53b2a3d2abe472ab8d09aba68345b050bc25533ae0986db4",
+      "after_sha256": "06853ac91949601e53b2a3d2abe472ab8d09aba68345b050bc25533ae0986db4",
+      "log_sha256": "942926dc61597b67ec33abd2a8030d27205da55f7d8bab2c8000de6f4fc69073"
+    },
+    "pytest_passed": 4520,
+    "unittest_passed": 22,
+    "ruff_format_node": "passed",
+    "validation_log": {
+      "path": "reports/patch742a-mechanics-batch3-20261202/validation/full-check.log",
+      "sha256": "942926dc61597b67ec33abd2a8030d27205da55f7d8bab2c8000de6f4fc69073"
+    }
+  },
+  "independent_reviewer": {
+    "path": "reports/patch742a-mechanics-batch3-20261202/independent-review.json",
+    "sha256": "000b24e418a6c88f439e0a6fcadeb5735f2694de2e4870bc5420110fa039a035"
+  }
+}

@@ -1,14 +1,46 @@
 # 文档索引
 
+[11个PR的合并审查与架构债](integration-review-2026-12-09.md)。
+
+阶段回顾先看[阶段总结索引与完整性](stage-summaries.md)；本次补齐[7.42a三场工程回归总结](replay742a-regression.md)。后续每阶段按[统一模板](validation-and-delivery.md#阶段总结模板)收尾，当前排期仍看计划§7。
+
+本轮修复：[VPK依赖与新验收](resource-identity-742a.md#2026-12-02外卷依赖修复) · [执行顺序](development-plan-2026-10-30.md#7-状态表唯一进度来源) · [范围决定](decisions/2026-12-02-b5-vpk-repairs.md)。B5在独立主题交付，未混入资源分支。
+
+最新阶段：[7.42a安装资源身份补证](resource-identity-742a.md) · [继续开发范围](decisions/2026-12-02-resource-identity.md)。前批审阅与97行补证见固定[阶段总结](https://github.com/xrfc/dota2-timing/blob/2f1266500cea3b3dad48e483996a851f5454ed8f/docs/mechanics-followup.md)，相关PR尚待合并。
+
+工作台展示：[首屏结论、动作取舍与独立判断](lane-decision-review.md#2026-12-02工作台结论入口) · [玩家可读性反馈](b5-trial-notebook.md#2026-12-02盲看记录)。
+
+本轮修复：[B5输入与展示契约](lane-decision-review.md#2026-12-02输入与展示契约) · [执行顺序](development-plan-2026-10-30.md#7-状态表唯一进度来源) · [范围决定](decisions/2026-12-02-b5-vpk-repairs.md)。VPK在独立#73主题交付，未混入B5分支。
+
+B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决定](decisions/2026-12-02-b5-experiment-contract.md)。
+
+模型与视频学习：[项目技能说明](ml-experiment-guide.md) · [本轮决定](decisions/2026-12-02-model-learning-skill.md)。
+
+当前研究：[7.42a一号位复盘协议与交付](review-742a-study.md) · [计划确认](decisions/2026-12-02-review-742a-study.md)。
+
+下一轮供审阅：[野怪收入发生概率校准方案](review-neutral-occurrence-plan.md)。
+
+[Q17零拟合诊断与旧录像用途](review-q17-diagnostics.md) · [Q17批准记录、执行命令与研究结果](review-q17.md) · [原案](review-742a-study.md#下一轮实验具体方案2026-12-07待确认) · [AD1–AD3接口](review-study-architecture.md)。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
+
+本轮下一阶段：[7.42a离线事实报告、字段口径与命令](replay-fact-report.md) · [整理与开发授权范围](decisions/2026-12-01-next-stage-facts.md)。机制复核[#65](https://github.com/xrfc/dota2-timing/pull/65)和上游地图补缺[#66](https://github.com/xrfc/dota2-timing/pull/66)已按明确授权合入main；事实报告独立新PR尚未合并。
 
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
 
+相关复验：[第三批直接参数审阅包](mechanics-review-packet.md) · [20条逐行审查](reviews/patch742a-direct-parameters-20261202.md) · [第四批范围/伤害/移速总结](mechanics-review-packet-batch4.md) · [27条逐行审查](reviews/patch742a-range-damage-movement-20261202.md)。
+
+相关复验：[第二批冷却/耗魔参数证据](mechanics-parameter-review.md)。
+
+第二批逐行边界：[6技能21条独立审阅](reviews/patch742a-parameter-review-20261202.md)。
+
+相关复验：[首批审阅严格复验](mechanics-review-consumer.md)。
+
 本轮执行：[五项证据整合与组合验收](evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
 
-2026-12-01五项补证已本地整合，组合验收已通过，已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游7.42更新已在#66补缺；[11月30日查询](acceptance/map-upstream-20261130.json)仅作历史记录。
+2026-12-01五项补证已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游7.42更新已在#66对照；[11月30日查询](acceptance/map-upstream-20261130.json)为历史证据。
 
-近期开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)。
+近期开发全景：[阶段总结与架构债复核（2026-12-07）](development-review-2026-12-07.md) · [当前入口矩阵](architecture.md#6-检查与入口)；[11月27日复核](development-review-2026-11-27.md)保留为历史快照。
 
 当前7.42原始字段补证：[树事件、树索引与视距来源](patch-tree-probe.md) · [本轮授权](decisions/2026-11-27-tree-probe.md)。
 
@@ -25,7 +57,7 @@
 
 [一号位兵线意识复盘与取样口径](lane-decision-review.md)
 
-**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-12-01）。
+**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-12-08）。
 
 **从这里开始**：[开发计划](development-plan-2026-10-30.md)（唯一进度：§7）· [架构](architecture.md) · [决策记录](decisions/README.md) · [变更记录](../CHANGELOG.md)
 
@@ -65,7 +97,7 @@
 - [解析器v3设计](parser-v3-design.md)：从demo补全每秒状态（技能和物品冷却、单位状态原始掩码、战斗属性、地图大局、兵线），已实现（U130，2026-11-09）
 - [对游戏的理解还缺什么](game-understanding-gaps.md)：上网查加自己数据核对后的缺口清单——视野、定时目标、肉山换坑、野点升级、传送和扫描等，按影响排序（2026-11-13，只是清单）
 - [地图知识设计](map-knowledge-design.md)：地图快照、静态路径及观察者区域组合已实现；战术区域语义、动态规则和完整FOW仍待验收，旧草案按顶部更新阅读。
-- [B0“被抓”规则](b0-gank-rules.md)：U115、U116、U131写成的可执行规则——流程、保命手段清单、三个阈值、第一轮结果（162场），2D回放抽查页和开雾指标（§9，U136），待用户抽查实例后冻结（2026-11-10）
+- [B0“被抓”规则](b0-gank-rules.md)：历史规则、回放抽查与开雾指标；§14记录U143冻结，§19记录后续验收未通过，不再作为待冻结任务。
 - [自动采集demo](demo-collection.md)：自己启动的全量demo采集脚本，怎么跑、看进度、续跑、补采（U128、U129）
 - [知识读取接口](knowledge-api.md)：路线A、B读取机制知识的统一方式和固定含义（U124）
 - [M2b主宰针对装：触发条件与数据验证](m2b-triggers.md)：用户定的触发条件（U123）和在M1训练集上的验证（M2b-T6d、T8）
@@ -192,3 +224,9 @@
 - [U191交接](handoff/codex-outcome-autotrain-2026-11-22.md)
 - [长程开发交接](handoff/long-development-prompt.md)
 - [11月26日架构评审](reviews/2026-11-26-stage-and-architecture.md)
+
+7.42a剩余318条全覆盖收尾：[总阶段总结](mechanics-review-completion.md) · [第5批79条](reviews/patch742a-completion-batch5-20261202.md) · [第6批142条](reviews/patch742a-completion-batch6-20261202.md) · [第7批97条](reviews/patch742a-completion-batch7-20261202.md)。
+
+- [7.42a机制优先补证与前批遗留](mechanics-followup.md)：固定来源补充、候选修订与未执行验证矩阵。
+
+- [优先机制补证逐项候选与对照](reviews/mechanics-followup-20261202.md)：97行、41主体及63个未执行对照。
