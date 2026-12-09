@@ -189,3 +189,5 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 2026-12-02全部机制审阅收尾：共享 `data.mechanics_review_sources` 提供完整API/KV与整英雄上下文差异，保留重复键和原数组位置；`data.mechanics_review_closure` 验证固定318行选择、原作用域和7工程依赖。IO仍使用登记固定包和严格上游读取，所有能力关闭；[阶段总结](mechanics-review-completion.md)。
 
 2026-12-02：共享活跃模块 `data.mechanics_followup` 验证固定补证候选、前批筛查与精确来源引用；CLI `verify_mechanics_followup.py` 为只读入口。候选与未执行测试不流入正式准入，不依赖未合并审阅模块；详见[阶段接口](mechanics-followup.md)。
+
+2026-12-02新增B5实验：`contracts.b5_experiment`固定任务身份；`data.b5_experiment_io`读取登记来源、`data.b5_experiment`投影标签；`modeling.awareness.b5_experiment`只接Example做五折比较；`experiments.awareness.b5_experiment`编排与发布，薄CLI为`b5_experiment.py`。模型不读来源文件，data不依赖experiments；旧生产者不改、不搬迁。[协议、接口与局限](b5-experiment.md)。

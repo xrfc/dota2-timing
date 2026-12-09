@@ -30,6 +30,8 @@ MODEL_TESTS = {
 # These suites exercise model APIs and data/application adapters together. Keep
 # their existing data coverage while also running them in the modeling scope.
 DATA_MODEL_TESTS = {
+    "test_b5_experiment_data.py",
+    "test_b5_experiment_io.py",
     "test_daynight_source.py",
     "test_viewer_lifecycle.py",
     "test_viewer_grid.py",
@@ -58,6 +60,7 @@ def module_paths(scope):
         "test_task_contracts.py",
         "test_artifact_versions.py",
         "test_action_outcomes_contract.py",
+        "test_b5_experiment_contract.py",
         "test_replay_collection_contract.py",
     }
     selected = {

@@ -4,6 +4,8 @@
 
 2026-12-02：`inspect_resource_identity.py`只读6999安装VPK中的7个指定资源，发布新本地身份包，支持固定SHA离线复验及当前安装再核验；不启动游戏，不开放机制能力。[命令与边界](../docs/resource-identity-742a.md)。
 
+2026-12-02：`b5_experiment.py`提供协议检查、整批来源预检、已有派生标签准备和合成基线比较；当前入口不拟合真实录像数据、不生成建议。[命令与口径](../docs/b5-experiment.md)。
+
 2026-12-01：`build_mechanics_patch_continuity.py`与`build_map_upstream_supplement.py`分别发布严格来源绑定的机制复核和上游地图补缺；来源只作工程审阅，未开放正式准入。[机制命令](../docs/patch742a-mechanics-continuity.md) · [地图命令](../docs/map742-upstream-supplement.md)。
 
 2026-12-01：`build_patch_source_delta.py`固定7.42候选、独立7.42a来源和全部变更说明，发布完整差异与待审队列；仅开放来源检查。[命令与边界](../docs/patch742a-source-delta.md)。
