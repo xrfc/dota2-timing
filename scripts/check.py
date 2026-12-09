@@ -11,6 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 MODEL_TESTS = {
+    "test_review_study_candidates.py",
+    "test_review_study_inference.py",
+    "test_review_study_training.py",
+    "test_review_study_modeling.py",
+    "test_review_study_modeling_workflow.py",
     "test_lineup_analysis.py",
     "test_lineup_comparison.py",
     "test_model_foundation.py",
@@ -32,6 +37,18 @@ MODEL_TESTS = {
 DATA_MODEL_TESTS = {
     "test_b5_experiment_data.py",
     "test_b5_experiment_io.py",
+    "test_review_q17.py",
+    "test_diagnose_review_q17.py",
+    "test_review_study_artifacts.py",
+    "test_review_study_bindings.py",
+    "test_review_study_engineering.py",
+    "test_review_study_versions.py",
+    "test_review_study_versions_io.py",
+    "test_review_study_app.py",
+    "test_review_study_registry.py",
+    "test_review_study_processing.py",
+    "test_review_study_conclusions.py",
+    "test_review_study_report.py",
     "test_daynight_source.py",
     "test_viewer_lifecycle.py",
     "test_viewer_grid.py",
@@ -158,6 +175,9 @@ def main() -> int:
                     [node, "--test", "tests/test_coach_app_ui.cjs"],
                     [node, "--test", "tests/test_lane_review_ui.cjs"],
                     [node, "--test", "tests/test_b5_trial_notebook_ui.cjs"],
+                    [node, "--check", "scripts/review_study_assets/app.js"],
+                    [node, "--check", "scripts/acceptance/review_study_browser.cjs"],
+                    [node, "--test", "tests/test_review_study_view.cjs"],
                 ]
             )
         else:

@@ -14,6 +14,12 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 模型与视频学习：[项目技能说明](ml-experiment-guide.md) · [本轮决定](decisions/2026-12-02-model-learning-skill.md)。
 
+当前研究：[7.42a一号位复盘协议与交付](review-742a-study.md) · [计划确认](decisions/2026-12-02-review-742a-study.md)。
+
+下一轮供审阅：[野怪收入发生概率校准方案](review-neutral-occurrence-plan.md)。
+
+[Q17零拟合诊断与旧录像用途](review-q17-diagnostics.md) · [Q17批准记录、执行命令与研究结果](review-q17.md) · [原案](review-742a-study.md#下一轮实验具体方案2026-12-07待确认) · [AD1–AD3接口](review-study-architecture.md)。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
 本轮下一阶段：[7.42a离线事实报告、字段口径与命令](replay-fact-report.md) · [整理与开发授权范围](decisions/2026-12-01-next-stage-facts.md)。机制复核[#65](https://github.com/xrfc/dota2-timing/pull/65)和上游地图补缺[#66](https://github.com/xrfc/dota2-timing/pull/66)已按明确授权合入main；事实报告独立新PR尚未合并。
@@ -34,6 +40,8 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 历史开发全景：[阶段总结与架构复核（2026-11-27）](development-review-2026-11-27.md)为当时快照；近期六阶段总结入口见上方索引。
 
+近期开发全景：[阶段总结与架构债复核（2026-12-07）](development-review-2026-12-07.md) · [当前入口矩阵](architecture.md#6-检查与入口)；[11月27日复核](development-review-2026-11-27.md)保留为历史快照。
+
 当前7.42原始字段补证：[树事件、树索引与视距来源](patch-tree-probe.md) · [本轮授权](decisions/2026-11-27-tree-probe.md)。
 
 当前7.42机制消费：[工程证据准入与保守派生](mechanics-evidence-admission.md) · [本轮授权范围](decisions/2026-11-27-mechanics-evidence-admission.md)。
@@ -49,7 +57,7 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 [一号位兵线意识复盘与取样口径](lane-decision-review.md)
 
-**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-12-01）。
+**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-12-08）。
 
 **从这里开始**：[开发计划](development-plan-2026-10-30.md)（唯一进度：§7）· [架构](architecture.md) · [决策记录](decisions/README.md) · [变更记录](../CHANGELOG.md)
 
