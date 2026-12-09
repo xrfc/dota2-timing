@@ -10,6 +10,8 @@
 
 2026-12-01事实报告：共享`data.replay_facts`负责纯投影，`data.replay_fact_view`负责离线展示；B线`workflow.replay_fact_report`注入精确版本、非留出和用途政策，薄CLI为`build_replay_fact_report.py`。共享模块不导入workflow；严格读回重建完整输出并核验所有来源/生产者。旧解析器、复盘入口和冻结产物不修改。[接口与边界](replay-fact-report.md)。
 
+2026-12-02新增[模型与视频学习技能](ml-experiment-guide.md)，位于 `.agents/skills/`，仅为助手指导、参考与模板，不是运行时模块，不进入生产者依赖或模块登记。实际训练仍在原代码层；候选学习卡与正式机制入口分别维护。
+
 **决定与建议的区分**：分成两条线、把意识决策作为差异化方向，是用户的决定（[U37](decisions/2026-11-01-two-tracks.md)）。下文的模块归属、依赖规则、迁移策略和目录约定是助手的设计，用户没有逐项确认，可以修改。
 
 ---

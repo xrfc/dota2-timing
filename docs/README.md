@@ -12,6 +12,8 @@
 
 B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决定](decisions/2026-12-02-b5-experiment-contract.md)。
 
+模型与视频学习：[项目技能说明](ml-experiment-guide.md) · [本轮决定](decisions/2026-12-02-model-learning-skill.md)。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
 本轮下一阶段：[7.42a离线事实报告、字段口径与命令](replay-fact-report.md) · [整理与开发授权范围](decisions/2026-12-01-next-stage-facts.md)。机制复核[#65](https://github.com/xrfc/dota2-timing/pull/65)和上游地图补缺[#66](https://github.com/xrfc/dota2-timing/pull/66)已按明确授权合入main；事实报告独立新PR尚未合并。
