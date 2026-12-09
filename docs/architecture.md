@@ -1,4 +1,4 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-01）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-02）
 
 2026-11-28组合更新：M1契约／纯推理已入本次集成；原26个U191来源保持冻结，当前工程复盘使用版本化入口。[迁移与低耦合边界](integration-closeout-2026-11-28.md#集成中的实际冲突)。下文历史评审计数只代表当时，当前统计由登记表生成。
 
@@ -175,3 +175,5 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 2026-12-01上游地图补缺：共享 `data.map_upstream_supplement` 固定当前data/来源并保留营地配置、命名目标点及几何差异；`data.map_upstream_supplement_io` 严格发布与重建消费，薄CLI为 `build_map_upstream_supplement.py`。旧Workshop schema和运行时地图不替换；[接口与证据](map742-upstream-supplement.md)。
 
 2026-12-01机制来源连续性：共享 `data.mechanics_source_blocks` 保留KV结构，`data.mechanics_patch_continuity` 将最新工程准入与完整差异逐行关联，`data.mechanics_patch_continuity_io` 固定影响范围、重建来源并原子发布；薄CLI为 `build_mechanics_patch_continuity.py`。不修改冻结旧生产者或开放正式能力；[接口与边界](patch742a-mechanics-continuity.md)。
+
+2026-12-02机制审阅：共享`data.mechanics_review_evidence`核对登记的逐行原文和结构证据，`data.mechanics_review`保留原行/阻断并生成独立审阅结论，`data.mechanics_review_io`固定登记与全部来源/生产者，薄CLI为`build_mechanics_review.py`。原continuity与准入生产者不变；[接口与阶段证据](mechanics-review-consumer.md)。

@@ -8,6 +8,8 @@
 
 7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md)。
 
+7.42a独立开发：[来源与完整差异](patch742a-source-delta.md) · [逐行机制来源连续性复核](patch742a-mechanics-continuity.md) · [首批审阅严格复验](mechanics-review-consumer.md)。
+
 本轮执行：[五项证据整合与组合验收](evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
 
 2026-12-01五项补证已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游7.42更新已在#66对照；[11月30日查询](acceptance/map-upstream-20261130.json)为历史证据。
