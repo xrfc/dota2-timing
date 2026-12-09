@@ -6,6 +6,10 @@
 
 最新阶段：[7.42a安装资源身份补证](resource-identity-742a.md) · [继续开发范围](decisions/2026-12-02-resource-identity.md)。前批审阅与97行补证见固定[阶段总结](https://github.com/xrfc/dota2-timing/blob/2f1266500cea3b3dad48e483996a851f5454ed8f/docs/mechanics-followup.md)，相关PR尚待合并。
 
+工作台展示：[首屏结论、动作取舍与独立判断](lane-decision-review.md#2026-12-02工作台结论入口) · [玩家可读性反馈](b5-trial-notebook.md#2026-12-02盲看记录)。
+
+本轮修复：[B5输入与展示契约](lane-decision-review.md#2026-12-02输入与展示契约) · [执行顺序](development-plan-2026-10-30.md#7-状态表唯一进度来源) · [范围决定](decisions/2026-12-02-b5-vpk-repairs.md)。VPK在独立#73主题交付，未混入B5分支。
+
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
 本轮下一阶段：[7.42a离线事实报告、字段口径与命令](replay-fact-report.md) · [整理与开发授权范围](decisions/2026-12-01-next-stage-facts.md)。机制复核[#65](https://github.com/xrfc/dota2-timing/pull/65)和上游地图补缺[#66](https://github.com/xrfc/dota2-timing/pull/66)已按明确授权合入main；事实报告独立新PR尚未合并。
