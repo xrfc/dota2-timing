@@ -177,3 +177,5 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 2026-12-01机制来源连续性：共享 `data.mechanics_source_blocks` 保留KV结构，`data.mechanics_patch_continuity` 将最新工程准入与完整差异逐行关联，`data.mechanics_patch_continuity_io` 固定影响范围、重建来源并原子发布；薄CLI为 `build_mechanics_patch_continuity.py`。不修改冻结旧生产者或开放正式能力；[接口与边界](patch742a-mechanics-continuity.md)。
 
 2026-12-02机制审阅：共享`data.mechanics_review_evidence`核对登记的逐行原文和结构证据，`data.mechanics_review`保留原行/阻断并生成独立审阅结论，`data.mechanics_review_io`固定登记与全部来源/生产者，薄CLI为`build_mechanics_review.py`。原continuity与准入生产者不变；[接口与阶段证据](mechanics-review-consumer.md)。
+
+2026-12-02第二批机制参数证据：共享 `data.mechanics_parameter_review` 验证6技能21旧行的官方说明/API/KV数值；`data.mechanics_parameter_review_io` 重建上游、发布与严格读取，CLI只收参数。保留完整旧行、原阻断和封闭能力，不依赖尚未合并#69；见[阶段总结](mechanics-parameter-review.md)。

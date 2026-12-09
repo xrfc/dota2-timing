@@ -75,3 +75,7 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/build_mechanic
 ## 2026-12-02接续：首批审阅结果接口
 
 18条文字变化和23条属性范围的审查证据已进入独立[严格复验接口](mechanics-review-consumer.md)。来源解释、限定谓词的范围建议、原生效阻断和正式准入分别保存，旧continuity及3292行分区不修改；实际发布、浏览器与全量验收见新主题阶段总结。既有25条用户待决不扩展为新的重复提问。
+
+## 2026-12-02接续：第二批21条参数来源复核
+
+首批41条严格复验已在[PR #69](https://github.com/xrfc/dota2-timing/pull/69)完成，尚未合并。第二批独立核对6技能21条冷却/耗魔相关旧行的官方说明、完整双语API对象和完整KV定义；[阶段总结、接口与验收](mechanics-parameter-review.md)。两批无重叠，累计覆盖62条、尚有365条未覆盖；全部427条原工程阻断保留，不把证据覆盖当作准入。
