@@ -185,3 +185,5 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 2026-12-02第四批接续：`data.mechanics_review_packet_cases`登记7主体27行固定选择器，现有纯构建器按显式批次重算，IO按登记路径/SHA绑定批次；第三批包不变，来源、人工解释与覆盖统计分别核对。见[第四批总结](mechanics-review-packet-batch4.md)。
 
 2026-12-02全部机制审阅收尾：共享 `data.mechanics_review_sources` 提供完整API/KV与整英雄上下文差异，保留重复键和原数组位置；`data.mechanics_review_closure` 验证固定318行选择、原作用域和7工程依赖。IO仍使用登记固定包和严格上游读取，所有能力关闭；[阶段总结](mechanics-review-completion.md)。
+
+2026-12-02：共享活跃模块 `data.mechanics_followup` 验证固定补证候选、前批筛查与精确来源引用；CLI `verify_mechanics_followup.py` 为只读入口。候选与未执行测试不流入正式准入，不依赖未合并审阅模块；详见[阶段接口](mechanics-followup.md)。

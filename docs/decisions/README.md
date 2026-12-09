@@ -183,3 +183,4 @@
 - [2026-11-28 文档收尾与全部PR集成](2026-11-28-integration-closeout.md)
 
 - [2026-12-02：完成剩余318条机制复核并同步阶段总结](2026-12-02-complete-mechanics-review.md)
+- [2026-12-02优先机制补证与前批遗留](2026-12-02-mechanics-followup.md)。

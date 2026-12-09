@@ -206,3 +206,7 @@
 - [11月26日架构评审](reviews/2026-11-26-stage-and-architecture.md)
 
 7.42a剩余318条全覆盖收尾：[总阶段总结](mechanics-review-completion.md) · [第5批79条](reviews/patch742a-completion-batch5-20261202.md) · [第6批142条](reviews/patch742a-completion-batch6-20261202.md) · [第7批97条](reviews/patch742a-completion-batch7-20261202.md)。
+
+- [7.42a机制优先补证与前批遗留](mechanics-followup.md)：固定来源补充、候选修订与未执行验证矩阵。
+
+- [优先机制补证逐项候选与对照](reviews/mechanics-followup-20261202.md)：97行、41主体及63个未执行对照。

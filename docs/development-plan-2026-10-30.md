@@ -432,6 +432,9 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 ### 下一步（接手从这里开始）
 
 1. **已完成 #58–#62 组合验收与集成**：4248项pytest、22项unittest及Ruff/Node全通过，9270文件前后无漂移；487个独立来源及4个历史Git对象复验通过。用户明确同意后通过[PR #63](https://github.com/xrfc/dota2-timing/pull/63)合入main，所有分支保留；[整合说明](evidence-integration-20261201.md)。
+2. **推进49条优先补证及前批遗留**：前阶段已完成427条工程队列审阅，未审阅0，固定成果在未合并#69–#71。本轮按最新[用户决定](decisions/2026-12-02-mechanics-followup.md)处理49条明确缺口，并逐行筛查前四批109条；筛出48条具体遗留，与49条互斥。补充原始API/KV/本地化证据、引文与条件修订候选及最小对照，维护[阶段总结](mechanics-followup.md)。97行/41主体的补充证据、候选和63个未执行对照已完成，1739文件复验及95专项通过，串行全量4504项pytest、22项unittest及Ruff／格式／Node通过，10117文件前后无漂移；不新增采集或运行实验，不将候选变成已批准事实，原427生效队列及正式准入保留。
+3. **有界回归与事实报告已验收，PR待合并**：3场6999工程回归已结束，7164秒行覆盖，不新增采集、训练或评分。事实报告[PR #67](https://github.com/xrfc/dota2-timing/pull/67)固定提交`cdc6b61e3079d2be439b9ad75a4518af398a1112`已完成r2全量和Windows Chrome验收，262项交互断言、22张截图和8张助手视觉核对；[固定验收](https://github.com/xrfc/dota2-timing/blob/cdc6b61e3079d2be439b9ad75a4518af398a1112/docs/acceptance/replay-facts-browser-20261201.json)。阶段索引[PR #68](https://github.com/xrfc/dota2-timing/pull/68)已登记机制全覆盖，各主题尚未合并；正式知识与行动能力分别过门禁。此记录替代#65/#66组合时的未推送描述。
+
 2. **按最新授权完成剩余318条全部机制复核**：前四批109条已有各自固定证据，#69/#70/#71尚未合并。用户要求本轮全部推进，见[决定](decisions/2026-12-02-complete-mechanics-review.md)。剩余104主体分79条来源变化、142条英雄/天赋范围、97条交互/工程依赖；沿#71统一固定包接口，旧包字节不变。[总阶段总结与分批明细](mechanics-review-completion.md)记录每条条件、原阻断、解释及缺口；本轮逐行审阅、三包固定、五包CLI及独立审查已完成，全量4632项pytest、22项unittest及Ruff／格式／Node通过，10135文件无漂移。累计审阅427／未覆盖0，但原427生效队列、71补证、25既有裁决及正式准入不变。下一项依据49条优先缺口及前四批历史记录整理最小补证与裁定准备，不继续按“未覆盖”取样，不新采集、训练或改研究口径。
 3. **有界回归与事实报告已完成**：3场精确7.42a/build6999、7164秒工程覆盖已完成，累计采集额度已用完，不训练或评分。事实报告[PR #67](https://github.com/xrfc/dota2-timing/pull/67)已完成r2、4507项pytest/22项unittest及262项真实Chrome检查；阶段文档[PR #68](https://github.com/xrfc/dota2-timing/pull/68)与#67/#69/#70均待合并，各独立验收不代替组合结果。树身份、有效视野和行动模型按具体能力保留门禁。
 

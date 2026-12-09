@@ -54,6 +54,8 @@
 
 [架构](architecture.md) · [文档索引](README.md) · [机制准入](mechanics-evidence-admission.md)。现有8场可继续工程核验；26个冻结来源、原337场评分状态及正式7.41f知识入口保持原有边界。
 
+2026-12-02当前接续：前阶段已累计审阅427条、未审阅0，固定证据在[PR #71](https://github.com/xrfc/dota2-timing/pull/71)，尚未合并。本轮按用户要求推进[49条优先补证与前批遗留](mechanics-followup.md)，逐行筛查前四批109条后将具体问题与原始来源绑定，形成候选修订和最小运行对照；49条加前批48条，共97行/41主体已形成来源补证和修订候选、63个未执行对照；1739文件实际复验及95专项通过，串行全量4504项pytest、22项unittest及Ruff／格式／Node通过，10117文件前后无漂移。原427生效队列、正式7.41f入口和历史批准保留。
+
 第二批参数证据已在[PR #70](https://github.com/xrfc/dota2-timing/pull/70)完成：6技能21条，24完整API对象、12KV定义及官方说明逐项对账，原条件与阻断保留；[第二批参数阶段总结](https://github.com/xrfc/dota2-timing/blob/7836c51723e6452b5789d16bbd887fd2de77e55a/docs/mechanics-parameter-review.md)。累计审阅覆盖62条，第二批完成时未覆盖365条，已由下述第三批接续；正式准入不变。本分支仅记录固定提交，不包含该主题实现。
 
 第三批固定审阅包已在[PR #71](https://github.com/xrfc/dota2-timing/pull/71)完成：8主体20条直接参数，完整来源复验与独立审计通过，成长项API覆盖缺口和单条冰眼旧引文冲突保留；[第三批固定包总结](https://github.com/xrfc/dota2-timing/blob/d97174cc16958c217d922716c071af46eec548a8/docs/mechanics-review-packet.md)。第三批完成时累计覆盖82条，未覆盖345条，已由下述第四批接续；原427生效队列与正式准入不变，本分支仅引用固定提交。
