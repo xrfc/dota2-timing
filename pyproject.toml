@@ -12,7 +12,14 @@ dependencies = ["httpx>=0.27,<1", "pydantic>=2.7,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
-replay = ["gem-dota==0.10.0"]
+# Match the registered 6999 decoder and wire dependencies on fresh installs.
+replay = [
+    "gem-dota==0.10.0",
+    "protobuf==7.36.2",
+    "zstandard==0.25.0",
+    "python-snappy==0.7.3",
+    "cramjam==2.13.0",
+]
 data = ["numpy>=1.26,<3", "pandas>=2.2,<3", "scikit-learn>=1.5,<2", "scipy>=1.11,<2"]
 
 [project.scripts]

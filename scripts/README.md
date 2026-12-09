@@ -8,6 +8,8 @@
 
 2026-12-02：`b5_experiment.py`提供协议检查、整批来源预检、已有派生标签准备和合成基线比较；当前入口不拟合真实录像数据、不生成建议。[命令与口径](../docs/b5-experiment.md)。
 
+使用 [build_replay_compat.py](build_replay_compat.py) 在新目录重建固定包，运行 `review_study_recovery.py preflight` 单独核验。[换机与复验](../docs/review-study-recovery.md#ad5-固定解析环境的重建与预检)
+
 开发准备与研究中断恢复使用 [review_study_recovery.py](review_study_recovery.py)。`recover`接纳原开发尝试，`recover-q17`核对已有拟合步，两个命令均沿用原账本。[状态表与命令](../docs/review-study-recovery.md)
 
 已批准的Q17使用 [review_q17.py](review_q17.py)，命令与结果见[研究记录](../docs/review-q17.md)。[diagnose_review_q17.py](diagnose_review_q17.py)只读已存开发产物，输出[误差和概率箱诊断](../docs/review-q17-diagnostics.md)。

@@ -1,5 +1,7 @@
 # 文档索引
 
+[7.42a / 6999 环境重建、只读预检和换机条件](review-study-recovery.md#ad5-固定解析环境的重建与预检)。
+
 [开发研究中断恢复的状态表、命令与验收](review-study-recovery.md)。
 
 [11个PR的合并审查与架构债](integration-review-2026-12-09.md)。
