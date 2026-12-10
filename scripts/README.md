@@ -12,6 +12,8 @@
 
 开发准备与研究中断恢复使用 [review_study_recovery.py](review_study_recovery.py)。`recover`接纳原开发尝试，`recover-q17`核对已有拟合步，两个命令均沿用原账本。[状态表与命令](../docs/review-study-recovery.md)
 
+[review_q18.py](review_q18.py) 提供 Q18 正式预检、收费开发和零拟合复验。运行条件见[实验方案](../docs/review-neutral-occurrence-plan.md)。
+
 已批准的Q17使用 [review_q17.py](review_q17.py)，命令与结果见[研究记录](../docs/review-q17.md)。[diagnose_review_q17.py](diagnose_review_q17.py)只读已存开发产物，输出[误差和概率箱诊断](../docs/review-q17-diagnostics.md)。
 
 2026-12-08当前入口以[架构入口矩阵](../docs/architecture.md#6-检查与入口)为准：`review_study.py`用于独立7.42a研究及已导出报告，`lane_decision_review_v2.py`用于旧7.41f B5。两者的数据、模型与验收身份分别绑定，不能替换使用。新增`review_study_engineering.py protocol`查看精确协议，`self-check --destination <不存在的新目录>`验证构造状态的工件／预测／展示链，见[工程接口](../docs/review-study-architecture.md#3-命令与复验)。该工程入口没有真实训练或验收命令；获准的Q17使用上方独立入口。

@@ -23,6 +23,7 @@ from dota_items.modeling.awareness.review_q18 import (
     proposed_slots,
     score_inner_pool,
 )
+from dota_items.modeling.awareness.review_q18_evaluation import summarize
 from dota_items.modeling.awareness.review_study_evaluation import compare, metrics
 from dota_items.modeling.awareness.review_study_inference import make_state, predict
 from dota_items.workflow import review_q18_rehearsal
@@ -293,6 +294,11 @@ def test_better_brier_cannot_override_any_income_gate(candidate_errors, failed):
             income.append(
                 {
                     **base,
+                    "fold": k,
+                    "amount": pair.amount,
+                    "old_probability": pair.old_probability,
+                    "new_probability": pair.new_probability,
+                    "absolute_error_delta": abs(pair.new_income - y) - abs(pair.old_income - y),
                     "target": y,
                     "predictions": {
                         "mean": 90.0 if key.t % 2 else 10.0,
@@ -328,3 +334,10 @@ def test_better_brier_cannot_override_any_income_gate(candidate_errors, failed):
     assert paired_mae == pytest.approx(result["candidate_metrics"]["mae"] - original["mae"])
     assert set(result["reasons"]) == ({"synthetic_only", failed} if failed else {"synthetic_only"})
     assert not result["eligible"]
+    formal = summarize(
+        income, [{"slope": 0.5, "iterations": 1, "converged": True} for _ in range(5)]
+    )
+    assert formal["income"]["passed"] is (failed is None)
+    assert set(formal["income"]["reasons"]) == ({failed} if failed else set())
+    assert formal["income"]["probability_only_mae_delta"] == pytest.approx(paired_mae)
+    assert formal["probability"]["new_brier"] < formal["probability"]["old_brier"]

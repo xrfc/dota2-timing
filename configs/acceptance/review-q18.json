@@ -1,0 +1,208 @@
+{
+  "build": 6999,
+  "calibration": {
+    "analytic_gradient": true,
+    "bounds": [
+      0,
+      null
+    ],
+    "formula": "expit(a*z)",
+    "ftol": 1e-08,
+    "gtol": 1e-05,
+    "initial_a": 1.0,
+    "intercept": 0,
+    "loss": "equal-case binary cross entropy on keyed inner OOF logits",
+    "maxiter": 1000,
+    "optimizer": "L-BFGS-B"
+  },
+  "decision": {
+    "path": "docs/decisions/2026-12-10-q18-development.md",
+    "sha256": "7ca43a7d08f23e3581a8840a56673ec44f98e9b8fb327afb46ac52c252c14c1f"
+  },
+  "failure": "charge before calling; no retry of missing or invalid linked receipts; one cumulative ledger",
+  "final_fits": 0,
+  "holdout_payloads": 0,
+  "inner_split": "review-742a-calibration-inner-v1",
+  "input_columns": "Q17 static, flattened three-frame history, chosen route; columns with an observed value in this training pool only",
+  "ledger": "data/review-studies/review-q18-20261210-ledger.json",
+  "max_raw_probability_absolute_difference": 1e-12,
+  "new_collection": 0,
+  "original_match_list_sha256": "e7aafb4990fdfb3f652f5ba422563e5081cb2d8e1e9546534e0a32286ff3c86e",
+  "outer_components": "reuse the authenticated Q17 occurrence and positive trees of this outer fold",
+  "outer_split": "review-742a-fold-v1",
+  "output": "reports/review-q18-20261210",
+  "patch": "7.42a",
+  "population": {
+    "development_matches": 140,
+    "known": 927,
+    "known_matches": 137,
+    "missing_reasons": {
+      "truncated": 23,
+      "unknown_action": 1124
+    },
+    "positive": 445,
+    "scored_by_fold": [
+      153,
+      217,
+      179,
+      192,
+      186
+    ],
+    "total": 2074,
+    "unknown": 1147,
+    "zero": 482
+  },
+  "q17_closeout": {
+    "path": "docs/acceptance/review-q17-20261208.json",
+    "sha256": "4596c83bc18d622d4cbc7f0c338a208d16cc6a8d868382b5cd719f162d39f1f9"
+  },
+  "q17_diagnostic": {
+    "path": "docs/acceptance/review-q17-saved-diagnostics-20261208.json",
+    "sha256": "ec26925bf22b7fcb4adc5dda5a59e250236ae79ce4ede4ed489eb73871c80495"
+  },
+  "schema": "review-q18-neutral-calibration/1",
+  "score": {
+    "minimum_relative_mae_improvement": 0.05,
+    "one_sided_alpha": 0.016666666666666666,
+    "p90_must_not_exceed_original_route_mean": true,
+    "paired_bootstraps": 5000,
+    "probability_edges": [
+      0,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1
+    ],
+    "seed": 191,
+    "unit": "equal matches, equal cases within each match",
+    "upper_bound_strictly_below": 0
+  },
+  "slots": [
+    {
+      "outer": 0,
+      "role": "nonzero",
+      "seed": 196
+    },
+    {
+      "outer": 0,
+      "role": "nonzero",
+      "seed": 197
+    },
+    {
+      "outer": 0,
+      "role": "nonzero",
+      "seed": 198
+    },
+    {
+      "outer": 0,
+      "role": "calibration",
+      "seed": 191
+    },
+    {
+      "outer": 1,
+      "role": "nonzero",
+      "seed": 199
+    },
+    {
+      "outer": 1,
+      "role": "nonzero",
+      "seed": 200
+    },
+    {
+      "outer": 1,
+      "role": "nonzero",
+      "seed": 201
+    },
+    {
+      "outer": 1,
+      "role": "calibration",
+      "seed": 192
+    },
+    {
+      "outer": 2,
+      "role": "nonzero",
+      "seed": 202
+    },
+    {
+      "outer": 2,
+      "role": "nonzero",
+      "seed": 203
+    },
+    {
+      "outer": 2,
+      "role": "nonzero",
+      "seed": 204
+    },
+    {
+      "outer": 2,
+      "role": "calibration",
+      "seed": 193
+    },
+    {
+      "outer": 3,
+      "role": "nonzero",
+      "seed": 205
+    },
+    {
+      "outer": 3,
+      "role": "nonzero",
+      "seed": 206
+    },
+    {
+      "outer": 3,
+      "role": "nonzero",
+      "seed": 207
+    },
+    {
+      "outer": 3,
+      "role": "calibration",
+      "seed": 194
+    },
+    {
+      "outer": 4,
+      "role": "nonzero",
+      "seed": 208
+    },
+    {
+      "outer": 4,
+      "role": "nonzero",
+      "seed": 209
+    },
+    {
+      "outer": 4,
+      "role": "nonzero",
+      "seed": 210
+    },
+    {
+      "outer": 4,
+      "role": "calibration",
+      "seed": 195
+    }
+  ],
+  "task": "income_neutral_30",
+  "tree_parameters": {
+    "categorical_features": "from_dtype",
+    "class_weight": null,
+    "early_stopping": false,
+    "interaction_cst": null,
+    "l2_regularization": 0.0,
+    "learning_rate": 0.1,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 100,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 20,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": "base_seed_for_this_fold_or_final",
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "unit_slope_products": "exact equality on all known cases"
+}

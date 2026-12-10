@@ -1,5 +1,21 @@
 # 野怪收入发生概率校准实验方案（Q18）
 
+## 2026-12-10 正式开发实验
+
+#81 的 6 项检查全部通过，已合入 main（`4f6f5ef`），原分支保留。用户批准一个候选，先运行零拟合预检，完整通过后直接运行预登记的 15+5 个预算位置。下文 12 月 8 日提案和 12 月 10 日合成演练是此前的阶段记录。[本轮决定](decisions/2026-12-10-q18-development.md) · [机器协议](../configs/acceptance/review-q18.json)
+
+正式命令在原工作目录及原 `.venv` 中执行。第一条建立唯一累计账本并绑定开发输入，第二条按既定顺序扣费，第三条从已冻结的回执复验。正式入口将数值计算限制为一个线程。汇总可以分发；本地的预检、步骤和逐例回执含私有研究数据。
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/review_q18.py preflight
+PYTHONPATH=src .venv/bin/python scripts/review_q18.py develop
+PYTHONPATH=src .venv/bin/python scripts/review_q18.py verify
+```
+
+累计扣费见 `data/review-studies/review-q18-20261210-ledger.json`，私有产物见 `reports/review-q18-20261210/`。预检在同一次原金额树前向中取出金额，之后各系数共用该值。完整回执必须通过输入身份、预算位置和内容摘要核验。已扣费而缺少完整回执时，以该位置技术失败结案。
+
+## 原方案与合成验证记录
+
 12 月 10 日的[审查结论与合成反例](#2026-12-10-方案审查与合成验证)已就绪，真实开发拟合待决定。以下为 12 月 8 日提案。要回答的是两个问题：把发生概率拉回中间后，同一批比赛上的概率是否更准？这点改善能否让玩家看到的30秒野怪收入估计达到原开发门槛？本轮建议只做开发判定，最多20次新拟合，最终拟合预算为0。[用户已确认的范围](decisions/2026-12-08-neutral-occurrence-plan.md)
 
 ## 为什么只改概率
