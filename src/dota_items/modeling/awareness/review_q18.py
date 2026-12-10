@@ -1,4 +1,4 @@
-"""In-memory checks for the proposed neutral-income calibration. No fitting or I/O."""
+"""In-memory fold provenance and paired forwards for neutral-income calibration."""
 
 from dataclasses import dataclass, replace
 from math import isclose, isfinite
@@ -96,18 +96,19 @@ def inner_pools(rows, outer):
 def occurrence_forward(tree, design):
     """Read binary raw scores from the same selected columns as the probability forward."""
     if list(tree.classes_) != [0, 1]:
-        raise ValueError("Wrong occurrence class order")
+        raise ValueError(f"Wrong occurrence class order: {list(tree.classes_)}; expected [0, 1]")
     z = np.asarray(tree.decision_function(design))
     probabilities = np.asarray(tree.predict_proba(design))
     if z.shape != (len(design),) or probabilities.shape != (len(design), 2):
         raise ValueError("Wrong occurrence output shape")
     p = probabilities[:, 1]
-    if (
-        not np.isfinite(z).all()
-        or not np.all((0 <= p) & (p <= 1))
-        or not np.allclose(expit(z), p, rtol=0, atol=1e-12)
-    ):
-        raise ValueError("Raw score differs from the positive-class probability")
+    agreement = np.isfinite(z) & (0 <= p) & (p <= 1) & np.isclose(expit(z), p, rtol=0, atol=1e-12)
+    if not agreement.all():
+        i = np.flatnonzero(~agreement)[0]
+        raise ValueError(
+            f"Raw score differs from the positive-class probability at row {i}: "
+            f"z={z[i]!r}, sigmoid(z)={expit(z[i])!r}, p={p[i]!r}"
+        )
     return z, p
 
 

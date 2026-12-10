@@ -10,7 +10,7 @@
 
 2026-12-03的技能条件小包独立于模型输入：`contracts.review_method`约束当时观察及来源资格，`data.review_study_methods`仅判断具体手段的当前冷却限制，`workflow.review_study_methods`通过公共准备校验读取原帧并验证来源。报告复用现有理由、条件及改判字段，不把技能限制写成整条路线不可行。研究专用的6999基础闪烁资格JSON随结论规则冻结；它不修改全局正式机制入口或模型效果资格，捕获及投影生产者不依赖这三模块。
 
-路线 B 的 `modeling.awareness.review_q18` 校验折内分数来源并构造同金额预测对。`workflow.review_q18_rehearsal` 以拟合替身和临时账本演练 20 个位置，复用持久化原语，独立于正式研究入口。[方案与复验](review-neutral-occurrence-plan.md)
+路线 B 的 `modeling.awareness.review_q18` 校验折内分数来源并构造同金额预测对。`workflow.review_q18_rehearsal` 以拟合替身和临时账本演练 20 个位置，与正式入口共用 `data.review_q18_ledger` 的扣费与回执校验。正式输入由 `workflow.review_q18_inputs` 验证，`modeling.awareness.review_q18_fit` 训练内折树和系数，`review_q18_evaluation` 做配对评分。[方案与复验](review-neutral-occurrence-plan.md)
 
 本页是**当前唯一的架构入口**，替代[模块维护](modular-maintenance.md)的入口职责（该页保留各层API细节与历史验收）。机器可读的归属表在[`src/dota_items/architecture.py`](../src/dota_items/architecture.py)，由`tests/test_architecture.py`强制执行。执行顺序和进度只看[开发计划](development-plan-2026-10-30.md)§7。
 
@@ -71,7 +71,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 100 / 3 | 96 |
+| `awareness` | 路线B 意识决策 | 105 / 3 | 97 |
 <!-- /track-table -->
 
 依赖规则：
@@ -186,6 +186,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
 | [diagnose_review_q17.py](../scripts/diagnose_review_q17.py) | 路线B，只读开发诊断 | 重放已保存的外折组件并复算误差与可靠性分箱，输出 JSON。[接口与结果](review-q17-diagnostics.md) |
+| [review_q18.py](../scripts/review_q18.py) | 路线 B 正式开发 | `preflight` 绑定开发输入并核对原乘积，`develop` 逐次扣费，`verify` 零拟合复验。[协议与结果](review-neutral-occurrence-plan.md) |
 | [review_q17.py](../scripts/review_q17.py) | 真实Q17开发对照 | `preflight`核实输入，`develop`经父授权及累计拟合账本执行；[协议、命令与输出](review-q17.md) |
 | [review_study_engineering.py](../scripts/review_study_engineering.py) | 新版本接口的构造状态／合成证据 | `protocol`查看精确描述，`self-check --destination <新目录>`验证工件、预测与展示修订；不接受真实研究输入、不提供训练／验收命令；[接口与验证](review-study-architecture.md) |
 | [lane_decision_review_v2.py](../scripts/lane_decision_review_v2.py) | 旧B5的7.41f冻结通道 | 兵线／打野事前证据与分步后果评审包，不能替代7.42a研究入口；[旧复盘说明](lane-decision-review.md) |
