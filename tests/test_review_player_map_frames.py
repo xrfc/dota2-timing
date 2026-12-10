@@ -139,3 +139,63 @@ def test_reject_sealed_partition_before_any_file_open(tmp_path):
         _read_case_map(
             {"match_id": 23, "partition": "evaluation", "build": 6999}, clip, "", tmp_path
         )
+
+
+def test_streaming_all_decisions_reuses_a_same_second_for_different_heroes(tmp_path, monkeypatch):
+    from dota_items.workflow import review_player_map_frames as frames
+
+    case, frame, roster = setup_frame()
+    ally_case = copy.deepcopy(case)
+    ally_case["key"]["hero"] = "ally"
+    ally_case["sequence"][-1][4:6] = [500, -2000]
+    raw = json.dumps(frame).encode() + b"\n"
+    path = tmp_path / "frames.gz"
+    with gzip.open(path, "wb") as out:
+        out.write(raw + b'{"t":901,invalid future frame}\n')
+    manifest = {field: {"sha256": field} for field in ("capture", "prepared", "frames")}
+    inputs = (manifest, {"cases": [case, ally_case]}, roster, path)
+    monkeypatch.setattr(frames, "_match_inputs", lambda *args: inputs)
+    monkeypatch.setattr(frames, "_decision_identity", lambda *args: "identity")
+    clips = [{"clip_id": x["key"]["hero"], "decision_key": x["key"]} for x in [case, ally_case]]
+    original_reader = frames._decision_frames
+    requested = []
+
+    def counted(path, seconds):
+        requested.append(list(seconds))
+        yield from original_reader(path, seconds)
+
+    monkeypatch.setattr(frames, "_decision_frames", counted)
+    binding = {"parsed": {"sha256": "manifest"}}
+    maps, sources = frames._read_match_maps(binding, 23, clips, "protocol", tmp_path, complete=True)
+    assert requested == [[900]]
+    for ident in ("self", "ally"):
+        markers = maps[ident]["points"]
+        assert [p["hero"] for p in markers if p["kind"] == "self"] == [ident]
+        assert sources[ident]["raw_frame_sha256"] == hashlib.sha256(raw).hexdigest()
+    with pytest.raises(ValueError, match="omits"):
+        frames._read_match_maps(binding, 23, clips[:1], "protocol", tmp_path, complete=True)
+    with pytest.raises(ValueError, match="Duplicate"):
+        frames._read_match_maps(binding, 23, clips * 2, "protocol", tmp_path, complete=True)
+
+
+def test_full_map_population_rejects_duplicate_unknown_and_missing_matches():
+    from dota_items.contracts.review_study import partition_for
+    from dota_items.workflow.review_player_map_frames import _complete_groups
+
+    matches = [mid for mid in range(1, 50) if partition_for(mid) == "development"][:2]
+    bindings = [dict(partition="development", match_id=mid) for mid in matches]
+    clips = [dict(clip_id=str(mid), decision_key={"match": mid}) for mid in matches]
+    source = dict(matches=2, cases=2)
+    receipt = dict(sample_matches=matches, prepared=bindings, **source)
+    assert set(_complete_groups({"clips": clips}, source, receipt)[1]) == set(matches)
+    for bad_clips in (
+        [clips[0], clips[0]],
+        [clips[0], dict(clips[1], decision_key={"match": 99})],
+        [clips[0], dict(clips[1], decision_key=clips[0]["decision_key"])],
+    ):
+        with pytest.raises(ValueError):
+            _complete_groups({"clips": bad_clips}, source, receipt)
+    with pytest.raises(ValueError):
+        _complete_groups({"clips": clips}, source, dict(receipt, prepared=bindings + bindings[:1]))
+    with pytest.raises(ValueError):
+        _complete_groups({"clips": clips}, dict(source, cases=3), receipt)

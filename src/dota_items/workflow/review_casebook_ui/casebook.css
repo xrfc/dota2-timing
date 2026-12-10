@@ -1,0 +1,55 @@
+.masthead, main { max-width: 1140px; }
+main { padding-top: 25px; }
+#picker {
+  display: flex; align-items: end; flex-wrap: wrap; gap: 12px 20px;
+  padding-bottom: 20px; border-bottom: 1px solid var(--line);
+}
+#picker label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+#picker label:first-child { flex: 1 1 250px; }
+#picker label:nth-child(2) { flex: 1 1 180px; }
+#picker select, .paging button, #retry {
+  min-width: 0; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--panel); color: var(--text); font: inherit;
+}
+#picker select { width: 100%; font-size: 14px; }
+#picker select:focus-visible { outline: 2px solid var(--accent); }
+.paging { display: flex; gap: 6px; font-size: 14px; }
+#case > .intro { padding: 25px 0 18px; }
+#case > .intro h1 { margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+#case > .intro #situation { color: var(--text); font-size: 16px; }
+#lane-radius { margin-top: 6px; color: var(--muted); font-size: 13px; }
+#lane-radius summary { cursor: pointer; }
+#lane-radius p { margin: 5px 0; }
+#case > .detail { margin-bottom: 15px; }
+#case h2 { font-size: 20px; font-weight: 550; margin: 0 0 10px; }
+#notes details, #outcome details {
+  padding: 11px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere;
+}
+#notes summary, #outcome summary { cursor: pointer; font-size: 14px; }
+#facts { padding-left: 18px; }
+#facts li { margin: 7px 0; }
+#plans, .comparison { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-top: 13px; }
+.route, .measure { background: #202e25; padding: 13px 16px; border-radius: 6px; }
+.route h3, .measure h3 { margin: 0 0 7px; color: var(--accent); font-size: 15px; }
+.route ul { margin: 0; padding-left: 18px; }
+.route p, #estimates p { margin: 8px 0; }
+.measure span { display: block; font-size: 13px; color: var(--muted); }
+.measure strong { font-size: 21px; font-weight: 550; font-variant-numeric: tabular-nums; }
+.measures { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; margin: 10px 0 16px; }
+#replay button { margin: 5px 0; }
+#action strong { color: var(--accent); font-size: 19px; }
+#action p, #outcome p { margin: 9px 0; }
+#reveal-error { color: var(--red); }
+.note { color: var(--muted); font-size: 13px; }
+@media (max-width: 660px) {
+  main { padding: 15px; }
+  .masthead { padding: 16px; }
+  #picker { gap: 9px; padding-bottom: 12px; }
+  #picker label:first-child { flex-basis: 100%; }
+  #case > .intro { padding: 18px 0 12px; }
+  #case > .detail { padding: 15px; }
+  #plans, .comparison { grid-template-columns: minmax(0,1fr); }
+  .measures { grid-template-columns: minmax(0,1fr); }
+  .measure { display: flex; align-items: baseline; justify-content: space-between; gap: 9px; }
+  .measure strong { font-size: 18px; }
+}

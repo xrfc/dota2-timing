@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import math
 import re
+from collections import defaultdict
 
 from dota_items.contracts.review_study import partition_for
 from dota_items.data.review_study_artifacts import verified_reference
@@ -17,20 +18,28 @@ _SECONDS = re.compile(rb'^\s*\{\s*"t"\s*:\s*([0-9]+)\s*,')
 _TEAM = {2: "radiant", 3: "dire"}
 
 
-def _decision_frame(path, second):
-    """Read only through the requested second; retain just its snapshot."""
+def _decision_frames(path, seconds):
+    """Stream a match once, decoding only requested seconds and stopping at the last."""
+    wanted = sorted(set(seconds))
+    next_index = 0
     with gzip.open(path, "rb") as stream:
-        while raw := stream.readline(MAX_BYTES + 1):
+        while next_index < len(wanted) and (raw := stream.readline(MAX_BYTES + 1)):
             if len(raw) > MAX_BYTES:
                 raise ValueError("Decision frame line exceeds the source limit")
             prefix = _SECONDS.match(raw)
             frame = None if prefix else parse_source_json(raw)
             t = int(prefix[1]) if prefix else frame["t"]
-            if t == second:
-                return frame or parse_source_json(raw), hashlib.sha256(raw).hexdigest()
-            if t > second:
+            if t > wanted[next_index]:
                 break
-    raise ValueError("Missing exact decision-second frame")
+            if t == wanted[next_index]:
+                yield frame or parse_source_json(raw), hashlib.sha256(raw).hexdigest()
+                next_index += 1
+    if next_index != len(wanted):
+        raise ValueError(f"Missing exact decision-second frame at {wanted[next_index]}")
+
+
+def _decision_frame(path, second):
+    return next(_decision_frames(path, [second]))
 
 
 def _live_position(row):
@@ -115,9 +124,7 @@ def _case_map(case, frame, roster):
     return {"t": key["t"], "observer_team": view, "points": points}
 
 
-def _read_case_map(binding, clip, protocol, root):
-    key = clip["decision_key"]
-    mid = key["match"]
+def _match_inputs(binding, mid, protocol, root):
     if (
         binding["match_id"] != mid
         or binding["partition"] != "development"
@@ -158,10 +165,12 @@ def _read_case_map(binding, clip, protocol, root):
         or projection["protocol_sha256"] != protocol
     ):
         raise ValueError("Decision capture coordinate, time or source identity differs")
-    cases = [case for case in projection["cases"] if case["key"] == key]
-    if len(cases) != 1:
-        raise ValueError("No unique prepared case for this decision")
-    case = cases[0]
+    roster = {r["hero"]: (r["team"], r["player_slot"]) for r in capture["roster"]}
+    frames = verified_reference(manifest["frames"], directory)
+    return manifest, projection, roster, frames
+
+
+def _decision_identity(projection, case, clip, protocol):
     decision = decision_for_case(projection, case, protocol_sha256=protocol)
     if (
         clip_id(decision) != clip["clip_id"]
@@ -170,37 +179,60 @@ def _read_case_map(binding, clip, protocol, root):
         or (clip["patch"], clip["build"]) != (decision.patch, decision.build)
     ):
         raise ValueError("Public report and prepared decision differ")
-    roster = {r["hero"]: (r["team"], r["player_slot"]) for r in capture["roster"]}
-    frames = verified_reference(manifest["frames"], directory)
-    frame, raw_sha = _decision_frame(frames, key["t"])
-    result = _case_map(case, frame, roster)
-    provenance = {
-        "match": mid,
-        "input_sha256": decision.input_sha256,
-        "manifest_sha256": binding["parsed"]["sha256"],
-        "capture_sha256": manifest["capture"]["sha256"],
-        "projection_sha256": manifest["prepared"]["sha256"],
-        "frames_sha256": manifest["frames"]["sha256"],
-        "raw_frame_sha256": raw_sha,
-        "t": frame["t"],
-        "tick": frame["tick"],
-    }
-    return result, provenance
+    return decision.input_sha256
 
 
-def build_case_maps(selection, public_report):
-    """Project only frozen selections, returned as player maps and facilitator-only sources."""
+def _read_match_maps(binding, mid, clips, protocol, root, *, complete):
+    manifest, projection, roster, frames = _match_inputs(binding, mid, protocol, root)
+    cases = {(c["key"]["hero"], c["key"]["t"]): c for c in projection["cases"]}
+    if len(cases) != len(projection["cases"]):
+        raise ValueError("Duplicate prepared decision")
+    at_second = defaultdict(list)
+    selected_keys = set()
+    for clip in clips:
+        key = clip["decision_key"]
+        name = key["hero"], key["t"]
+        if name in selected_keys or name not in cases or cases[name]["key"] != key:
+            raise ValueError("Duplicate or missing prepared decision")
+        selected_keys.add(name)
+        case = cases[name]
+        input_sha = _decision_identity(projection, case, clip, protocol)
+        at_second[key["t"]].append((clip["clip_id"], case, input_sha))
+    if complete and selected_keys != cases.keys():
+        raise ValueError("Full development report omits prepared decisions")
+
+    maps, sources = {}, {}
+    for frame, raw_sha in _decision_frames(frames, at_second):
+        for ident, case, input_sha in at_second[frame["t"]]:
+            maps[ident] = _case_map(case, frame, roster)
+            sources[ident] = {
+                "match": mid,
+                "input_sha256": input_sha,
+                "manifest_sha256": binding["parsed"]["sha256"],
+                "capture_sha256": manifest["capture"]["sha256"],
+                "projection_sha256": manifest["prepared"]["sha256"],
+                "frames_sha256": manifest["frames"]["sha256"],
+                "raw_frame_sha256": raw_sha,
+                "t": frame["t"],
+                "tick": frame["tick"],
+            }
+    return maps, sources
+
+
+def _read_case_map(binding, clip, protocol, root):
+    maps, sources = _read_match_maps(
+        binding, clip["decision_key"]["match"], [clip], protocol, root, complete=False
+    )
+    ident = clip["clip_id"]
+    return maps[ident], sources[ident]
+
+
+def _report_context(public_report):
     closeout = parse_source_json(
         read_source_bytes(verified_reference({"path": str(CLOSEOUT), "sha256": CLOSEOUT_SHA256}))
     )
     source = closeout["report"]
     receipt_hash = source["study_receipt"]["sha256"]
-    if (
-        selection["source"]["study_receipt_sha256"] != receipt_hash
-        or selection["source"]["public_sha256"] != source["public"]["sha256"]
-        or selection["source"]["closeout_sha256"] != CLOSEOUT_SHA256
-    ):
-        raise ValueError("Selection does not bind the frozen development report")
     receipt_path = verified_reference(
         {"path": "study-receipt.json", "sha256": receipt_hash}, REPORT_ROOT
     )
@@ -212,6 +244,66 @@ def build_case_maps(selection, public_report):
         or public_report["patch"] != "7.42a"
     ):
         raise ValueError("Unexpected report partition or protocol")
+    return source, receipt
+
+
+def _complete_groups(public_report, source, receipt):
+    members = set(receipt["sample_matches"])
+    bindings = {b["match_id"]: b for b in receipt["prepared"]}
+    clips = public_report["clips"]
+    if (
+        members != bindings.keys()
+        or len(members) != len(receipt["sample_matches"])
+        or len(members) != len(receipt["prepared"])
+        or len(members) != source["matches"]
+        or receipt["matches"] != source["matches"]
+        or len(clips) != receipt["cases"]
+        or len(clips) != source["cases"]
+        or any(
+            b["partition"] != "development" or partition_for(mid) != "development"
+            for mid, b in bindings.items()
+        )
+    ):
+        raise ValueError("Development cohort or case denominator differs from the receipt")
+    by_match = defaultdict(list)
+    ids = set()
+    for clip in clips:
+        mid = clip["decision_key"]["match"]
+        if mid not in members or clip["clip_id"] in ids:
+            raise ValueError("Unregistered competition or duplicate clip in the development report")
+        ids.add(clip["clip_id"])
+        by_match[mid].append(clip)
+    if by_match.keys() != members:
+        raise ValueError("Full development report omits a registered match")
+    return bindings, by_match
+
+
+def iter_development_maps(public_report):
+    """Yield validated maps and private per-clip provenance for all registered decisions."""
+    source, receipt = _report_context(public_report)
+    bindings, by_match = _complete_groups(public_report, source, receipt)
+    for mid in sorted(bindings):
+        maps, sources = _read_match_maps(
+            bindings[mid],
+            mid,
+            by_match[mid],
+            receipt["protocol_sha256"],
+            REPORT_ROOT.parents[1],
+            complete=True,
+        )
+        yield mid, maps, sources
+
+
+def build_case_maps(selection, public_report):
+    """Project only frozen selections, returned as player maps and facilitator-only sources."""
+    source, receipt = _report_context(public_report)
+    receipt_hash = source["study_receipt"]["sha256"]
+    if (
+        selection["source"]["study_receipt_sha256"] != receipt_hash
+        or selection["source"]["public_sha256"] != source["public"]["sha256"]
+        or selection["source"]["closeout_sha256"] != CLOSEOUT_SHA256
+    ):
+        raise ValueError("Selection does not bind the frozen development report")
     bindings = {b["match_id"]: b for b in receipt["prepared"]}
     clips = {clip["clip_id"]: clip for clip in public_report["clips"]}
     maps, sources = {}, {}
