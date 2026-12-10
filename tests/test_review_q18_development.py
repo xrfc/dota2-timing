@@ -19,6 +19,24 @@ from dota_items.workflow.review_q17 import run_step
 
 
 @pytest.fixture
+def synthetic_tree_spec():
+    from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
+
+    fixed = {
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "learning_rate": 0.1,
+        "early_stopping": False,
+    }
+    # Bind this generated fold to its own backend version on every supported test host.
+    return {
+        "nonzero_parameters": HistGradientBoostingClassifier(**fixed).get_params(),
+        "positive_parameters": HistGradientBoostingRegressor(**fixed).get_params(),
+    }
+
+
+@pytest.fixture
 def fixture_run(tmp_path, monkeypatch):
     plan = inputs.Sources().document(inputs.PROTOCOL)
     rows = examples()
@@ -145,7 +163,7 @@ def test_formal_identity_failure_costs_zero(fixture_run):
     assert first["charged_development_fits"] == len(calls) == 0
 
 
-def test_synthetic_q17_fold_through_formal_preflight(tmp_path, monkeypatch):
+def test_synthetic_q17_fold_through_formal_preflight(tmp_path, monkeypatch, synthetic_tree_spec):
     rows = examples()
     baseline = {r.key: 12.0 for r in rows if r.target is not None}
     ledger = FitLedger(tmp_path / "q17.json", tmp_path / "q17", {"synthetic": True})
@@ -158,9 +176,6 @@ def test_synthetic_q17_fold_through_formal_preflight(tmp_path, monkeypatch):
 
             return verified_reference(ref, root).read_bytes()
 
-    tree_spec = load(inputs.REPO / "configs/acceptance/review-q17.json")["execution"][
-        "two_stage_tree"
-    ]
     with threadpool_limits(limits=1):
         f = run_step(candidate_spec("two_stage_tree", TASK.name), rows, baseline, 0, ledger, {})
         assert f["status"] == "completed"
@@ -170,7 +185,7 @@ def test_synthetic_q17_fold_through_formal_preflight(tmp_path, monkeypatch):
             [r for r in rows if r.fold != 0],
             baseline,
             f,
-            tree_spec,
+            synthetic_tree_spec,
             FixtureSources(),
         )
         before = inputs.outer_forward(*args)
@@ -194,7 +209,7 @@ def test_slope_uses_one_bounded_parameter_and_analytic_loss():
     assert fit_slope([(k, -s, y) for k, s, y in points], settings)["at_lower_bound"]
 
 
-def test_registered_inner_tree_uses_only_its_training_columns():
+def test_registered_inner_tree_uses_only_its_training_columns(synthetic_tree_spec):
     from dataclasses import replace
 
     from dota_items.modeling.awareness.review_q18_fit import fit_inner
@@ -204,9 +219,10 @@ def test_registered_inner_tree_uses_only_its_training_columns():
     assert all(r.static[1] is None for r in pool.training)
     cols = selected_columns(pool.training)
     assert 1 not in cols
-    plan = inputs.Sources().document(inputs.PROTOCOL)
     with threadpool_limits(limits=1):
-        fit = fit_inner(replace(pool, scoring=scoring), plan["tree_parameters"], cols)
+        fit = fit_inner(
+            replace(pool, scoring=scoring), synthetic_tree_spec["nonzero_parameters"], cols
+        )
     assert fit["diagnostics"]["input_columns"] == cols
     assert fit["train_keys"] == tuple(asdict(r.key) for r in pool.training)
     assert [key for key, _ in fit["keyed_scores"]] == [asdict(r.key) for r in scoring]

@@ -39,6 +39,7 @@ DATA_MODEL_TESTS = {
     "test_b5_experiment_io.py",
     "test_review_q17.py",
     "test_review_q18.py",
+    "test_review_q18_development.py",
     "test_diagnose_review_q17.py",
     "test_review_study_artifacts.py",
     "test_review_study_bindings.py",
