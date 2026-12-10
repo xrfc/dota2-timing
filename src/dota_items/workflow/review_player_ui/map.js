@@ -95,7 +95,7 @@
     ctx.fillText(text, left + 6, top + 15);
   }
 
-  window.renderDecisionMap = async function renderDecisionMap(clip) {
+  window.renderDecisionMap = async function renderDecisionMap(clip, layers) {
     const frame = clip.decision_map;
     if (!frame || frame.t !== clip.decision_key.t || !Array.isArray(frame.points)
         || !["radiant", "dire"].includes(frame.observer_team)) {
@@ -153,6 +153,11 @@
         size * image.width, size * image.height, 0, 0, width, height);
       const x = p => (sx(p) - left) * width * scale;
       const y = p => (sy(p) - top) * height * scale;
+      if (layers?.drawOverlay) {
+        ctx.save();
+        layers.drawOverlay(ctx, {x, y, width, height}, clip);
+        ctx.restore();
+      }
       // Creep positions stay visible where heroes do not overlap them.
       for (const p of frame.points.filter(p => !heroes.has(p.kind))) drawMarker(ctx, p, x(p), y(p));
       for (const p of frame.points.filter(p => heroes.has(p.kind) && p !== selected)) {
@@ -217,6 +222,7 @@
     body.append(figure, side);
     section.append(head, body);
     document.querySelector("#case .intro").after(section);
+    layers?.attach?.({section, controls, side, draw, setFocus});
     setFocus(self, false);
     new ResizeObserver(draw).observe(canvas);
   };

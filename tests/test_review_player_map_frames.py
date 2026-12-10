@@ -153,7 +153,7 @@ def test_streaming_all_decisions_reuses_a_same_second_for_different_heroes(tmp_p
     with gzip.open(path, "wb") as out:
         out.write(raw + b'{"t":901,invalid future frame}\n')
     manifest = {field: {"sha256": field} for field in ("capture", "prepared", "frames")}
-    inputs = (manifest, {"cases": [case, ally_case]}, roster, path)
+    inputs = (manifest, {"cases": [case, ally_case]}, roster, path, {})
     monkeypatch.setattr(frames, "_match_inputs", lambda *args: inputs)
     monkeypatch.setattr(frames, "_decision_identity", lambda *args: "identity")
     clips = [{"clip_id": x["key"]["hero"], "decision_key": x["key"]} for x in [case, ally_case]]

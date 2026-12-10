@@ -223,7 +223,8 @@ async function start() {
   }
   showEvidence(clip);
   if (clip.decision_map) {
-    await window.renderDecisionMap(clip);
+    const overlay = window.casebookLaneContext(clip);
+    await window.renderDecisionMap(clip, overlay);
   } else if (clip.map_missing_reason) {
     byId("situation").append(document.createTextNode(" 地图位置缺失：" + clip.map_missing_reason));
   } else {

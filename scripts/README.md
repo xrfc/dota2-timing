@@ -1,6 +1,6 @@
 # 脚本职责导航
 
-[review_casebook.py](review_casebook.py) 用已登记的本地开发报告预制、核验或打开 140 场地图复盘册。[运行与恢复](../docs/review-q17.md#全部开发比赛的地图复盘册)
+[review_casebook.py](review_casebook.py) 用已登记的本地开发报告预制、核验或打开含敌方历史视野与一塔信息的 140 场地图复盘册。[运行与恢复](../docs/review-q17.md#全部开发比赛的地图复盘册)
 
 [review_player_readthrough.py](review_player_readthrough.py) 从已保存的 140 场开发报告准备本地八例，主持单例试读并核对本地评分。[命令与主持说明](../docs/review-q17.md#八例玩家试读主持说明) · [地图版入口与证据](../docs/review-q17.md#八例决策秒地图)
 

@@ -10,6 +10,7 @@ from dota_items.workflow.review_casebook_evidence import (
     load_development_evidence,
     read_match_evidence,
 )
+from dota_items.workflow.review_casebook_towers import load_tower_landmarks
 from dota_items.workflow.review_player_map_frames import iter_development_maps
 from dota_items.workflow.review_player_map_pack import encoded, sha
 from dota_items.workflow.review_player_map_terrain import build_terrain
@@ -18,10 +19,12 @@ from dota_items.workflow.review_player_server import UI as MAP_UI
 from dota_items.workflow.review_player_server import player_view
 
 UI = Path(__file__).with_name("review_casebook_ui")
-SCHEMA = "carry-development-casebook/1"
+LEGACY_SCHEMA = "carry-development-casebook/1"
+SCHEMA = "carry-development-casebook/2"
 ASSETS = {
     "index.html",
     "casebook.js",
+    "lane-context.js",
     "casebook.css",
     "map.js",
     "map.css",
@@ -35,6 +38,9 @@ CLIP_ID = re.compile(r"[a-f0-9]{64}\Z")
 
 
 def case_view(clip, frame, labels, bounds):
+    frame = dict(frame)
+    contacts = frame.pop("enemy_contacts")
+    tower = frame.pop("tower_context")
     key = clip["decision_key"]
     if key["t"] != frame["t"] or [p["hero"] for p in frame["points"] if p["kind"] == "self"] != [
         key["hero"]
@@ -47,6 +53,33 @@ def case_view(clip, frame, labels, bounds):
         ):
             raise ValueError("决策秒位置超出已核验底图范围")
     result = player_view(clip, labels)
+    enemies = contacts["enemies"]
+    current = {
+        e["hero"]: (e["last_seen"]["x"], e["last_seen"]["y"])
+        for e in enemies
+        if e["last_seen"] is not None and e["last_seen"]["t"] == key["t"]
+    }
+    if (
+        contacts["t"] != key["t"]
+        or contacts["observer_team"] != frame["observer_team"]
+        or len(enemies) != 5
+        or len({e["hero"] for e in enemies}) != 5
+        or current != {p["hero"]: (p["x"], p["y"]) for p in frame["points"] if p["kind"] == "enemy"}
+    ):
+        raise ValueError("敌方五人记录与本场决策秒地图不符")
+    for e in enemies:
+        seen = e["last_seen"]
+        if seen is not None and not (
+            contacts["window_start"] <= seen["t"] <= key["t"]
+            and seen["age_seconds"] == key["t"] - seen["t"]
+            and bounds["min_x"] <= seen["x"] <= bounds["max_x"]
+            and bounds["min_y"] <= seen["y"] <= bounds["max_y"]
+        ):
+            raise ValueError("敌方最后露头时间或位置无效")
+    result["enemy_contacts"] = dict(
+        contacts, enemies=[dict(e, hero_label=labels.get(e["hero"], e["hero"])) for e in enemies]
+    )
+    result["tower_context"] = tower
     result["match"] = key["match"]
     result["reasons"] = [
         {k: r[k] for k in ("observed_at", "code", "text")}
@@ -72,7 +105,7 @@ def case_view(clip, frame, labels, bounds):
     return result
 
 
-def expected_paths(catalog, coverage):
+def expected_paths(catalog, coverage, schema=SCHEMA):
     ids = set()
     matches = set()
     for match in catalog["matches"]:
@@ -92,18 +125,24 @@ def expected_paths(catalog, coverage):
         or coverage["maps"] != len(ids)
     ):
         raise ValueError("复盘册登记范围与实际内容不同")
-    return ASSETS | {f"{stage}/{ident}.json" for stage in LAYERS for ident in ids}
+    assets = ASSETS - {"lane-context.js"} if schema == LEGACY_SCHEMA else ASSETS
+    return assets | {f"{stage}/{ident}.json" for stage in LAYERS for ident in ids}
 
 
 def read_book(directory):
     """Verify the completed publication before exposing any bytes to the browser."""
     receipt = parse_source_json(read_source_bytes(directory / "receipt.json"))
-    if receipt["schema"] != SCHEMA or receipt["closeout_sha256"] != CLOSEOUT_SHA256:
+    if (
+        receipt["schema"] not in (SCHEMA, LEGACY_SCHEMA)
+        or receipt["closeout_sha256"] != CLOSEOUT_SHA256
+    ):
         raise ValueError("复盘册的来源版本无效")
     root = directory / "public"
     catalog_bytes = read_source_bytes(root / "catalog.json")
     fingerprints = receipt["public_files"]
-    if set(fingerprints) != expected_paths(parse_source_json(catalog_bytes), receipt["coverage"]):
+    if set(fingerprints) != expected_paths(
+        parse_source_json(catalog_bytes), receipt["coverage"], receipt["schema"]
+    ):
         raise ValueError("复盘册文件清单不完整")
     if sha(read_source_bytes(directory / "sources.json")) != receipt["sources_sha256"]:
         raise ValueError("复盘册来源清单已变化")
@@ -131,10 +170,6 @@ def _publish(root):
             f.write(data)
         hashes[name] = sha(data)
 
-    for name in ("index.html", "casebook.js", "casebook.css"):
-        add(name, (UI / name).read_bytes())
-    for name in ("map.js", "map.css"):
-        add(name, (MAP_UI / name).read_bytes())
     style = read_source_bytes(REPORT_ROOT / "style.css")
     if sha(style) != manifest["files"]["style.css"] or sha(png) != terrain["png_sha256"]:
         raise ValueError("原报告样式或地图底图与其来源不符")
@@ -151,7 +186,9 @@ def _publish(root):
     marker_totals = Counter()
     missing = defaultdict(Counter)
     first_observed = None
-    for mid, maps, provenance in iter_development_maps(report):
+    for mid, maps, provenance in iter_development_maps(
+        report, tower_geometry=load_tower_landmarks()
+    ):
         clips = sorted(
             groups[mid], key=lambda c: (c["decision_key"]["t"], c["decision_key"]["hero"])
         )
@@ -194,6 +231,10 @@ def _publish(root):
         raise ValueError("全部开发比赛尚未处理完毕")
     contents.sort(key=lambda row: row["match"])
     catalog = {"matches": contents, "start": first_observed or contents[0]["clips"][0]["clip_id"]}
+    for name in ("index.html", "casebook.js", "casebook.css", "lane-context.js"):
+        add(name, (UI / name).read_bytes())
+    for name in ("map.js", "map.css"):
+        add(name, (MAP_UI / name).read_bytes())
     add("catalog.json", encoded(catalog))
     coverage = dict(
         matches=len(sources),
@@ -225,7 +266,10 @@ def _publish(root):
 def prepare_book(directory):
     directory = Path(directory)
     if directory.exists():
-        return read_book(directory)[1]
+        _, coverage = read_book(directory)
+        if parse_source_json(read_source_bytes(directory / "receipt.json"))["schema"] != SCHEMA:
+            raise ValueError("此目录保存初版复盘册，请用新的目录准备敌方信息版")
+        return coverage
     directory.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=directory.parent, prefix=".building-") as tmp:
         stage = Path(tmp) / "book"

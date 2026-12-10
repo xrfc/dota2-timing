@@ -5,6 +5,7 @@ import hashlib
 import math
 import re
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 
 from dota_items.contracts.review_study import partition_for
 from dota_items.data.review_study_artifacts import verified_reference
@@ -167,7 +168,7 @@ def _match_inputs(binding, mid, protocol, root):
         raise ValueError("Decision capture coordinate, time or source identity differs")
     roster = {r["hero"]: (r["team"], r["player_slot"]) for r in capture["roster"]}
     frames = verified_reference(manifest["frames"], directory)
-    return manifest, projection, roster, frames
+    return manifest, projection, roster, frames, capture
 
 
 def _decision_identity(projection, case, clip, protocol):
@@ -182,8 +183,8 @@ def _decision_identity(projection, case, clip, protocol):
     return decision.input_sha256
 
 
-def _read_match_maps(binding, mid, clips, protocol, root, *, complete):
-    manifest, projection, roster, frames = _match_inputs(binding, mid, protocol, root)
+def _read_match_maps(binding, mid, clips, protocol, root, *, complete, tower_geometry=None):
+    manifest, projection, roster, frames, capture = _match_inputs(binding, mid, protocol, root)
     cases = {(c["key"]["hero"], c["key"]["t"]): c for c in projection["cases"]}
     if len(cases) != len(projection["cases"]):
         raise ValueError("Duplicate prepared decision")
@@ -216,6 +217,28 @@ def _read_match_maps(binding, mid, clips, protocol, root, *, complete):
                 "t": frame["t"],
                 "tick": frame["tick"],
             }
+    if tower_geometry is not None:
+        from dota_items.workflow.review_casebook_enemies import read_enemy_contacts
+        from dota_items.workflow.review_casebook_towers import match_tower_events, tower_context
+
+        requests = {
+            ident: {
+                "t": frame["t"],
+                "tick": sources[ident]["tick"],
+                "observer_team": frame["observer_team"],
+            }
+            for ident, frame in maps.items()
+        }
+        contacts = read_enemy_contacts(frames, roster, requests)
+        events = match_tower_events(capture, binding)
+        for clip in clips:
+            key = clip["decision_key"]
+            ident = clip["clip_id"]
+            sources[ident]["demo_sha256"] = binding["demo"]["sha256"]
+            maps[ident]["enemy_contacts"] = contacts[ident]
+            maps[ident]["tower_context"] = tower_context(
+                cases[key["hero"], key["t"]], tower_geometry, events
+            )
     return maps, sources
 
 
@@ -278,20 +301,36 @@ def _complete_groups(public_report, source, receipt):
     return bindings, by_match
 
 
-def iter_development_maps(public_report):
-    """Yield validated maps and private per-clip provenance for all registered decisions."""
+def _development_match(args):
+    binding, clips, protocol, root, geometry = args
+    mid = binding["match_id"]
+    maps, sources = _read_match_maps(
+        binding, mid, clips, protocol, root, complete=True, tower_geometry=geometry
+    )
+    return mid, maps, sources
+
+
+def iter_development_maps(public_report, *, tower_geometry=None):
+    """Yield all registered maps. Each worker only reads its own development match."""
     source, receipt = _report_context(public_report)
     bindings, by_match = _complete_groups(public_report, source, receipt)
-    for mid in sorted(bindings):
-        maps, sources = _read_match_maps(
+    jobs = (
+        (
             bindings[mid],
-            mid,
             by_match[mid],
             receipt["protocol_sha256"],
             REPORT_ROOT.parents[1],
-            complete=True,
+            tower_geometry,
         )
-        yield mid, maps, sources
+        for mid in sorted(bindings)
+    )
+    if tower_geometry is None:
+        yield from map(_development_match, jobs)
+    else:
+        # Enemy memory requires the preceding seconds of every match. Only the
+        # parent publishes, in the original deterministic match order.
+        with ProcessPoolExecutor(max_workers=3) as pool:
+            yield from pool.map(_development_match, jobs)
 
 
 def build_case_maps(selection, public_report):

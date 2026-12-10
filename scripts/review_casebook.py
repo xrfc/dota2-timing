@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from dota_items.workflow.review_casebook import prepare_book, read_book
 
-DEFAULT = Path(__file__).resolve().parents[1] / "reports/review-casebook-20261210/book"
+DEFAULT = Path(__file__).resolve().parents[1] / "reports/review-casebook-20261210/book-v2"
 MIME = {
     ".html": "text/html; charset=utf-8",
     ".json": "application/json; charset=utf-8",

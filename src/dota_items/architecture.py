@@ -366,6 +366,8 @@ MODULES = {
     "workflow.review_study_collection": ("awareness", "active"),
     "workflow.review_study_app": ("awareness", "active"),
     "workflow.review_casebook": ("awareness", "active"),
+    "workflow.review_casebook_enemies": ("awareness", "active"),
+    "workflow.review_casebook_towers": ("awareness", "active"),
     "workflow.review_casebook_evidence": ("awareness", "active"),
     "workflow.review_player_scoring": ("awareness", "active"),
     "workflow.review_player_map_frames": ("awareness", "active"),

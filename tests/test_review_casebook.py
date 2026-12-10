@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import threading
 from http.client import HTTPConnection
 from pathlib import Path
@@ -98,3 +99,17 @@ def test_only_whitelisted_bytes_are_served(tmp_path):
         finally:
             server.shutdown()
             worker.join()
+
+
+def test_frozen_first_edition_can_still_be_opened(tmp_path):
+    sample_book(tmp_path)
+    receipt = tmp_path / "receipt.json"
+    data = json.loads(receipt.read_bytes())
+    data["schema"] = book.LEGACY_SCHEMA
+    data["public_files"].pop("lane-context.js")
+    receipt.write_bytes(book.encoded(data))
+    files, coverage = book.read_book(tmp_path)
+    assert coverage["clips"] == 1
+    assert "/lane-context.js" not in files
+    with pytest.raises(ValueError, match="新的目录"):
+        book.prepare_book(tmp_path)

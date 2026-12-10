@@ -53,3 +53,34 @@ main { padding-top: 25px; }
   .measure { display: flex; align-items: baseline; justify-content: space-between; gap: 9px; }
   .measure strong { font-size: 18px; }
 }
+#lane-intel {
+  display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.3fr);
+  gap: 15px 28px; margin-top: 16px; border-top: 1px solid var(--line); padding-top: 15px;
+}
+#lane-intel h2 { font-size: 16px; margin: 0 0 8px; }
+.pressure-panel { border-left: 3px solid #d4b36e; padding-left: 13px; }
+.pressure-panel[data-pressure="exposed"] { border-left-color: #ff9877; }
+#pressure-read { font-size: 16px; line-height: 1.6; margin: 0 0 9px; }
+#tower-distance, #tower-details, #contact-window { font-size: 13px; color: var(--muted); }
+#tower-distance { margin: 0 0 8px; }
+#tower-details summary { cursor: pointer; }
+#tower-list { padding-left: 18px; margin: 7px 0; }
+#tower-list li { margin: 4px 0; }
+#enemy-contacts { list-style: none; padding: 0; margin: 0; }
+#enemy-contacts li { display: grid; grid-template-columns: minmax(100px, .72fr) minmax(0, 2fr);
+  gap: 4px 10px; padding: 3px 0; align-items: baseline; font-size: 13px; line-height: 1.5; }
+.contact-name { font-weight: 600; overflow-wrap: anywhere; }
+.contact-name button { background: transparent; border: 0; padding: 0; font: inherit;
+  color: #edd5a6; cursor: pointer; text-align: left; text-decoration: underline dotted;
+  text-underline-offset: 3px; }
+.contact-name button:focus-visible, .context-layer:focus-within { outline: 2px solid var(--accent); }
+.contact-state { color: var(--muted); }
+#contact-window { margin: 6px 0 0; }
+.context-layer { display: inline-flex; align-items: center; gap: 4px; line-height: 1.4;
+  min-height: 36px; font-size: 13px; color: var(--text); cursor: pointer; }
+.context-layer input { accent-color: #afcf9a; }
+#decision-map .context-caption { margin: 7px 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 760px) {
+  #lane-intel { grid-template-columns: minmax(0,1fr); }
+  #enemy-contacts li { grid-template-columns: minmax(90px, .7fr) minmax(0,1.6fr); }
+}
