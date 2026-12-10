@@ -253,6 +253,7 @@ async function start() {
     const report = await request("review.json");
     if (report.number !== session.number || report.clips.length !== 1) throw new Error("当前片段已更新，请重新读取本例。");
     clip = report.clips[0];
+    if (clip.decision_map) await window.renderDecisionMap(clip);
     showFacts();
     showEstimates();
   }

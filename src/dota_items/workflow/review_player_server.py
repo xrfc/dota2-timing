@@ -80,7 +80,7 @@ def player_view(clip, hero_labels):
     }
 
 
-def make_player_server(port, session, upstream):
+def make_player_server(port, session, upstream, *, edition=None):
     source = json.loads(original_file(upstream, "review.json"))
     original_js = original_file(upstream, "app.js").decode()
     names = re.search(r"const heroNames = Object\.freeze\((\{.*?\})\);", original_js, re.S)
@@ -101,13 +101,29 @@ def make_player_server(port, session, upstream):
         "/style.css": ("text/css", original_file(upstream, "style.css")),
     }
 
+    if edition is not None:
+        if set(edition.frames) != selected:
+            raise ValueError("地图版与已冻结案例集合不符")
+        assets.update(edition.assets)
+        for ident, clip in clips.items():
+            frame = edition.frames[ident]
+            if frame["t"] != clip["decision_key"]["t"]:
+                raise ValueError("地图帧与决策秒不一致")
+            points = [
+                dict(p, hero_label=labels.get(p["hero"], p["hero"])) if "hero" in p else p
+                for p in frame["points"]
+            ]
+            clip["decision_map"] = dict(frame, points=points)
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
 
         def send(self, status, body=b"", mime="application/json"):
             self.send_response(status)
-            self.send_header("Content-Type", mime + "; charset=utf-8")
+            self.send_header(
+                "Content-Type", mime if mime == "image/png" else mime + "; charset=utf-8"
+            )
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")

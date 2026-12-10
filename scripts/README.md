@@ -1,6 +1,6 @@
 # 脚本职责导航
 
-[review_player_readthrough.py](review_player_readthrough.py) 从已保存的 140 场开发报告准备本地八例，主持单例试读并核对本地评分。[命令与主持说明](../docs/review-q17.md#八例玩家试读主持说明)
+[review_player_readthrough.py](review_player_readthrough.py) 从已保存的 140 场开发报告准备本地八例，主持单例试读并核对本地评分。[命令与主持说明](../docs/review-q17.md#八例玩家试读主持说明) · [地图版入口与证据](../docs/review-q17.md#八例决策秒地图)
 
 当前研究、B5、事实报告和机制复验命令统一列在[架构入口矩阵](../docs/architecture.md#6-检查与入口)。
 

@@ -8,6 +8,7 @@ from threading import Thread
 import pytest
 
 from dota_items.workflow import review_player_server as server
+from dota_items.workflow.review_player_map_pack import MapEdition
 from dota_items.workflow.review_player_scoring import blank_sheet, score_summary
 from dota_items.workflow.review_player_session import ReadingSession
 
@@ -17,7 +18,7 @@ RULES = json.loads(
 
 
 @contextmanager
-def running(tmp_path, monkeypatch):
+def running(tmp_path, monkeypatch, edition=None):
     clip = {
         "clip_id": "a",
         "decision_key": {"t": 17, "hero": "hero", "match": "private"},
@@ -41,7 +42,7 @@ def running(tmp_path, monkeypatch):
 
     monkeypatch.setattr(server, "original_file", read)
     session = ReadingSession(tmp_path, "one-pack", ["a", "b"])
-    with server.make_player_server(0, session, 0) as http:
+    with server.make_player_server(0, session, 0, edition=edition) as http:
         thread = Thread(target=http.serve_forever)
         thread.start()
         try:
@@ -145,3 +146,19 @@ def test_scores_require_verbatim_eligible_round_and_two_independent_gates():
     sheet["cases"][0]["marks"]["switch_condition"]["evidence"] = mark["evidence"]
     with pytest.raises(ValueError):
         result()
+
+
+def test_map_edition_serves_only_the_current_case(tmp_path, monkeypatch):
+    frame = {"t": 17, "observer_team": "dire", "points": [{"kind": "self", "hero": "hero"}]}
+    second = {**frame, "observer_team": "radiant"}
+    edition = MapEdition("frozen", {"a": frame, "b": second}, {})
+    with running(tmp_path, monkeypatch, edition) as (request, _):
+        status, view = request("/review.json")
+        assert status == 200
+        assert len(view["clips"]) == 1
+        projected = view["clips"][0]["decision_map"]
+        assert projected["observer_team"] == "dire"
+        assert projected["points"][0]["hero_label"] == "Hero"
+        for rel in ("/frames.json", "/provenance.json", "/freeze.json", "/map/b"):
+            assert request(rel)[0] == 404
+        assert request("/after-action/a.json")[0] == 409
