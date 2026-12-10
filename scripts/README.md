@@ -12,6 +12,8 @@
 
 开发准备与研究中断恢复使用 [review_study_recovery.py](review_study_recovery.py)。`recover`接纳原开发尝试，`recover-q17`核对已有拟合步，两个命令均沿用原账本。[状态表与命令](../docs/review-study-recovery.md)
 
+[diagnose_review_camp_distance.py](diagnose_review_camp_distance.py) 用原开发折核查金额残差和不同营地距离的路线识别率，输出聚合 JSON。[输入、复验与结论](../docs/review-camp-distance.md)
+
 [review_q18.py](review_q18.py) 提供 Q18 正式预检、收费开发和零拟合复验。运行条件见[实验方案](../docs/review-neutral-occurrence-plan.md)。
 
 已批准的Q17使用 [review_q17.py](review_q17.py)，命令与结果见[研究记录](../docs/review-q17.md)。[diagnose_review_q17.py](diagnose_review_q17.py)只读已存开发产物，输出[误差和概率箱诊断](../docs/review-q17-diagnostics.md)。

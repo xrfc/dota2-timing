@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 MODEL_TESTS = {
+    "test_review_camp_distance_metrics.py",
     "test_review_study_candidates.py",
     "test_review_study_inference.py",
     "test_review_study_training.py",
@@ -40,6 +41,7 @@ DATA_MODEL_TESTS = {
     "test_review_q17.py",
     "test_review_q18.py",
     "test_review_q18_development.py",
+    "test_review_camp_distance_inputs.py",
     "test_diagnose_review_q17.py",
     "test_review_study_artifacts.py",
     "test_review_study_bindings.py",
