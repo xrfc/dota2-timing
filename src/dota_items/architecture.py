@@ -179,6 +179,7 @@ MODULES = {
     "data.review_study_plans": ("awareness", "active"),
     "data.review_study_projection": ("awareness", "active"),
     "data.review_study_registry": ("awareness", "active"),
+    "data.review_camp_distance": ("awareness", "active"),
     "data.review_q18_ledger": ("awareness", "active"),
     "data.review_q17_ledger": ("awareness", "active"),
     "data.review_study_versions": ("awareness", "active"),
@@ -272,6 +273,7 @@ MODULES = {
     "modeling.awareness.action_features": ("awareness", "active"),
     "modeling.awareness.action_models": ("awareness", "active"),
     "modeling.awareness.action_values": ("awareness", "active"),
+    "modeling.review_camp_distance_metrics": ("awareness", "active"),
     "modeling.awareness.review_q18_evaluation": ("awareness", "active"),
     "modeling.awareness.review_q18_fit": ("awareness", "active"),
     "modeling.awareness.review_q18": ("awareness", "active"),
@@ -368,6 +370,7 @@ MODULES = {
     "workflow.review_q17_inputs": ("awareness", "active"),
     "workflow.review_q17_recovery": ("awareness", "active"),
     "workflow.review_q18": ("awareness", "active"),
+    "workflow.review_camp_distance_inputs": ("awareness", "active"),
     "workflow.review_q18_inputs": ("awareness", "active"),
     "workflow.review_q18_rehearsal": ("awareness", "active"),
     "workflow.review_study_engineering": ("awareness", "active"),
@@ -388,6 +391,7 @@ MODULES = {
 # scripts/<name>.py -> track (scripts are entry points; layer rules do not apply)
 SCRIPTS = {
     "review_study": "awareness",
+    "diagnose_review_camp_distance": "awareness",
     "diagnose_review_q17": "awareness",
     "review_q18": "awareness",
     "review_q17": "awareness",
