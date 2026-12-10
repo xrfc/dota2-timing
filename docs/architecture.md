@@ -71,7 +71,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 108 / 3 | 98 |
+| `awareness` | 路线B 意识决策 | 112 / 3 | 99 |
 <!-- /track-table -->
 
 依赖规则：
@@ -184,6 +184,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [b5_experiment.py](../scripts/b5_experiment.py) | B5独立实验协议 | 来源预检、样本准备与合成模型比较。[接口](b5-experiment.md) |
 | [outcome_viewer.py](../scripts/outcome_viewer.py) | 旧B5玩家样例 | 展示证据与动作取舍，分步揭示实况。[接口](b5-trial-notebook.md) |
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
+| [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
 | [diagnose_review_camp_distance.py](../scripts/diagnose_review_camp_distance.py) | 路线 B，只读开发诊断 | `workflow.review_camp_distance_inputs` 核验原折与预测，`data.review_camp_distance` 处理地图与当秒坐标，`modeling.review_camp_distance_metrics` 计算残差与覆盖率。[接口与证据](review-camp-distance.md) |
 | [diagnose_review_q17.py](../scripts/diagnose_review_q17.py) | 路线B，只读开发诊断 | 重放已保存的外折组件并复算误差与可靠性分箱，输出 JSON。[接口与结果](review-q17-diagnostics.md) |

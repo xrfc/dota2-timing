@@ -26,7 +26,7 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 [Q18 野怪收入校准的正式五折结果、分箱及复验命令](review-neutral-occurrence-plan.md#2026-12-10-正式开发实验) · [折来源与合成反例](review-neutral-occurrence-plan.md#2026-12-10-方案审查与合成验证)。
 
-[Q17零拟合诊断与旧录像用途](review-q17-diagnostics.md) · [Q17批准记录、执行命令与研究结果](review-q17.md) · [原案](review-742a-study.md#下一轮实验具体方案2026-12-07待确认) · [AD1–AD3接口](review-study-architecture.md)。
+[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) · [Q17零拟合诊断与旧录像用途](review-q17-diagnostics.md) · [Q17批准记录、执行命令与研究结果](review-q17.md) · [原案](review-742a-study.md#下一轮实验具体方案2026-12-07待确认) · [AD1–AD3接口](review-study-architecture.md)。
 
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
