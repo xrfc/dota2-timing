@@ -173,6 +173,7 @@ MODULES = {
     "data.mechanics_traits_v3": ("shared", "active"),
     "data.mechanics_traits_v4": ("shared", "active"),
     "data.observer": ("shared", "active"),
+    "data.attack_arrival": ("awareness", "active"),
     "data.review_study_artifacts": ("awareness", "active"),
     "data.review_study_conclusions": ("awareness", "active"),
     "data.review_study_methods": ("awareness", "active"),
@@ -364,6 +365,8 @@ MODULES = {
     "workflow.replay_audit": ("shared", "active"),
     "workflow.replay_collection": ("shared", "active"),
     "workflow.review_study_collection": ("awareness", "active"),
+    "workflow.attack_arrival_book": ("awareness", "active"),
+    "workflow.attack_arrival_native": ("awareness", "active"),
     "workflow.review_study_app": ("awareness", "active"),
     "workflow.review_q17": ("awareness", "active"),
     "workflow.review_q17_freeze": ("awareness", "active"),
@@ -390,6 +393,7 @@ MODULES = {
 
 # scripts/<name>.py -> track (scripts are entry points; layer rules do not apply)
 SCRIPTS = {
+    "review_attack_arrival": "awareness",
     "review_study": "awareness",
     "diagnose_review_camp_distance": "awareness",
     "diagnose_review_q17": "awareness",
