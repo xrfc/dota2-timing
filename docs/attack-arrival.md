@@ -28,9 +28,11 @@ export PYTHONPATH=data/replay-pilot-2026-10-22/compat-v1:src
 .venv/bin/python scripts/review_attack_arrival.py serve
 ```
 
-`FROZEN`、`NATIVE` 分别取前两步输出的摘要。`--frozen`、`--evidence`、`--directory` 可覆盖默认目录。网页只在回环地址提供发布清单内的文件。Windows 直接双击本机 `reports/attack-arrival-20261211/打开出刀时序地图.cmd`。
+`FROZEN`、`NATIVE` 分别取前两步输出的摘要。`--frozen`、`--evidence`、`--directory` 可覆盖默认目录。网页只在回环地址提供发布清单内的文件。Windows 可双击仓库内的 [open_attack_arrival.cmd](../scripts/open_attack_arrival.cmd)；本机 `reports/attack-arrival-20261211/打开出刀时序地图.cmd` 是同一入口。两者均使用本项目现有的 Ubuntu 工作目录及已发布的本地档案。
 
 ## 阶段总结
+
+[可分享的验收数据](acceptance/attack-arrival-20261211.json)收录分母、分类、独立重建、桌面与窄屏验收以及本地包的校验摘要。
 
 在 59 场的 71 段里，共 76 个“比赛、阵营、目标实体”组合提供了 88 个合格兵秒。相邻秒可以看到同一只兵。逐兵秒的结果如下。
 
