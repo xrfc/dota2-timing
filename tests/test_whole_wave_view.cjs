@@ -1,0 +1,149 @@
+// Run the actual viewer with synthetic local responses, including delayed reveals.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const directory = path.join(__dirname, "../src/dota_items/workflow/whole_wave_ui");
+const source = fs.readFileSync(path.join(directory, "app.js"), "utf8");
+const html = fs.readFileSync(path.join(directory, "index.html"), "utf8");
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+class Element {
+  children = [];
+  attrs = {};
+  listeners = {};
+  textContent = "";
+  clientWidth = 0;
+  clientHeight = 0;
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = children; this.textContent = ""; this.value = children[0]?.value; }
+  addEventListener(event, fn) { this.listeners[event] = fn; }
+  setAttribute(k,v) { this.attrs[k] = v; }
+  scrollIntoView() {}
+  click() { if (!this.disabled) return this.listeners.click?.(); }
+  text() { return [this.textContent,...this.children.map(child => child.text())].join(" "); }
+}
+
+function boot(query="") {
+  const elements = {};
+  for (const [tag,id] of html.matchAll(/<[^>]+ id="([^"]+)"[^>]*>/g)) {
+    elements[id] = new Element();
+    elements[id].hidden = /\bhidden\b/.test(tag);
+  }
+  const cases = [1,2].map(i => ({id:"wave-"+i,match:i,team:2,t:60,actor:"carry"}));
+  const calls = [];
+  const records = {
+    "/catalog.json": {cases,hero_names:{carry:"一号位"}},
+    "/terrain.json": {north_up:true,bounds:{min_x:-2,max_x:2,min_y:-2,max_y:2}},
+    "/outcome-index.json": {cases:cases.map((row,i) => ({id:row.id,keys:i?["hold","pull"]:["push"]}))},
+    "/summary.json": {processed_matches:140,matches:2,cases:2,metrics:[],actions:[]}
+  };
+  for (const row of cases) {
+    const frame = t => ({t,heroes:[{id:"carry",x:1,y:0,team:2}],creeps:[],neutrals:[]});
+    const before = {...row,lane:"bottom",fingerprint:"hash"+row.id,frames:[frame(56),frame(60)],
+      action:{label:"当前波次"},options:[{label:"推线",text:"兵力占优"}],
+      claims:[{label:"下波交汇",expected:"推远"},{label:"接线",expected:null}]};
+    records["/before/"+row.id+".json"] = before;
+    records["/after/"+row.id+".json"] = {id:row.id,start:60,end:93,before_sha256:before.fingerprint,
+      frames:[frame(63),frame(88),frame(93)],meeting:{x:1,y:2,t:88},access:{text:"到场接线"},
+      action:{label:"实际形态"},evidence:[{label:"兵野交战",text:"缺证"}],
+      checks:[{label:"接线",expected:null,observed:"到场",verdict:"unknown"}]};
+  }
+  vm.runInNewContext(source, {
+    document:{getElementById:id=>elements[id],createElement:()=>new Element()},
+    fetch:async route=>{calls.push(route);return {ok:true,json:()=>records[route]};},
+    Image:class {async decode(){}},window:{addEventListener(){}},URL,location:new URL("http://localhost/"+query),
+    history:{replaceState(){}}
+  });
+  return {e:elements,calls,records};
+}
+
+test("first load and navigating stay blind; reveal binds both endpoints and resets on changing waves", async () => {
+  const {e,calls} = boot();
+  await flush();
+  assert.deepEqual(calls,["/catalog.json","/terrain.json","/before/wave-1.json"]);
+  assert.equal(e.clip.hidden,false);
+  assert.equal(e.results.hidden,true);
+  assert.match(e.options.text(),/推线/);
+  assert.match(e.claims.text(),/未知/);
+  assert.equal(e.time.value,1);
+  await e.reveal.click();
+  assert.equal(e.results.hidden,false);
+  assert.equal(calls.at(-1),"/after/wave-1.json");
+  assert.match(e.meeting.textContent,/1:28/);
+  assert.match(e.checks.text(),/证据不足/);
+  assert.equal(e.time.value,3);
+  e["at-decision"].click();
+  assert.equal(e.time.value,1);
+  await e.next.click();
+  assert.equal(e.results.hidden,true);
+  assert.equal(e["meeting-key"].hidden,true);
+  assert.equal(e.page.textContent,"2 / 2");
+  assert.equal(calls.filter(p=>p.startsWith("/after/")).length,1);
+});
+
+test("outcome context is opt-in, supports overlapping categories, empty categories and return to blind browsing", async () => {
+  const {e,calls} = boot();
+  await flush();
+  await e["filter-button"].click();
+  assert.equal(e.filters.hidden,false);
+  assert(calls.includes("/outcome-index.json"));
+  assert(!calls.includes("/summary.json"));
+  for (const key of ["pull","hold"]) {
+    e.category.value=key;
+    e.category.listeners.change();
+    await flush();
+    assert.equal(e.moment.value,"wave-2");
+    assert.equal(e.page.textContent,"1 / 1");
+  }
+  e.category.value="unknown";
+  e.category.listeners.change();
+  await flush();
+  assert.equal(e.clip.hidden,true);
+  assert.match(e.notice.text(),/没有记录/);
+  await e.blind.click();
+  assert.equal(e.filters.hidden,true);
+  assert.equal(e.moment.value,"wave-1");
+  await e["summary-button"].click();
+  assert.match(e.summary.text(),/140 场/);
+  assert.equal(calls.filter(p=>p.startsWith("/after/")).length,0);
+});
+
+test("foreign, mixed-time and stale follow-up records cannot be rendered", async () => {
+  const {e,records} = boot("?case=wave-2");
+  await flush();
+  const endpoint="/after/wave-2.json", record=records[endpoint];
+  for (const mutation of [{id:"wrong"},{before_sha256:"changed"},{frames:[{t:59,heroes:[],creeps:[],neutrals:[]}]}]) {
+    records[endpoint]={...record,...mutation};
+    await e.reveal.click();
+    assert.equal(e.results.hidden,true);
+    assert.match(e["reveal-status"].text(),/不符/);
+  }
+  let unblock;
+  records[endpoint]=new Promise(resolve=>{unblock=resolve;});
+  const pending=e.reveal.click();
+  await e.prev.click();
+  unblock(record);
+  await pending;
+  assert.equal(e.moment.value,"wave-1");
+  assert.equal(e.results.hidden,true);
+});
+
+test("a pull candidate links only evidence seconds present on the local timeline", async () => {
+  const {e,records} = boot();
+  await flush();
+  records["/after/wave-1.json"].pull = {
+    key:"pull_candidate", route_t:52, camp_hit_t:63, contact_t:88, t:93
+  };
+  await e.reveal.click();
+  assert.equal(e["pull-trace"].hidden,false);
+  const steps = e["pull-steps"].children;
+  assert.equal(steps.length,4);
+  assert.match(steps[0].text(),/无对应地图快照/);
+  assert.match(steps[1].text(),/1:03 · 己方英雄伤害野怪/);
+  assert.match(steps[3].text(),/疑似拉野证据齐备/);
+  steps[1].click();
+  assert.equal(e["time-label"].text(),"1:03");
+});
