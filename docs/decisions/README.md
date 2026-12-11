@@ -1,5 +1,9 @@
 # 决策记录
 
+- [优先用新录像开发与校准](2026-12-11-new-replay-calibration.md)
+
+- [按对局进程开发](2026-12-11-carry-match-progression.md) · [整波决策](2026-12-11-whole-wave-review.md) · [接线后的第一刀](2026-12-11-last-hit-window.md)
+
 - [2026-12-11 原地出刀的到达时序](2026-12-11-attack-arrival.md)。
 
 - [2026-12-10 决策时营地距离与路线识别核查](2026-12-10-neutral-camp-distance.md)。

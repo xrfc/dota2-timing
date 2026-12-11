@@ -1,5 +1,9 @@
 # 脚本职责导航
 
+弹道校准的下载、单场提取、开发覆盖诊断和验证命令见[校准协议](../docs/projectile-flight-calibration.md)。
+
+一号位复盘的整波、出刀、攻击时序、盲看与证据核查命令见[本地运行说明](../docs/attack-arrival.md#跨地图复盘与六例盲看)。
+
 `review_attack_arrival.py` 提供出刀时序冻结、原录像读取、发布、复验与本机地图入口。[命令与数据前提](../docs/attack-arrival.md)
 
 当前研究、B5、事实报告和机制复验命令统一列在[架构入口矩阵](../docs/architecture.md#6-检查与入口)。

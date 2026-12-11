@@ -54,3 +54,18 @@ export PYTHONPATH=data/replay-pilot-2026-10-22/compat-v1:src
 机器可读回执、逐例和验收痕迹在本地 `reports/attack-arrival-20261211/`。独立核验见 `audit/aggregate-verified.json`，实际页面交互见 `browser/release-results.json` 和 `browser/opening-results.json`，串行全库检查的退出状态与前后文件指纹见 `full-001-summary.json`。原地图及冻结产物保留。
 
 本地冻结目标回执 `5b5e83ae4422b29fa44e9d4002f274870b5f29f3ced71ab9e2bacf54f208bbc7`，带施令单位与发射源身份的原生回执 `cb8a6d226a1e1d05ce59f3415d605131edb5d62155bc19815d39c3323a3d208f`，最终发布回执 `fe3ad4761047bb3417ba9a5c534f68024bb7c2565463e9bef1704069aedd41f6`。已用桌面 1440×900 和窄屏 390×844 实际核对地图、指向目标的线段、前后事件、关键计时、切段和返回上一层的同兵链接。发布复验从私有原生证据重算每个结论与事件，不对外分发逐例档案。
+
+## 跨地图复盘与六例盲看
+
+这组入口保留给已有 6999 发布档案的机器。开发已转到新录像的弹道校准，玩家试读延后。地图按比赛、阵营和波次连接，攻击层进一步校对目标实体和采样秒。同一个目标可能在相邻的几秒内多次出现。
+
+```bash
+export PYTHONPATH=src
+.venv/bin/python scripts/review_carry_maps.py verify --reports reports
+.venv/bin/python scripts/review_carry_maps.py serve --reports reports
+.venv/bin/python scripts/audit_attack_windup.py --arrival-root reports/attack-arrival-20261211 --output reports/attack-windup-001
+```
+
+跨图入口读取已发布的整波、出刀和时序三组目录，核对三份固定回执。抬手审计还读取时序目录中的 frozen 与 native-evidence，用原生观测核对原报告，并分开统计已在抬手的 20 个兵秒与其余 68 个。原机逐例结果待实测。独立命令 `scripts/review_arrival_blind.py serve --port 18783` 供以后在本地做六例盲看；保存六份判断后才解锁实况，答卷留在本机。当前阶段没有真人反馈。
+
+离线工程样例由 `scripts/lane_transition.py` 读取标准化比赛，按指定玩家提取 09:30–15:30 的位置、补刀和可见事件。build 7024 的一场实测有 361 个逐秒位置样本。攻击目标在线兵与野怪间切换表示记录中的动作，路线意图仍须其他证据。

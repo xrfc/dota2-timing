@@ -74,7 +74,7 @@ function notice(message = "") {
   el("notice").hidden = !message;
 }
 async function read(path) {
-  const response = await fetch(path);
+  const response = await fetch(window.carryMaps?.asset(path) ?? path);
   if (!response.ok) throw Error("读取本地文件失败（" + response.status + "）");
   return response.json();
 }
@@ -309,6 +309,7 @@ function validatePair(row, scene, replay) {
 }
 function updateURL() {
   const u = new URL(window.location.href);
+  window.carryMaps?.clearForeignOrigin(u, before.id);
   u.searchParams.set("case", before.id);
   u.hash = new URLSearchParams({
     second: selected.t,
@@ -320,6 +321,7 @@ function updateURL() {
   parent.hash = u.hash;
   el("parent").href = parent.href;
   el("parent").hidden = false;
+  window.carryMaps?.arrival(before.id, selected.t, selected.target);
 }
 function selectEvent(i) {
   const {
@@ -486,7 +488,7 @@ async function init() {
     [catalog, terrain] = await Promise.all([read("/catalog.json"), read("/terrain.json")]);
     if (!Array.isArray(catalog.cases) || !catalog.cases.length) throw Error("本机没有可用窗口");
     background = new Image();
-    background.src = "/terrain.png";
+    background.src = window.carryMaps?.asset("/terrain.png") ?? "/terrain.png";
     await background.decode();
     const matches = [...new Set(catalog.cases.map(c => c.match))];
     el("match").replaceChildren(...matches.map(m => option(m, String(m))));

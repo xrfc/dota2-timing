@@ -1,5 +1,9 @@
 # 文档索引
 
+[新录像弹道校准](projectile-flight-calibration.md)记录公开比赛的分组、可观测终点、比较基线和工程结果。
+
+[整波地图](whole-wave-review.md) → [出刀窗口](last-hit-window.md) → [攻击时序与六例盲看](attack-arrival.md#跨地图复盘与六例盲看)。
+
 [出刀能否赶在兵死前](attack-arrival.md)记录原 71 段的选择、原生事件、条件估算、覆盖和使用入口。
 
 [7.42a / 6999 环境重建、只读预检和换机条件](review-study-recovery.md#ad5-固定解析环境的重建与预检)。

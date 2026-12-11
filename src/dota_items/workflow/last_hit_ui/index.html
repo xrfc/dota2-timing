@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <title>这一刀能不能出 · 一号位复盘地图</title>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<main>
+  <header class="mast"><div><div class="eyebrow">一号位复盘地图 / 前 10 分钟</div><h1>人到了，这一刀能不能出？</h1></div><a id="wave" hidden>查看这一整波兵 ↗</a></header>
+  <nav class="cases" aria-label="选择录像窗口">
+    <label>比赛<select id="match"></select></label><label>接线窗口<select id="moment"></select></label>
+    <div class="pager"><button id="prev" aria-label="上一例">上一例</button><output id="page"></output><button id="next" aria-label="下一例">下一例</button></div>
+  </nav>
+  <p id="notice" role="status">正在载入复盘地图…</p>
+  <article id="clip" hidden>
+    <header class="clip-head"><div><div class="eyebrow" id="case-meta"></div><h2 id="heading"></h2></div><span id="window"></span></header>
+    <div class="layout">
+      <section class="map-panel" aria-label="当秒复盘地图">
+        <div class="timebar"><strong id="clock" class="digits"></strong><button id="back" aria-label="上一秒">−</button><input id="time" type="range" min="0" step="1" aria-label="选择采样秒"><button id="forward" aria-label="下一秒">＋</button></div>
+        <label class="targets">查看目标兵<select id="target"></select></label>
+        <div class="map-wrap"><canvas id="map" aria-label="当秒英雄、兵线、攻击半径和敌方露头地图"></canvas><div class="switch" role="group" aria-label="地图范围"><button id="local" aria-pressed="true">兵线近景</button><button id="world" aria-pressed="false">全图</button></div></div>
+        <div class="legend"><span class="hero">● 一号位及基础射程圈</span><span class="ally">◆ 同路辅助代理</span><span class="own">◆ 其他队友</span><span class="target">◎ 选中兵</span><span class="own">▪ 己方兵</span><span class="foe">▪ 敌方兵</span><span class="foe">▲ 可见敌人</span><span class="foe">◌ 最后露头</span><span class="target">× 试算站位</span><span class="foe">□ 敌方一塔原址</span></div>
+        <details><summary>底图与试算站位</summary><p id="terrain-note"></p><p>叉号是沿直线刚好进入基础射程的位置。身位半径和临时射程变化未核实，绕树、转身、抬手和弹道也会影响到刀时机。敌人图标旁的短线连接连续两秒的露头位置。</p></details>
+      </section>
+      <aside>
+        <section class="panel"><div class="section-title"><h3>这一刀</h3><span id="target-id"></span></div><p id="verdict"></p>
+          <dl id="swing"></dl><p id="basis" class="note"></p></section>
+        <section class="panel"><h3>往前走会靠近谁？</h3><dl id="risk"></dl><p class="note">箭头左侧是你现在与参照点的距离，右侧是前移至试算站位后的距离。敌方一塔取最靠近试算站位的原址，当秒存活与仇恨未知。未露头敌人的当前位置与来抓意图未知。</p></section>
+      </aside>
+    </div>
+    <section class="panel"><div class="section-title"><h3>五名敌人最后在哪里</h3><span id="vision-t"></span></div><ul id="enemies" class="enemy-list"></ul></section>
+    <section class="panel follow"><h3>录像核验</h3><p>这些窗口都曾接到线，随后补刀计数增量为 0。先看当秒能看到的兵，再展开录像里的攻击与计数。</p>
+      <button id="reveal">查看这段录像的实况</button><div id="result" hidden><h4 id="actual-heading"></h4><dl id="actual"></dl><p id="actual-note" class="note"></p></div></section>
+  </article>
+  <footer><button id="totals" disabled>查看样本汇总</button><div id="summary" hidden><h3>样本汇总</h3><dl id="summary-data"></dl></div></footer>
+</main></body></html>
