@@ -1,6 +1,6 @@
 # 文档索引
 
-[新录像弹道校准](projectile-flight-calibration.md)记录公开比赛的分组、可观测终点、比较基线和工程结果。
+新录像阶段记录公开比赛的分组、可观测终点、比较基线，以及前十分钟各血量档的死亡比例与缺证范围。[协议、工程结果与复验方法](projectile-flight-calibration.md)
 
 [整波地图](whole-wave-review.md) → [出刀窗口](last-hit-window.md) → [攻击时序与六例盲看](attack-arrival.md#跨地图复盘与六例盲看)。
 

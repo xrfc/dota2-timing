@@ -413,6 +413,8 @@ SCRIPTS = {
     "audit_projectile_damage_proxy": "awareness",
     "audit_projectile_development": "awareness",
     "audit_attack_windup": "awareness",
+    "audit_survival_laning": "awareness",
+    "bind_survival_lane_clock": "awareness",
     "calibrate_creep_survival": "awareness",
     "calibrate_projectile_flights": "awareness",
     "download_projectile_replays": "awareness",
