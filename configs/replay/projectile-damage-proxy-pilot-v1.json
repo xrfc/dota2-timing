@@ -1,0 +1,19 @@
+{
+  "schema": "projectile-damage-proxy-pilot/1",
+  "source_plan_sha256": "1b5927866e86a9fef8d56374377c18ab7d15acf04c6e86ea96b5d787c346ca81",
+  "population": "all recognized ordinary ranged-form hero launches to lane creeps; retain launches without a usable proxy in coverage",
+  "endpoint": "delay from launch message reception to a same-target, same-controller physical damage indication supported by observed HP loss and unambiguous eligible launch; proxy only",
+  "candidate_definition": "source and target identity plus clock/order constraints; endpoint selection must not use predicted arrival time or the distance/speed residual",
+  "development_ids": [9133148857,9133326955,9133506103],
+  "development_missing_from_original_plan": [9133317760],
+  "validation_ids": [9134514359,9134593509,9134741911,9134784614,9134937879,9135110995],
+  "group_selection": "development availability after one CDN 404; six later validation archive downloads succeeded; this separate engineering design was specified after the first failed explicit-destruction pilot, before accessing validation outcomes",
+  "min_usable_per_development_match": 20,
+  "min_usable_fraction_per_development_match": 0.50,
+  "build_handling": "report every actual build and its support. Only one or two development matches per build: any pooled comparison is an exploratory cross-build transfer, not build-specific validation",
+  "fit": "development-only median of per-match median signed errors; nonnegative predictions",
+  "baselines": ["raw observed launch distance divided by observed launch speed", "development-only median of per-match median proxy delays"],
+  "comparison": "same per-match MAE, P90, coverage and both-baseline superiority thresholds as the explicit-destruction protocol, with a separately defined 50% coverage floor for this different endpoint. Report per build. Failure of the development coverage floor stops before reading validation outcomes",
+  "comparison_protocol_sha256": "20aa0688b8335194aaa4a4c7ff4349dd222f5451099b12f146b94237e0cd7aab",
+  "scope": "secondary technical feasibility, no unique projectile-specific damage label, no claim of hit, damage attribution, last-hit quality or representative performance"
+}
