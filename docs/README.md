@@ -1,5 +1,7 @@
 # 文档索引
 
+[补刀发射前目标移动与竞争覆盖](carry-motion.md) · [第七阶段公开复算](acceptance/carry-motion-coverage-007.json)
+
 [兵线 V0.3 的回收漏判与空间核查](wave-geometry.md) · [30 场计数界限](acceptance/wave-pilot-bounds-003.json) · [140 场历史汇总](acceptance/wave-history-003.json)
 
 [一号位开局研究与跨图集成](carry-integration.md) · [验收和 140 场用途决定](decisions/2026-12-12-carry-integration.md)

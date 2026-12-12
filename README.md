@@ -6,7 +6,7 @@
 |---|---|
 | 下一波会在哪里相遇 | [预测与参照](docs/lane-forecast.md) · [六变量与阵营差异](docs/wave-state-ablation.md) · [回收和前推误判](docs/wave-geometry.md) |
 | 现在出刀是否赶得上 | [整波](docs/whole-wave-review.md) · [出刀窗口](docs/last-hit-window.md) · [同一只兵的时序](docs/attack-arrival.md) |
-| 出手、到达与补到如何区分 | [八秒核验](docs/lane-decision-assessment.md) · [补刀模型六批比较](docs/carry-timing.md) |
+| 出手、到达与补到如何区分 | [八秒核验](docs/lane-decision-assessment.md) · [补刀模型六批比较](docs/carry-timing.md) · [发射前运动与竞争](docs/carry-motion.md) |
 | 如何复查整套工程 | [集成与命令](docs/carry-integration.md) · [当前状态](docs/current-status.md) · [开发进程](docs/development-plan-2026-10-30.md#一号位按对局进程开发) |
 
 只做**赛前准备**和**赛后复盘**，不做实战实时辅助。这个项目也是用户学习机器学习的实践：数据、标签、划分、模型和指标的关键选择都写在文档里。
