@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[audit_lane_events.py](audit_lane_events.py) 加 `--verify` 核对八秒判断、伤害方向与[施法证据](../docs/lane-decision-assessment.md#伤害记录和施法记录各在数什么)。只读本机原发布册与开发登记。
+
 [review_carry_maps.py](review_carry_maps.py) 的 `serve --with-single` 提供[四图复盘](../docs/carry-integration.md#从八秒判断对照整波与同兵出刀)。从第二个地址打开八秒册。只用原三图时省略选项。
 
 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `metrics --verify` 只读原 30 场公开汇总，核对[交汇方向、按场校准和配对比较](../docs/wave-state-ablation.md#公开汇总可以复核哪些指标)。
