@@ -9,18 +9,24 @@ from dota_items.workflow import carry_motion
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("public", "preflight", "development"))
+    parser.add_argument("mode", choices=("public", "pairing", "preflight", "development"))
     args = parser.parse_args()
     try:
         if args.mode == "preflight":
             from dota_items.workflow.carry_motion_readiness import preflight
 
             report = preflight()
+        elif args.mode == "pairing":
+            report = carry_motion.pairing()
         else:
             report = carry_motion.public() if args.mode == "public" else carry_motion.development()
     except ImportError:
         parser.error("原逐包档案需要本项目的 zstandard 解压依赖。")
     except (OSError, ValueError, LookupError, TypeError, ArithmeticError, AttributeError):
+        if args.mode == "pairing":
+            parser.error("请核对 004、005、006 三份公开报告及其来源。")
+        if args.mode == "public":
+            parser.error("请核对 006 公开报告及其来源。")
         parser.error("未能核对原始资料。请用 preflight 查看各组缺档或校验状态。")
     sys.stdout.buffer.write(json_bytes(report))
     if args.mode == "preflight" and not report["ready"]:
