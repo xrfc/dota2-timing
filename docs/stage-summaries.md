@@ -1,5 +1,9 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[跨图关联缺失时的核验](carry-integration.md#跨图关联没有加载)说明问题范围、复现方法、修复和限制。
+
+12 月 13 日[八秒页距离取整](lane-decision-assessment.md#两个距离显示相同为什么判断有远近)登记核对方法、适用范围与局限。[两种配对覆盖 #152](https://github.com/xrfc/dota2-timing/pull/152)
+
 12 月 13 日[正补死亡包与伤害计分](carry-motion.md#伤害计分里有多少发也配上了正补死亡包)登记核对方法、适用范围与局限。[接线窗口核查 #151](https://github.com/xrfc/dota2-timing/pull/151)
 
 12 月 13 日[接线缺证和完整窗](wave-geometry.md#静态距离能筛出较容易漏线的片段吗)登记核对方法、适用范围与局限。[中期视野与死亡证据 #150](https://github.com/xrfc/dota2-timing/pull/150)
