@@ -10,7 +10,7 @@ from statistics import median
 
 from dota_items.storage import digest
 
-from . import wave_tracks
+from . import wave_axis, wave_tracks
 from . import whole_wave_review as wave
 from .wave_forecast import MARCH
 
@@ -74,7 +74,7 @@ def _visible(observer, owner, start, lane):
     return result
 
 
-def _wave(frames, packet, after):
+def _wave(frames, packet, after, *, axis_rows=None):
     before = packet["before"]
     side = before["team"]
     t, start, lane = before["t"], before["launch"], before["lane"]
@@ -106,6 +106,7 @@ def _wave(frames, packet, after):
             raise ValueError("Invalid owner cohort")
         stats = Counter(selected=1, decision_count=n, cohort_count=len(members))
         tracks = {}
+        measurements = []
         for key in members:
             seen = []
             for s in range(start, t + 1):
@@ -125,6 +126,9 @@ def _wave(frames, packet, after):
                 stats["owner_incomplete"] += 1
                 continue
             tracks[key] = track["axis_minus_march"] + MARCH * (t - start)
+            if axis_rows is not None:
+                first = frames[owner][start][key]
+                measurements.append((key in forecast, wave_axis.measure(owner, lane, first, track)))
             if key in forecast:
                 if not math.isclose(tracks[key], forecast[key], abs_tol=1e-8, rel_tol=0):
                     raise ValueError("Inconsistent progress for the same entity")
@@ -149,6 +153,8 @@ def _wave(frames, packet, after):
         )
         stats["waves_seen_somewhere"] = int(stats["seen_somewhere"] > 0)
         stats["waves_seen_at_end"] = int(stats["seen_at_end"] > 0)
+        if axis_rows is not None:
+            axis_rows.append((lane, group, measurements))
         yield lane, group, stats
 
 
@@ -159,13 +165,13 @@ def views_digest(views):
     return digest([ticks, frames])
 
 
-def compare(views, packets, pairs, expected):
+def compare(views, packets, pairs, expected, *, axis_rows=None):
     """Call only after both registered replay passes and full label verification."""
     frames, ticks = _index(views)
     if digest([ticks, frames]) != expected:
         raise ValueError("Creep projections differ between replay passes")
     for packet in packets:
-        yield from _wave(frames, packet, pairs[packet["id"]][1])
+        yield from _wave(frames, packet, pairs[packet["id"]][1], axis_rows=axis_rows)
 
 
 def summarize(rows, original):

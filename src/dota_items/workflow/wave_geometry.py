@@ -6,7 +6,7 @@ from functools import partial
 from hashlib import sha256
 from pathlib import Path
 
-from dota_items.data import wave_history, wave_membership, wave_tracks
+from dota_items.data import wave_axis, wave_history, wave_membership, wave_tracks
 from dota_items.data.source_io import parse_source_json, read_source_bytes
 from dota_items.modeling.awareness import wave_metric_audit, wave_retreat_bounds
 from dota_items.storage import json_bytes
@@ -85,7 +85,7 @@ def public():
     }
 
 
-def _match(mid, *, members=False):
+def _match(mid, *, members=False, measure_axis=False):
     # Bind both predictions to the unmodified #90 decision record before
     # loading follow-up evidence or using the other side to identify a cohort.
     views, evidence, registered, _ = archive.wave(mid, followup=False)
@@ -129,17 +129,22 @@ def _match(mid, *, members=False):
             )
         )
     if members:
+        measurements = [] if measure_axis else None
+        comparisons = list(
+            wave_membership.compare(views, packets, pairs, signature, axis_rows=measurements)
+        )
         return (
             screen,
             records,
             tracks,
             missing,
-            list(wave_membership.compare(views, packets, pairs, signature)),
+            comparisons,
+            measurements,
         )
     return screen, records, tracks, missing
 
 
-def _replay(workers, *, member_rows=None):
+def _replay(workers, *, member_rows=None, axis_rows=None):
     if type(workers) is not int or not 1 <= workers <= 4:
         raise ValueError("Use one to four workers")
     matches = archive.historical_matches()
@@ -148,11 +153,19 @@ def _replay(workers, *, member_rows=None):
     screening, reasons = Counter(), Counter()
     records, paths = [], []
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        calculate = _match if member_rows is None else partial(_match, members=True)
+        if axis_rows is not None and member_rows is None:
+            raise ValueError("Need verified members before measuring axis")
+        calculate = (
+            _match
+            if member_rows is None
+            else partial(_match, members=True, measure_axis=axis_rows is not None)
+        )
         for item in pool.map(calculate, matches):
             screen, rows, tracks, missing = item[:4]
             if member_rows is not None:
                 member_rows.extend(item[4])
+            if axis_rows is not None:
+                axis_rows.extend(item[5])
             screening.update(screen)
             reasons.update(missing)
             records.extend(rows)
@@ -200,15 +213,36 @@ def _verified_history(report):
     }
 
 
-def members(workers=1):
-    """Only reconcile members from verified original development trajectories."""
-    rows = []
-    report, _ = _replay(workers, member_rows=rows)
+def _member_report(report, rows):
     identity = _verified_history(report)
     return {
         "schema": "wave-history-members/1",
         **identity,
         "lanes": wave_membership.summarize(rows, report["trajectories"]),
+    }
+
+
+def members(workers=1):
+    """Only reconcile members from verified original development trajectories."""
+    rows = []
+    report, _ = _replay(workers, member_rows=rows)
+    return _member_report(report, rows)
+
+
+def axis(workers=1):
+    """Do not interpret lengths until both earlier reports have been reproduced."""
+    rows, measurements = [], []
+    report, _ = _replay(workers, member_rows=rows, axis_rows=measurements)
+    registered = _member_report(report, rows)
+    checksum = verify("members", registered)["sha256"]
+    if checksum != "5e45497f3e277d9211ba22657b3721fb168109ddd675f4f156da836093f2249d":
+        raise ValueError("Unexpected published membership audit")
+    return {
+        **registered,
+        "schema": "wave-history-axis/1",
+        "membership_sha256": checksum,
+        "nominal_10s": wave_axis.NOMINAL,
+        "lanes": wave_axis.summarize(measurements, report["trajectories"], registered["lanes"]),
     }
 
 
@@ -230,6 +264,7 @@ def verify(cohort, result):
         "historical": "wave-history-003.json",
         "stops": "wave-stops-003.json",
         "members": "wave-members-003.json",
+        "axis": "wave-axis-003.json",
     }
     if cohort not in reports:
         raise ValueError("Unknown wave cohort")
