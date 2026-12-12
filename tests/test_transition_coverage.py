@@ -43,6 +43,67 @@ def test_clock_or_bound_archive_failure_is_not_a_missing_observation():
         audit._project([{**row, "status": "unrecognized"}], clock, ROSTER)
 
 
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda f: f.update(heroes={}),
+        lambda f: f.update(units={}),
+        lambda f: f.update(net_tick=float(f["net_tick"])),
+        lambda f: f["heroes"][0].update(player_slot=False),
+        lambda f: f["heroes"][0].update(team=2.0),
+        lambda f: f["heroes"][0]["counters"].update(last_hits=True),
+        lambda f: f["heroes"][0]["counters"].update(last_hits=4),
+    ],
+)
+def test_corrupt_channels_clocks_and_counters_are_not_zero_observations(change):
+    rows = [frame(t, [make_hero("npc_dota_hero_a")]) for t in (599, 600, 601)]
+    clock = _clock(rows)
+    rows[1]["heroes"][0]["counters"]["last_hits"] = None
+    assert audit._project(rows, clock, ROSTER)[2][1]["heroes"][0]["lh"] is None
+    change(rows[-1])
+    with pytest.raises(ValueError):
+        audit._project(rows, clock, ROSTER)
+    assert audit._project([frame(600)], [clock[1]], ROSTER)[2][0]["heroes"] == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda c: c.update(frame_count=1),
+        lambda c: c.update(last_observed_second=0),
+        lambda c: c.update(omniscient=False),
+        lambda c: c.update(decoder_evidence=None),
+        lambda c: c["second_pass_decoder_evidence"].update(schema_game_build=6993),
+        lambda c: c["second_pass_decoder_evidence"].update(send_tables_sha256="a" * 64),
+        lambda c: c["roster"][0].update(player_slot=False),
+    ],
+)
+def test_rebound_metadata_must_still_match_both_passes_and_full_clock(tmp_path, change):
+    from test_review_study_projection import bind_clock, capture
+
+    from dota_items.data.review_study_artifacts import reference
+    from dota_items.storage import json_bytes
+
+    source = bind_clock(capture())
+    source.pop("frames")
+    manifest = {
+        "match_id": 100,
+        "compat_manifest_sha256": source["compat_manifest_sha256"],
+        "identity_check": {
+            "players": [
+                {"npc_name": hero["hero"], "player_slot": hero["player_slot"]}
+                for hero in source["roster"]
+            ]
+        },
+    }
+    change(source)
+    path = tmp_path / "capture.json"
+    path.write_bytes(json_bytes(source))
+    manifest["capture"] = reference(path)
+    with pytest.raises(ValueError):
+        audit._source(tmp_path, manifest)
+
+
 def test_no_read_for_partial_or_out_of_scope_inputs(monkeypatch):
     rows = [dict(match_id=i, build=6999, partition="development") for i in range(140)]
     monkeypatch.setattr(audit.native, "load_development_sources", lambda: rows)
@@ -162,3 +223,104 @@ def test_public_table_reconciles_each_second_without_opening_private_replays():
             assert value == radiant[key] + dire[key] == sum(r[key] for r in rows)
     for name, count in total["proxy_statuses"].items():
         assert count == sum(r["proxy_statuses"].get(name, 0) for r in rows)
+
+
+def test_public_candidate_counts_are_nested_in_the_original_coverage():
+    from itertools import product
+
+    from dota_items.data.source_io import parse_source_json, read_source_bytes
+    from dota_items.storage import digest
+
+    folder = audit.native.ROOT / "docs/acceptance"
+    old = parse_source_json(read_source_bytes(folder / "carry-transition-coverage-001.json"))
+    result = parse_source_json(read_source_bytes(folder / "carry-transition-candidates-001.json"))
+    assert result["coverage_sha256"] == digest(old)
+    assert result["schema"] == "carry-transition-candidates/1"
+    for key in (
+        "source_sha256",
+        "build",
+        "matches",
+        "start",
+        "stop_exclusive",
+        "real_fits",
+        "development_only",
+    ):
+        assert result[key] == old[key]
+    assert audit.verify(result)["team_seconds"] == old["all"]["seconds"]
+    assert result["matches_with_either_side"] == 140 and result["matches_with_both_sides"] == 136
+    assert result["all"]["with_one_candidate"] == 276
+    assert result["all"]["seconds_per_team_match"] == {"min": 0, "median": 129.5, "max": 300}
+    assert result["all"]["joint"]["inside"]["zero"]["both_visible"] == 22930
+
+    def buckets(table):
+        return [
+            table[a][b][c]
+            for a, b, c in product(
+                ("inside", "outside"),
+                ("zero", "one", "multiple"),
+                ("both_visible", "not_both_visible"),
+            )
+        ]
+
+    for name in ("all", "radiant", "dire"):
+        table = result[name]
+        columns = [buckets(row) for row in table["by_minute"].values()]
+        assert [sum(group) for group in zip(*columns, strict=True)] == buckets(table["joint"])
+        assert (
+            sum(buckets(table["joint"]))
+            == table["seconds"]
+            == old[name]["proxy_statuses"]["one_candidate"]
+        )
+    for m in range(10, 15):
+        a, r, d = (buckets(result[k]["by_minute"][str(m)]) for k in ("all", "radiant", "dire"))
+        assert a == [x + y for x, y in zip(r, d, strict=True)]
+        assert sum(a) == sum(
+            row["proxy_statuses"].get("one_candidate", 0)
+            for row in old["by_second"]
+            if row["t"] // 60 == m
+        )
+
+
+def test_candidate_mode_requires_an_unchanged_original_report_and_verifies_separately(
+    tmp_path, monkeypatch
+):
+    from dota_items.storage import json_bytes
+
+    class Pool:
+        def __init__(self, max_workers):
+            assert max_workers == 1
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def map(self, func, rows):
+            return ({"match_id": row["match_id"]} for row in rows)
+
+    def aggregate(games, *, single_candidate):
+        assert len(games) == 140
+        base = {"matches": 140, "all": {"seconds": 84000, "proxy_statuses": {"one_candidate": 7}}}
+        if single_candidate:
+            base["single_candidate"] = {"all": {"seconds": 7}}
+        return base
+
+    rows = [dict(match_id=i + 1, build=6999, partition="development") for i in range(140)]
+    monkeypatch.setattr(audit, "ProcessPoolExecutor", Pool)
+    monkeypatch.setattr(audit.native, "load_development_sources", lambda: rows)
+    monkeypatch.setattr(audit.native, "ROOT", tmp_path)
+    monkeypatch.setattr(audit.transition, "aggregate", aggregate)
+    directory = tmp_path / "docs/acceptance"
+    directory.mkdir(parents=True)
+    baseline = directory / "carry-transition-coverage-001.json"
+    baseline.write_bytes(json_bytes(audit.coverage()))
+    report = audit.coverage(single_candidate=True)
+    assert report["all"]["seconds"] == 7
+    with pytest.raises(FileNotFoundError):
+        audit.verify(report)
+    (directory / "carry-transition-candidates-001.json").write_bytes(json_bytes(report))
+    assert audit.verify(report)["team_seconds"] == 84000
+    baseline.write_bytes(b"{}")
+    with pytest.raises(ValueError, match="differs"):
+        audit.coverage(single_candidate=True)
