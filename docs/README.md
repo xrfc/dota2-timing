@@ -1,5 +1,7 @@
 # 文档索引
 
+[兵线预测的简单基线、配对误差和独立试跑](lane-forecast.md) · [历史界限](acceptance/lane-forecast-001.json) · [30 场试跑汇总](acceptance/lane-forecast-pilot-001.json)
+
 [7.42a / 6999 环境重建、只读预检和换机条件](review-study-recovery.md#ad5-固定解析环境的重建与预检)。
 
 [开发研究中断恢复的状态表、命令与验收](review-study-recovery.md)。
