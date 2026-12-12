@@ -1,0 +1,111 @@
+{
+  "schema": "lane-forecast-protocol/1",
+  "scope": "Retrospective development only. The 140 registered build 6999 matches are the only historical cohort. No access to the 60 sealed matches. Never mix any other cohort, labels or case selection with the original evaluation.",
+  "source": {
+    "wave": "6aea86b6fa5c3b9e6d88143d05384560d9fb1b9a",
+    "knife": "ee48498591833e8ec5cf6fcc5343f370efc6c22b"
+  },
+  "wave": {
+    "candidates": 5040,
+    "no_actor": 1309,
+    "no_front": 1004,
+    "selected": 2727,
+    "action_by_observed": {
+      "hold": [
+        662,
+        352,
+        433,
+        239
+      ],
+      "push": [
+        266,
+        251,
+        188,
+        193
+      ],
+      "pull": [
+        42,
+        42,
+        32,
+        27
+      ]
+    },
+    "columns": [
+      "hold",
+      "push",
+      "retreat",
+      "unknown"
+    ],
+    "access_yes": 1977,
+    "access_no": 151,
+    "access_unknown": 599
+  },
+  "knife": {
+    "selected": 491,
+    "matches": 137
+  },
+  "totals_columns": [
+    "scored",
+    "matches",
+    "rule_correct",
+    "original_correct",
+    "stronger_constant_correct"
+  ],
+  "totals": {
+    "meeting": [
+      2268,
+      140,
+      971,
+      970,
+      970
+    ],
+    "access": [
+      2128,
+      140,
+      1632,
+      1977,
+      1977
+    ],
+    "farm": [
+      471,
+      137,
+      319,
+      294,
+      294
+    ],
+    "pressure": [
+      439,
+      132,
+      238,
+      189,
+      250
+    ],
+    "partner_alive": [
+      491,
+      137,
+      412,
+      434,
+      434
+    ],
+    "self_alive": [
+      491,
+      137,
+      441,
+      466,
+      466
+    ],
+    "separation": [
+      290,
+      118,
+      82,
+      46,
+      244
+    ]
+  },
+  "labels": "Keep the original verdict population, including separate unknowns for missing predictions and missing follow-up. For wave, seconds 40..550 by 30, previous 30 visible seconds only, contact <=480 for two seconds after observed separation, direction +/-425, access to the visible enemy batch <=650 through min(meeting+12, anchor+49). For knife use the original five 8-second tasks. No personal advice.",
+  "split": "Sort the full registered match IDs, outer fold = zero-based index modulo 5, including games without eligible rows. Within each training partition use the four remaining match groups for baseline selection and warning thresholds. Keep both sides and all windows together. Freeze features and deterministic forecasts before opening the graded packages.",
+  "comparisons": "Original constant, unchanged rule, training class frequencies (argmax = majority), side x 200-second band with 20 pseudo-observations at training frequency, fixed trend and reach rules. Select strongest simple comparator on inner folds separately for macro accuracy and Brier, fixed order for ties. Always publish individual alternatives and unknowns. True meeting position/time used only in an isolated post-hoc diagnostic.",
+  "mechanism": "Fixed 325 units/s wave and 300 units/s hero references for approximate travel, no terrain or control assumption as fact. Use visible reinforcement and residual attrition only. Separate static and movement estimates. Base attack range and ability resources are proxies where verified.",
+  "models": "No hyperparameter search. Standardized L2 logistic (C=1), cumulative state, composition, history, hero, mechanism. Compare pure and hybrid features under the same logistic, additive piecewise linear logit (training quartile knots) and shallow histogram gradient boosting (40 iterations, 7 leaves, 20 minimum leaf, learning rate .07, L2=1). Training-only median/indicators/scaler, missing classes retained. Single-class training falls back to train prevalence. No sequence models or final fit.",
+  "scoring": "Same denominator. Equal-match paired gains and 2000 whole-match bootstrap replicates, seed 742. Accuracy gain >=.02 with positive 95% lower endpoint, no micro loss and >=4 of 5 positive folds. Brier relative reduction >=5% with positive absolute lower endpoint and >=4 positive folds. Report calibration and rare event warnings at <=0.1 false positives per training match using inner predictions only. No model selected on outer results or deployed."
+}
