@@ -61,7 +61,7 @@ function node(tag, text, className) {
 }
 
 async function getJson(url) {
-  const response = await fetch(url, {cache: "no-store"});
+  const response = await fetch(window.carryMaps?.asset(url) ?? url, {cache: "no-store"});
   if (!response.ok) throw Error("本地文件读取失败，请重试。");
   return response.json();
 }
@@ -272,6 +272,14 @@ function displayBefore() {
 async function openCase(next) {
   if (next < 0 || next >= catalog.cases.length) return;
   const own = ++generation;
+  window.carryChronology?.clear();
+  if (window.carryChronology) {
+    byId("summary").hidden = true;
+    const button = byId("summary-button");
+    button.disabled = true;
+    button.setAttribute("aria-expanded", "false");
+    button.textContent = "查看全体案例的自动核验（需先查看本例实况）";
+  }
   index = next;
   current = null;
   wholeMap = false;
@@ -376,6 +384,11 @@ async function reveal() {
     byId("results").hidden = false;
     byId("reveal-status").textContent = "已核对该例事前判断";
     byId("reveal").textContent = "已展示后八秒";
+    if (window.carryChronology) {
+      byId("summary-button").disabled = false;
+      byId("summary-button").textContent = "查看全体案例的自动核验";
+      window.carryChronology.show("single", id, true);
+    }
     byId("results").scrollIntoView({block: "start"});
   } catch (error) {
     if (own === generation) {
@@ -430,15 +443,20 @@ function renderSummary(summary) {
 async function toggleSummary() {
   const button = byId("summary-button");
   const panel = byId("summary");
+  if (window.carryChronology && (button.disabled || byId("results").hidden)) return;
+  const ticket = generation;
   if (panel.hidden && !summaryLoaded) {
     button.disabled = true;
     try {
-      renderSummary(await getJson("/summary.json"));
+      const summary = await getJson("/summary.json");
+      if (window.carryChronology && ticket !== generation) return;
+      renderSummary(summary);
       summaryLoaded = true;
     } catch (error) {
+      if (window.carryChronology && ticket !== generation) return;
       panel.replaceChildren(node("p", error.message));
     } finally {
-      button.disabled = false;
+      if (!window.carryChronology || ticket === generation) button.disabled = false;
     }
   }
   panel.hidden = !panel.hidden;
@@ -449,14 +467,14 @@ async function toggleSummary() {
 async function start() {
   try {
     background = new Image();
-    background.src = "/terrain.png";
+    background.src = window.carryMaps?.asset("/terrain.png") ?? "/terrain.png";
     [catalog, terrain] = await Promise.all([getJson("/catalog.json"), getJson("/terrain.json"), background.decode()]);
     if (!catalog.cases.length || !terrain.north_up || !terrain.bounds) throw Error("缺少可用的案例或地图。");
     const matches = [...new Set(catalog.cases.map(item => item.match))];
     byId("match").replaceChildren(...matches.map(value => option(value, "比赛 " + value)));
     byId("terrain-note").textContent = terrain.caption;
     byId("nav").hidden = false;
-    byId("summary-button").disabled = false;
+    byId("summary-button").disabled = Boolean(window.carryChronology);
     const id = new URL(location.href).searchParams.get("case");
     if (id !== null && !catalog.cases.some(item => item.id === id)) throw Error("链接中的案例不在本地目录，可从上方重新选择。");
     await openCase(id === null ? 0 : catalog.cases.findIndex(item => item.id === id));

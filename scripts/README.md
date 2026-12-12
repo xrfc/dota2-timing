@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[review_carry_maps.py](review_carry_maps.py) 的 `serve --with-single` 提供[四图复盘](../docs/carry-integration.md#从八秒判断对照整波与同兵出刀)。从第二个地址打开八秒册。只用原三图时省略选项。
+
 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `metrics --verify` 只读原 30 场公开汇总，核对[交汇方向、按场校准和配对比较](../docs/wave-state-ablation.md#公开汇总可以复核哪些指标)。
 
 Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机五层复盘地图。`--check` 检查服务并按需启动，不打开浏览器。[端口和界面版本核对](../docs/carry-integration.md#启动器如何识别旧地图)
