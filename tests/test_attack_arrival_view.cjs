@@ -550,3 +550,57 @@ for (const integrated of [false,true]) {
     assert.equal(JSON.stringify(result),original);
   });
 }
+
+test("Only explicit offscreen map shortcuts move the viewport, retaining a useful keyboard target", async()=>{
+  for (const integrated of [false,true]) {
+    const records = fixture();
+    const r = records["/after/second.json"].opportunities[1];
+    r.timeline[1].point = {x:12,y:10};
+    r.components.arrival = r.timeline[1];
+    const address = integrated ? "arrival/?case=second#second=38&target=right" : "";
+    const {e,context,location,calls} = boot(records,address,integrated);
+    const {document,window} = context;
+    window.innerWidth = 390;
+    window.innerHeight = 844;
+    const panel = document.createElement("section"), moves = [];
+    let height = 660, visible = false;
+    e.map.closest = selector=>selector===".map-panel"?panel:null;
+    panel.getBoundingClientRect = ()=>({height});
+    e.map.getBoundingClientRect = ()=>visible?{top:20,bottom:450}:{top:-630,bottom:-200};
+    for (const [node,name] of [[panel,"panel"],[e.map,"map"]]) {
+      node.focus = options=>{
+        document.activeElement = node;
+        moves.push([name,"focus",options?.preventScroll]);
+      };
+      node.scrollIntoView = options=>moves.push([name,"scroll",options?.block]);
+    }
+    await flush();
+    const shortcut = e.steps.children.find(row=>row.children[0].text==="本刀到达").children[0];
+    const initial = location.href, requests = calls.length;
+    e.events.children[2].children[0].click();
+    e["back-event"].click();
+    e["next-event"].click();
+    visible = true;
+    document.activeElement = shortcut;
+    shortcut.click();
+    assert.equal(document.activeElement,shortcut);
+    assert.deepEqual(moves,[]);
+    e["back-event"].click();
+    visible = false;
+    shortcut.click();
+    assert.equal(e["event-count"].text,"2 / 3");
+    assert.match(e["map-event"].text,/假设立即出刀/);
+    assert.equal(document.activeElement,panel);
+    assert.equal(panel.tabIndex,-1);
+    assert.equal(panel.attrs["aria-describedby"],"map-event");
+    assert.deepEqual(moves,[["panel","focus",true],["panel","scroll","center"]]);
+    moves.length = 0;
+    height = 910;
+    document.activeElement = null;
+    shortcut.click();
+    assert.deepEqual(moves,[["map","scroll","center"]]);
+    assert.equal(document.activeElement,null);
+    assert.equal(location.href,initial);
+    assert.equal(calls.length,requests);
+  }
+});

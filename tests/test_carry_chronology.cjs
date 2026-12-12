@@ -113,3 +113,52 @@ test("Reject malformed responses before showing any partial result", async()=>{
     assert.match(ui.items()[0].textContent,/无法核对/);
   }
 });
+
+test("Retrospective and retry actions retain keyboard focus without stealing it on completion", async()=>{
+  for (const focused of [true, false]) {
+    const body = {}, document = {activeElement:body}, moves = [], calls = [];
+    let panel, finish;
+    document.getElementById = key=>key==="chronology-links"?panel:{prepend(child){panel=child;}};
+    document.createElement = tag=>({
+      tag, items:[], setAttribute() {},
+      focus(options) {
+        if (tag==="nav") moves.push(options?.preventScroll);
+        document.activeElement = this;
+      },
+      replaceChildren(...children) {
+        if (this.items.includes(document.activeElement)) document.activeElement = body;
+        this.items = children;
+      }
+    });
+    const window = {location:{href:"http://localhost/single/?case="+id}};
+    vm.runInNewContext(script, {window, document, URL, URLSearchParams, fetch:path=>{
+      calls.push(path);
+      if (path==="chronology/"+id) return {ok:true, json:()=>({layer:"single",id,rows:[]})};
+      return new Promise(resolve=>{finish=resolve;});
+    }});
+    const other = document.createElement("select");
+    other.focus();
+    await window.carryChronology.show("single",id,true);
+    assert.equal(document.activeElement,other);
+    assert.deepEqual(calls,["chronology/"+id]);
+    const button = panel.items.find(item=>item.id==="chronology-context");
+    if (focused) button.focus();
+    button.onclick();
+    assert.equal(document.activeElement,focused?panel:other);
+    assert.equal(panel.tabIndex,-1);
+    finish({ok:false});
+    await new Promise(done=>setImmediate(done));
+    assert.equal(document.activeElement,focused?panel:other);
+    const retry = panel.items.find(item=>item.tag==="button");
+    if (focused) retry.focus();
+    retry.onclick();
+    assert.equal(document.activeElement,focused?panel:other);
+    other.focus();
+    finish({ok:true, json:()=>({layer:"single",id,rows:[context]})});
+    await new Promise(done=>setImmediate(done));
+    assert.equal(document.activeElement,other);
+    assert.deepEqual(moves,focused?[true,true]:[]);
+    assert.deepEqual(calls,["chronology/"+id,"chronology-context/"+id,"chronology-context/"+id]);
+    assert.equal(panel.items.filter(item=>item.tag==="a").length,2);
+  }
+});
