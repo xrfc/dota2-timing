@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[原件清点与时钟复核](carry-motion.md#复验与交接)检查 91 份原件。公开表和合成档案已核，原 30 场逐发复算仍缺档。上一项[跨图实况与书签 #104](https://github.com/xrfc/dota2-timing/pull/104)已合入。
+
 12 月 12 日[跨图实况与书签复验](carry-integration.md#从整波往返同一只兵)核查本窗口揭示前的请求、失败重试与跨例切换。限定于已选开发案例。另见[交集计数 #103](https://github.com/xrfc/dota2-timing/pull/103)。
 
 12 月 12 日[开局两个时间窗的计数交集](carry-case-links.md)复核 243 个共有点，保留 2 个缺证。八秒内增加的 11 刀均在原窗结束后才观察到，不能归因到目标兵。[前一阶段的身份沿用核查 #102](https://github.com/xrfc/dota2-timing/pull/102)
