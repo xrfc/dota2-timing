@@ -464,3 +464,89 @@ for (const different of [false,true]) {
     assert.deepEqual(calls.slice(base),["./before/first.json","./after/first.json"]);
   });
 }
+
+for (const integrated of [false,true]) {
+  const mode = integrated ? "integrated" : "standalone";
+  test(mode + " separates the commanded unit from the issuer, release and hit", async () => {
+    const records = fixture(), result = records["/after/second.json"].opportunities[1];
+    const row = {
+      kind:"command", status:"observed", lo:0.1, hi:0.1, tick:111,
+      label:"本人下令攻击这只兵",
+      detail:"录像的攻击目标索引当时对应同一实体。下令后仍可能被取消。",
+      origin:{x:5,y:8}, point:{x:12,y:10}
+    };
+    result.timeline = [result.timeline[0], row,
+      {...row,label:"敌方拉比克下令攻击这只兵"},
+      {...row,label:"己方近战兵下令攻击这只兵",point:null},
+      {...row,label:"本人下令攻击这只兵",origin:null,point:null},
+      {...row,status:"unknown"}
+    ];
+    const original=JSON.stringify(records);
+    const {e,calls} = boot(records, "arrival/?case=second#second=38&target=right", integrated);
+    await flush();
+    assert.equal(e.clip.hidden,false);
+    assert.doesNotMatch(e.events.text,/下令攻击/);
+    const draw=traceCanvas(e.map);
+    const pick = n=>draw(e.events.children[n].children[0]);
+    for (const [i,unit] of [[1,"本例英雄"],[2,"敌方拉比克"],[3,"己方近战兵"]]) {
+      const proof=pick(i);
+      assert.equal(proof.labels[0],i===3 ? "受令单位" : "指令目标");
+      assert.equal(proof.segments,2); // Only the cross. No release-to-target segment.
+      for (const text of [e.events.children[i].text,e["map-event"].text]) {
+        assert.ok(text.includes("受令单位为"+unit));
+        assert.doesNotMatch(text,/下令攻击/);
+      }
+      assert.match(e.events.children[i].text,/录像记录/);
+      assert.match(e["event-detail"].text,/无法确认下令人.*可能取消/);
+      assert.match(e["map-event"].text,/不能确认出手或命中/);
+      if(i!==3)assert.match(e["map-event"].text,/圆圈为受令单位，十字为指令目标/);
+    }
+    assert.equal(pick(4).segments,0);
+    assert.match(e["map-event"].text,/缺少可定位/);
+    assert.equal(pick(5).segments,0);
+    assert.doesNotMatch(e["map-event"].text,/本人下令|本例英雄/);
+    assert.match(e["event-detail"].text,/未核实/);
+    assert.equal(e.verdict.text,"暂时无法判定");
+    assert.equal(JSON.stringify(records),original);
+    assert.equal(calls.filter(p=>p.includes("/after/")).length,1);
+  });
+
+  test(mode + " merged unresolved order units do not imply distinct orders or a common source", async () => {
+    const records=fixture(), result=records["/after/second.json"].opportunities[1];
+    const group={
+      kind:"command", status:"observed", lo:0.1, hi:0.1,
+      origin:null, point:{x:12,y:10},
+      label:"来源未知单位下令攻击这只兵",
+      detail:"同一单位多次下达同目标攻击指令，区间列出首尾，期间仍可能改令。"
+    };
+    result.timeline = [result.timeline[0],group,{...group,hi:0.2},
+      {...group,hi:0.2,label:"本人下令攻击这只兵",origin:{x:5,y:8}},
+      {...group,label:"未识别的旧说明",origin:{x:5,y:8}},
+      {...group,detail:"录像的攻击目标索引当时对应同一实体。下令后仍可能被取消。"}
+    ];
+    const original=JSON.stringify(result);
+    const {e}=boot(records,"arrival/?case=second#second=38&target=right",integrated);
+    await flush();
+    const draw=traceCanvas(e.map);
+    for (const i of [1,2,4]) {
+      const map=draw(e.events.children[i].children[0]);
+      assert.equal(map.labels[0],"指令目标");
+      assert.equal(map.segments,2);
+      assert.match(e.events.children[i].text,/受令单位未知/);
+      assert.match(e["map-event"].text,/受令单位未知/);
+      assert.doesNotMatch(e["map-event"].text,/圆圈/);
+      assert.match(e["event-detail"].text,/多条记录.*首尾.*无法确认受令单位是否相同/);
+      assert.doesNotMatch(e["event-detail"].text,/同一单位多次|多次下令/);
+    }
+    assert.match(e.events.children[1].text,/\+0\.1 秒/);
+    assert.match(e.events.children[2].text,/\+0\.1 至 \+0\.2 秒/);
+    draw(e.events.children[3].children[0]);
+    assert.match(e["map-event"].text,/受令单位为本例英雄/);
+    assert.match(e["event-detail"].text,/多条记录.*首尾.*无法确认下令人/);
+    assert.doesNotMatch(e["event-detail"].text,/受令单位是否相同/);
+    draw(e.events.children[5].children[0]);
+    assert.doesNotMatch(e["event-detail"].text,/多条记录|是否相同/);
+    assert.equal(e["event-count"].text,"6 / 6");
+    assert.equal(JSON.stringify(result),original);
+  });
+}
