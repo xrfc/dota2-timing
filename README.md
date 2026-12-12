@@ -4,6 +4,8 @@
 
 主线为一号位赛后决策复盘。开局研究把下一波交汇、接线和出刀时序分别核对，再通过地图返回同一只兵。原 140 场开发资料与另选的 30 场职业赛分开，原 60 场独立验收继续封存。
 
+[项目审查和开发建议](docs/current-status.md#审查后的开发建议) · [本工作站四图复盘](docs/carry-integration.md#在-windows-打开四图复盘) · [仅用公开表复算](docs/carry-integration.md#只用仓库内的公开表复核)
+
 | 想了解的问题 | 从这里开始 |
 |---|---|
 | 下一波会在哪里相遇 | [预测与参照](docs/lane-forecast.md) · [六变量与阵营差异](docs/wave-state-ablation.md) · [回收和前推误判](docs/wave-geometry.md) |
