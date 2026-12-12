@@ -1,0 +1,101 @@
+"""Only the front-door examples. Parse argv and intercept dispatch before reading any book."""
+
+import re
+import shlex
+import sys
+from inspect import signature
+from unittest.mock import Mock
+
+import pytest
+from test_carry_map_views import ROOT, module
+
+# Each example may have its own fence, or share a block of alternative commands.
+EXPECTED = {
+    ("review_carry_maps", "serve", 18782),
+    ("review_carry_maps", "with-single", 18782),
+    ("assess_lane_decisions", "serve", 18774),
+    ("assess_lane_decisions", "serve-original", 18772),
+    ("review_casebook", "view", 18770),
+    ("review_attack_arrival", "original-single", 18774),
+}
+SCRIPTS = {f"scripts/{stem}.py": stem for stem, _, _ in EXPECTED}
+
+
+def examples(markdown):
+    """Recognize documented shell examples, never evaluate their text."""
+    for block in re.findall(r"^```(?:bash|sh|shell)?[ \t]*\n(.*?)^```", markdown, re.M | re.S):
+        commands = []
+        path_set = False
+        writes = False
+        for line in block.replace("\\\n", " ").splitlines():
+            words = shlex.split(line, comments=True)
+            if not words:
+                continue
+            if words[0] == "export":
+                for word in words[1:]:
+                    if word.startswith("PYTHONPATH="):
+                        path_set = "src" in word.split("=", 1)[1].split(":")
+                continue
+            for i, script in enumerate(words):
+                if not script.startswith("scripts/") or not script.endswith(".py"):
+                    continue
+                argv = words[i + 1 :]
+                if not argv:
+                    continue
+                writes |= argv[0] in {"prepare", "freeze", "grade", "collect", "publish"}
+                writes |= any(word.split("=")[0] == "--output" for word in argv)
+                if script not in SCRIPTS or argv[0] not in ("serve", "serve-original", "view"):
+                    continue
+                assert i and words[i - 1] == ".venv/bin/python", line
+                assert path_set or "PYTHONPATH=src" in words[:i], line
+                commands.append((SCRIPTS[script], argv))
+        if commands:
+            # No reconstruction or private audit writes in a viewing block.
+            assert not writes, block
+            yield from commands
+
+
+class Dispatched(Exception):
+    """Stop at the server factory, before any read, socket or browser operation."""
+
+
+def destination(monkeypatch, stem, argv):
+    cli = module(stem)
+    factory = signature(cli.make_server)
+    intercepted = Mock(side_effect=Dispatched)
+    extra = object()
+    if stem == "review_carry_maps":
+        monkeypatch.setattr(cli, "load_reports", lambda _: ({}, {}, {}))
+        monkeypatch.setattr(cli, "load_review", lambda *_: extra, raising=False)
+    monkeypatch.setattr(cli, "make_server", intercepted)
+    monkeypatch.setattr(sys, "argv", [stem, *argv])
+    with pytest.raises(Dispatched):
+        cli.main()
+    args, kwargs = intercepted.call_args
+    bound = factory.bind(*args, **kwargs)
+    bound.apply_defaults()
+    values = bound.arguments
+    port = values["port"]
+    mode = argv[0]
+    if stem == "review_carry_maps":
+        assert (values.get("review") is extra) == ("--with-single" in argv)
+        if values.get("review") is extra:
+            mode = "with-single"
+    elif stem == "review_casebook":
+        assert values["viewer"] == (mode == "view")
+    elif stem == "assess_lane_decisions":
+        assert values["original"] == (mode == "serve-original")
+        if values.get("original_view"):
+            mode = "original-view"
+    elif values["map_name"] == "single" and values["original_view"]:
+        assert "--original-view" in argv
+        mode = "original-single"
+        if port is None:
+            port = cli.ARCHIVED_MAPS["single"][-1]
+    return stem, mode, port
+
+
+def test_recommended_carry_commands_reach_the_documented_views(monkeypatch):
+    doc = (ROOT / "docs/carry-integration.md").read_text(encoding="utf-8")
+    actual = {destination(monkeypatch, stem, args) for stem, args in examples(doc)}
+    assert not (EXPECTED - actual), EXPECTED - actual

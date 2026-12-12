@@ -1,5 +1,7 @@
 # 文档索引
 
+[一号位复盘命令与所需资料](carry-integration.md#本机复盘先选哪个入口) · [四图示例](carry-integration.md#找一个能在四张图对上的例子) · [中期分步揭晓](review-q17.md#先看当时再分两步揭晓)
+
 [从对线到中期的五分钟](carry-transition.md) · [原 140 场逐秒汇总](acceptance/carry-transition-coverage-001.json) · [观察范围决定](decisions/2026-12-12-carry-transition.md)
 
 [兵线、补刀和换血的同兵核对](carry-case-links.md) · [四层对应汇总](acceptance/carry-case-links-001.json)

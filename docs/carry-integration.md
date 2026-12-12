@@ -1,5 +1,61 @@
 # 一号位开局研究与跨图集成
 
+## 本机复盘先选哪个入口
+
+用仓库根目录、现有 `.venv` 和本地已登记的发布包。下表按你想看的问题来选。**每条服务命令各占一个终端，单独运行所需的一条即可。** 把打印的地址粘贴到本机浏览器地址栏。用 Ctrl+C 结束自己刚启动的服务。遇到端口占用可改用空闲端口，独立页之间的旧链接仍指向默认端口。
+
+| 想看什么 | 入口和前提 |
+|---|---|
+| 同一只兵在八秒判断、整波、出刀、到达四张图里有什么证据 | 优先用下面的四图入口。除了四册发布包，还需原 140 场开发登记与八秒冻结资料。打开第二个地址，可用[事后示例](#找一个能在四张图对上的例子)。 |
+| 从下一波交汇看能否及时出刀 | 默认三图只需要整波、出刀、到达的原发布包。启动后从整波开始，按例揭晓。 |
+| 只看当时的站位和八秒判断 | 用 18774 看预期与实况。18772 是更早的站位图。两者的原始数据要求见[八秒复盘](lane-decision-assessment.md#新旧页面对照)。 |
+| 看 15 分钟之后留线、转野与实际收获 | 用 18770 打开[中期分步揭晓](review-q17.md#先看当时再分两步揭晓)。走法不清时仍可读有记录的实收。10 至 15 分钟只有[覆盖核查](carry-transition.md)，尚未制作玩家走法标签。 |
+
+**四图复盘**和**默认三图**共用 18782，下面两种命令选一条。
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/review_carry_maps.py serve --with-single --port 18782
+```
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/review_carry_maps.py serve --port 18782
+```
+
+**独立八秒判断**使用修订后的说明。运行下一条可打开早期站位图。
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/assess_lane_decisions.py serve --port 18774
+```
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/assess_lane_decisions.py serve-original --port 18772
+```
+
+如果要在 18774 上对照**原八秒评分页**，先退出当前终端中自己启动的 18774 服务。下方命令也可把端口换为其他空闲值。
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/review_attack_arrival.py serve --map single --original-view --port 18774
+```
+
+**中期复盘册**使用独立的 18770。原版 `serve` 默认也用此端口。
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/review_casebook.py view --port 18770
+```
+
+**Windows 五层启动器**使用 18772、18774、18776、18778、18780 五个独立服务。[打开与核对](attack-arrival.md#windows-打开地图)后可逐张查看。18782 的跨图导航和 18770 的中期复盘册各自按需启动。18783 的六例盲看仍暂缓。
+
+**只有公开仓库**也可以运行以下两项。第一项复核云端原 30 场的交汇分档、方向识别与配对比较。第二项核对同组的回收漏判界限。它们只读仓库内的脱敏汇总。其他私人材料缺失时，保留缺档状态。
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/diagnose_wave_geometry.py metrics --verify
+PYTHONPATH=src .venv/bin/python scripts/diagnose_wave_geometry.py public --verify
+```
+
+**入口验收。** 从本页抽取六类服务命令，在合成测试中解析真实参数，调用到服务构造前核对端口、地图和版本。原机分别核对早期站位、八秒判断、整波、出刀、到达、中期复盘册与三图的只读校验。时序复做示例用模拟回执校验目录和摘要传递，未重新生成原档案。其余证据和限制见下文各节。
+
+## 组合验收记录
+
 **查看同一只兵的八秒判断和出刀证据**可用[四图复盘](#从八秒判断对照整波与同兵出刀)。只看整波、出刀和到达时，沿用[原三图方式](#从整波往返同一只兵)。两种方式任选一种即可。
 
 [集成 PR #96](https://github.com/xrfc/dota2-timing/pull/96) 已合并。提交 `8a4231e` 全库通过 Ruff、7171 项 pytest、22 项 unittest 和 139 项 Node 测试，10667 份文件前后指纹一致。两个 Python 版本及 Windows 的分支和 PR 检查均通过。后续见[兵线 V0.3](wave-geometry.md)。

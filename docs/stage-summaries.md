@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[复盘命令核验](carry-integration.md#本机复盘先选哪个入口)分开查看、只读核对与另行生成。登记 CLI 解析和复验限制。[整波当量 #128](https://github.com/xrfc/dota2-timing/pull/128)
+
 12 月 13 日[整波推线依据](whole-wave-review.md#为什么图上相差一只仍可能预计保持)登记显示精度、交汇方向与距离界限复核。[兵野定位 #127](https://github.com/xrfc/dota2-timing/pull/127)
 
 12 月 13 日[兵野标记和同名伤害](whole-wave-review.md#怎样找疑似拉野的两只单位)登记原 355 段证据定位、缺失位置及局部图绘制检查。[四图示例 #126](https://github.com/xrfc/dota2-timing/pull/126)

@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+一号位日常查看可直接选[开局或中期复盘命令](../docs/carry-integration.md#本机复盘先选哪个入口)。已有发布包时无需重建。
+
 [audit_lane_events.py](audit_lane_events.py) 加 `--verify` 核对八秒判断、伤害方向与[施法证据](../docs/lane-decision-assessment.md#伤害记录和施法记录各在数什么)。只读本机原发布册与开发登记。
 
 [review_carry_maps.py](review_carry_maps.py) 的 `serve --with-single` 提供[四图复盘](../docs/carry-integration.md#从八秒判断对照整波与同兵出刀)。从第二个地址打开八秒册。只用原三图时省略选项。
