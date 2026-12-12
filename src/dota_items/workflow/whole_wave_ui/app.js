@@ -32,7 +32,7 @@ function valueOf(v) {
 function pos(p) { return point(p) ? "（" + Math.round(p.x) + "，" + Math.round(p.y) + "）" : "坐标未知"; }
 function notice(text) { el("notice").textContent = text || ""; el("notice").hidden = !text; }
 async function read(path) {
-  const response = await fetch(path, {cache:"no-store", credentials:"same-origin"});
+  const response = await fetch(window.carryMaps?.asset(path) ?? path, {cache:"no-store", credentials:"same-origin"});
   if (!response.ok) throw Error("未能读取本机复盘资料（" + response.status + "）。");
   return response.json();
 }
@@ -195,6 +195,7 @@ function setStep(i) {
   }
   vis.append(make("p","空白区域没有可展示的单位位置。细线连接相邻快照中同一只可见线兵的采样位置。"));
   el("meeting-key").hidden=!(point(after?.meeting) && f.t>=after.meeting.t);
+  window.carryMaps?.wave(before.id, f.t, Boolean(after), fullMap);
   draw();
 }
 function selectLists() {
@@ -213,7 +214,7 @@ function goodFrames(list,start,end) {
     frame.t>=start && frame.t<=end && (!i || frame.t>list[i-1].t) &&
     ["creeps","heroes","neutrals"].every(k=>Array.isArray(frame[k])));
 }
-async function openCase(i) {
+async function openCase(i, restore=false) {
   if (i<0 || i>=entries.length) return;
   const own=++generation;
   index=i; before=null; after=null; frames=[]; fullMap=false;
@@ -238,7 +239,19 @@ async function openCase(i) {
     rows(el("claims"),before.claims,c=>valueOf(c.expected));
     el("clip").hidden=false;
     setStep(nearest(before.t)); notice("");
-    history.replaceState(null,"","/?case="+encodeURIComponent(entry.id));
+    const saved = restore ? window.carryMaps?.restored(entry.id) : null;
+    history.replaceState(null,"",window.carryMaps ? location.pathname+"?case="+encodeURIComponent(entry.id) : "/?case="+encodeURIComponent(entry.id));
+    if (saved?.get("revealed") === "1") {
+      await reveal();
+      if (own !== generation || !after) return;
+      const savedStep = frames.findIndex(frame => String(frame.t) === saved.get("waveSecond"));
+      if (savedStep < 0) { notice("原兵线时刻在此复盘中缺失。"); return; }
+      fullMap = saved.get("world") === "1";
+      el("world").setAttribute("aria-pressed",String(fullMap));
+      el("local").setAttribute("aria-pressed",String(!fullMap));
+      setStep(savedStep);
+      el("map").scrollIntoView({block:"center"});
+    }
   } catch (err) { if (own===generation) notice(err.message); }
 }
 function pullTimeline(pull) {
@@ -316,7 +329,7 @@ function filterCases() {
   ++generation;before=null;after=null;frames=[];
   el("clip").hidden=true;el("results").hidden=true;el("match").replaceChildren();el("moment").replaceChildren();
   el("prev").disabled=true;el("next").disabled=true;el("page").textContent="0 / 0";
-  history.replaceState(null,"","/");notice("该类实况在本批没有记录。");
+  history.replaceState(null,"",window.carryMaps ? location.pathname : "/");notice("该类实况在本批没有记录。");
 }
 function returnBlind() {
   ++browseGeneration;filtered=false;
@@ -374,7 +387,7 @@ async function toggleSummary() {
 }
 async function start() {
   try {
-    backdrop=new Image();backdrop.src="/terrain.png";
+    backdrop=new Image();backdrop.src=window.carryMaps?.asset("/terrain.png") ?? "/terrain.png";
     [catalog,terrain]=await Promise.all([read("/catalog.json"),read("/terrain.json"),backdrop.decode()]);
     if (!catalog.cases?.length || !terrain.north_up || !terrain.bounds) throw Error("本机缺少可显示的整波地图。");
     entries=catalog.cases;el("terrain-note").textContent=terrain.caption;
@@ -382,7 +395,7 @@ async function start() {
     const id=new URL(location.href).searchParams.get("case");
     const i=id===null?0:entries.findIndex(row=>row.id===id);
     if (i<0) throw Error("这个波次没有登记到当前复盘册。");
-    await openCase(i);
+    await openCase(i, true);
   } catch (err) { notice(err.message); }
 }
 el("match").addEventListener("change",()=>openCase(entries.findIndex(e=>String(e.match)===el("match").value)));
@@ -396,7 +409,7 @@ el("at-pull").addEventListener("click",()=>setStep(nearest(after.pull.t)));
 el("at-access").addEventListener("click",()=>setStep(nearest(after.access.t)));
 el("at-meeting").addEventListener("click",()=>{const i=frames.findIndex(f=>f.t>=after.meeting.t); if (i>=0) setStep(i);});
 for (const mode of ["world","local"]) el(mode).addEventListener("click",()=>{
-  fullMap=mode==="world"; el("world").setAttribute("aria-pressed",String(fullMap));el("local").setAttribute("aria-pressed",String(!fullMap));draw();
+  fullMap=mode==="world"; el("world").setAttribute("aria-pressed",String(fullMap));el("local").setAttribute("aria-pressed",String(!fullMap));setStep(step);
 });
 el("reveal").addEventListener("click",reveal);
 el("summary-button").addEventListener("click",toggleSummary);

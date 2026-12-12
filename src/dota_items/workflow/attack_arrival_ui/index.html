@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+  <title>这一刀来不来得及 · 一号位复盘地图</title>
+  <link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body><main>
+  <header class="mast"><div><p class="section-label">一号位复盘地图 / 对线期</p><h1>这一刀来不来得及？</h1></div><a id="parent" hidden>返回出刀距离地图 ↗</a></header>
+  <nav aria-label="选择录像窗口" class="navigation"><label>比赛<select id="match"></select></label><label>接线窗口<select id="moment"></select></label><div class="pager"><button id="prev">上一段</button><output id="page"></output><button id="next">下一段</button></div></nav>
+  <p role="status" id="notice">正在读取本机录像…</p>
+  <article id="clip" hidden>
+    <div class="case-title"><div><p id="case-meta" class="section-label"></p><h2 id="heading"></h2></div><label>决策秒与目标兵<select id="anchor"></select></label></div>
+    <div class="layout">
+      <section class="map-panel" aria-label="兵线与出刀时序地图">
+        <div class="map-head"><strong id="map-heading"></strong><div class="map-switch" role="group" aria-label="地图范围"><button id="local" aria-pressed="true">兵线近景</button><button id="world" aria-pressed="false">全图</button></div></div>
+        <canvas id="map" aria-label="决策秒的一号位、目标兵、双方站位和所选事件位置"></canvas>
+        <div class="legend"><span class="gold">● 本人 / 射程 / 朝向</span><span class="target">◎ 目标兵</span><span class="mint">◆ 友方</span><span class="red">▲ 可见敌人</span><span class="red">◌ 最后露头</span><span class="ice">✛ 实况事件</span><span class="gold">✛ 条件推算</span></div>
+        <div class="event-controls"><button id="back-event">上一条事件</button><span id="event-count"></span><button id="next-event">下一条事件</button></div><p id="map-event" class="map-note" aria-live="polite"></p>
+      </section>
+      <aside class="evidence">
+        <section class="panel"><p class="section-label">这只兵的时间窗口</p><h3 id="verdict"></h3><p id="reason"></p><div class="clocks"><div><span>假设现在出刀</span><strong id="arrival-time"></strong></div><div><span id="death-label">同一只兵的死亡窗口</span><strong id="death-time"></strong></div></div><dl id="facts"></dl><details id="conditions" hidden><summary>估算所用条件</summary><ul id="assumptions"></ul></details></section>
+        <section class="panel"><h3>出刀分解</h3><div id="steps"></div></section>
+      </aside>
+    <section class="panel timeline"><div class="line-title"><h3>事件先后</h3><span id="reference"></span></div><p class="hint">点选一行查看该事件的位置和依据。</p><ol id="events"></ol><p id="event-detail" aria-live="polite"></p></section>
+    </div>
+  </article>
+  <footer><details id="numbers"><summary>查看样本覆盖</summary><dl id="totals"></dl></details></footer>
+</main></body></html>

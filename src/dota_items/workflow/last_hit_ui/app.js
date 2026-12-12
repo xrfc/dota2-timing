@@ -43,7 +43,7 @@ function notice(text = "") {
   el("notice").hidden = !text;
 }
 async function read(path) {
-  const res = await fetch(path);
+  const res = await fetch(window.carryMaps?.asset(path) ?? path);
   if (!res.ok) throw Error("读取失败（" + res.status + "）");
   return res.json();
 }
@@ -235,11 +235,13 @@ function render() {
 }
 function updateLink() {
   const {frame,target} = view(), dest = new URL(window.location.href);
+  window.carryMaps?.clearForeignOrigin(dest, before.id);
   dest.searchParams.set("case",before.id);
   const mark = new URLSearchParams({second:String(frame.t)});
   if (target) mark.set("target",String(target.id));
   dest.hash = mark.toString();
   window.history.replaceState(null,"",dest);
+  window.carryMaps?.lastHit(before.id, frame.t, target?.id);
 }
 function setSecond(index) {
   secondIndex = Math.max(0, Math.min(before.seconds.length-1,index));
@@ -271,6 +273,14 @@ function renderActual() {
 }
 function seekBookmark(data, requested) {
   const bookmarked = requested?.has("second") ? data.seconds.findIndex(s => String(s.t) === requested.get("second")) : -1;
+  if (window.carryMaps && requested?.has("second") && (bookmarked < 0 ||
+      (requested.has("target") && !data.seconds[bookmarked].targets.some(
+        u => String(u.id) === requested.get("target"))))) {
+    el("clip").hidden = true; el("wave").hidden = true;
+    notice("链接指定的采样秒或目标兵在本窗缺失。");
+    return;
+  }
+  el("clip").hidden = false;
   selectedId = bookmarked >= 0 ? requested.get("target") || "" : "";
   setSecond(bookmarked >= 0 ? bookmarked : Math.max(0,data.seconds.findIndex(s => s.t === data.entry)));
 }
@@ -360,7 +370,7 @@ async function toggleSummary() {
 }
 async function start() {
   try {
-    background = new Image(); background.src = "/terrain.png";
+    background = new Image(); background.src = window.carryMaps?.asset("/terrain.png") ?? "/terrain.png";
     [catalog,terrain] = await Promise.all([read("/catalog.json"),read("/terrain.json"),background.decode()]);
     if (!catalog.cases?.length || !terrain.north_up || !terrain.bounds) throw Error("缺少案例目录或北向底图");
     el("terrain-note").textContent = terrain.caption;

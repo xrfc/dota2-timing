@@ -1,0 +1,20 @@
+{
+  "schema": "projectile-flight-calibration/1",
+  "plan_sha256": "1b5927866e86a9fef8d56374377c18ab7d15acf04c6e86ea96b5d787c346ca81",
+  "endpoint": "elapsed game seconds between a projectile launch and the explicit destruction of its unambiguously paired handle",
+  "population": "recognized in-game ranged hero ordinary attack projectile launches to lane creeps in the preregistered matches, excluding unobservable launches",
+  "split": "4 earlier development matches, 6 later validation matches, no replacements",
+  "fit": "development-only median of per-match median signed residuals; use max(0, distance/speed + bias)",
+  "baselines": "raw launch-time distance/speed; development-only median of per-match median observed elapsed game seconds",
+  "valid": "paired_destroy with finite positive elapsed and speed, nonnegative finite launch distance, and agreeing emitted distance/speed prediction",
+  "comparison": "match-equal mean MAE and mean per-match nearest-rank P90 absolute error; require strict MAE wins over both baselines in every validation match",
+  "min_development_matches": 4,
+  "min_validation_matches": 6,
+  "min_valid_per_match": 20,
+  "min_valid_fraction_per_match": 0.70,
+  "max_validation_match_mae_s": 0.100,
+  "max_validation_match_p90_s": 0.200,
+  "min_mean_mae_gain_s": 0.010,
+  "max_mean_p90_regression_s": 0.0,
+  "scope": "engineering comparison in one observed game build; conditional on eligibility and endpoint visibility; outcome does not certify hit, damage, last hit, or tactical benefit"
+}
