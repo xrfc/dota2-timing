@@ -37,7 +37,7 @@ VIEWS = {
         "2417fb35c064663e06271be0ec66bb34a706a2f73bbf45420bda6624a07b99ba",
         Path(__file__).with_name("last_hit_ui"),
         "07c821a69d66e824ae67a1bf0324f3c7afc8c361f01dc15ba8cd8255596dd631",
-        "25dd3bc833e97d5bb6976f6f80fa639736758f9610fd32620160ced7d3c61847",
+        "8044b5ddf2f7e95b6ac8b0bedf1d0fe208d3b7f2471abe84232ac1d45fde4c7c",
         (
             "9ca5a7527d4805a7e6df1c344f1a82d2e865407bf7866046f3f24c2adc408e65",
             "42ff2258a21e56acb91a31f6080e1363aaac850dd439230ce6c6ad4cfc03ce96",
@@ -47,7 +47,7 @@ VIEWS = {
         "fe3ad4761047bb3417ba9a5c534f68024bb7c2565463e9bef1704069aedd41f6",
         Path(__file__).with_name("attack_arrival_ui"),
         "37d65f2fb07537d8671b88c36c185c630bbe5bdd87cda2a43501e88406737f74",
-        "83303ff8741a7cf66ce276e9ea8d0b09249f07c513ba67ed116d5358f65fb768",
+        "a706d18b93350dedeb3431608e1c6e736f92527e847b229e99a078d8c35544bb",
     ),
 }
 

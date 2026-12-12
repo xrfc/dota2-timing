@@ -48,6 +48,7 @@ const kindNames = {
   arrival: "假设到达"
 };
 let catalog, terrain, background, before, after, overview;
+let handledAddress;
 let active = 0,
   token = 0,
   selected,
@@ -343,6 +344,7 @@ function updateURL() {
     target: selected.target
   }).toString();
   window.history.replaceState(null, "", u);
+  handledAddress = window.location.href;
   const parent = new URL("http://127.0.0.1:18778/");
   parent.searchParams.set("case", before.id);
   parent.hash = u.hash;
@@ -476,6 +478,8 @@ async function openCase(index, bookmark) {
   }
 }
 function locationCase() {
+  if (handledAddress === window.location.href) return;
+  handledAddress = window.location.href;
   const url = new URL(window.location.href);
   const wanted = url.searchParams.get("case") ?? catalog.opening?.id ?? catalog.cases[0].id;
   const idx = catalog.cases.findIndex(row => row.id === wanted);
@@ -543,6 +547,7 @@ async function init() {
     };
     el("numbers").ontoggle = showTotals;
     window.addEventListener("resize", draw);
+    window.addEventListener("popstate", locationCase);
     window.addEventListener("hashchange", locationCase);
     locationCase();
   } catch (error) {
