@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[逐兵核对十秒进度](wave-geometry.md#同一只兵的十秒进度)比较同一组内可加的均值与原按波计算的误差，列出双份复验与可见性边界。
+
 12 月 12 日[公开交汇指标复算](wave-state-ablation.md#公开汇总可以复核哪些指标)记录分档权重、频率参照与配对门槛，未重建逐场分数。[八秒预期说明 #119](https://github.com/xrfc/dota2-timing/pull/119)
 
 12 月 12 日[对线八秒预期与依据](lane-decision-assessment.md#预期标签和下面的依据怎样读)复核原有预期、缺证与实况显示，保留四种入口。[配对时间边界 #118](https://github.com/xrfc/dota2-timing/pull/118)
