@@ -1,6 +1,8 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-12）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-13）
 
 路线 B 的 `workflow.carry_map_views` 为[八秒判断](lane-decision-assessment.md#新旧页面对照)、整波、出刀和到达核对原始发布回执与[修订展示资源](carry-integration.md#采样区间和事件位置)。每次请求仍须校验原件。跨图入口使用对应的当前脚本。
+
+路线 B 的 [audit_lane_events.py](../scripts/audit_lane_events.py) 使用登记的 `workflow.lane_forecast_inputs.knife` 读取原册，`data.lane_event_audit` 复现原评分、比对两册共同计数并汇总[事件证据](lane-decision-assessment.md#伤害记录和施法记录各在数什么)。
 
 路线 B 的 `data.wave_axis` 复用 `data.wave_membership` 同一只兵的完整轨迹。只有 `workflow.wave_geometry.axis` 复验原历史与成员两份汇总后才能发布[十秒坐标分项](wave-geometry.md#同一只兵的十秒进度)。
 
@@ -89,7 +91,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 208 / 3 | 138 |
+| `awareness` | 路线B 意识决策 | 209 / 3 | 139 |
 
 依赖规则：
 
