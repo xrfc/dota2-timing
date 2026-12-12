@@ -141,10 +141,33 @@ function describeSituation(c) {
   if (c.decision_map) {
     const enemies = c.decision_map.points.filter(p => p.kind === "enemy");
     parts.push(enemies.length
-      ? "当秒己方在全图能定位的敌方英雄有" + enemies.map(p => p.hero_label || p.hero).join("、") + "。"
+      ? "当秒己方在全图能定位的存活敌方英雄有" + enemies.map(p => p.hero_label || p.hero).join("、") + "。"
       : "当秒己方在全图能定位的存活敌方英雄有 0 位。");
   }
   byId("situation").textContent = parts.join("");
+}
+
+// Keep the archived map and its shared terrain caption intact for other readers.
+function clarifyMap(c) {
+  const map = byId("decision-map");
+  if (!map) return;
+  const visible = c.enemy_contacts.enemies.filter(e => e.visibility === "visible");
+  const uncertain = visible.filter(e => e.life === "unknown").length;
+  const unlocated = visible.filter(e => e.life === "alive" && e.last_seen?.age_seconds !== 0).length;
+  const extra = [];
+  if (uncertain) extra.push(uncertain + " 人可见，生死未知");
+  if (unlocated) extra.push(unlocated + " 人可见且存活，位置未知");
+  if (extra.length) {
+    const pressure = byId("pressure-read");
+    pressure.textContent = pressure.textContent.replace("。", "，另有 " + extra.join("，") + "。");
+  }
+  for (const title of map.querySelectorAll(".dm-side h3")) {
+    if (title.textContent === "当秒可见的敌方英雄") title.textContent = "当秒可定位的存活敌方英雄";
+  }
+  const caption = map.querySelector(".dm-caption");
+  if (caption) caption.textContent = caption.textContent.replace(
+    "营地库存、树木及建筑当秒状态未核实。",
+    "敌方一塔的存毁见上方“三路敌方一塔”，也可打开“敌方一塔”查看紫色方框。其他建筑、树木和营地库存的当秒状态未核实。");
 }
 
 function showEvidence(c) {
@@ -212,7 +235,11 @@ function measures(rows, horizon) {
           !(type === "risk_death" && row.missing_reason === "event_state_conflict")) {
         throw new ViewerError("实况记录未能核对缺失原因。");
       }
-      measure(group, label, "未知", observationGaps[row.missing_reason]);
+      const resolved = horizon === 20 && row.missing_reason === "event_state_conflict" &&
+        rows.some(r => r.task === "risk_death_30" && r.value === 1);
+      measure(group, label, "未知", resolved
+        ? "20 秒内的死亡事件缺少状态印证。延长到 30 秒后可确认发生过死亡。"
+        : observationGaps[row.missing_reason]);
     } else {
       if (row.missing_reason !== null || !Number.isFinite(row.value) || row.value < 0 ||
           (type === "risk_death" && row.value !== 0 && row.value !== 1)) {
@@ -239,7 +266,8 @@ function checkWindows(rows) {
     throw new ViewerError("两段实况的观察时长无法核对。");
   }
   const death = seconds => rows.find(row => row.task === "risk_death_" + seconds)?.value;
-  if (death(20) === 1 && death(30) === 0) {
+  // An observed zero requires a complete prefix with no death event or transition.
+  if (death(30) === 0 && death(20) !== 0) {
     throw new ViewerError("两个时段的死亡记录不一致。");
   }
   return cuts[1] === 3 && cuts[0] === 0;
@@ -328,6 +356,7 @@ async function start(ticket) {
     const overlay = window.casebookLaneContext(clip);
     await window.renderDecisionMap(clip, overlay);
     if (ticket !== navigation) return;
+    clarifyMap(clip);
   } else if (clip.map_missing_reason) {
     byId("situation").append(document.createTextNode(" 地图位置缺失：" + clip.map_missing_reason));
   } else {

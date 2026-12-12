@@ -31,7 +31,7 @@ function fields(seconds, status) {
 }
 async function page({
   id=first, reason="ambiguous_geometry", twenty="available", thirty="available",
-  homepage=false, start=first, requested=id, malformed, waitFor, navigate, render
+  homepage=false, start=first, requested=id, malformed, waitFor, navigate, render, enemies
 }={}) {
   const e = {}, calls=[], destinations=[];
   for (const [tag,key] of html.matchAll(/<[^>]* id="([^"]+)"[^>]*>/g)) {
@@ -55,6 +55,7 @@ async function page({
   let reloads = 0;
   const window = {casebookLaneContext:()=>({}),renderDecisionMap:render || (async()=>{}),
     addEventListener(name, handler){events[name] = handler;}};
+  if (enemies) installMap(window, e, calls, responses.case, enemies);
 
   vm.runInNewContext(script,{
     URLSearchParams,window,Error,
@@ -78,6 +79,103 @@ async function page({
   if (requested===id && !waitFor && !render && malformed!=="case") assert.equal(e.case.hidden,false);
   return {e,calls,destinations,responses,events,reloads:()=>reloads};
 }
+
+// Use both shared scripts to build the actual labels with the article still hidden.
+function installMap(window, e, calls, clip, enemies) {
+  const t = clip.decision_key.t, observer_team = "radiant";
+  const contacts = enemies.map(([visibility,life,age], i)=>({
+    hero:"opponent"+i,hero_label:"对手"+i,visibility,life,
+    last_seen:{x:i,y:10,t:t-age,age_seconds:age}
+  }));
+  clip.enemy_contacts = {t,observer_team,window_start:0,enemies:contacts};
+  clip.decision_map = {t,observer_team,points:[
+    {kind:"self",hero:"test",x:0,y:0},
+    ...contacts.filter(p=>p.last_seen.age_seconds===0).map(({hero,hero_label,last_seen})=>
+      ({kind:"enemy",hero,hero_label,x:last_seen.x,y:last_seen.y}))
+  ]};
+  clip.tower_context = {nearest_lane:"top",wave_lane:"top",towers:
+    ["top","mid","bot"].map((lane,i)=>({
+      lane,state:["standing","destroyed","unknown"][i],x:700+i*2000,y:0,
+      hero_distance:700+i*2000,wave_distance:690+i*2000
+    }))};
+  const terrain = {north_up:true,bounds:{min_x:-5000,min_y:-5000,max_x:5000,max_y:5000},
+    caption:"底图按 7.42a 同图地形绘制。浅线为兵线路径，空心菱形为营地刷新点，方块为塔与基地。"+
+      "树木和建筑按初始位置绘制，营地库存、树木及建筑当秒状态未核实。"};
+  const nodes = [];
+  const make = tag=>{
+    const item = Object.assign(new Element(),{tag,dataset:{},clientWidth:0,
+      setAttribute(){},after(){},getContext(){return {};}});
+    nodes.push(item);
+    return item;
+  };
+  e["pressure-read"].parentElement = make("section");
+  const document = {
+    createElement:make, createTextNode:text=>Object.assign(make("text"),{textContent:text}),
+    getElementById:key=>e[key],
+    querySelector:selector=>{
+      assert.equal(selector,"#case .intro");
+      return {after(section){
+        e[section.id] = section;
+        section.querySelectorAll = s=>{
+          assert.equal(s,".dm-side h3");
+          return nodes.find(n=>n.className==="dm-side").children.map(n=>n.children[0]);
+        };
+        section.querySelector = s=>nodes.find(n=>"."+n.className===s);
+      }};
+    }
+  };
+  const context = {window,document,Image:class{async decode(){}},ResizeObserver:class{observe(){}},
+    fetch:async route=>{
+      assert.equal(route,"/terrain.json");
+      calls.push("terrain.json");
+      return {ok:true,json:async()=>terrain};
+    }};
+  for (const name of ["../review_player_ui/map.js","lane-context.js"]) {
+    vm.runInNewContext(readFileSync(path.join(ui,name),"utf8"),context);
+  }
+}
+
+test("visible enemies with unknown life stay in the summary but not the live map roster",async()=>{
+  const {e,calls}=await page({enemies:[
+    ["visible","alive",0],["visible","unknown",5],["visible","unknown",3],
+    ["hidden","unknown",10],["visible","dead",7]
+  ]});
+  assert.deepEqual(calls,["catalog.json","case","terrain.json"]);
+  assert.match(e["pressure-read"].text,/定位 1 名存活敌人，1 人未露头，1 人已确认阵亡，另有 2 人可见，生死未知。/);
+  assert.match(e["pressure-read"].text,/已靠近敌方上路一塔/);
+  assert.equal(e["enemy-contacts"].text.match(/可见，生死未知/g).length,2);
+  assert.match(e.situation.text,/能定位的存活敌方英雄有对手0。/);
+  const map=e["decision-map"];
+  const headings=map.querySelectorAll(".dm-side h3").map(n=>n.text);
+  assert.deepEqual(headings,["己方英雄","当秒可定位的存活敌方英雄","兵线标记"]);
+  const roster=map.querySelector(".dm-side").children[1].text;
+  assert.match(roster,/对手0/);
+  assert.doesNotMatch(roster,/对手[1-4]/);
+});
+
+test("the terrain caption identifies the separate tower overlay without asserting every state",async()=>{
+  const {e}=await page({enemies:Array(5).fill(["hidden","unknown",5])});
+  assert.match(e["tower-list"].text,/上路一塔（仍在）.*中路一塔原址（确认已毁.*下路一塔原址（存毁未知）/);
+  const caption=e["decision-map"].querySelector(".dm-caption").text;
+  assert.match(caption,/空心菱形为营地刷新点.*初始位置.*三路敌方一塔.*紫色方框.*其他建筑、树木和营地库存/);
+  assert.doesNotMatch(caption,/树木及建筑当秒状态未核实/);
+});
+
+test("visible but unlocated is separate from hidden, uncertain life and uncertain vision",async()=>{
+  const {e}=await page({enemies:[
+    ["visible","alive",4],["visible","unknown",3],["unknown","unknown",8],
+    ["hidden","unknown",10],["visible","dead",7]
+  ]});
+  assert.match(e["pressure-read"].text,/定位 0 名存活敌人，1 人未露头，1 人已确认阵亡，1 人的视野状态未知，另有 1 人可见，生死未知，1 人可见且存活，位置未知。/);
+  assert.match(e["decision-map"].querySelector(".dm-side").text,/没有可绘制的敌方英雄位置/);
+});
+
+test("five hidden enemies keep the original exposure warning",async()=>{
+  const {e}=await page({enemies:Array(5).fill(["hidden","unknown",5])});
+  assert.match(e["pressure-read"].text,/敌方五人都在己方视野外。.*防塔前补兵/);
+  assert.doesNotMatch(e["pressure-read"].text,/另有|生死未知/);
+  assert.equal(e["pressure-read"].parentElement.dataset.pressure,"exposed");
+});
 
 test("homepage identifies retrospective selection without revealing the example",async()=>{
   const {e,calls}=await page({homepage:true});
@@ -198,7 +296,7 @@ for (const [reason,label] of [
 
 for (const [twenty,thirty] of [
   ["available","truncated"],["truncated","truncated"],["available","event_state_conflict"],
-  ["event_state_conflict","available"],["event_state_conflict","event_state_conflict"]
+  ["event_state_conflict","truncated"],["event_state_conflict","event_state_conflict"]
 ]) {
   test("20="+twenty+", 30="+thirty,async()=>{
     const {e}=await page({twenty,thirty});
@@ -231,6 +329,31 @@ test("a mismatched clip fails closed and can be retried", async()=>{
   assert.equal(e["reveal-error"].hidden,true);
   assert.equal(e["outcome-button"].hidden,false);
 });
+
+test("a conflict at the short endpoint stays unknown after the longer window confirms death",async()=>{
+  const {e,responses}=await page({twenty:"event_state_conflict"});
+  responses.outcome.observations.find(r=>r.task==="risk_death_30").value=1;
+  await e["action-button"].click();
+  await e["outcome-button"].click();
+  const [,long,details]=e.outcome.children;
+  assert.equal(long.children[2].children[1].text,"死亡");
+  assert.equal(details.children[1].children[2].children[1].text,"未知");
+  assert.match(details.text,/20 秒内的死亡事件缺少状态印证。延长到 30 秒后可确认发生过死亡/);
+  assert.doesNotMatch(e.outcome.text,/未死亡/);
+});
+
+for (const thirty of ["event_state_conflict","truncated"]) {
+  test("a death in the short window does not fill a longer "+thirty+" window",async()=>{
+    const {e,responses}=await page({thirty});
+    responses.outcome.observations.find(r=>r.task==="risk_death_20").value=1;
+    await e["action-button"].click();
+    await e["outcome-button"].click();
+    const [,long,details]=e.outcome.children;
+    assert.equal(long.children[2].children[1].text,"未知");
+    assert.equal(details.children[1].children[2].children[1].text,"死亡");
+    assert.doesNotMatch(e.outcome.text,/延长到 30 秒后可确认/);
+  });
+}
 
 test("navigation opens a fresh page independent of late predecessor responses",async()=>{
   const {responses,e,destinations}=await page();
@@ -407,6 +530,13 @@ test("an outcome reason for death cannot stand in for missing income",async()=>{
 
 for (const [what, mutate] of [
   ["death by 20s missing at 30s", row => { row.observations[2].value=1; }],
+  ["death conflict at 20s followed by no death at 30s", row => {
+    row.observations = [...fields(20,"event_state_conflict"), ...fields(30,"available")];
+  }],
+  ["missing life state treated as a conflict", row => {
+    Object.assign(row.observations[2], {value:null,missing_reason:"missing_life_state"});
+    row.observations[5].value=1;
+  }],
   ["inconsistent input", row => { row.input_sha256 = "0".repeat(64); }],
   ["different protocol", row => { row.protocol_sha256 = "1".repeat(64); }],
   ["truncation on only one task", row => {
@@ -414,6 +544,13 @@ for (const [what, mutate] of [
   }],
   ["30s available with truncated 20s", row => {
     row.observations = [...fields(20,"truncated"), ...fields(30,"available")];
+  }],
+  ["30s death with truncated 20s", row => {
+    row.observations = [...fields(20,"truncated"), ...fields(30,"available")];
+    row.observations[5].value=1;
+  }],
+  ["30s death conflict with truncated 20s", row => {
+    row.observations = [...fields(20,"truncated"), ...fields(30,"event_state_conflict")];
   }],
   ["invented counterfactual", row => { row.unchosen_outcomes = "observed"; }],
   ["incorrect death status", row => { row.observations[5].value = false; }],
