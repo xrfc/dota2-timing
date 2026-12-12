@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>这一刀要不要帮打？ · Dota 2 对线复盘</title>
+  <link rel="stylesheet" href="lane.css">
+  <script src="lane.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#view">跳到兵线地图</a>
+  <header class="mast"><span>DOTA 2 <i>/</i> 对线复盘</span><span>7.42a · 前十分钟</span></header>
+  <main>
+    <header class="intro"><h1>这一刀要不要帮打？</h1><p>回看这波兵，判断是留在兵边补刀，还是走过去帮同路队友换血。</p></header>
+    <nav aria-label="选择复盘片段" id="nav" hidden>
+      <div class="selects"><label>比赛<select id="match"></select></label><label>决策片段<select id="moment"></select></label></div>
+      <div class="paging"><button id="prev" type="button">上一例</button><span id="counter"></span><button id="next" type="button">下一例</button></div>
+    </nav>
+    <p class="notice" id="notice" role="status">正在加载本地录像资料…</p>
+    <article id="case" hidden>
+      <section class="panel" id="view" aria-labelledby="view-title">
+        <header class="panel-head"><div><h2 id="view-title"></h2><p id="subtitle"></p></div><div class="modes"><button id="local" type="button" aria-pressed="true">兵线附近</button><button id="whole" type="button" aria-pressed="false">全图</button></div></header>
+        <div class="layout">
+          <div class="map-column">
+            <div class="plot"><canvas id="map" tabindex="0" role="img" aria-label="己方当时可知的局部地图"></canvas></div>
+            <div class="legend"><span><i class="actor"></i>你</span><span><i class="ally"></i>己方</span><span><i class="enemy"></i>可见敌方</span><span><i class="target"></i>观察兵</span><span><i class="last"></i>最后露头</span></div>
+            <div class="timeline">
+              <div class="row"><label for="frame">决策前回看</label><output id="time" for="frame"></output></div>
+              <div class="scrubber"><button id="back" aria-label="前一个时间点" type="button">‹</button><input type="range" id="frame" min="0" max="0" value="0" aria-label="选择决策前的采样时间"><button id="forward" aria-label="后一个时间点" type="button">›</button></div>
+              <div class="ends"><span id="earliest"></span><button id="reset-time" type="button">回到决策秒</button></div>
+            </div>
+          </div>
+          <aside class="readout" aria-label="当前地图信息">
+            <section><h3>当帧的线兵</h3><p class="wave-count" id="counts"></p><div id="target-info"></div></section>
+            <section><h3>同路两人</h3><div id="duo"></div><p class="hint" id="role-note"></p></section>
+            <section><h3>敌方五人</h3><ul id="enemies" class="enemy-list"></ul></section>
+          </aside>
+        </div>
+        <details class="more"><summary>查看附近线兵的血量与位置</summary><ul id="creeps"></ul></details>
+        <p class="footnote">底图标示初始地形。地图随所选时刻更新，虚线标记只表示最后一次看见的位置。</p>
+      </section>
+      <section class="panel judgement" aria-labelledby="judge-heading">
+        <h2 id="judge-heading">你的判断</h2>
+        <label for="answer">你现在会怎么选？你依据什么？什么信息发生怎样的变化，会让你改选？</label>
+        <textarea id="answer" rows="2" placeholder="可先口述，也可以在这里记下原答。"></textarea>
+        <div class="judge-foot"><span>文字仅留在当前页面，刷新即清空。</span><button id="lock" class="primary" type="button">锁定判断，揭示录像</button></div>
+        <div id="observed" hidden aria-live="polite"></div>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

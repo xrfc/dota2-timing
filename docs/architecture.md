@@ -71,7 +71,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 119 / 3 | 100 |
+| `awareness` | 路线B 意识决策 | 122 / 3 | 101 |
 
 依赖规则：
 
@@ -182,6 +182,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [inspect_resource_identity.py](../scripts/inspect_resource_identity.py) | 7.42a/6999安装包 | 提取或复验指定成员及外卷身份。[接口](resource-identity-742a.md) |
 | [b5_experiment.py](../scripts/b5_experiment.py) | B5独立实验协议 | 来源预检、样本准备与合成模型比较。[接口](b5-experiment.md) |
 | [outcome_viewer.py](../scripts/outcome_viewer.py) | 旧B5玩家样例 | 展示证据与动作取舍，分步揭示实况。[接口](b5-trial-notebook.md) |
+| [review_lane_trade.py](../scripts/review_lane_trade.py) | 路线 B，对线机会地图 | `workflow.lane_trade_sources` 绑定原开发集，`data.lane_trade_waves` 从当时证据选例，`workflow.lane_trade_book` 打包、校验，`workflow.review_player_map_terrain` 重建静态底图。[入口和命令](lane-trade-review.md) |
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
 | [review_casebook.py](../scripts/review_casebook.py) | 路线 B，开发比赛的只读复盘 | 逐场绑定原报告、决策秒帧与实际观察；核齐所有分段文件才发布，浏览时仅读取已冻结的展示文件。[入口与覆盖](review-q17.md#全部开发比赛的地图复盘册) |
 | [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。地图版 `--map` 按原帧、底图和展示包分工，独立冻结。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |

@@ -26,6 +26,7 @@
 | `scripts/replay_viewer.py` | B | 13场录像的全知/天辉/夜魇回放 | 证据浏览工具，不给建议 |
 | `scripts/lane_decision_review_v2.py` | B | 生成当前7.41f复盘报告 | bundle需整批复验；旧目录须显式选择，未验证生产者 |
 | `scripts/outcome_viewer.py` | B | 查看B5三场玩家样例，首屏给出动作比较与建议不足原因；可切换先自己判断 | 当前无明确动作建议；历史报告无输入收据，真人理解反馈尚未完成 |
+| `scripts/review_lane_trade.py` | B | 对线期补刀或帮打的己方视角地图，判断后看实际记录 | [打开说明与数据覆盖](docs/lane-trade-review.md) |
 | `scripts/review_study.py` | B | 7.42a一号位开发报告，分步展示当时证据、行动和后果 | 只有30秒creep收入通过开发门槛，详见[研究结果](docs/review-742a-study.md) |
 | `scripts/build_replay_fact_report.py` | 共享 | 3场6999离线事实报告 | 全知录像观察仅用于事实核对。[报告口径](docs/replay-fact-report.md) |
 | `scripts/b5_experiment.py` | B | 检查新任务协议、准备标签、运行合成模型比较 | 本轮不拟合真实数据；[实验说明](docs/b5-experiment.md) |
