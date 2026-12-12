@@ -88,3 +88,24 @@ def test_missing_meeting_does_not_drop_the_launch():
     assert not any(t["observed"] for t in pair)
     with pytest.raises(ValueError, match="Unequal"):
         tracks.summarize(pair[:1])
+
+
+def test_direct_trajectory_stream_and_interleaved_lanes_are_counted_once():
+    pair = list(tracks.trajectories(_views(), [_case()]))
+    result = tracks.summarize(tracks.trajectories(_views(), [_case()]))
+    assert result == tracks.summarize(pair)
+    assert result["bot"]["own"]["selected"] == result["bot"]["enemy"]["tracked_to_meeting"] == 1
+    both = [*pair, *pair, *(dict(r, lane="top") for r in pair)]
+    merged = tracks.summarize(reversed(both))
+    assert merged == tracks.summarize(both)
+    assert merged["bot"]["own"]["selected"] == 2
+    assert merged["top"] == result["bot"]
+    assert tracks.summarize(iter([]))["top"]["own"]["selected"] == 0
+    with pytest.raises(ValueError, match="Unequal"):
+        tracks.summarize(iter(both[:-1]))
+
+
+@pytest.mark.parametrize("fault", [{"lane": "mid"}, {"group": "both"}])
+def test_unrecognized_track_dimensions_cannot_disappear(fault):
+    with pytest.raises(ValueError, match="Unknown lane or cohort group"):
+        tracks.summarize(dict(r, **fault) for r in tracks.trajectories(_views(), [_case()]))
