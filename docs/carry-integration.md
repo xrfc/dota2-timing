@@ -76,6 +76,8 @@ PYTHONPATH=src .venv/bin/python scripts/diagnose_wave_geometry.py public --verif
 
 ## 采样区间和事件位置
 
+发射和销毁记录的证明范围不同。[同编号消息](attack-arrival.md#同一弹道编号能否确认是哪次发射)无法独立证明销毁的是哪一发，旧发布册的 88 个兵秒未保留销毁行。
+
 时序页的[攻击指令](attack-arrival.md#怎样读攻击指令)对应受令单位和目标。控制者、出手与命中各需单独核对。合并行不等于独立操作次数。
 
 在出刀页拖回[接线前的采样秒](last-hit-window.md#接线前看得到哪些信息)，先区分当前能定位的敌人、仅有最后位置的敌人和缺定位证据的情况。未展开时不预告后面的接线时间。

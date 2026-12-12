@@ -55,6 +55,15 @@ function draw(s) {
     const [x,y]=point(p);g.fillStyle="#fff4ce";g.font="16px system-ui";g.fillText(t,x+12,y-8);
   }
 }
+function replayLabel(x) {
+  if(x.kind==="projectile" && x.status==="observed" && x.label==="追踪弹道终止")
+    return "同编号弹道销毁消息，无法确认对应发射或是否命中";
+  if(x.kind!=="command")return x.label;
+  if(x.status!=="observed")return "攻击指令待核对，受令单位和下令人均未核实";
+  const unit=/^(.+)下令攻击这只兵$/.exec(x.label)?.[1];
+  const who=!unit||unit==="来源未知单位"?"未知":unit==="本人"?"为本例英雄":"为"+unit;
+  return "对该兵的攻击指令，受令单位"+who+"。下令人未知，不能确认出手或命中";
+}
 function list(id, values) {
   el(id).replaceChildren(...values.map(text=>{const li=document.createElement("li");li.textContent=text;return li;}));
 }
@@ -79,7 +88,7 @@ function display(v) {
     list("conditions",v.replay.assumptions);
     list("events",v.replay.timeline.map(x=>{
       const seconds=n=>Number.isFinite(n)?Number(n.toFixed(3))+" 秒":"未知";
-      return seconds(x.lo)+" 至 "+seconds(x.hi)+" · "+({observed:"录像记录",conditional:"条件估算",unknown:"证据不足"}[x.status]||"")+" · "+x.label;
+      return seconds(x.lo)+" 至 "+seconds(x.hi)+" · "+({observed:"录像记录",conditional:"条件估算",unknown:"证据不足"}[x.status]||"")+" · "+replayLabel(x);
     }));
   }
   window.scrollTo(0,0);

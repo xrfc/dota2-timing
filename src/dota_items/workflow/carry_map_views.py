@@ -47,7 +47,7 @@ VIEWS = {
         "fe3ad4761047bb3417ba9a5c534f68024bb7c2565463e9bef1704069aedd41f6",
         Path(__file__).with_name("attack_arrival_ui"),
         "37d65f2fb07537d8671b88c36c185c630bbe5bdd87cda2a43501e88406737f74",
-        "be2f623495cdfcaf412468d27d3aff1c05ee2dd17ea17eb8bf4d5e646d5ee603",
+        "124a1ab0975aa7118e5c8d17069141f60556e115804eb66c8bd4219ebbf0920a",
     ),
 }
 

@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[弹道编号的证据](attack-arrival.md#同一弹道编号能否确认是哪次发射)登记核对方法、适用范围与局限。[一号位开发复审 #144](https://github.com/xrfc/dota2-timing/pull/144)
+
 12 月 13 日[一号位开发复审](current-status.md#审查后的开发建议)列出可复验的开发结果及局限。[四图键盘操作 #143](https://github.com/xrfc/dota2-timing/pull/143)
 
 12 月 13 日[四图键盘操作](carry-integration.md#用键盘逐步展开证据)登记核对方法、适用范围与局限。[公开汇总核验 #142](https://github.com/xrfc/dota2-timing/pull/142)
