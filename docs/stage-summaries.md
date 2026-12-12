@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[按实际方向核对](wave-geometry.md#传播在哪些方向多答对了)登记样本、逐段配对、指标与使用限制。[八秒页距离与揭晓 #153](https://github.com/xrfc/dota2-timing/pull/153)
+
 12 月 13 日[跨图关联缺失时的核验](carry-integration.md#跨图关联没有加载)说明问题范围、复现方法、修复和限制。
 
 12 月 13 日[八秒页距离取整](lane-decision-assessment.md#两个距离显示相同为什么判断有远近)登记核对方法、适用范围与局限。[两种配对覆盖 #152](https://github.com/xrfc/dota2-timing/pull/152)

@@ -1,5 +1,7 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-13）
 
+路线 B 的 `workflow.wave_geometry.directions` 复核原交汇和停算汇总后，用 `data.wave_history.summarize_directions` [按实况核对每个方向](wave-geometry.md#传播在哪些方向多答对了)。
+
 路线 B 的 `workflow.carry_motion.endpoints` 只读登记的六份开发汇总。`data.carry_endpoint_overlap` 复用原竞争表，核对[正补死亡包和伤害计分的交集](carry-motion.md#伤害计分里有多少发也配上了正补死亡包)。
 
 路线 B 的 `workflow.wave_geometry.windows` 先复验原接线表。`data.wave_access` 分开核对[接线未知的计数界限与完整窗](wave-geometry.md#静态距离能筛出较容易漏线的片段吗)。
