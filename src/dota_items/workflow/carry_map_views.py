@@ -37,7 +37,7 @@ VIEWS = {
         "2417fb35c064663e06271be0ec66bb34a706a2f73bbf45420bda6624a07b99ba",
         Path(__file__).with_name("last_hit_ui"),
         "07c821a69d66e824ae67a1bf0324f3c7afc8c361f01dc15ba8cd8255596dd631",
-        "8044b5ddf2f7e95b6ac8b0bedf1d0fe208d3b7f2471abe84232ac1d45fde4c7c",
+        "f366e2767f68104c3b8f8701f3b507ad8ab54eb873cbfa8449b9b40225b1e0a6",
         (
             "9ca5a7527d4805a7e6df1c344f1a82d2e865407bf7866046f3f24c2adc408e65",
             "42ff2258a21e56acb91a31f6080e1363aaac850dd439230ce6c6ad4cfc03ce96",

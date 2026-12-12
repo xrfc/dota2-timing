@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[接线前的时间与敌情](last-hit-window.md#接线前看得到哪些信息)登记核对方法、适用范围与局限。[跨图返回 #130](https://github.com/xrfc/dota2-timing/pull/130)
+
 12 月 13 日[整波返回与换例](carry-integration.md#换例和筛选后怎样返回)登记核对方法、适用范围与局限。[本机复盘入口 #129](https://github.com/xrfc/dota2-timing/pull/129)
 
 12 月 13 日[复盘命令核验](carry-integration.md#本机复盘先选哪个入口)分开查看、只读核对与另行生成。登记 CLI 解析和复验限制。[整波当量 #128](https://github.com/xrfc/dota2-timing/pull/128)

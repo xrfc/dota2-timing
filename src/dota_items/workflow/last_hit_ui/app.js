@@ -54,6 +54,13 @@ function contact(enemy, t) {
     return {p:enemy.last, live:false, age:t - enemy.last.t};
   return null;
 }
+function contactText(enemy, seen) {
+  if (seen?.live) return "当前可见 " + xy(seen.p);
+  const status = enemy.status === "hidden" ? "当前视野外" :
+    enemy.status === "unlocated" || enemy.status === "visible" ? "标记可见，缺少当前定位" : "可见性未知";
+  const last = seen ? "最后 " + clock(seen.p.t) + " · " + seen.age + " 秒前 " + xy(seen.p) : "最后位置未知";
+  return status + " · " + last;
+}
 function view() {
   const frame = before.seconds[secondIndex];
   return {frame, target:frame.targets.find(u => String(u.id) === selectedId)};
@@ -177,10 +184,10 @@ function renderRisk(frame, target) {
   }
   if (risk?.ally) rows.push(["到辅助的距离", comparison(risk.ally)]);
   for (const e of risk?.enemies || []) {
-    const ref = e.kind === "visible" ? "可见" : "露头后 " + rounded(e.age) + " 秒";
+    const ref = e.kind === "visible" ? "当前可见" : rounded(e.age) + " 秒前的位置";
     rows.push([unitName(e.id), ref + " · " + comparison(e)]);
   }
-  if (risk) rows.push(["当前未露头", rounded(risk.unseen) + " 名"]);
+  if (risk) rows.push(["当秒无法定位的敌人", rounded(risk.unseen) + " 名"]);
   if (!risk) rows.push(["试算站位", "缺少目标兵或位置参照"]);
   table("risk", rows);
 }
@@ -197,8 +204,15 @@ function verdict(frame, target) {
   if (target.hp_band === "above_high") return geometry + "，但这一拍的血量还高于参考伤害上界";
   return geometry + "，伤害证据不足";
 }
+function renderWindow(t) {
+  const showEntry = after || t >= before.entry;
+  el("heading").textContent = unitName(before.actor) + (showEntry ? "接线" : " · 出刀观察窗");
+  el("window").textContent = (showEntry ? "接线 " + clock(before.entry) + "　·　" : "") +
+    "采样 " + clock(before.start) + "–" + clock(before.end);
+}
 function render() {
   const {frame, target} = view();
+  renderWindow(frame.t);
   el("clock").textContent = clock(frame.t);
   el("time").value = secondIndex;
   el("time").setAttribute("aria-valuetext", clock(frame.t));
@@ -225,7 +239,7 @@ function render() {
   el("enemies").replaceChildren(...frame.enemies.map(e => {
     const item = node("li", ""), seen = contact(e,frame.t);
     item.className = seen?.live ? "live" : "";
-    item.append(node("b",unitName(e.id)),node("span",seen ? (seen.live ? "当前可见" : "最后 " + clock(seen.p.t) + " · " + seen.age + " 秒前") + " " + xy(seen.p) : "最后位置未知"));
+    item.append(node("b",unitName(e.id)),node("span",contactText(e,seen)));
     return item;
   }));
   if (frame.enemies.length < 5) {
@@ -332,8 +346,6 @@ async function openCase(index, requested) {
         !data.fingerprint || !data.seconds?.length) throw Error("案例与目录不匹配");
     before = data;
     el("case-meta").textContent = teamName(data.team) + " · 一号位 · 比赛 " + data.match;
-    el("heading").textContent = unitName(data.actor) + "接线";
-    el("window").textContent = "接线 " + clock(data.entry) + "　·　采样 " + clock(data.start) + "–" + clock(data.end);
     el("wave").href = "http://127.0.0.1:18776/?case=" + encodeURIComponent(data.id);
     el("time").max = data.seconds.length - 1;
     // A same-document jump can arrive while the initial snapshot is pending.
@@ -366,6 +378,7 @@ async function reveal() {
     if (window.carryMaps) updateLink();
     el("totals").disabled = false;
     el("totals").textContent = "查看样本汇总";
+    renderWindow(view().frame.t);
   } catch (error) {
     if (ticket === epoch) {
       after = null;
