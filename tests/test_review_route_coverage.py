@@ -1,0 +1,303 @@
+"""Frozen public totals, synthetic stage joins and missingness mechanics only."""
+
+import json
+import runpy
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+import pytest
+
+from dota_items.contracts.review_conclusion import ACTION_SCHEMA, OUTCOME_SCHEMA, ReviewDecision
+from dota_items.contracts.review_study import CaseKey
+from dota_items.data import review_route_coverage as audit
+from dota_items.data.review_study_conclusions import clip_id
+from dota_items.data.review_study_projection import movement
+from dota_items.workflow import review_casebook as book
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def public(name):
+    return json.loads((ROOT / f"docs/acceptance/{name}.json").read_bytes())
+
+
+def record(hero="private-hero", route="stay_lane", early=None, late=None):
+    key = CaseKey(1, hero, 900)
+    decision = ReviewDecision(key, "7.42a", 6999, "b" * 64, "c" * 64)
+    ident = clip_id(decision)
+    entry = dict(clip_id=ident, hero_label="Display", t=900)
+    case = dict(clip_id=ident, hero_label="Display", match=1, decision_key={"t": 900, "hero": hero})
+    base = dict(
+        clip_id=ident,
+        decision_key=asdict(key),
+        patch="7.42a",
+        build=6999,
+        protocol_sha256="b" * 64,
+        input_sha256="c" * 64,
+    )
+    known = route in ("stay_lane", "move_to_jungle")
+    action = dict(
+        **base,
+        schema=ACTION_SCHEMA,
+        window_seconds=[0, 6],
+        action=route if known else None,
+        missing_reason=None if known else route,
+    )
+    rows = []
+    for seconds, state in ((30, late), (20, early)):
+        for domain in ("risk_death", "income_neutral", "income_creep"):
+            reason = state if state == "truncated" or domain == "risk_death" else None
+            rows.append(
+                dict(
+                    task=f"{domain}_{seconds}",
+                    value=0 if reason is None else None,
+                    missing_reason=reason,
+                )
+            )
+    outcome = dict(
+        **base,
+        schema=OUTCOME_SCHEMA,
+        window_seconds=[0, 30],
+        unchosen_outcomes="unknown",
+        observations=rows,
+    )
+    return 1, entry, case, action, outcome
+
+
+def pair():
+    records = [
+        record(early="event_state_conflict"),
+        record("second", "ambiguous_geometry", late="truncated"),
+    ]
+    coverage = dict(
+        matches=1,
+        clips=2,
+        maps=2,
+        routes={"stay_lane": 1, "move_to_jungle": 0, "unknown": 1},
+        unknown_routes={r: int(r == "ambiguous_geometry") for r in audit.UNKNOWN},
+        known_observations={
+            k: 1 if k.endswith("_30") or k == "risk_death_20" else 2 for k in audit.TASKS
+        },
+        missing_observations={k: {"truncated": 1} for k in audit.TASKS if k.endswith("_30")},
+    )
+    coverage["missing_observations"]["risk_death_20"] = {"event_state_conflict": 1}
+    return records, coverage
+
+
+def test_same_match_second_different_heroes_do_not_cancel_or_disclose_amounts():
+    records, coverage = pair()
+    result = audit.summarize(iter(records), coverage)
+    assert result["cases_per_match_second"] == {"2": 1}
+    assert result["groups"]["all"]["total"] == {"cases": 2, "matches": 1}
+    assert result["groups"]["all"]["both_complete"]["cases"] == 0
+    assert result["groups"]["unknown_route"]["20"]["income_available"]["cases"] == 1
+    assert result["groups"]["unknown_route"]["30"]["truncated"]["cases"] == 1
+    assert result["groups"]["known_route"]["30"]["available"]["cases"] == 1
+    assert result["availability_20_to_30"]["event_state_conflict_to_available"]["cases"] == 1
+    assert "private-hero" not in json.dumps(result)
+    records[0][-1]["observations"][1]["value"] = 12345
+    assert audit.summarize(reversed(records), coverage) == result
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "duplicate",
+        "case",
+        "wrong_clip",
+        "wrong_hero",
+        "source",
+        "clock",
+        "counterfactual",
+        "future",
+        "schema",
+        "unknown",
+        "route",
+        "amount",
+        "invalid_risk",
+        "risk_conflict",
+        "missing",
+        "repeated",
+        "unexpected",
+        "income_conflict",
+        "unbalanced",
+        "shorter",
+        "totals",
+        "reasons",
+    ],
+)
+def test_no_silent_case_loss_or_inferred_values(fault):
+    records, coverage = pair()
+    _, entry, case, action, outcome = records[0]
+    rows = outcome["observations"]
+    if fault == "duplicate":
+        records[1] = records[0]
+    elif fault == "case":
+        case["match"] = 3
+    elif fault == "wrong_clip":
+        entry["clip_id"] = records[1][1]["clip_id"]
+    elif fault == "wrong_hero":
+        records[0] = (*records[0][:-1], records[1][-1])
+    elif fault == "source":
+        action["input_sha256"] = "d" * 64
+    elif fault == "clock":
+        entry["t"] = 901
+    elif fault == "counterfactual":
+        outcome["unchosen_outcomes"] = "observed"
+    elif fault == "future":
+        action["window_seconds"] = [0, 30]
+    elif fault == "schema":
+        outcome["schema"] = ACTION_SCHEMA
+    elif fault == "unknown":
+        action.update(action=None, missing_reason="made_up")
+    elif fault == "route":
+        action["missing_reason"] = "ambiguous_geometry"
+    elif fault == "amount":
+        rows[1]["value"] = float("inf")
+    elif fault == "invalid_risk":
+        rows[0]["value"] = 2
+    elif fault == "risk_conflict":
+        rows[0]["missing_reason"] = "event_state_conflict"
+    elif fault == "missing":
+        rows.pop()
+    elif fault == "repeated":
+        rows.append(rows[0])
+    elif fault == "unexpected":
+        rows[0].update(value=None, missing_reason="unknown_action")
+    elif fault == "income_conflict":
+        for row in rows[1:3]:
+            row.update(value=None, missing_reason="event_state_conflict")
+    elif fault == "unbalanced":
+        rows[1].update(value=None, missing_reason="truncated")
+    elif fault == "shorter":
+        records[0] = record(early="truncated")
+    elif fault == "totals":
+        coverage["clips"] += 1
+    elif fault == "reasons":
+        coverage["missing_observations"]["risk_death_20"] = {"truncated": 1}
+    with pytest.raises(ValueError):
+        audit.summarize(records, coverage)
+
+
+def test_cli_pins_the_original_receipt_before_reading_any_case(tmp_path, monkeypatch, capsys):
+    directory = tmp_path / "PRIVATE-PATH"
+    directory.mkdir()
+    (directory / "receipt.json").write_bytes(b"{}")
+    calls = []
+    read = book.read_source_bytes
+
+    def tracked(path):
+        calls.append(path.name)
+        return read(path)
+
+    monkeypatch.setattr(book, "read_source_bytes", tracked)
+    tool = ROOT / "scripts/review_casebook.py"
+    monkeypatch.setattr(sys, "argv", [str(tool), "audit-coverage", "--directory", str(directory)])
+    with pytest.raises(SystemExit) as error:
+        runpy.run_path(str(tool), run_name="__main__")
+    result = capsys.readouterr()
+    assert error.value.code == 2 and not result.out and "PRIVATE" not in result.err
+    assert "book-v2" in result.err and calls == ["receipt.json"]
+
+
+def test_workflow_joins_exactly_the_authenticated_files(monkeypatch):
+    records, coverage = pair()
+    entries = [r[1] for r in records]
+    catalog = {"matches": [{"match": 1, "clips": entries}], "start": entries[0]["clip_id"]}
+    files = {"/catalog.json": book.encoded(catalog)}
+    for _, entry, *stages in records:
+        for layer, stage in zip(book.LAYERS, stages, strict=True):
+            files[f"/{layer}/{entry['clip_id']}.json"] = book.encoded(stage)
+
+    def read(directory, *, publication_sha256):
+        assert publication_sha256 == book.PUBLICATION_SHA256
+        return files, coverage
+
+    monkeypatch.setattr(book, "read_book", read)
+    assert book.audit_coverage(None)["groups"] == audit.summarize(records, coverage)["groups"]
+
+
+def test_public_casebook_and_two_experiments_reconcile_without_local_data():
+    result = public("carry-route-coverage-001")
+    anchor = public("review-casebook-enemy-context-20261210")
+    old = public("review-casebook-20261210")
+    study = public("review-study-development-20261203")
+    q17 = public("review-q17-20261208")
+    assert anchor["publication_sha256"] == result["publication_sha256"] == book.PUBLICATION_SHA256
+    assert (
+        anchor["source_report_sha256"]
+        == old["origin_report_sha256"]
+        == study["report"]["public"]["sha256"]
+    )
+    assert result["development_only"] and not result["real_fits"]
+    assert result["match_seconds"] == old["match_seconds"] == 2067
+    assert result["cases_per_match_second"] == {"1": 2060, "2": 7}
+    groups = result["groups"]
+    audit._check_totals(groups, old["coverage"])
+    assert (
+        groups["known_route"]["total"]["cases"]
+        == study["tasks"]["behavior_route"]["counts"]["eligible"]
+    )
+    assert groups["all"]["both_complete"] == {"cases": 2041, "matches": 139}
+    assert groups["interrupted_before_commitment"]["both_complete"] == {"cases": 21, "matches": 20}
+    for task in audit.TASKS:
+        length = task[-2:]
+        risk = task.startswith("risk_")
+        all_rows = groups["all"][length]
+        known = all_rows["available"] if risk else groups["known_route"][length]["income_available"]
+        assert known["cases"] == study["tasks"][task]["counts"]["eligible"]
+        if length == "30":
+            base = q17["denominators"][task]
+            assert known == {"cases": base["known"], "matches": base["known_matches"]}
+            reasons = {"truncated": all_rows["truncated"]["cases"]}
+            if risk:
+                reasons["event_state_conflict"] = all_rows["event_state_conflict"]["cases"]
+            else:
+                reasons["unknown_action"] = groups["unknown_route"][length]["income_available"][
+                    "cases"
+                ]
+            assert base["missing_reasons"] == reasons
+
+
+@pytest.mark.parametrize("mode", ["death", "position", "jump", "exact_700", "ambiguous"])
+def test_frozen_route_reasons_are_not_synonyms_for_missing_frames(mode):
+    from test_review_study_projection import capture, project
+
+    source = capture()
+    frames = source["frames"]
+    hero = frames[901]["heroes"][0]
+    if mode == "death":
+        hero.update(life_state=2, health=0)
+    elif mode == "position":
+        hero["x"] = None
+    elif mode in ("jump", "exact_700"):
+        hero["x"] += 701 if mode == "jump" else 700
+    else:
+        frames[900]["camps"].append(
+            dict(
+                x=10000,
+                y=12000,
+                class_name="CDOTA_NeutralSpawner",
+                source="replay_native_spawner",
+                tick=frames[900]["tick"],
+                build=6999,
+            )
+        )
+        for dt in range(1, 7):
+            frames[900 + dt]["heroes"][0]["x"] += dt * 300
+    observed = project(source)["cases"][0]["observed"]
+    assert (
+        observed["route_reason"]
+        == {
+            "death": "interrupted_before_commitment",
+            "position": "interrupted_before_commitment",
+            "jump": "jump_before_commitment",
+            "exact_700": "stayed_near_front",
+            "ambiguous": "ambiguous_geometry",
+        }[mode]
+    )
+    assert observed["income"]["30"]["neutral"]["counter"] == 60
+    assert movement(
+        [(0, 0), (300, 0), (600, 0), (900, 0), None, None, None], (0, 0), [(1300, 0)]
+    ) == ("move_to_jungle", "committed_departure")

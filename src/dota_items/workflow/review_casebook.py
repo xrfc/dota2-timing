@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from dota_items.data import review_route_coverage
 from dota_items.data.source_io import parse_source_json, read_source_bytes
 from dota_items.workflow.review_casebook_evidence import (
     load_development_evidence,
@@ -19,6 +20,7 @@ from dota_items.workflow.review_player_server import UI as MAP_UI
 from dota_items.workflow.review_player_server import player_view
 
 UI = Path(__file__).with_name("review_casebook_ui")
+PUBLICATION_SHA256 = "b232f5401c56075e46ce1a159a831c995fe4ffa9624a1018da377a5bf2250489"
 LEGACY_SCHEMA = "carry-development-casebook/1"
 SCHEMA = "carry-development-casebook/2"
 ASSETS = {
@@ -129,9 +131,12 @@ def expected_paths(catalog, coverage, schema=SCHEMA):
     return assets | {f"{stage}/{ident}.json" for stage in LAYERS for ident in ids}
 
 
-def read_book(directory):
+def read_book(directory, *, publication_sha256=None):
     """Verify the completed publication before exposing any bytes to the browser."""
-    receipt = parse_source_json(read_source_bytes(directory / "receipt.json"))
+    raw = read_source_bytes(directory / "receipt.json")
+    if publication_sha256 is not None and sha(raw) != publication_sha256:
+        raise ValueError("复盘册回执与原开发发布摘要不符")
+    receipt = parse_source_json(raw)
     if (
         receipt["schema"] not in (SCHEMA, LEGACY_SCHEMA)
         or receipt["closeout_sha256"] != CLOSEOUT_SHA256
@@ -153,6 +158,29 @@ def read_book(directory):
             raise ValueError("复盘册文件内容与冻结摘要不符")
         files["/" + name] = data
     return files, receipt["coverage"]
+
+
+def audit_coverage(directory):
+    """Audit the authenticated development book without loading original recordings."""
+    files, coverage = read_book(directory, publication_sha256=PUBLICATION_SHA256)
+
+    def records():
+        for match in parse_source_json(files["/catalog.json"])["matches"]:
+            for entry in match["clips"]:
+                stages = [
+                    parse_source_json(files[f"/{layer}/{entry['clip_id']}.json"])
+                    for layer in LAYERS
+                ]
+                yield match["match"], entry, *stages
+
+    return {
+        "schema": "carry-route-coverage/1",
+        "publication_sha256": PUBLICATION_SHA256,
+        "public_files": len(files),
+        "development_only": True,
+        "real_fits": 0,
+        **review_route_coverage.summarize(records(), coverage),
+    }
 
 
 def _publish(root):

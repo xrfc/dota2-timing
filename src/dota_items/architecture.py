@@ -215,6 +215,7 @@ MODULES = {
     "data.review_study_registry": ("awareness", "active"),
     "data.review_camp_distance": ("awareness", "active"),
     "data.review_q18_ledger": ("awareness", "active"),
+    "data.review_route_coverage": ("awareness", "active"),
     "data.review_q17_ledger": ("awareness", "active"),
     "data.review_study_versions": ("awareness", "active"),
     "data.patch_asset_evidence": ("shared", "active"),
