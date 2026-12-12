@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>一号位录像复盘</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/map.css">
+  <link rel="stylesheet" href="/casebook.css">
+  <script src="/map.js" defer></script>
+  <script src="/lane-context.js" defer></script>
+  <script src="/casebook.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#moment">跳到当前片段</a>
+  <header class="masthead">
+    <a class="wordmark" href="/">DOTA <span>一号位录像复盘</span></a>
+    <span class="edition">7.42a</span>
+  </header>
+  <main>
+    <nav id="picker" aria-label="选择比赛和片段" hidden>
+      <label for="match-picker">比赛<select id="match-picker"></select></label>
+      <label for="clip-picker">决策片段<select id="clip-picker"></select></label>
+      <div class="paging">
+        <button type="button" id="previous">上一段</button>
+        <button type="button" id="next">下一段</button>
+      </div>
+    </nav>
+    <p id="status" class="status" role="status">正在打开复盘…</p>
+    <button id="retry" type="button" hidden>重新读取</button>
+    <article id="case" hidden>
+      <header class="intro">
+        <p class="eyebrow" id="match-info"></p>
+        <h1 id="moment"></h1>
+        <p id="situation"></p>
+        <details id="lane-radius" hidden><summary>附近的敌兵怎么算</summary><p>这里数的是距一号位不超过 800、同时距己方兵线前沿不超过 1,000 游戏单位的可见敌方兵线单位。地图显示己方在全图能定位的单位。</p></details>
+        <div id="lane-intel">
+          <section class="pressure-panel" aria-labelledby="pressure-title">
+            <h2 id="pressure-title">收这波线要留意什么</h2>
+            <p id="pressure-read"></p>
+            <p id="tower-distance"></p>
+            <details id="tower-details"><summary>三路敌方一塔</summary><ul id="tower-list"></ul><p>提示用 800 游戏单位标出本人或附近敌兵靠近塔址的情况。塔的实际攻击范围和仇恨目标需另行确认。</p></details>
+          </section>
+          <section class="contacts-panel" aria-labelledby="contacts-title">
+            <h2 id="contacts-title">敌方五人动向</h2>
+            <ul id="enemy-contacts"></ul>
+            <p id="contact-window" class="note"></p>
+          </section>
+        </div>
+      </header>
+      <section class="detail" id="notes" aria-labelledby="notes-title">
+        <h2 id="notes-title">留线与转野</h2>
+        <p id="headline"></p>
+        <details><summary>两种走法各需要什么条件</summary><div id="plans"></div></details>
+        <details><summary>查看当时及之前的记录</summary><ul id="facts"></ul></details>
+        <details><summary>查看模型估计</summary><div id="estimates"></div></details>
+      </section>
+      <section class="detail" id="replay" aria-labelledby="replay-title">
+        <h2 id="replay-title">录像里发生了什么</h2>
+        <button id="action-button" class="primary" type="button">看实际走法</button>
+        <div id="action" aria-live="polite"></div>
+        <button id="outcome-button" class="secondary" type="button" hidden>看后续实收与生死</button>
+        <div id="outcome" aria-live="polite"></div>
+        <p id="reveal-error" role="alert" hidden></p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

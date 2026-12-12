@@ -1,5 +1,9 @@
 # 脚本职责导航
 
+[review_casebook.py](review_casebook.py) 用已登记的本地开发报告预制、核验或打开含敌方历史视野与一塔信息的 140 场地图复盘册。[运行与恢复](../docs/review-q17.md#全部开发比赛的地图复盘册)
+
+[review_player_readthrough.py](review_player_readthrough.py) 从已保存的 140 场开发报告准备本地八例，主持单例试读并核对本地评分。[命令与主持说明](../docs/review-q17.md#八例玩家试读主持说明) · [地图版入口与证据](../docs/review-q17.md#八例决策秒地图)
+
 当前研究、B5、事实报告和机制复验命令统一列在[架构入口矩阵](../docs/architecture.md#6-检查与入口)。
 
 2026-12-01：`build_replay_fact_report.py --spec <绝对路径> --spec-sha256 <SHA> --output <新目录>`生成7.42a/6999离线事实报告；workflow负责整组非留出/精确版本预检、来源复验与原子发布，纯投影和页面在data，JS/CSS在`replay_fact_report_assets/`。[命令与字段口径](../docs/replay-fact-report.md)。
