@@ -75,7 +75,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 194 / 3 | 137 |
+| `awareness` | 路线B 意识决策 | 195 / 3 | 137 |
 
 依赖规则：
 
@@ -192,7 +192,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。地图版 `--map` 按原帧、底图和展示包分工，独立冻结。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
 | [evaluate_lane_forecasts.py](../scripts/evaluate_lane_forecasts.py) | 路线 B，兵线预测 | `workflow.lane_forecast_study` 分离历史档案与独立试跑，`data` 生成决策特征与原版标签，`modeling.awareness` 按比赛分折比较。[范围、复验和结果](lane-forecast.md) |
-| [review_carry_maps.py](../scripts/review_carry_maps.py)、[review_arrival_blind.py](../scripts/review_arrival_blind.py) | 路线 B，本机已发布档案 | 整波、窗口与攻击时序之间的导航和单独六例试读。[集成边界](carry-integration.md) |
+| [review_carry_maps.py](../scripts/review_carry_maps.py)、[review_arrival_blind.py](../scripts/review_arrival_blind.py) | 路线 B，本机已发布档案 | 整波、窗口与攻击时序之间的导航和单独六例试读。[集成边界](carry-integration.md) 另有离线 `audit` 子命令调用 `data.carry_case_links` 核查[已揭晓记录](carry-case-links.md)，HTTP 页面不读取关联。 |
 | [review_attack_arrival.py](../scripts/review_attack_arrival.py)、[audit_attack_windup.py](../scripts/audit_attack_windup.py) | 路线 B，目标兵秒 | `data.attack_arrival_order` 在旧规则外核对动画歧义，`workflow.attack_windup` 验证冻结来源。[时序](attack-arrival.md) |
 | [review_whole_wave.py](../scripts/review_whole_wave.py) | 路线 B，整波兵线地图 | workflow.whole_wave_inputs 绑定原 140 场与己方视角，data.whole_wave_review 固定判断并核验下一波，workflow.whole_wave_book 封包、复验及生成逐波索引。[整波入口](whole-wave-review.md) |
 | [assess_lane_decisions.py](../scripts/assess_lane_decisions.py) | 路线 B，对线当秒判断与事后核验 | workflow.lane_assessment_inputs 绑定原开发来源并按时钟读取；data.lane_decision_assessment 固定判断及评分；workflow.lane_assessment_book 分两次原子封包并复验。[使用与边界](lane-decision-assessment.md) |

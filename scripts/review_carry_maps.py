@@ -66,6 +66,50 @@ def load_reports(reports):
     return books, catalogs, link_catalog(catalogs)
 
 
+def audit_cases(books, catalogs):
+    """Read the four immutable publications after reveal, outside the HTTP server."""
+    from dota_items.data import carry_case_links
+    from dota_items.workflow import lane_forecast_inputs as archive
+
+    matches = set(archive.historical_matches())
+    if len(matches) != 140 or archive.WAVE.published_sha256 != window.PARENT_SHA:
+        raise ValueError("Unexpected opening cohort or parent wave publication")
+
+    def pairs(layer):
+        root, files = books[layer]
+        for key, row in case_index(catalogs[layer]).items():
+            if row["match"] not in matches:
+                raise ValueError("Unexpected game outside opening development")
+            before = arrival.document(root, files, f"before/{key}.json")
+            after = arrival.document(root, files, f"after/{key}.json")
+            if before["id"] != key or before["actor"] != row["actor"]:
+                raise ValueError("Published case differs from the map index")
+            yield before, after
+
+    report = carry_case_links.summarize(
+        archive.knife(followup=True), pairs("wave"), pairs("window"), pairs("arrival")
+    )
+    expected = {
+        "knives": archive.KNIFE.cases,
+        "waves": archive.WAVE.cases,
+        "windows": arrival.POPULATION[0],
+        "arrivals": arrival.POPULATION[1],
+        "arrival_targets": arrival.POPULATION[3],
+    }
+    if report["counts"] != expected:
+        raise ValueError("Unexpected opening or attack population")
+    return {
+        **report,
+        "development_only": True,
+        "registered_matches": len(matches),
+        "real_fits": 0,
+        "published_sha256": {
+            "knife": archive.KNIFE.published_sha256,
+            **{k: sha for k, (_, sha) in RELEASES.items()},
+        },
+    }
+
+
 def make_server(books, catalogs, links, port):
     opening = catalogs["arrival"]["opening"]["id"]
     cases = {key: case_index(value) for key, value in catalogs.items()}
@@ -156,12 +200,18 @@ def make_server(books, catalogs, links, port):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("verify", "serve"))
+    parser.add_argument("command", choices=("verify", "serve", "audit"))
     parser.add_argument("--reports", type=Path, default=wave.ROOT / "reports")
     parser.add_argument("--port", type=int, default=18782)
     args = parser.parse_args()
     try:
         books, catalogs, links = load_reports(args.reports)
+        if args.command == "audit":
+            report = audit_cases(books, catalogs)
+            print(json.dumps(report, sort_keys=True, indent=2, allow_nan=False))
+            if report["contradictions"]:
+                parser.exit(1, "已核验的同一局面中存在状态冲突。\n")
+            return
         if args.command == "verify":
             for root, files in books.values():
                 for name in files:

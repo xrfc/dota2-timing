@@ -25,3 +25,39 @@ def test_three_catalogs_require_exact_parent_and_prefer_nominated_entity():
     layers["window"]["cases"][0]["actor"] = "other"
     with pytest.raises(ValueError, match="matching parent"):
         maps.link_catalog(layers)
+
+
+def test_audit_authenticates_whole_population_and_does_not_call_server(monkeypatch):
+    from dataclasses import replace
+
+    from test_carry_case_links import MID, _chain, _knife
+
+    from dota_items.workflow import lane_forecast_inputs as books
+
+    def cases(*, followup):
+        assert followup
+        return [_knife(t=64)]
+
+    monkeypatch.setattr(books, "historical_matches", lambda: list(range(MID, MID + 140)))
+    monkeypatch.setattr(books, "knife", cases)
+    for key in ("KNIFE", "WAVE"):
+        monkeypatch.setattr(books, key, replace(getattr(books, key), cases=1))
+    monkeypatch.setattr(maps.arrival, "POPULATION", (1, 1, 1, 1))
+    monkeypatch.setattr(maps.arrival, "document", lambda root, files, path: files[path])
+    monkeypatch.setattr(maps, "make_server", lambda *args: pytest.fail("Unexpected HTTP service"))
+    docs, catalogs = {}, {}
+    for layer, pairs in zip(maps.RELEASES, _chain(entry=64, sample=64), strict=True):
+        [(before, after)] = pairs
+        key = before["id"]
+        docs[layer] = (None, {f"before/{key}.json": before, f"after/{key}.json": after})
+        catalogs[layer] = {"cases": [{k: before[k] for k in ("id", "match", "team", "actor", "t")}]}
+
+    result = maps.audit_cases(docs, catalogs)
+    assert result["coverage"]["arrival_tick"]["unique"] == 1
+    assert not result["contradictions"]
+    monkeypatch.setattr(maps.arrival, "POPULATION", (1, 1, 1, 2))
+    with pytest.raises(ValueError, match="population"):
+        maps.audit_cases(docs, catalogs)
+    monkeypatch.setattr(books, "historical_matches", lambda: list(range(140)))
+    with pytest.raises(ValueError, match="outside"):
+        maps.audit_cases(docs, catalogs)
