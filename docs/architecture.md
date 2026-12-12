@@ -1,5 +1,7 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-13）
 
+路线 B 的 [Windows 四图入口](../scripts/open_carry_maps.cmd) 使用 `review_carry_maps.py` 的可选前台服务，保留原目录、回执和页面校验。[入口、前提与退出方式](carry-integration.md#在-windows-打开四图复盘)
+
 路线 B 的 `workflow.carry_map_views` 为[八秒判断](lane-decision-assessment.md#新旧页面对照)、整波、出刀和到达核对原始发布回执与[修订展示资源](carry-integration.md#采样区间和事件位置)。每次请求仍须校验原件。跨图入口使用对应的当前脚本。
 
 路线 B 的 [audit_lane_events.py](../scripts/audit_lane_events.py) 使用登记的 `workflow.lane_forecast_inputs.knife` 读取原册，`data.lane_event_audit` 复现原评分、比对两册共同计数并汇总[事件证据](lane-decision-assessment.md#伤害记录和施法记录各在数什么)。

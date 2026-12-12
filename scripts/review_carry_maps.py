@@ -3,9 +3,12 @@
 import argparse
 import json
 import re
+import secrets
+import subprocess
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from dota_items.data.source_io import parse_source_json, read_source_bytes
@@ -23,6 +26,36 @@ RELEASES = {
 }
 NAV = wave.UI.parent / "carry_map_ui" / "navigation.js"
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png"}
+
+
+WINDOWS_PROBE = r"""
+$ErrorActionPreference='Stop'
+$url='http://127.0.0.1:{PORT}/single/'
+for ($i=0; $i -lt 6; $i++) {
+    $request=[Net.WebRequest]::Create($url)
+    $request.Method='HEAD'
+    $request.Proxy=$null
+    $request.AllowAutoRedirect=$false
+    $request.Timeout=2000
+    try {
+        $response=$request.GetResponse()
+    } catch [Net.WebException] {
+        if ($_.Exception.Status -notin @([Net.WebExceptionStatus]::ConnectFailure,
+                                        [Net.WebExceptionStatus]::Timeout)) { exit 1 }
+        Start-Sleep -Milliseconds 300
+        continue
+    }
+    try {
+        if ([int]$response.StatusCode -ne 200 -or
+            $response.Headers['X-Review-Instance'] -cne '{INSTANCE}') { exit 1 }
+    } finally {
+        $response.Close()
+    }
+    Start-Process -FilePath $url
+    exit 0
+}
+exit 1
+"""
 
 
 def case_index(catalog, *, single=False):
@@ -360,6 +393,9 @@ def make_server(books, catalogs, links, port, *, review=None):
             self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("X-Content-Type-Options", "nosniff")
+            marker = getattr(self.server, "review_instance", None)
+            if head and marker and self.path == "/single/":
+                self.send_header("X-Review-Instance", marker)
             self.send_header(
                 "Content-Security-Policy",
                 "default-src 'self'; img-src 'self' data:; "
@@ -372,6 +408,40 @@ def make_server(books, catalogs, links, port, *, review=None):
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
+def _open_windows(server):
+    """Open this instance through Windows loopback, then keep it in the foreground."""
+    # The marker distinguishes another local service on a colliding Windows port.
+    # It is public and is not an access credential.
+    marker = secrets.token_hex(16)
+    server.review_instance = marker
+    command = WINDOWS_PROBE.replace("{PORT}", str(server.server_port)).replace("{INSTANCE}", marker)
+    worker = Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    try:
+        try:
+            subprocess.run(
+                [
+                    "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-Command",
+                    command,
+                ],
+                timeout=20,
+                check=True,
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            raise ValueError("Windows 未确认本次四图服务或无法打开浏览器。") from error
+        print("复盘已就绪。保留此窗口，结束时按 Ctrl+C。", flush=True)
+        while worker.is_alive():
+            worker.join(1)
+        raise ValueError("四图服务意外停止。")
+    finally:
+        if worker.is_alive():
+            server.shutdown()
+            worker.join()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("verify", "serve", "audit", "audit-counters"))
@@ -380,7 +450,14 @@ def main():
     parser.add_argument(
         "--with-single", action="store_true", help="serve or verify the four linked maps"
     )
+    parser.add_argument(
+        "--open-windows",
+        action="store_true",
+        help="open the linked eight-second map in the Windows browser from WSL",
+    )
     args = parser.parse_args()
+    if args.open_windows and (args.command != "serve" or not args.with_single):
+        parser.error("--open-windows requires serve --with-single")
     if args.with_single and args.command not in ("serve", "verify"):
         parser.error("--with-single requires serve or verify")
     check_four = args.command == "verify" and args.with_single
@@ -414,7 +491,10 @@ def main():
             print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             if review is not None:
                 print(f"http://127.0.0.1:{server.server_port}/single/", flush=True)
-            server.serve_forever()
+            if args.open_windows:
+                _open_windows(server)
+            else:
+                server.serve_forever()
     except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
         if check_four:
             parser.exit(1, f"四图核验未通过，请检查{stage}。\n")
