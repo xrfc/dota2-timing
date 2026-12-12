@@ -3,6 +3,7 @@
 import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from fractions import Fraction
 from statistics import fmean
 
 from . import whole_wave_review as wave
@@ -213,4 +214,108 @@ def summarize(rows):
             "at_meeting": _bounds([r for r in missed if not r.delay]),
             "later": _bounds([r for r in missed if r.delay]),
         },
+    }
+
+
+def _gap(a, b, n, m):
+    return round(float(100 * (Fraction(a, n) - Fraction(b, m))), 6)
+
+
+def window_bounds(predicted_outside, predicted_reached, incomplete_reached):
+    """In each prediction group use counts of outside, reached, access-unknown.
+
+    The stricter complete-window subset and the missing-outcome envelope
+    are separate sensitivity checks. Never allocate rows without a meeting.
+    """
+    a, b, u = predicted_outside
+    c, d, v = predicted_reached
+    p = incomplete_reached
+    if (
+        any(type(x) is not int or x < 0 for x in (a, b, c, d, u, v, p))
+        or p > b + d
+        or min(a, c) == 0
+    ):
+        raise ValueError("Expected valid counts with confirmed non-arrivals in both groups")
+    n, m = a + b, c + d
+    # x counts incomplete positive windows among the b missed arrivals.
+    lo, hi = max(0, p - d), min(b, p)
+    return {
+        "scored": {
+            "cases": n + m,
+            "outside_among_predicted_outside": [a, n],
+            "outside_among_predicted_reached": [c, m],
+            "outside_gap_pp": _gap(a, c, n, m),
+            "net_correct_vs_always_reached": a - b,
+        },
+        "known_meeting_outer_bounds": {
+            "cases": n + m + u + v,
+            "outside_among_predicted_outside": [[a, n + u], [a + u, n + u]],
+            "outside_among_predicted_reached": [[c, m + v], [c + v, m + v]],
+            "outside_gap_pp": [_gap(a, c + v, n + u, m + v), _gap(a + u, c, n + u, m + v)],
+            "net_correct_vs_always_reached": [a - b - u, a - b + u],
+        },
+        "complete_windows_outer_bounds": {
+            "cases": n + m - p,
+            "incomplete_among_missed": [lo, hi],
+            "outside_among_predicted_outside": [[a, n - lo], [a, n - hi]],
+            "outside_among_predicted_reached": [[c, m - p + hi], [c, m - p + lo]],
+            "outside_gap_pp": [_gap(a, c, n - lo, m - p + lo), _gap(a, c, n - hi, m - p + hi)],
+            "net_correct_vs_always_reached": [a - b + lo, a - b + hi],
+        },
+    }
+
+
+def summarize_windows(rows, original):
+    """Audit the existing observation flags. No new outcome, imputation or forecast."""
+    rows = list(rows)
+    for r in rows:
+        if (
+            r.outcome not in OUTCOMES
+            or type(r.expected) is not int
+            or r.expected not in (0, 1)
+            or (r.outcome == "meeting_unknown") != (r.complete is None)
+            or (r.complete is not None and type(r.complete) is not bool)
+            or (r.outcome == "outside" and not r.complete)
+            or (r.outcome == "access_unknown" and r.complete)
+            or (r.outcome in {"reached", "outside"}) != bool(r.controls)
+            or (r.controls and (len(r.controls) != len(RULES) or r.controls[0] != r.expected))
+            or any(type(x) is not int or x not in (0, 1) for x in r.controls)
+        ):
+            raise ValueError("Inconsistent access or window state")
+    table = summarize(rows)
+    if any(original[k] != v for k, v in table.items()):
+        raise ValueError("Different original access table")
+    predictions = table["predictions"]
+    known = [r for r in rows if r.outcome in {"reached", "outside"}]
+    full = [r for r in known if r.complete]
+    partial = [r for r in known if not r.complete]
+
+    def counts(name):
+        return tuple(
+            predictions[name][k]["cases"] for k in ("outside", "reached", "access_unknown")
+        )
+
+    limits = window_bounds(counts("outside"), counts("reached"), len(partial))
+    affected = {r.key[0] for r in rows if r.outcome == "access_unknown" and r.expected == 0}
+    worse = table["paired_to_always_reached"]["static"]["better_tied_worse"][2]
+    limits["known_meeting_outer_bounds"]["matches_still_worse_at_least"] = max(
+        0, worse - len(affected)
+    )
+    # Report only the original two guesses. No outcome of an unobserved second
+    # is filled in, even when its possible effect on counts can be bounded.
+    missed_partial = [r for r in partial if r.expected == 0]
+    return {
+        "complete": {
+            **_count(full),
+            "outside": _count([r for r in full if r.outcome == "outside"]),
+            "reached": _count([r for r in full if r.outcome == "reached"]),
+            "static_vs_always_reached": _paired(full, 0),
+        },
+        "incomplete_reached": {
+            **_count(partial),
+            "missed_by_static": _count(missed_partial),
+            "predicted_by_static": _count([r for r in partial if r.expected == 1]),
+        },
+        "meeting_unknown_excluded": table["observed"]["meeting_unknown"]["cases"],
+        "from_original_counts": limits,
     }

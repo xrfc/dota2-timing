@@ -18,6 +18,7 @@ def main():
         "clocks": wave_geometry.clocks,
         "members": wave_geometry.members,
         "access": wave_geometry.access,
+        "windows": wave_geometry.windows,
         "axis": wave_geometry.axis,
     }
     for key in (*public_modes, *historical_modes):
