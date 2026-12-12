@@ -335,3 +335,119 @@ test("a newer map selection while restoration loads outranks the older saved pos
   assert.equal(e.world.attrs["aria-pressed"],"true");
   assert.equal(e["time-label"].textContent,"0:56");
 });
+
+function evidenceCanvas(canvas, width, height) {
+  const ctx = {
+    setTransform() { this.lineWidth=1; this.frames=[]; this.labels=[]; this.paint=[]; },
+    drawImage(_image,x,y,w,h) { this.background=[x,y,w,h]; },
+    fillRect(x,y,w,h) { if (this.fillStyle==="#142019") this.labels.push([x,y,w,h]); },
+    strokeRect(x,y,w,h) {
+      if (this.strokeStyle==="#fff") this.mark("creep",x+w/2,y+h/2,w/2);
+    },
+    beginPath() { this.circle=null; },
+    arc(x,y,r) { this.circle={x,y,r}; },
+    stroke() {
+      const c=this.circle;
+      if (!c) return;
+      if (this.strokeStyle==="#fff") this.mark("neutral",c.x,c.y,c.r);
+      if (this.strokeStyle==="#f0cc84") this.mark("front",c.x,c.y,c.r);
+    },
+    mark(kind,x,y,r) { this.frames.push({kind,x,y,r:r+this.lineWidth/2}); this.paint.push(kind); },
+    fill() { this.paint.push("fill"); }, fillText() { this.paint.push("text"); },
+    moveTo(){}, lineTo(){}, closePath(){}, setLineDash(){}, measureText(){return {width:96};}
+  };
+  Object.assign(canvas,{clientWidth:width,clientHeight:height,getContext:()=>ctx});
+  return ctx;
+}
+
+function evidenceScene(width,height,farHero=false) {
+  const {records,e,calls}=boot();
+  const ctx=evidenceCanvas(e.map,width,height);
+  records["/terrain.json"].bounds={min_x:-8192,max_x:8192,min_y:-8192,max_y:8192};
+  const decision=records["/before/wave-1.json"], reveal=records["/after/wave-1.json"];
+  decision.front={x:0,y:0};
+  reveal.pull={key:"pull_candidate",route_t:52,camp_hit_t:63,contact_t:88,t:93,
+    creep_id:"soldier",neutral_id:"camp"};
+  reveal.evidence.push({key:"pull_candidate",text:"原判定文案",label:"疑似拉野"});
+  const shot=reveal.frames.at(-1);
+  if (farHero) shot.heroes[0].x=-7900;
+  shot.creeps.push({id:"soldier",team:2,x:3035,y:0});
+  shot.neutrals.push({id:"camp",team:4,x:2600,y:0});
+  shot.heroes.push({id:"ally",team:2,x:2600,y:0});
+  return {e,ctx,reveal,shot,calls};
+}
+
+for (const [w,h,far] of [[671,408,false],[334,238,false],[334,238,true]]) {
+  test("revealed pull evidence keeps both outlines and front in view "+[w,h,far].join("/"),async()=>{
+    const {e,ctx,shot,calls}=evidenceScene(w,h,far);
+    const original=JSON.stringify(shot);
+    await flush();
+    assert(e["at-pull"].hidden);
+    assert(!calls.some(path=>path.includes("/after/")));
+    assert.doesNotMatch(e.units.text(),/白圆圈|白方框/);
+    await e.reveal.click();
+    assert(!e["at-pull"].hidden);
+    assert.match(e["after-text"].text(),/同名野怪.*近接无法证明/);
+    assert.match(e.evidence.text(),/0:52.*采样点.*1:28.*1:33.*1:03.*同名野怪/);
+    assert.doesNotMatch(e.evidence.text(),/原判定文案/);
+    e["at-pull"].click();
+    assert.equal(e["time-label"].text(),"1:33");
+    const counts=e.units.text(), view=ctx.background;
+    assert.match(counts,/己方线兵 0，敌方线兵 0，野怪 1。另有 1 只范围外/);
+    assert.match(counts,/白方框.*白圆圈/);
+    assert.deepEqual(ctx.frames.map(v=>v.kind),["front","creep","neutral"]);
+    assert.deepEqual(ctx.paint.slice(-2),["creep","neutral"]);
+    assert(ctx.labels.length>0);
+    for (const {kind,x,y,r} of ctx.frames) {
+      assert(Math.min(x,y,w-x,h-y)>r,kind);
+      if (kind!=="front") for (const [left,top,width,height] of ctx.labels) {
+        assert(left>x+r || left+width<x-r || top>y+r || top+height<y-r,kind);
+      }
+    }
+    e.world.click();
+    assert.equal(e.units.text(),counts);
+    assert.equal(ctx.background[2],Math.min(w,h));
+    e.local.click();
+    assert.deepEqual(ctx.background,view);
+    e.time.value="2"; e.time.listeners.input();
+    assert.equal(e["time-label"].text(),"1:03");
+    assert.deepEqual(ctx.frames.map(v=>v.kind),["front"]);
+    assert.doesNotMatch(e.units.text(),/白圆圈|白方框/);
+    e.time.value="4"; e.time.listeners.input();
+    assert.deepEqual(ctx.background,view);
+    assert.equal(JSON.stringify(shot),original);
+    await e.next.click();
+    assert(e.results.hidden && e["at-pull"].hidden);
+    assert.doesNotMatch(e.units.text(),/白圆圈|白方框|该线兵|该野怪/);
+  });
+}
+
+test("pull trace separates absent frames and absent identities without using a nearby unit",async()=>{
+  const {e,ctx,reveal,shot}=evidenceScene(334,238);
+  reveal.frames[1].creeps.push({...shot.creeps[0]});
+  shot.neutrals[0].id="another";
+  await flush();
+  await e.reveal.click();
+  const steps=e["pull-steps"].children;
+  assert.match(steps[0].text(),/无对应地图快照/);
+  assert.match(steps[1].text(),/仅核同名.*此帧缺少该线兵和该野怪/);
+  assert.match(steps[2].text(),/此帧缺少该野怪/);
+  steps[1].click();
+  assert.match(e.units.text(),/此帧缺少该线兵和该野怪/);
+  steps[3].click();
+  assert.match(e.units.text(),/白方框.*此帧缺少该野怪/);
+  assert.doesNotMatch(e.units.text(),/白圆圈/);
+  assert.deepEqual(ctx.frames.map(v=>v.kind),["front","creep"]);
+});
+
+test("no nearest-second substitution if the evidence frame is absent",async()=>{
+  const {e,reveal}=evidenceScene(334,238);
+  reveal.pull.t=92;
+  await flush();
+  await e.reveal.click();
+  const second=e["time-label"].text();
+  assert(e["at-pull"].hidden);
+  assert.match(e["pull-steps"].children.at(-1).text(),/无对应地图快照/);
+  e["at-pull"].click();
+  assert.equal(e["time-label"].text(),second);
+});

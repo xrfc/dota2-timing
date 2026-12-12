@@ -64,11 +64,23 @@ function nearest(t) {
   });
   return chosen;
 }
-function clipBounds(frame) {
+function pullUnits(frame, pull) {
+  const find = (units,id) => id == null ? null : units.find(u => u.id === id && point(u));
+  return [find(frame.creeps,pull.creep_id),find(frame.neutrals,pull.neutral_id)];
+}
+function missingPullUnits(frame, pull) {
+  const [creep,neutral] = pullUnits(frame,pull);
+  const missing = [!creep && "该线兵",!neutral && "该野怪"].filter(Boolean);
+  return missing.length ? "此帧缺少"+missing.join("和")+"的位置" : "";
+}
+function pullFocus(frame) {
+  return after?.pull?.t === frame.t ? pullUnits(frame,after.pull).filter(Boolean) : [];
+}
+function clipBounds(frame, focus = pullFocus(frame)) {
   const bounds = terrain.bounds;
   if (fullMap) return [bounds.min_x,bounds.max_x,bounds.min_y,bounds.max_y];
   const center = before.front;
-  const selected = [center, after?.meeting, frame.heroes.find(u => u.id === before.actor)];
+  const selected = [center, after?.meeting, frame.heroes.find(u => u.id === before.actor), ...focus];
   for (const u of [...frame.creeps,...frame.neutrals]) {
     if (!point(center) || Math.hypot(u.x-center.x,u.y-center.y) <= 2100 ||
         (point(after?.meeting) && Math.hypot(u.x-after.meeting.x,u.y-after.meeting.y) <= 1000)) selected.push(u);
@@ -77,8 +89,16 @@ function clipBounds(frame) {
   if (!points.length) return [bounds.min_x,bounds.max_x,bounds.min_y,bounds.max_y];
   const xs = points.map(p=>p.x), ys = points.map(p=>p.y);
   const x = (Math.min(...xs)+Math.max(...xs))/2, y = (Math.min(...ys)+Math.max(...ys))/2;
-  const w = Math.max(800, (Math.max(...xs)-Math.min(...xs))/2+260);
-  const h = Math.max(630, (Math.max(...ys)-Math.min(...ys))/2+200);
+  const halfWidth = (Math.max(...xs)-Math.min(...xs))/2;
+  const halfHeight = (Math.max(...ys)-Math.min(...ys))/2;
+  let w = Math.max(800,halfWidth+260), h = Math.max(630,halfHeight+200);
+  if (focus.length) {
+    // World-space padding can shrink below the marker radius on a narrow screen.
+    // Leave 12 CSS pixels at each edge, even when the hero is far from the front.
+    const {clientWidth,clientHeight} = el("map");
+    if (clientWidth>24) w = Math.max(w,halfWidth*clientWidth/(clientWidth-24));
+    if (clientHeight>24) h = Math.max(h,halfHeight*clientHeight/(clientHeight-24));
+  }
   return [x-w,x+w,y-h,y+h];
 }
 function draw() {
@@ -90,7 +110,8 @@ function draw() {
   canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const [x0,x1,y0,y1] = clipBounds(frame), b = terrain.bounds;
+  const focus = pullFocus(frame);
+  const [x0,x1,y0,y1] = clipBounds(frame,focus), b = terrain.bounds;
   const scale = Math.min(w/(x1-x0), h/(y1-y0));
   const px = x => w/2+(x-(x0+x1)/2)*scale, py = y => h/2+((y0+y1)/2-y)*scale;
   ctx.fillStyle = "#213327"; ctx.fillRect(0,0,w,h);
@@ -112,7 +133,7 @@ function draw() {
     meetingIds.add(after.meeting.enemy_id);
   }
   if (after?.access?.t === frame.t) meetingIds.add(after.access.enemy_id);
-  if (after?.pull?.t === frame.t) meetingIds.add(after.pull.creep_id);
+  for (const u of focus) meetingIds.delete(u.id);
   for (const u of frame.creeps.filter(point)) {
     ctx.fillStyle=teamColor(u);
     ctx.fillRect(px(u.x)-2.3,py(u.y)-2.3,4.6,4.6);
@@ -125,22 +146,19 @@ function draw() {
     const x=px(u.x),y=py(u.y);
     ctx.fillStyle="#c7acf9"; ctx.beginPath(); ctx.moveTo(x,y-4); ctx.lineTo(x+4,y);
     ctx.lineTo(x,y+4); ctx.lineTo(x-4,y); ctx.closePath(); ctx.fill();
-    if (after?.pull?.t === frame.t && after.pull.neutral_id === u.id) {
-      ctx.strokeStyle="#fff";
-      ctx.beginPath(); ctx.arc(x,y,8,0,2*Math.PI); ctx.stroke();
-    }
   }
-  const labels=[];
+  // Reserve both outlines before positioning labels. Draw them last, above any heroes.
+  const labels=focus.map(u=>[px(u.x)-10,py(u.y)-10,20,20]);
   function label(text, x, y, color) {
     ctx.font='600 12px "Microsoft YaHei",sans-serif';
     const width=ctx.measureText(text).width+6;
     if (x<0 || x>w || y<0 || y>h) return;
     const left=Math.max(0,Math.min(w-width,x-width/2));
     const top=[y-24,y+8,y-42,y+24].map(v=>Math.max(0,Math.min(h-17,v)))
-      .find(v=>labels.every(r=>left+width<r[0] || left>r[0]+r[2] || v+17<r[1] || v>r[1]+17));
+      .find(v=>labels.every(r=>left+width<r[0] || left>r[0]+r[2] || v+17<r[1] || v>r[1]+r[3]));
     if (top===undefined) return;
     ctx.fillStyle="#142019"; ctx.fillRect(left,top,width,17); ctx.fillStyle=color; ctx.fillText(text,left+3,top+13);
-    labels.push([left,top,width]);
+    labels.push([left,top,width,17]);
   }
   if (point(before.front)) {
     const x=px(before.front.x),y=py(before.front.y);
@@ -173,6 +191,12 @@ function draw() {
   const self=heroes.find(u=>u.id===before.actor);
   if (self) label("本人 · "+nameOf(self.id),px(self.x),py(self.y),"#f0cc84");
   if (!fullMap) for (const hero of heroes.filter(u=>u.id!==before.actor)) label(nameOf(hero.id),px(hero.x),py(hero.y),teamColor(hero));
+  for (const u of focus) {
+    const x=px(u.x),y=py(u.y);
+    ctx.strokeStyle="#fff"; ctx.lineWidth=1.5;
+    if (u.id===after.pull.creep_id) ctx.strokeRect(x-4,y-4,8,8);
+    else { ctx.beginPath(); ctx.arc(x,y,8,0,2*Math.PI); ctx.stroke(); }
+  }
 }
 function localUnitCounts(frame, anchor, team) {
   if (!point(anchor) || ![2, 3].includes(team)) return null;
@@ -206,6 +230,16 @@ function setStep(i) {
       "，野怪 " + counts.neutral + "。" +
       (counts.tracked ? "另有 " + counts.tracked + " 只范围外的追踪线兵，未计入。" : "")
     : "缺少原前沿或单位位置与阵营记录，无法核对 2700 单位内的数量。";
+  const pull=after?.pull;
+  if (pull && [pull.route_t,pull.contact_t,pull.camp_hit_t,pull.t].includes(f.t)) {
+    if (pull.t===f.t) {
+      const [creep,neutral]=pullUnits(f,pull);
+      if (creep) el("units").textContent+=" 白方框标出线兵。";
+      if (neutral) el("units").textContent+=" 白圆圈标出野怪。";
+    }
+    const missing=missingPullUnits(f,pull);
+    if (missing) el("units").textContent+=" "+missing+"。";
+  }
   const vis=el("visibility"), names=f.heroes.filter(point);
   vis.replaceChildren(make("p","图中英雄："+(names.map(h=>nameOf(h.id)).join("、") || "无位置记录")+"。"));
   if (f.enemies?.length) {
@@ -272,14 +306,22 @@ async function openCase(i, restore=null) {
     if (restore) await reveal(restore);
   } catch (err) { if (own===generation) notice(err.message); }
 }
+function pullEvidence(row, pull) {
+  if (row.key !== "pull_candidate" || pull?.key !== row.key ||
+      ![pull.route_t,pull.contact_t,pull.camp_hit_t,pull.t].every(Number.isInteger)) return row;
+  return {...row, text:
+    clock(pull.route_t)+" 线兵靠近前波采样点。"+clock(pull.contact_t)+" 起，线兵与野怪持续近接。"+
+    "到 "+clock(pull.t)+" 时，线兵距前波各采样点至少 400 单位，野怪有移动，至少一方掉血。"+
+    "另在 "+clock(pull.camp_hit_t)+" 这一帧记入己方英雄对同名野怪的伤害。"};
+}
 function pullTimeline(pull) {
   const container = el("pull-steps");
   container.replaceChildren();
   el("pull-trace").hidden = !pull;
   if (!pull) return;
   const markers = [
-    ["route_t", "线兵还在原路线"],
-    ["camp_hit_t", "己方英雄伤害野怪"],
+    ["route_t", "线兵靠近前波采样点"],
+    ["camp_hit_t", "己方英雄伤害野怪的记录帧（仅核同名）"],
     ["contact_t", "兵野开始持续近接"],
     ["t", pull.key === "pull" ? "兵野伤害记录" : "疑似拉野证据齐备"]
   ].filter(([field]) => Number.isInteger(pull[field])).sort(([a], [b]) => pull[a] - pull[b]);
@@ -290,7 +332,8 @@ function pullTimeline(pull) {
     if (i < 0) {
       container.append(make("span", text + "（无对应地图快照）"));
     } else {
-      const button = make("button", text);
+      const missing=missingPullUnits(frames[i],pull);
+      const button = make("button", text + (missing ? "（"+missing+"）" : ""));
       button.type = "button";
       button.addEventListener("click", () => {
         setStep(i);
@@ -324,12 +367,17 @@ async function reveal(restore=null) {
       clock(before.t)+" 时 "+quantities(before.balance)+"　→　"+
       clock(after.meeting?.t ?? after.end)+" 时 "+quantities(after.balance)+"。";
     el("after-action").replaceChildren(make("h4","录像中的形态 · "+after.action.label));
-    rows(el("evidence"),after.evidence);
+    rows(el("evidence"),after.evidence.map(row=>pullEvidence(row,after.pull)));
     pullTimeline(after.pull);
     el("after-text").textContent=after.text || "";
+    if (after.pull?.key==="pull_candidate") {
+      el("after-text").textContent+=" 偏离按到前波采样点的距离判断，沿原方向继续走也可能满足。"+
+        "伤害记在事件后的首帧，只能对上同名野怪。兵野近接无法证明双方交战或玩家主动拉野。";
+    }
     rows(el("checks"),after.checks,c=>verdicts[c.verdict] || "证据不足");
     el("results").hidden=false; el("at-meeting").hidden=!point(after.meeting);
-    el("at-pull").hidden=!Number.isInteger(after.pull?.t);
+    el("at-pull").textContent="定位兵野证据帧";
+    el("at-pull").hidden=!frames.some(frame=>frame.t===after.pull?.t);
     el("at-access").hidden=!Number.isInteger(after.access?.t);
     const meeting=after.meeting;
     if (restore && fullMap===previousWorld) {
@@ -484,7 +532,10 @@ el("next").addEventListener("click",()=>openCase(index+1));
 el("time").addEventListener("input",()=>setStep(Number(el("time").value)));
 el("at-decision").addEventListener("click",()=>setStep(nearest(before.t)));
 el("back-to-map").addEventListener("click",()=>el("map").scrollIntoView({block:"center"}));
-el("at-pull").addEventListener("click",()=>setStep(nearest(after.pull.t)));
+el("at-pull").addEventListener("click",()=>{
+  const i=frames.findIndex(frame=>frame.t===after?.pull?.t);
+  if (i>=0) setStep(i);
+});
 el("at-access").addEventListener("click",()=>setStep(nearest(after.access.t)));
 el("at-meeting").addEventListener("click",()=>{const i=frames.findIndex(f=>f.t>=after.meeting.t); if (i>=0) setStep(i);});
 for (const mode of ["world","local"]) el(mode).addEventListener("click",()=>{
