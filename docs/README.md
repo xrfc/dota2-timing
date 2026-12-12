@@ -1,5 +1,7 @@
 # 文档索引
 
+[从对线到中期的五分钟](carry-transition.md) · [原 140 场逐秒汇总](acceptance/carry-transition-coverage-001.json) · [观察范围决定](decisions/2026-12-12-carry-transition.md)
+
 [兵线、补刀和换血的同兵核对](carry-case-links.md) · [四层对应汇总](acceptance/carry-case-links-001.json)
 
 [补刀发射前目标移动与竞争覆盖](carry-motion.md) · [第七阶段公开复算](acceptance/carry-motion-coverage-007.json)
