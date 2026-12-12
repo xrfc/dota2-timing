@@ -50,6 +50,34 @@ function rows(element, data, annotate) {
     element.append(row);
   }
 }
+// Only reword the two blind panels. Preserve the frozen predictions, even at ±1.
+function waveBalancePanels(packet) {
+  const {own,enemy}=packet.balance || {};
+  const count=side=>Number.isSafeInteger(side?.n) && side.n>=0 ? side.n+" 只" : "未知";
+  function thousandths(value) {
+    if (!Number.isFinite(value) || value<0) return null;
+    const n=Math.round(value*1000);
+    return Number.isSafeInteger(n) && n/1000===value ? n : null;
+  }
+  const a=thousandths(own?.hp_units), b=thousandths(enemy?.hp_units);
+  const gap=a===null || b===null ? null : a-b;
+  const show=n=>n===null ? "未知" : (n/1000).toFixed(3);
+  const values="满血兵当量（只）为己方 "+show(a)+"，敌方 "+show(b)+
+    "，差值（己方减敌方）"+(gap>0 ? "+" : "")+show(gap)+"。";
+  const direction=packet.claims?.find(c=>c.key==="meeting")?.expected;
+  const boundary=Math.abs(gap)===1000 && direction==="原地附近"
+    ? "显示差值恰在边界，浮点计算可能有微小偏差。" : "";
+  const push="决策时原前沿 1000 单位内可见的安全路线兵，己方 "+count(own)+"，敌方 "+count(enemy)+
+    "。每只兵按剩余生命比例折算。"+values+
+    (gap===null ? "当量不全，无法核对兵力差。" :
+      "冻结规则中，己方多至少 1 只预计前推，敌方多至少 1 只预计回收，其余预计在原地附近。")+
+    boundary+"本例冻结预期为"+valueOf(direction)+"。";
+  const meeting=values+boundary+"沿进攻方向，交汇点相对原前沿前后 425 单位以内算在附近。";
+  return {
+    options:packet.options?.map(o=>o.key==="push" ? {...o,text:push} : o),
+    claims:packet.claims?.map(c=>c.key==="meeting" ? {...c,text:meeting} : c)
+  };
+}
 function frameList() {
   const result = new Map(before.frames.map(frame => [frame.t, frame]));
   if (after) {
@@ -298,8 +326,9 @@ async function openCase(i, restore=null) {
     el("side").textContent=teamOf(before.team)+" · "+({top:"上路",bot:"下路",bottom:"下路",mid:"中路"}[before.lane] || before.lane);
     el("before-text").textContent=before.text || "";
     el("before-action").replaceChildren(make("h4","本例优先核验 · "+before.action.label));
-    rows(el("options"),before.options);
-    rows(el("claims"),before.claims,c=>valueOf(c.expected));
+    const panels=waveBalancePanels(before);
+    rows(el("options"),panels.options);
+    rows(el("claims"),panels.claims,c=>valueOf(c.expected));
     el("clip").hidden=false;
     setStep(nearest(before.t)); notice("");
     history.replaceState(null,"",window.carryMaps ? location.pathname+"?case="+encodeURIComponent(entry.id) : "/?case="+encodeURIComponent(entry.id));

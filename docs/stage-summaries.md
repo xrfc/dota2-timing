@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[整波推线依据](whole-wave-review.md#为什么图上相差一只仍可能预计保持)登记显示精度、交汇方向与距离界限复核。[兵野定位 #127](https://github.com/xrfc/dota2-timing/pull/127)
+
 12 月 13 日[兵野标记和同名伤害](whole-wave-review.md#怎样找疑似拉野的两只单位)登记原 355 段证据定位、缺失位置及局部图绘制检查。[四图示例 #126](https://github.com/xrfc/dota2-timing/pull/126)
 
 12 月 13 日[四图示例](carry-integration.md#找一个能在四张图对上的例子)在原三段中按目录顺序选一段，记录事后选择的影响与回退方式。[八秒事件对照 #125](https://github.com/xrfc/dota2-timing/pull/125)
