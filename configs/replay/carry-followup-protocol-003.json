@@ -1,0 +1,39 @@
+{
+  "schema": "carry-followup-protocol/3",
+  "plan": "carry-followup-plan-003.json",
+  "source": "Public proMatches, same discovery snapshot as 002. New match IDs, potentially earlier dates and repeated teams. No post-lock replacement. No personal games, no original holdout, no 001 or 002 validation games.",
+  "development": "Reuse only the 30 development games and their evidence from carry-timing-plan-002.json. Identical sorted match ID index modulo 5 folds. Verify out-of-fold comparator metrics by match against 002. Refit on all 30 and freeze before any 003 decoding. Single fixed comparison even if development is negative.",
+  "validation": "Use the new registered matches with the full frozen 002 predictors and full development 003 estimators. No training, retuning, selection or replacement on validation.",
+  "base_frozen_sha256": "7f870a652f8e8f14a5898957ae8dd3215529435cf63cdaabfc25e6edffa89cc0",
+  "base_model_sha256": "15086623fc0fbdf0cd4d74cfdfc12d587a23021fbf831811f0b07cf9efd6346d",
+  "population": "Unchanged 002 anchors, roles, features, visibility, outcomes and unknowns from carry-timing-protocol-002.json for HP and player credit. Flight diagnostics have a distinct launch-conditioned denominator.",
+  "arrival": {
+    "population": "First ten game minutes. Visible ordinary ranged human main-hero launch to an enemy lane or siege creep. All eligible heroes primary, carry proxy and competing projectiles descriptive.",
+    "proxy": "Receipt to first subsequent observed HP drop at death, unique same-source launch in a fixed two-second window and confirmed same-hero last hit with counter evidence. Use unpaused time. No distance-based pairing. Reject ambiguous identity, ordering, gaps and missing endpoints. This does not identify the killing attack or measure physical impact.",
+    "models": "Launch distance / native projectile speed, corrected by adding the median of per-match median signed residuals on training matches. Also report a median of training match medians as a constant. Report matched coverage, signed error, MAE and P90.",
+    "minimum_scored_per_match": 10,
+    "minimum_coverage": 0.05,
+    "minimum_mae_gain_seconds_vs_raw": 0.016666666666666666
+  },
+  "hp_change": {
+    "target": "Actual HP fraction at 15 ticks minus anchor HP fraction. Exclude missing targets. All known training rows equally weighted.",
+    "features": "V1 through V5 including missing flags. Add the leaf median change to current HP and clip to [0,1].",
+    "tree": {"criterion": "squared_error", "max_depth": 6, "min_samples_leaf": 64, "random_state": 0},
+    "baselines": ["current", "v5"],
+    "diagnostics": "Melee, ranged, unknown, current HP <= 25%, and post-hoc changed HP. Compare MAE and signed bias on common rows.",
+    "minimum_mae_gain_vs_each": 0.001
+  },
+  "cumulative": {
+    "model": "Equal-weight Euclidean isotonic projection via PAVA of each complete V6 lh9, lh15, lh30 triple. No labels or fitted parameters. Leave incomplete or already ordered triples unchanged.",
+    "metrics": "No remaining inversions or changes to ordered triples. Joint mean Brier on common known outcomes must not increase. Compare paired Brier and 5 equal-bin ECE on complete predictions with each known outcome separately. Report melee, ranged and unknown. This is a consistency check, not a predictive gain claim.",
+    "minimum_lh15_positives_per_match": 5,
+    "maximum_macro_brier_increase_per_horizon": 0.0001,
+    "maximum_macro_ece_increase_per_horizon": 0.001
+  },
+  "evaluation": {
+    "minimum_supported_matches": {"development": 20, "validation": 12},
+    "minimum_scored_per_match_hp_or_joint": 100,
+    "minimum_win_fraction_arrival_and_hp": 0.6666666666666666,
+    "policy": "Require both partitions separately for each claim. Eligibility floors count support only. Keep every measurable match equally weighted for errors and strict wins. No individual advice or causal interpretation."
+  }
+}
