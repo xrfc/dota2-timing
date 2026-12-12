@@ -1,0 +1,116 @@
+{
+  "schema": "wave-state-ablation/1",
+  "scope": "Separate 30-game development pilot only. Retrospective analysis of #94. No access to other splits, new captures, full-data fit, deployment or strategy recommendation.",
+  "source": {
+    "commit": "75ba2808ff081d7af92b24e5adb63623f15c7373",
+    "folder": "reports/lane-forecast-001/pilot/cloud02",
+    "frozen_sha256": "686ee65df678a1c3db63924b3954267c0495137039c4e5a701b56f41a84cf1fb",
+    "results_sha256": "79b7c2484070844cc1cc8dead09fa92f5ba3be979c19a1dda29a4ef326078ab5"
+  },
+  "population": {
+    "matches": 30,
+    "candidates": 1080,
+    "selected": 567,
+    "scored": 455,
+    "unknown": 112,
+    "counts": [
+      200,
+      131,
+      124
+    ],
+    "classes": [
+      "hold",
+      "push",
+      "retreat"
+    ],
+    "target": "meeting"
+  },
+  "groups": {
+    "A0": [
+      "state_actor_distance",
+      "state_front_progress",
+      "state_hp_gap",
+      "state_side",
+      "state_static_distance",
+      "state_time"
+    ],
+    "A1": [
+      "state_front_progress"
+    ],
+    "A2": [
+      "state_hp_gap"
+    ],
+    "A3": [
+      "state_front_progress",
+      "state_hp_gap"
+    ],
+    "A4": [
+      "state_actor_distance",
+      "state_front_progress",
+      "state_hp_gap",
+      "state_static_distance",
+      "state_time"
+    ],
+    "A5": [
+      "state_front_progress",
+      "state_hp_gap",
+      "state_side",
+      "state_time"
+    ],
+    "A6": [
+      "state_actor_distance",
+      "state_front_progress",
+      "state_hp_gap",
+      "state_side",
+      "state_static_distance"
+    ],
+    "A7": [
+      "state_actor_distance",
+      "state_front_progress",
+      "state_side",
+      "state_time"
+    ],
+    "D_front": [
+      "state_actor_distance",
+      "state_hp_gap",
+      "state_side",
+      "state_static_distance",
+      "state_time"
+    ],
+    "D_hp": [
+      "state_actor_distance",
+      "state_front_progress",
+      "state_side",
+      "state_static_distance",
+      "state_time"
+    ],
+    "D_actor": [
+      "state_front_progress",
+      "state_hp_gap",
+      "state_side",
+      "state_static_distance",
+      "state_time"
+    ],
+    "D_static": [
+      "state_actor_distance",
+      "state_front_progress",
+      "state_hp_gap",
+      "state_side",
+      "state_time"
+    ]
+  },
+  "fit": {
+    "folds": 5,
+    "budget": 60,
+    "primary": "A0",
+    "max_iter": 2000,
+    "probability_tolerance": 1e-10,
+    "design": "Reproduce A0 (all six) before evaluating any alternative. Stop on drift in any OOF label, probability beyond tolerance or nonconvergence. Fixed #94 LR, L2 strength 1, training medians and missing indicators, training standardization. Original string ID order, sorted roster index mod five, entire match groups. Each distinct subset once per fold. No tuning."
+  },
+  "evaluation": {
+    "seed": 742,
+    "draws": 2000,
+    "design": "Every subset vs A0 and separately #94 inner-fold simple_accuracy (mechanism) for accuracy and simple_brier (training frequencies) for multiclass Brier. Positive = subset improves. Report all folds, micro, equal-match, paired percentile intervals, corrected and introduced errors, calibration and each side. Also compare A3 to A1 and A2. Pointwise intervals, no multiplicity correction. Threshold checks descriptive only: +2pp accuracy with no micro loss or 5% relative Brier reduction, positive 95% lower bound, at least four improving folds, inspect both sides. No promotion.",
+    "sides": "Contrast A0 minus simple by team using paired whole-game Dire minus Radiant gains. Summarize observed directions and front relative to the two #90 projected spawn midpoints, inside +/-425 or outside. Neither a new label nor observed map paths. Side and safe lane confounded."
+  }
+}

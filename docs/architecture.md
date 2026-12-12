@@ -1,4 +1,8 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-10）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-12）
+
+路线 B 的攻击时序地图将原生逐包观测、条件耗时计算和本地档案分发分别登记。前十分钟截止，原生证据使用固定回执。[输入输出契约](attack-arrival.md)
+
+一号位接线后的出刀复盘属路线 B。读取器绑定原生录像与己方视野，数据模块逐秒比较残血、伤害和几何距离，工作流按冻结回执分发当秒证据和录像核验。[契约与复验](last-hit-window.md)
 
 2026-11-28组合更新：M1契约／纯推理已入本次集成；原26个U191来源保持冻结，当前工程复盘使用版本化入口。[迁移与低耦合边界](integration-closeout-2026-11-28.md#集成中的实际冲突)。下文历史评审计数只代表当时，当前统计由登记表生成。
 
@@ -71,8 +75,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 108 / 3 | 98 |
-<!-- /track-table -->
+| `awareness` | 路线B 意识决策 | 187 / 3 | 135 |
 
 依赖规则：
 
@@ -183,10 +186,19 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [inspect_resource_identity.py](../scripts/inspect_resource_identity.py) | 7.42a/6999安装包 | 提取或复验指定成员及外卷身份。[接口](resource-identity-742a.md) |
 | [b5_experiment.py](../scripts/b5_experiment.py) | B5独立实验协议 | 来源预检、样本准备与合成模型比较。[接口](b5-experiment.md) |
 | [outcome_viewer.py](../scripts/outcome_viewer.py) | 旧B5玩家样例 | 展示证据与动作取舍，分步揭示实况。[接口](b5-trial-notebook.md) |
+| [review_lane_trade.py](../scripts/review_lane_trade.py) | 路线 B，对线机会地图 | `workflow.lane_trade_sources` 绑定原开发集，`data.lane_trade_waves` 从当时证据选例，`workflow.lane_trade_book` 打包、校验，`workflow.review_player_map_terrain` 重建静态底图。[入口和命令](lane-trade-review.md) |
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
+| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，开发比赛的只读复盘 | 逐场绑定原报告、决策秒帧与实际观察；核齐所有分段文件才发布，浏览时仅读取已冻结的展示文件。[入口与覆盖](review-q17.md#全部开发比赛的地图复盘册) |
+| [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。地图版 `--map` 按原帧、底图和展示包分工，独立冻结。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
+| [evaluate_lane_forecasts.py](../scripts/evaluate_lane_forecasts.py) | 路线 B，兵线预测 | `workflow.lane_forecast_study` 分离历史档案与独立试跑，`data` 生成决策特征与原版标签，`modeling.awareness` 按比赛分折比较。[范围、复验和结果](lane-forecast.md) |
+| [review_carry_maps.py](../scripts/review_carry_maps.py)、[review_arrival_blind.py](../scripts/review_arrival_blind.py) | 路线 B，本机已发布档案 | 整波、窗口与攻击时序之间的导航和单独六例试读。[集成边界](carry-integration.md) |
+| [review_attack_arrival.py](../scripts/review_attack_arrival.py)、[audit_attack_windup.py](../scripts/audit_attack_windup.py) | 路线 B，目标兵秒 | `data.attack_arrival_order` 在旧规则外核对动画歧义，`workflow.attack_windup` 验证冻结来源。[时序](attack-arrival.md) |
+| [review_whole_wave.py](../scripts/review_whole_wave.py) | 路线 B，整波兵线地图 | workflow.whole_wave_inputs 绑定原 140 场与己方视角，data.whole_wave_review 固定判断并核验下一波，workflow.whole_wave_book 封包、复验及生成逐波索引。[整波入口](whole-wave-review.md) |
+| [assess_lane_decisions.py](../scripts/assess_lane_decisions.py) | 路线 B，对线当秒判断与事后核验 | workflow.lane_assessment_inputs 绑定原开发来源并按时钟读取；data.lane_decision_assessment 固定判断及评分；workflow.lane_assessment_book 分两次原子封包并复验。[使用与边界](lane-decision-assessment.md) |
 | [diagnose_review_camp_distance.py](../scripts/diagnose_review_camp_distance.py) | 路线 B，只读开发诊断 | `workflow.review_camp_distance_inputs` 核验原折与预测，`data.review_camp_distance` 处理地图与当秒坐标，`modeling.review_camp_distance_metrics` 计算残差与覆盖率。[接口与证据](review-camp-distance.md) |
 | [diagnose_review_q17.py](../scripts/diagnose_review_q17.py) | 路线B，只读开发诊断 | 重放已保存的外折组件并复算误差与可靠性分箱，输出 JSON。[接口与结果](review-q17-diagnostics.md) |
+| [evaluate_wave_ablation.py](../scripts/evaluate_wave_ablation.py) | 路线 B，交汇方向的六变量消融 | `workflow.wave_ablation_inputs` 核对冻结包，`modeling.awareness.wave_ablation` 逐组拟合并复算配对结果，`wave_ablation_sides` 核查阵营差异。[协议、结果和复验](wave-state-ablation.md) |
 | [review_q18.py](../scripts/review_q18.py) | 路线 B 正式开发 | `preflight` 绑定开发输入并核对原乘积，`develop` 逐次扣费，`verify` 零拟合复验。[协议与结果](review-neutral-occurrence-plan.md) |
 | [review_q17.py](../scripts/review_q17.py) | 真实Q17开发对照 | `preflight`核实输入，`develop`经父授权及累计拟合账本执行；[协议、命令与输出](review-q17.md) |
 | [review_study_engineering.py](../scripts/review_study_engineering.py) | 新版本接口的构造状态／合成证据 | `protocol`查看精确描述，`self-check --destination <新目录>`验证工件、预测与展示修订；不接受真实研究输入、不提供训练／验收命令；[接口与验证](review-study-architecture.md) |

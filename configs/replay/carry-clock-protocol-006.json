@@ -1,0 +1,20 @@
+{
+  "schema": "carry-clock-protocol/6",
+  "plan": "carry-clock-plan-006.json",
+  "attribution_release_sha256": "34b94d68692863704ac19e023aa63e1c5ed65f6bed3fb3a6399cba74f38f58e5",
+  "cohort": "Retain the 30 original 002 development games and the 005 fixed damage pairs. From the seven 004 discovery snapshots and original cutoff, exclude 001 through 005, historical study, smoke and holdout IDs. Descending start and match ID. First 36 available professional matches or all when exhausted. No role filter or post-lock replacements. Decode only after freezing the program and development report. Keep validation separate even if development is negative.",
+  "endpoint": "Unchanged 005 extended damage attribution. Count all eligible ranged launches and all pairs. Score only the common subset with valid distance/speed, unique linked ordinary native launch and combat log, monotonically advancing adjacent launch and damage packet brackets of one or two simulation ticks. Each native clock must be strictly after the previous snapshot, no later than its observed packet, log and alert received in the same packet. Log time in simulation ticks is wire_s divided by interval_s rounded to nearest integer within tolerance. No rematching or imputation. No direct physical hit or player credit inferred.",
+  "log_rounding_tolerance_ticks": 0.01,
+  "comparison": "Use the same nonnegative duration max(0, distance/speed + 003 bias) for all predictors. Development uses 004 out-of-fold offsets, validation the 003 full development offset. Add duration to the launch packet tick (receipt), the same tick minus 0.5 (centered control), or native launch tick (wire, only candidate). Compare absolute times to the SAME native damage log tick. No fitting, promotion from exploratory slices, new credit labels or probability changes.",
+  "diagnostics": "Report packet-end sensitivity, raw clock differences, bracket membership, strict, added, isolated additions and carry proxies. Split other-source projectiles in prior 60 simulation ticks separately at launch and damage, include unknown launch context. Neither damage-time competition nor future evidence is used to predict. Compare subgroup signed errors and report within-game competition contrasts on games containing both groups. Count direct identities separately.",
+  "support": {
+    "min_scored_per_game": 10,
+    "min_coverage": 0.05,
+    "min_pair_retention": 0.95,
+    "minimum_supported_matches": {"development": 20, "validation": 12},
+    "min_gain_s_vs_receipt": 0.0033333333333333335,
+    "min_win_fraction_vs_receipt": 0.6666666666666666,
+    "max_p90_increase_s_vs_receipt": 0.005555555555555556,
+    "rule": "Require both splits. Matches with any common scored rows have equal weight, including small games. Coverage is scored over all launches, retention is scored over all extended pairs. MAE must also strictly beat centered. Strict wins over receipt count all measurable games in denominator. Apply independently to all and carry. No adoption if either partition fails for the respective claim. Margins are engineering choices, not hypothesis tests."
+  }
+}

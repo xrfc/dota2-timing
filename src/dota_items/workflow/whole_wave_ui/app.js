@@ -1,0 +1,420 @@
+"use strict";
+
+const el = id => document.getElementById(id);
+const verdicts = {supported:"判断吻合",contradicted:"与实况相反",unknown:"证据不足"};
+let catalog, terrain, backdrop, entries = [], index = 0, generation = 0;
+let before, after, frames = [], step = 0, fullMap = false, outcomeIndex, filtered = false;
+let summaryData, browseGeneration = 0;
+
+function make(tag, content, cls) {
+  const element = document.createElement(tag);
+  if (content !== undefined) element.textContent = content;
+  if (cls) element.className = cls;
+  return element;
+}
+function option(value, text) {
+  const node = make("option", text);
+  node.value = value;
+  return node;
+}
+function clock(t) {
+  if (!Number.isFinite(t)) return "时间未知";
+  return Math.floor(t / 60) + ":" + String(Math.floor(t) % 60).padStart(2,"0");
+}
+function nameOf(id) { return catalog.hero_names?.[id] || id || "身份未知"; }
+function teamOf(value) { return Number(value) === 2 ? "天辉" : Number(value) === 3 ? "夜魇" : "阵营未知"; }
+function point(p) { return p && Number.isFinite(p.x) && Number.isFinite(p.y); }
+function valueOf(v) {
+  if (v == null) return "未知";
+  if (typeof v === "boolean") return v ? "能" : "不能";
+  return String(v);
+}
+function pos(p) { return point(p) ? "（" + Math.round(p.x) + "，" + Math.round(p.y) + "）" : "坐标未知"; }
+function notice(text) { el("notice").textContent = text || ""; el("notice").hidden = !text; }
+async function read(path) {
+  const response = await fetch(window.carryMaps?.asset(path) ?? path, {cache:"no-store", credentials:"same-origin"});
+  if (!response.ok) throw Error("未能读取本机复盘资料（" + response.status + "）。");
+  return response.json();
+}
+function rows(element, data, annotate) {
+  element.replaceChildren();
+  for (const entry of data || []) {
+    const row = make("div", undefined, "row");
+    row.append(make("strong", entry.label));
+    const badge = annotate?.(entry);
+    if (badge) row.append(make("span", badge, "tag " + (entry.verdict || "")));
+    if (Object.hasOwn(entry,"expected") && Object.hasOwn(entry,"observed")) {
+      row.append(make("p","事前：" + valueOf(entry.expected) + "　实况：" + valueOf(entry.observed)));
+    }
+    if (entry.text) row.append(make("p",entry.text));
+    element.append(row);
+  }
+}
+function frameList() {
+  const result = new Map(before.frames.map(frame => [frame.t, frame]));
+  if (after) {
+    for (const frame of after.frames) if (frame.t > before.t) result.set(frame.t,frame);
+  }
+  return [...result.values()].sort((a,b) => a.t - b.t);
+}
+function nearest(t) {
+  let chosen = 0;
+  frames.forEach((frame,i) => {
+    if (Math.abs(frame.t-t) < Math.abs(frames[chosen].t-t)) chosen = i;
+  });
+  return chosen;
+}
+function clipBounds(frame) {
+  const bounds = terrain.bounds;
+  if (fullMap) return [bounds.min_x,bounds.max_x,bounds.min_y,bounds.max_y];
+  const center = before.front;
+  const selected = [center, after?.meeting, frame.heroes.find(u => u.id === before.actor)];
+  for (const u of [...frame.creeps,...frame.neutrals]) {
+    if (!point(center) || Math.hypot(u.x-center.x,u.y-center.y) <= 2100 ||
+        (point(after?.meeting) && Math.hypot(u.x-after.meeting.x,u.y-after.meeting.y) <= 1000)) selected.push(u);
+  }
+  const points = selected.filter(point);
+  if (!points.length) return [bounds.min_x,bounds.max_x,bounds.min_y,bounds.max_y];
+  const xs = points.map(p=>p.x), ys = points.map(p=>p.y);
+  const x = (Math.min(...xs)+Math.max(...xs))/2, y = (Math.min(...ys)+Math.max(...ys))/2;
+  const w = Math.max(800, (Math.max(...xs)-Math.min(...xs))/2+260);
+  const h = Math.max(630, (Math.max(...ys)-Math.min(...ys))/2+200);
+  return [x-w,x+w,y-h,y+h];
+}
+function draw() {
+  if (!before || !frames.length || !terrain || el("clip").hidden) return;
+  const frame = frames[step], canvas = el("map");
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1,2);
+  canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const [x0,x1,y0,y1] = clipBounds(frame), b = terrain.bounds;
+  const scale = Math.min(w/(x1-x0), h/(y1-y0));
+  const px = x => w/2+(x-(x0+x1)/2)*scale, py = y => h/2+((y0+y1)/2-y)*scale;
+  ctx.fillStyle = "#213327"; ctx.fillRect(0,0,w,h);
+  ctx.drawImage(backdrop,px(b.min_x),py(b.max_y),(b.max_x-b.min_x)*scale,(b.max_y-b.min_y)*scale);
+  // Only connect adjacent sampled observations with the same native entity.
+  for (let i=Math.max(1,step-3); i<=step; i++) {
+    const prior = new Map(frames[i-1].creeps.map(u=>[u.id,u]));
+    for (const u of frames[i].creeps) {
+      const p = prior.get(u.id);
+      if (!point(p) || !point(u)) continue;
+      ctx.strokeStyle = u.team===before.team ? "#83d5a784" : "#f29b9284"; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(px(p.x),py(p.y)); ctx.lineTo(px(u.x),py(u.y)); ctx.stroke();
+    }
+  }
+  const teamColor = u => u.team===before.team ? "#88dda9" : "#f9a097";
+  const meetingIds = new Set();
+  if (after?.meeting && frame.t === after.meeting.t) {
+    meetingIds.add(after.meeting.own_id);
+    meetingIds.add(after.meeting.enemy_id);
+  }
+  if (after?.access?.t === frame.t) meetingIds.add(after.access.enemy_id);
+  if (after?.pull?.t === frame.t) meetingIds.add(after.pull.creep_id);
+  for (const u of frame.creeps.filter(point)) {
+    ctx.fillStyle=teamColor(u);
+    ctx.fillRect(px(u.x)-2.3,py(u.y)-2.3,4.6,4.6);
+    if (meetingIds.has(u.id)) {
+      ctx.strokeStyle="#fff";
+      ctx.strokeRect(px(u.x)-4,py(u.y)-4,8,8);
+    }
+  }
+  for (const u of frame.neutrals.filter(point)) {
+    const x=px(u.x),y=py(u.y);
+    ctx.fillStyle="#c7acf9"; ctx.beginPath(); ctx.moveTo(x,y-4); ctx.lineTo(x+4,y);
+    ctx.lineTo(x,y+4); ctx.lineTo(x-4,y); ctx.closePath(); ctx.fill();
+    if (after?.pull?.t === frame.t && after.pull.neutral_id === u.id) {
+      ctx.strokeStyle="#fff";
+      ctx.beginPath(); ctx.arc(x,y,8,0,2*Math.PI); ctx.stroke();
+    }
+  }
+  const labels=[];
+  function label(text, x, y, color) {
+    ctx.font='600 12px "Microsoft YaHei",sans-serif';
+    const width=ctx.measureText(text).width+6;
+    if (x<0 || x>w || y<0 || y>h) return;
+    const left=Math.max(0,Math.min(w-width,x-width/2));
+    const top=[y-24,y+8,y-42,y+24].map(v=>Math.max(0,Math.min(h-17,v)))
+      .find(v=>labels.every(r=>left+width<r[0] || left>r[0]+r[2] || v+17<r[1] || v>r[1]+17));
+    if (top===undefined) return;
+    ctx.fillStyle="#142019"; ctx.fillRect(left,top,width,17); ctx.fillStyle=color; ctx.fillText(text,left+3,top+13);
+    labels.push([left,top,width]);
+  }
+  if (point(before.front)) {
+    const x=px(before.front.x),y=py(before.front.y);
+    ctx.strokeStyle="#f0cc84";ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(x,y,10,0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);
+  }
+  if (point(after?.meeting) && frame.t>=after.meeting.t) {
+    const x=px(after.meeting.x),y=py(after.meeting.y);
+    ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x,y-12);ctx.lineTo(x+12,y);ctx.lineTo(x,y+12);ctx.lineTo(x-12,y);ctx.closePath();ctx.stroke();
+    label("下波交汇",x,y,"#fff");
+  }
+  const lastSeen = fullMap ? (frame.enemies || []).filter(enemy =>
+    enemy.status !== "visible" && point(enemy.last) && enemy.last.t < frame.t) : [];
+  el("last-key").hidden = !lastSeen.length;
+  for (const enemy of lastSeen) {
+    const x = px(enemy.last.x), y = py(enemy.last.y);
+    ctx.strokeStyle = "#f9a097";
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    label(nameOf(enemy.id) + " · " + clock(enemy.last.t), x, y, "#f9a097");
+  }
+  const heroes=frame.heroes.filter(point);
+  for (const hero of heroes) {
+    const x=px(hero.x),y=py(hero.y);
+    ctx.fillStyle=hero.id===before.actor ? "#f0cc84" : teamColor(hero);
+    ctx.strokeStyle="#122018";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,hero.id===before.actor?6:4,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+  const self=heroes.find(u=>u.id===before.actor);
+  if (self) label("本人 · "+nameOf(self.id),px(self.x),py(self.y),"#f0cc84");
+  if (!fullMap) for (const hero of heroes.filter(u=>u.id!==before.actor)) label(nameOf(hero.id),px(hero.x),py(hero.y),teamColor(hero));
+}
+function setStep(i) {
+  step=i;
+  const f=frames[step], own=f.creeps.filter(u=>u.team===before.team).length;
+  el("time").max=frames.length-1; el("time").value=step; el("time-label").textContent=clock(f.t);
+  el("time").setAttribute("aria-valuetext",clock(f.t));
+  el("map-state").textContent=(f.t===before.t?"决策秒":f.t<before.t?"决策前":"录像后续")+" · "+clock(f.t);
+  el("units").textContent="原前沿 2700 单位内可见：己方线兵 "+own+"，敌方线兵 "+(f.creeps.length-own)+"，野怪 "+f.neutrals.length+"。";
+  const vis=el("visibility"), names=f.heroes.filter(point);
+  vis.replaceChildren(make("p","图中英雄："+(names.map(h=>nameOf(h.id)).join("、") || "无位置记录")+"。"));
+  if (f.enemies?.length) {
+    const contacts = make("ul");
+    for (const enemy of f.enemies) {
+      const status = {visible:"可见",hidden:"视野外",unknown:"可见性未知"}[enemy.status] || "可见性未知";
+      const last = enemy.last && enemy.last.t <= f.t
+        ? "，最近露头 "+clock(enemy.last.t)+" "+pos(enemy.last) : "，缺少已见位置";
+      contacts.append(make("li",nameOf(enemy.id)+" · "+status+last));
+    }
+    vis.append(contacts);
+  }
+  vis.append(make("p","空白区域没有可展示的单位位置。细线连接相邻快照中同一只可见线兵的采样位置。"));
+  el("meeting-key").hidden=!(point(after?.meeting) && f.t>=after.meeting.t);
+  window.carryMaps?.wave(before.id, f.t, Boolean(after), fullMap);
+  draw();
+}
+function selectLists() {
+  const row=entries[index];
+  const matches=[...new Set(entries.map(entry=>entry.match))];
+  el("match").replaceChildren(...matches.map(mid=>option(mid,"比赛 "+mid)));
+  el("match").value=String(row.match);
+  el("moment").replaceChildren(...entries.filter(e=>e.match===row.match)
+    .map(e=>option(e.id,clock(e.t)+" · "+teamOf(e.team))));
+  el("moment").value=row.id;
+  el("page").textContent=(index+1)+" / "+entries.length;
+  el("prev").disabled=index===0; el("next").disabled=index===entries.length-1;
+}
+function goodFrames(list,start,end) {
+  return Array.isArray(list) && list.every((frame,i)=>Number.isInteger(frame.t) &&
+    frame.t>=start && frame.t<=end && (!i || frame.t>list[i-1].t) &&
+    ["creeps","heroes","neutrals"].every(k=>Array.isArray(frame[k])));
+}
+async function openCase(i, restore=false) {
+  if (i<0 || i>=entries.length) return;
+  const own=++generation;
+  index=i; before=null; after=null; frames=[]; fullMap=false;
+  selectLists(); el("clip").hidden=true; el("results").hidden=true;
+  el("map-info").open=false;
+  for (const id of ["at-meeting","at-pull","at-access"]) el(id).hidden=true;
+  el("world").setAttribute("aria-pressed","false"); el("local").setAttribute("aria-pressed","true");
+  el("reveal").disabled=false; el("reveal").textContent="查看下一波实况与核验"; el("reveal-status").textContent="";
+  const entry=entries[i]; notice("正在读取当时的局面…");
+  try {
+    const packet=await read("/before/"+encodeURIComponent(entry.id)+".json");
+    if (own!==generation) return;
+    if (packet.id!==entry.id || packet.t!==entry.t || packet.team!==entry.team ||
+      packet.match!==entry.match || !packet.fingerprint || !goodFrames(packet.frames,0,packet.t) ||
+      packet.frames.at(-1)?.t!==packet.t) throw Error("当秒资料与所选波次不符。");
+    before=packet; frames=frameList();
+    el("heading").textContent=clock(before.t)+" · "+nameOf(before.actor);
+    el("side").textContent=teamOf(before.team)+" · "+({top:"上路",bot:"下路",bottom:"下路",mid:"中路"}[before.lane] || before.lane);
+    el("before-text").textContent=before.text || "";
+    el("before-action").replaceChildren(make("h4","本例优先核验 · "+before.action.label));
+    rows(el("options"),before.options);
+    rows(el("claims"),before.claims,c=>valueOf(c.expected));
+    el("clip").hidden=false;
+    setStep(nearest(before.t)); notice("");
+    const saved = restore ? window.carryMaps?.restored(entry.id) : null;
+    history.replaceState(null,"",window.carryMaps ? location.pathname+"?case="+encodeURIComponent(entry.id) : "/?case="+encodeURIComponent(entry.id));
+    if (saved?.get("revealed") === "1") {
+      await reveal();
+      if (own !== generation || !after) return;
+      const savedStep = frames.findIndex(frame => String(frame.t) === saved.get("waveSecond"));
+      if (savedStep < 0) { notice("原兵线时刻在此复盘中缺失。"); return; }
+      fullMap = saved.get("world") === "1";
+      el("world").setAttribute("aria-pressed",String(fullMap));
+      el("local").setAttribute("aria-pressed",String(!fullMap));
+      setStep(savedStep);
+      el("map").scrollIntoView({block:"center"});
+    }
+  } catch (err) { if (own===generation) notice(err.message); }
+}
+function pullTimeline(pull) {
+  const container = el("pull-steps");
+  container.replaceChildren();
+  el("pull-trace").hidden = !pull;
+  if (!pull) return;
+  const markers = [
+    ["route_t", "线兵还在原路线"],
+    ["camp_hit_t", "己方英雄伤害野怪"],
+    ["contact_t", "兵野开始持续近接"],
+    ["t", pull.key === "pull" ? "兵野伤害记录" : "疑似拉野证据齐备"]
+  ].filter(([field]) => Number.isInteger(pull[field])).sort(([a], [b]) => pull[a] - pull[b]);
+  for (const [field, label] of markers) {
+    const second = pull[field];
+    const i = frames.findIndex(frame => frame.t === second);
+    const text = clock(second) + " · " + label;
+    if (i < 0) {
+      container.append(make("span", text + "（无对应地图快照）"));
+    } else {
+      const button = make("button", text);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        setStep(i);
+        el("map").scrollIntoView({block: "center"});
+      });
+      container.append(button);
+    }
+  }
+}
+async function reveal() {
+  if (!before || after || el("reveal").disabled) return;
+  const own=generation,id=before.id;
+  el("reveal").disabled=true; el("reveal-status").textContent="正在核对这一波的后续录像…";
+  try {
+    const result=await read("/after/"+encodeURIComponent(id)+".json");
+    if (own!==generation) return;
+    if (result.id!==id || result.start!==before.t || result.before_sha256!==before.fingerprint ||
+       !Number.isInteger(result.end) || result.end<result.start || result.end>599 ||
+       !goodFrames(result.frames,result.start,result.end)) throw Error("录像窗口与当秒判断不符。");
+    after=result; frames=frameList();
+    el("window").textContent=clock(after.start)+" — "+clock(after.end);
+    el("meeting").textContent=point(after.meeting) ? clock(after.meeting.t)+" · "+pos(after.meeting)+"。 "+(after.meeting.text || "") : "下一波交汇位置缺证。";
+    el("access").textContent=after.access.text;
+    const quantities=b=>b ? b.own.n+" / "+b.enemy.n : "未知";
+    el("wave-change").textContent="原前沿 1000 单位内的安全路线兵（己方 / 敌方）　"+
+      clock(before.t)+" 时 "+quantities(before.balance)+"　→　"+
+      clock(after.meeting?.t ?? after.end)+" 时 "+quantities(after.balance)+"。";
+    el("after-action").replaceChildren(make("h4","录像中的形态 · "+after.action.label));
+    rows(el("evidence"),after.evidence);
+    pullTimeline(after.pull);
+    el("after-text").textContent=after.text || "";
+    rows(el("checks"),after.checks,c=>verdicts[c.verdict] || "证据不足");
+    el("results").hidden=false; el("at-meeting").hidden=!point(after.meeting);
+    el("at-pull").hidden=!Number.isInteger(after.pull?.t);
+    el("at-access").hidden=!Number.isInteger(after.access?.t);
+    const meeting=after.meeting;
+    let target=meeting && frames.findIndex(f=>f.t>=meeting.t);
+    setStep(Number.isInteger(target)&&target>=0 ? target : frames.length-1);
+    el("reveal-status").textContent="已加载后续实况，可拖动时间轴对照。"; el("reveal").textContent="已展开录像核验";
+    el("results").scrollIntoView({block:"nearest"});
+  } catch (err) {
+    if (own===generation) { after=null; el("reveal").disabled=false; el("reveal-status").textContent=err.message; }
+  }
+}
+const categories = {
+  hold:"交汇保持 · 控线形态",push:"交汇推远",retreat:"交汇回收",
+  pull:"兵野交战实证",pull_candidate:"疑似拉野",unknown:"交汇未知"
+};
+function filterCases() {
+  const key=el("category").value;
+  const ids=new Set(outcomeIndex.cases.filter(c=>!key || c.keys.includes(key)).map(c=>c.id));
+  entries=catalog.cases.filter(c=>ids.has(c.id));
+  if (entries.length) return openCase(0);
+  ++generation;before=null;after=null;frames=[];
+  el("clip").hidden=true;el("results").hidden=true;el("match").replaceChildren();el("moment").replaceChildren();
+  el("prev").disabled=true;el("next").disabled=true;el("page").textContent="0 / 0";
+  history.replaceState(null,"",window.carryMaps ? location.pathname : "/");notice("该类实况在本批没有记录。");
+}
+function returnBlind() {
+  ++browseGeneration;filtered=false;
+  entries=catalog.cases;el("filters").hidden=true;el("filter-button").hidden=false;
+  el("filter-button").disabled=false;el("filter-button").setAttribute("aria-expanded","false");
+  return openCase(0);
+}
+async function beginFilter() {
+  const token=++browseGeneration;
+  el("filter-button").disabled=true;
+  try {
+    if (!outcomeIndex) outcomeIndex=await read("/outcome-index.json");
+    if (token!==browseGeneration) return;
+    if (outcomeIndex.cases.length!==catalog.cases.length) throw Error("实况目录与波次数量不一致。");
+    const counts=new Map();
+    for (const entry of outcomeIndex.cases) for (const key of new Set(entry.keys)) counts.set(key,(counts.get(key)||0)+1);
+    el("category").replaceChildren(option("","全部实况"),...Object.entries(categories).map(([key,label])=>
+      option(key,label+"（"+(counts.get(key)||0)+"）")));
+    filtered=true;el("filters").hidden=false;el("filter-button").hidden=true;el("filter-button").setAttribute("aria-expanded","true");
+    await filterCases();
+  } catch (err) { notice(err.message); }
+  finally { if (token===browseGeneration) el("filter-button").disabled=false; }
+}
+function table(box,titles,data) {
+  const scroll=make("div",undefined,"table-scroll"), tab=make("table"), head=make("tr");
+  titles.forEach(title=>head.append(make("th",title)));tab.append(head);
+  for (const row of data) {
+    const line=make("tr");row.forEach(v=>line.append(make("td",valueOf(v))));tab.append(line);
+  }
+  scroll.append(tab);box.append(scroll);
+}
+function renderSummary(data) {
+  const box=el("summary");
+  box.replaceChildren(make("h3","原开发录像的整波核验"));
+  box.append(make("p","处理 "+data.processed_matches+" 场，"+data.matches+" 场有入选片段，共 "+data.cases+" 段。"));
+  table(box,["事前预期","可评","吻合","相反","未知","固定猜法","猜法吻合"],data.metrics.map(r=>
+    [r.label,r.scored,r.supported,r.contradicted,r.unknown,r.baseline,r.baseline_correct]));
+  if (data.outcomes) {
+    box.append(make("h4","录像中的兵线形态"));
+    table(box,["实况","波次"],Object.entries(data.outcomes)
+      .map(([key,count])=>[data.references?.[key] || categories[key],count]));
+    box.append(make("p","交汇方向与兵野接触分别统计，同一波可同时有两类实况。"));
+  }
+}
+async function toggleSummary() {
+  const btn=el("summary-button"),box=el("summary");
+  if (box.hidden && !summaryData) {
+    btn.disabled=true;
+    try { summaryData=await read("/summary.json");renderSummary(summaryData); }
+    catch (err) { summaryData=null;notice(err.message);return; }
+    finally { btn.disabled=false; }
+  }
+  box.hidden=!box.hidden;btn.setAttribute("aria-expanded",String(!box.hidden));
+  btn.textContent=box.hidden?"查看全体波次的核验":"收起全体波次的核验";
+}
+async function start() {
+  try {
+    backdrop=new Image();backdrop.src=window.carryMaps?.asset("/terrain.png") ?? "/terrain.png";
+    [catalog,terrain]=await Promise.all([read("/catalog.json"),read("/terrain.json"),backdrop.decode()]);
+    if (!catalog.cases?.length || !terrain.north_up || !terrain.bounds) throw Error("本机缺少可显示的整波地图。");
+    entries=catalog.cases;el("terrain-note").textContent=terrain.caption;
+    el("workspace").hidden=false;
+    const id=new URL(location.href).searchParams.get("case");
+    const i=id===null?0:entries.findIndex(row=>row.id===id);
+    if (i<0) throw Error("这个波次没有登记到当前复盘册。");
+    await openCase(i, true);
+  } catch (err) { notice(err.message); }
+}
+el("match").addEventListener("change",()=>openCase(entries.findIndex(e=>String(e.match)===el("match").value)));
+el("moment").addEventListener("change",()=>openCase(entries.findIndex(e=>e.id===el("moment").value)));
+el("prev").addEventListener("click",()=>openCase(index-1));
+el("next").addEventListener("click",()=>openCase(index+1));
+el("time").addEventListener("input",()=>setStep(Number(el("time").value)));
+el("at-decision").addEventListener("click",()=>setStep(nearest(before.t)));
+el("back-to-map").addEventListener("click",()=>el("map").scrollIntoView({block:"center"}));
+el("at-pull").addEventListener("click",()=>setStep(nearest(after.pull.t)));
+el("at-access").addEventListener("click",()=>setStep(nearest(after.access.t)));
+el("at-meeting").addEventListener("click",()=>{const i=frames.findIndex(f=>f.t>=after.meeting.t); if (i>=0) setStep(i);});
+for (const mode of ["world","local"]) el(mode).addEventListener("click",()=>{
+  fullMap=mode==="world"; el("world").setAttribute("aria-pressed",String(fullMap));el("local").setAttribute("aria-pressed",String(!fullMap));setStep(step);
+});
+el("reveal").addEventListener("click",reveal);
+el("summary-button").addEventListener("click",toggleSummary);
+el("filter-button").addEventListener("click",beginFilter);
+el("category").addEventListener("change",()=>{if(filtered)filterCases();});
+el("blind").addEventListener("click",returnBlind);
+window.addEventListener("resize",draw);
+start();

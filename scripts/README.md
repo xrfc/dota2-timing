@@ -1,5 +1,41 @@
 # 脚本职责导航
 
+[audit_attack_windup.py](audit_attack_windup.py) 的 `--verify-order` 只读复核同刻消息。三层地图入口 [review_carry_maps.py](review_carry_maps.py)，另见[组合命令](../docs/carry-integration.md)。
+
+[evaluate_wave_ablation.py](evaluate_wave_ablation.py) 对 30 场开发试跑进行交汇特征消融，支持事前核验、固定五折拟合和不重新训练的结果复算。[输入与命令](../docs/wave-state-ablation.md)
+
+[evaluate_lane_forecasts.py](evaluate_lane_forecasts.py) 提供历史公开汇总复算、档案状态检查、事前冻结、按场评分和去除逐例信息的导出。[输入与命令](../docs/lane-forecast.md)
+
+第六批使用 `download_carry_clock.py` 核验选场和录像，`carry_clock.py` 冻结开发结果、评估和重建汇总，`capture_carry_clock.py` 在冻结后读取独立验证录像。[第六批命令与恢复](../docs/carry-timing.md#第六批命令与恢复)
+
+第五批用 `download_carry_attribution.py` 登记和核验公开录像，`carry_attribution.py` 冻结开发比较、验证及汇总，`capture_carry_attribution.py` 只在冻结后解码新名单。开发复用原始档案。[第五批命令与恢复](../docs/carry-timing.md#第五批命令与恢复)
+
+第四批用 `download_carry_calibration.py` 核验清单与原件，`audit_carry_contact.py` 核对消息字段，`capture_carry_contact.py` 提取对线和原生事件，`carry_calibration.py` 分阶段开发、冻结、评估及汇总。[所需档案、命令与恢复](../docs/carry-timing.md#第四批命令和恢复)
+
+第三批用 `download_carry_followup.py` 获取及核对登记录像。`carry_followup.py` 依次运行 `develop`、`capture`、`validate`、`summary`，冻结参数后才解析新比赛。[运行前提与重跑](../docs/carry-timing.md#第三批命令与恢复)
+
+新批次用 `download_carry_timing.py` 下载与核验原件，`capture_carry_timing.py` 读取英雄、线兵、弹道与玩家计数，`evaluate_carry_timing.py` 执行开发分折、冻结和独立验证。[六版模型运行顺序](../docs/carry-timing.md#重跑与恢复)
+
+弹道校准的下载、单场提取、开发覆盖诊断和验证命令见[校准协议](../docs/projectile-flight-calibration.md)。
+
+`bind_survival_lane_clock.py` 从录像的开局时钟定位每次发射。`audit_survival_laning.py` 重现每场原始评分，再统计前十分钟和后续时段的概率误差与缺证范围。[命令和结果](../docs/projectile-flight-calibration.md#前十分钟的回顾核查)
+
+一号位复盘的整波、出刀、攻击时序、盲看与证据核查命令见[本地运行说明](../docs/attack-arrival.md#跨地图复盘与六例盲看)。
+
+`review_attack_arrival.py` 提供出刀时序冻结、原录像读取、发布、复验与本机地图入口。[命令与数据前提](../docs/attack-arrival.md)
+
+一号位接线后，逐秒查看残血兵、本人射程、辅助和五个敌人的最后露头。覆盖原整波档案中接到兵线且补刀计数未增加的 516 段。[出刀复盘地图与判读依据](../docs/last-hit-window.md)
+
+[review_whole_wave.py](review_whole_wave.py) 在原前十分钟开发资料上分别运行 `freeze`、`grade`、`verify`、`serve`。[数据前提与复现命令](../docs/whole-wave-review.md)
+
+[assess_lane_decisions.py](assess_lane_decisions.py) 分别冻结当秒判断、核对八秒录像，提供地图与全批汇总。[命令和必需的本地资料](../docs/lane-decision-assessment.md)
+
+[review_lane_trade.py](review_lane_trade.py) 预制、核验和打开原开发录像前十分钟的对线地图。默认端口 18772。[选例和证据](../docs/lane-trade-review.md)
+
+[review_casebook.py](review_casebook.py) 用已登记的本地开发报告预制、核验或打开含敌方历史视野与一塔信息的 140 场地图复盘册。[运行与恢复](../docs/review-q17.md#全部开发比赛的地图复盘册)
+
+[review_player_readthrough.py](review_player_readthrough.py) 从已保存的 140 场开发报告准备本地八例，主持单例试读并核对本地评分。[命令与主持说明](../docs/review-q17.md#八例玩家试读主持说明) · [地图版入口与证据](../docs/review-q17.md#八例决策秒地图)
+
 当前研究、B5、事实报告和机制复验命令统一列在[架构入口矩阵](../docs/architecture.md#6-检查与入口)。
 
 2026-12-01：`build_replay_fact_report.py --spec <绝对路径> --spec-sha256 <SHA> --output <新目录>`生成7.42a/6999离线事实报告；workflow负责整组非留出/精确版本预检、来源复验与原子发布，纯投影和页面在data，JS/CSS在`replay_fact_report_assets/`。[命令与字段口径](../docs/replay-fact-report.md)。

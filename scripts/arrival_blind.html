@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一号位出刀盲看</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#162321;color:#edf1e5;font:16px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:24px} h1,h2,p{margin:.4em 0} h1{font-size:1.65rem} h2{font-size:1.12rem}
+section{margin:1.3rem 0} #map{width:100%;height:auto;background:#223932;border:1px solid #527465;display:block;border-radius:8px}
+fieldset{border:0;padding:0} label{display:block;margin:1rem 0} textarea{display:block;width:100%;min-height:4em;padding:.65em;font:inherit;color:#172725;background:#fafaf4;border:0;border-radius:4px}
+button,.button{display:inline-block;padding:.7em 1.2em;background:#e5bd75;color:#15221f;font:inherit;border:0;border-radius:4px;text-decoration:none}button:disabled{opacity:.55}
+#issue{color:#ffd5bb}#evidence{border-left:3px solid #e5bd75;padding-left:1em}
+ul{padding-left:1.4em}summary{cursor:pointer}.sub{color:#b3c4bb} [hidden]{display:none!important}
+</style>
+<main>
+<h1>一号位出刀盲看</h1><p id="phase" class="sub"></p><p id="issue" role="alert"></p>
+<div id="case" hidden>
+<section><h2 id="actor"></h2><p id="facts"></p><canvas id="map" width="760" height="320" aria-label="当秒己方视角的相对站位，北向上"></canvas>
+<p class="sub">北向上。金色为本人和目标兵，绿色为队友，红色为对手，空心为最后露头位置。</p><p id="contacts"></p></section>
+<section id="evidence" hidden><h2>录像核对</h2><p id="original"></p><p id="verdict"></p><ul id="conditions"></ul>
+<details><summary>查看同一只兵的事件</summary><ul id="events"></ul></details></section>
+<form id="form">
+<fieldset id="answers">
+<label>此刻你会怎样操作？<textarea name="action" maxlength="2000" required></textarea></label>
+<label>你依据了哪些信息？<textarea name="reason" maxlength="2000" required></textarea></label>
+<label>看到什么变化，你会改选？<textarea name="change" maxlength="2000" required></textarea></label>
+</fieldset>
+<fieldset id="feedback" hidden><label>看过时序以后，你会保留还是改变判断？哪些证据还缺？<textarea name="reflection" maxlength="2000" required></textarea></label></fieldset>
+<button id="submit">保存判断</button></form>
+</div>
+<a class="button" hidden id="export" href="/export" download="arrival-blind-feedback.json">导出六例作答和复盘记录</a>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const fmt = x => Number.isFinite(x) ? String(Math.round(x)) : "未知";
+const names = {melee:"近战兵",ranged:"远程兵",flagbearer:"旗帜兵",siege:"攻城车"};
+let current;
+function draw(s) {
+  const c=el("map"), g=c.getContext("2d");
+  const positions=[s.actor,s.target,...s.contacts,...s.allies,...s.creeps]
+    .filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.hypot(p.x-s.actor.x,p.y-s.actor.y)<=1800);
+  const extent=Math.max(400,...positions.map(p=>Math.max(Math.abs(p.x-s.actor.x)/2,Math.abs(p.y-s.actor.y))));
+  const scale=137/extent;
+  const point=p=>[380+(p.x-s.actor.x)*scale,160-(p.y-s.actor.y)*scale];
+  g.clearRect(0,0,c.width,c.height);
+  function symbol(p,r,color,outline=false){
+    if(!positions.includes(p))return;
+    const [x,y]=point(p);g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.lineWidth=2;
+    if(outline){g.strokeStyle=color;g.stroke()}else{g.fillStyle=color;g.fill()}
+  }
+  for(const p of s.creeps)symbol(p,3,p.team===s.team?"#8cbe90":"#dc8f82");
+  for(const p of s.allies)symbol(p,6,"#abdba3");
+  for(const p of s.contacts)symbol(p,7,"#ff988a",p.age!==0);
+  symbol(s.actor,7,"#ffe39c");symbol(s.target,10,"#ffe39c",true);
+  for(const [p,t] of [[s.actor,"本人"],[s.target,"目标兵"]]) {
+    const [x,y]=point(p);g.fillStyle="#fff4ce";g.font="16px system-ui";g.fillText(t,x+12,y-8);
+  }
+}
+function list(id, values) {
+  el(id).replaceChildren(...values.map(text=>{const li=document.createElement("li");li.textContent=text;return li;}));
+}
+function display(v) {
+  current=v; const done=v.step==="done", reveal=v.step==="feedback";
+  el("case").hidden=done;el("export").hidden=!done;
+  if(done){el("phase").textContent="已保存六份原始判断和六份看过录像后的反馈。";return;}
+  el("phase").textContent=(reveal?"录像核对":"独立判断")+" · "+(v.position+1)+" / "+v.total+
+    (reveal?"":"　六份判断全部保存后，将按同一顺序揭示证据。");
+  const s=v.scene,t=s.target;
+  el("actor").textContent=(s.team===2?"天辉":"夜魇")+" · "+s.actor.name+" · "+
+    Math.floor(s.second/60)+":"+String(s.second%60).padStart(2,"0");
+  el("facts").textContent=(names[t.kind]||"线兵")+"　生命 "+fmt(t.hp)+" / "+fmt(t.max_hp)+
+    "　距离 "+fmt(t.distance)+"　参考射程 "+fmt(t.range)+"　参考单击伤害 "+fmt(t.damage_low)+"–"+fmt(t.damage_high);
+  el("contacts").textContent="对手露头："+(s.contacts.map(p=>p.name+"（"+(p.age===0?"当前可见":p.age==null?"未知":p.age+" 秒前")+"）").join("、")||"没有记录");
+  draw(s);el("form").reset();el("answers").disabled=el("answers").hidden=reveal;
+  el("feedback").disabled=el("feedback").hidden=!reveal;el("evidence").hidden=!reveal;
+  el("submit").textContent=reveal?"保存复盘反馈":"保存判断";
+  if(reveal){
+    el("original").textContent="先前作答："+[v.answer.action,v.answer.reason,v.answer.change].join(" ／ ");
+    el("verdict").textContent=v.replay.headline+"。"+v.replay.detail;
+    list("conditions",v.replay.assumptions);
+    list("events",v.replay.timeline.map(x=>{
+      const seconds=n=>Number.isFinite(n)?Number(n.toFixed(3))+" 秒":"未知";
+      return seconds(x.lo)+" 至 "+seconds(x.hi)+" · "+({observed:"录像记录",conditional:"条件估算",unknown:"证据不足"}[x.status]||"")+" · "+x.label;
+    }));
+  }
+  window.scrollTo(0,0);
+}
+el("form").onsubmit=async e=>{
+  e.preventDefault();el("submit").disabled=true;el("issue").textContent="";
+  try{
+    const payload={step:current.step,position:current.position,...Object.fromEntries(new FormData(e.target))};
+    const r=await fetch("/entry",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const data=await r.json();if(!r.ok)throw Error(data.error||"保存失败");display(data);
+  }catch(err){el("issue").textContent=err.message}finally{el("submit").disabled=false}
+};
+fetch("/state").then(r=>{if(!r.ok)throw Error("无法读取作答进度");return r.json()}).then(display).catch(e=>{el("issue").textContent=e.message});
+</script></html>

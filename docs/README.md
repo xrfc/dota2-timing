@@ -1,5 +1,33 @@
 # 文档索引
 
+[一号位开局研究与跨图集成](carry-integration.md) · [验收和 140 场用途决定](decisions/2026-12-12-carry-integration.md)
+
+[交汇方向的六变量消融与阵营差异](wave-state-ablation.md) · [12 组固定比较的完整汇总](acceptance/wave-state-ablation-001.json)
+
+[兵线预测的简单基线、配对误差和独立试跑](lane-forecast.md) · [历史界限](acceptance/lane-forecast-001.json) · [30 场试跑汇总](acceptance/lane-forecast-pilot-001.json)
+
+[第六批攻击时钟](carry-timing.md#第六批攻击时钟) 固定伤害配对和日志终点，对比发射接收包、提前半刻、原生发射刻，分别检查全体与核心代理。
+
+[第五批远程伤害归因](carry-timing.md#第五批远程伤害归因) 比较逐发证据、差 1 点的方向、时间误差及半秒高概率样本缺证。
+
+[第四批校准与命中证据](carry-timing.md#第四批校准与命中证据) 检查三时限校准、半秒高概率组的缺证和远程普攻的三种终点。
+
+[第三批独立比赛验证](carry-timing.md#第三批独立比赛验证) 比较远程发射到正补死亡包的时差、目标兵余血变化和多时限概率顺序。
+
+一号位补刀阶段按比赛检验五个观察目标，逐版增加掉血、弹道、伤害与对线压力。[六版模型](carry-timing.md) · [第一批录像与缺证核查](projectile-flight-calibration.md)
+
+[整波地图](whole-wave-review.md) → [出刀窗口](last-hit-window.md) → [攻击时序与六例盲看](attack-arrival.md#跨地图复盘与六例盲看)。
+
+[出刀能否赶在兵死前](attack-arrival.md)记录原 71 段的选择、原生事件、条件估算、覆盖和使用入口。
+
+一号位接线后，逐秒查看残血兵、本人射程、辅助和五个敌人的最后露头。覆盖原整波档案中接到兵线且补刀计数未增加的 516 段。[出刀复盘地图与判读依据](last-hit-window.md)
+
+[一号位整波复盘地图、筛选口径与后续录像核验](whole-wave-review.md)
+
+[一号位对线决策的八秒自动核验与复盘地图](lane-decision-assessment.md)
+
+[对线期补刀与帮打的复盘地图、数据覆盖及复验](lane-trade-review.md)。
+
 [7.42a / 6999 环境重建、只读预检和换机条件](review-study-recovery.md#ad5-固定解析环境的重建与预检)。
 
 [开发研究中断恢复的状态表、命令与验收](review-study-recovery.md)。
@@ -26,7 +54,9 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 [Q18 野怪收入校准的正式五折结果、分箱及复验命令](review-neutral-occurrence-plan.md#2026-12-10-正式开发实验) · [折来源与合成反例](review-neutral-occurrence-plan.md#2026-12-10-方案审查与合成验证)。
 
-[Q17零拟合诊断与旧录像用途](review-q17-diagnostics.md) · [Q17批准记录、执行命令与研究结果](review-q17.md) · [原案](review-742a-study.md#下一轮实验具体方案2026-12-07待确认) · [AD1–AD3接口](review-study-architecture.md)。
+[全部 140 场开发比赛的地图复盘册](review-q17.md#全部开发比赛的地图复盘册)。
+
+[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) · [地图版入口与证据](review-q17.md#八例决策秒地图) · [Q17零拟合诊断与旧录像用途](review-q17-diagnostics.md) · [Q17批准记录、执行命令与研究结果](review-q17.md) · [原案](review-742a-study.md#下一轮实验具体方案2026-12-07待确认) · [AD1–AD3接口](review-study-architecture.md)。
 
 7.42地图更新：[上游来源补缺、营地与高度差异](map742-upstream-supplement.md)。
 
@@ -63,7 +93,7 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 [一号位兵线意识复盘与取样口径](lane-decision-review.md)
 
-**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-12-08）。
+先看[当前状态](current-status.md)，一号位复盘从[按对局进程整理的开发路线](development-plan-2026-10-30.md#一号位按对局进程开发)接手。
 
 **从这里开始**：[开发计划](development-plan-2026-10-30.md)（唯一进度：§7）· [架构](architecture.md) · [决策记录](decisions/README.md) · [变更记录](../CHANGELOG.md)
 
