@@ -21,6 +21,7 @@ from dota_items.workflow.review_player_server import player_view
 
 UI = Path(__file__).with_name("review_casebook_ui")
 PUBLICATION_SHA256 = "b232f5401c56075e46ce1a159a831c995fe4ffa9624a1018da377a5bf2250489"
+VIEWER_SHA256 = "6cf3c623edc0d938b41b70d9b5290ef53acc6be440ed424c0ac73c7c489130bc"
 LEGACY_SCHEMA = "carry-development-casebook/1"
 SCHEMA = "carry-development-casebook/2"
 ASSETS = {
@@ -158,6 +159,24 @@ def read_book(directory, *, publication_sha256=None):
             raise ValueError("复盘册文件内容与冻结摘要不符")
         files["/" + name] = data
     return files, receipt["coverage"]
+
+
+def read_viewer(directory):
+    """Attach the current display only after authenticating the original v2 publication."""
+    files, _ = read_book(directory, publication_sha256=PUBLICATION_SHA256)
+    old = b'<script src="/casebook.js" defer></script>'
+    new = b'<script src="/viewer.js" defer></script>'
+    entry = files["/index.html"]
+    if entry.count(old) != 1:
+        raise ValueError("原复盘页入口与登记版本不符")
+    script = read_source_bytes(UI / "viewer.js")
+    if sha(script) != VIEWER_SHA256:
+        raise ValueError("当前界面脚本与登记版本不符")
+    return {
+        **files,
+        "/viewer.html": entry.replace(old, new),
+        "/viewer.js": script,
+    }
 
 
 def audit_coverage(directory):

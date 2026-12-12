@@ -7,7 +7,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from dota_items.workflow.review_casebook import audit_coverage, prepare_book, read_book
+from dota_items.workflow.review_casebook import (
+    audit_coverage,
+    prepare_book,
+    read_book,
+    read_viewer,
+)
 
 DEFAULT = Path(__file__).resolve().parents[1] / "reports/review-casebook-20261210/book-v2"
 MIME = {
@@ -19,8 +24,9 @@ MIME = {
 }
 
 
-def make_server(directory, port):
-    files, _ = read_book(directory)
+def make_server(directory, port, *, viewer=False):
+    files = read_viewer(directory) if viewer else read_book(directory)[0]
+    entry = "/viewer.html" if viewer else "/index.html"
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -59,7 +65,7 @@ def make_server(directory, port):
                 )
             ):
                 return self.send_error(404)
-            path = "/index.html" if route.path == "/" else route.path
+            path = entry if route.path == "/" else route.path
             if path not in files:
                 return self.send_error(404)
             data = files[path]
@@ -89,7 +95,7 @@ def make_server(directory, port):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["prepare", "verify", "audit-coverage", "serve"])
+    parser.add_argument("command", choices=["prepare", "verify", "audit-coverage", "serve", "view"])
     parser.add_argument("--directory", type=Path, default=DEFAULT)
     parser.add_argument("--port", type=int, default=18770)
     args = parser.parse_args()
@@ -103,8 +109,8 @@ def main():
         except (OSError, ValueError, LookupError, TypeError, AttributeError, ArithmeticError):
             parser.error("请核对原 140 场开发复盘册 book-v2、回执和全部发布文件。")
         sys.stdout.buffer.write(json_bytes(report))
-    elif args.command == "serve":
-        with make_server(args.directory, args.port) as server:
+    elif args.command in ("serve", "view"):
+        with make_server(args.directory, args.port, viewer=args.command == "view") as server:
             print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             try:
                 server.serve_forever()
