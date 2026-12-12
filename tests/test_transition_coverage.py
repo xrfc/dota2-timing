@@ -32,6 +32,50 @@ def test_projection_never_reads_a_later_hero_or_counter():
             assert record["heroes"][0]["lh"] == (5 if side == 3 else None)
 
 
+@pytest.mark.parametrize("channel", ["heroes", "units"])
+@pytest.mark.parametrize("t", [599, 600, 899])
+@pytest.mark.parametrize("state", [False, 0.0, -0.0])
+def test_transitional_visibility_rejects_zero_aliases(channel, t, state):
+    row = frame(t, [make_hero("npc_dota_hero_a")], [make_unit()])
+    record = row[channel][0]
+    record["life_state"] = state
+    with pytest.raises(ValueError, match="zero life state"):
+        audit._project([row], _clock([row]), ROSTER)
+    record["visibility"]["radiant"] = "hidden"
+    views = audit._project([row], _clock([row]), ROSTER)
+    field = "heroes" if channel == "heroes" else "creeps"
+    assert not any(v[0][field] for v in views.values())
+
+
+@pytest.mark.parametrize("state, count", [(0, 1), (1, 0), (None, 0)])
+def test_transition_preserves_integer_states_and_missing_evidence(state, count):
+    row = frame(600, [make_hero("npc_dota_hero_a")], [make_unit()])
+    for record in row["heroes"] + row["units"]:
+        record["life_state"] = state
+    visible = audit._project([row], _clock([row]), ROSTER)[2][0]
+    assert len(visible["heroes"]) == len(visible["creeps"]) == count
+
+
+def test_life_state_check_only_covers_positions_used_by_the_native_projection():
+    unit = make_unit(kind="CDOTA_BaseNPC_Tower", radiant="hidden", dire="visible")
+    unit["life_state"] = False
+    row = frame(571, [], [unit])
+    audit._project([row], _clock([row]), ROSTER)
+    unit.update(class_name=audit.native.NEUTRAL_CLASS, team=4)
+    with pytest.raises(ValueError, match="zero life state"):
+        audit._project([row], _clock([row]), ROSTER)
+
+
+def test_native_prefix_units_are_checked_before_projection():
+    row = frame(599)
+    del row["units"]
+    with pytest.raises(ValueError, match="unit channels"):
+        audit._project([row], _clock([row]), ROSTER)
+    row["units"] = [make_unit(), make_unit()]
+    with pytest.raises(ValueError, match="Repeated native creep"):
+        audit._project([row], _clock([row]), ROSTER)
+
+
 def test_clock_or_bound_archive_failure_is_not_a_missing_observation():
     row = frame(600)
     clock = _clock([row])

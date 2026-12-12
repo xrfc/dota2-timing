@@ -70,6 +70,25 @@ def _source(base, manifest):
     return list(takewhile(lambda sample: sample[1] < parser["post_game_tick"], selected)), roster
 
 
+def _check_life_state(rows, *, heroes):
+    """Check visible inputs to the native position projection, including the prefix."""
+    for row in rows:
+        if not any(native._visible(row, side) == "visible" for side in native.SIDES):
+            continue
+        if not heroes:
+            kind, team = row["class_name"], row["team"]
+            if not (
+                (kind in native.LANE_CLASSES and team in native.SIDES)
+                or (kind == native.NEUTRAL_CLASS and team == 4)
+            ):
+                continue
+        # The opening projection treats False and 0.0 as zero. Missing
+        # evidence still follows the native unknown-state path.
+        state = row.get("life_state")
+        if state == 0 and type(state) is not int:
+            raise ValueError("Ambiguous zero life state in observed transition frame")
+
+
 def _project(frames, selected, roster):
     """Only parse the necessary frame prefix. Full-file hashes remain mandatory."""
     prefix = list(takewhile(lambda r: r[0] < transition.STOP, selected))
@@ -86,6 +105,8 @@ def _project(frames, selected, roster):
             raise ValueError("Unknown frame status")
         if any(not isinstance(frame.get(k), list) for k in ("heroes", "units")):
             raise ValueError("Expected explicit observed hero and unit channels")
+        _check_life_state(frame["heroes"], heroes=True)
+        _check_life_state(frame["units"], heroes=False)
         for hero in frame["heroes"]:
             if type(hero.get("team")) is not int or type(hero.get("player_slot")) is not int:
                 raise ValueError("Invalid hero team or player slot")
