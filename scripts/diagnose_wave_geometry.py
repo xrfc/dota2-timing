@@ -15,6 +15,7 @@ def main():
         "historical": wave_geometry.historical,
         "stops": wave_geometry.stops,
         "members": wave_geometry.members,
+        "access": wave_geometry.access,
         "axis": wave_geometry.axis,
     }
     for key in (*public_modes, *historical_modes):
