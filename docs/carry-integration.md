@@ -142,6 +142,8 @@ PYTHONPATH=src .venv/bin/python scripts/review_carry_maps.py verify --with-singl
 
 ## 从八秒判断对照整波与同兵出刀
 
+揭晓后遇到计数未知或伤害未检出时，先看[窗末死亡与伤害证据](lane-decision-assessment.md#窗末死亡与未检出的伤害)。对手、时间范围与可用证据都要对齐，才能比较两页的结果。
+
 在有原开发档案和四份发布包的机器上，从项目根目录运行以下命令。默认三图服务也用 18782，若已占用可将此处端口换成另一个空闲端口。
 
 ```bash

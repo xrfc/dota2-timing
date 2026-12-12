@@ -24,7 +24,7 @@ if "%~2"=="arrival" set "expected_script=124a1ab0975aa7118e5c8d17069141f60556e11
 if "%~2"=="swing" set "expected_script=f366e2767f68104c3b8f8701f3b507ad8ab54eb873cbfa8449b9b40225b1e0a6"
 if "%~2"=="swing" set "expected_html=42ff2258a21e56acb91a31f6080e1363aaac850dd439230ce6c6ad4cfc03ce96"
 if "%~2"=="whole" set "expected_script=1f3cbb8346bb76386d70b486f28d87c520b009d2878b29affe2bd2205b978ca0"
-if "%~2"=="single" set "expected_script=77b34ea68f4a1618ae0ca7d6799cbce9c5f5eb4cf04c5001776c36a8c4c8af6b"
+if "%~2"=="single" set "expected_script=440676df48fd1843924875d5408d3639a9bf876c7ab2d41ac5e77a754110a2a7"
 if "%~2"=="trade" set "review_script=lane.js"
 if "%~2"=="trade" set "expected_script=62e79a175f8fbd2775d47092d955f1b96aef9695621dca84a2e4484e8b2fb4ab"
 if not defined expected_script exit /b 1
