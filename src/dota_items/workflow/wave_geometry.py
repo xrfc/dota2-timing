@@ -2,10 +2,11 @@
 
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 
-from dota_items.data import wave_history, wave_tracks
+from dota_items.data import wave_history, wave_membership, wave_tracks
 from dota_items.data.source_io import parse_source_json, read_source_bytes
 from dota_items.modeling.awareness import wave_retreat_bounds
 from dota_items.storage import json_bytes
@@ -68,11 +69,12 @@ def public():
     }
 
 
-def _match(mid):
+def _match(mid, *, members=False):
     # Bind both predictions to the unmodified #90 decision record before
     # loading follow-up evidence or using the other side to identify a cohort.
     views, evidence, registered, _ = archive.wave(mid, followup=False)
     packets, screen = cases.blind_wave(mid, views, registered)
+    signature = wave_membership.views_digest(views) if members else None
     del views, registered
     views, followup, pairs, deaths = archive.wave(mid, followup=True)
     if evidence != followup:
@@ -110,10 +112,18 @@ def _match(mid):
                 {"features": packet["features"], "guesses": packet["guesses"]},
             )
         )
+    if members:
+        return (
+            screen,
+            records,
+            tracks,
+            missing,
+            list(wave_membership.compare(views, packets, pairs, signature)),
+        )
     return screen, records, tracks, missing
 
 
-def _replay(workers):
+def _replay(workers, *, member_rows=None):
     if type(workers) is not int or not 1 <= workers <= 4:
         raise ValueError("Use one to four workers")
     matches = archive.historical_matches()
@@ -122,7 +132,11 @@ def _replay(workers):
     screening, reasons = Counter(), Counter()
     records, paths = [], []
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        for screen, rows, tracks, missing in pool.map(_match, matches):
+        calculate = _match if member_rows is None else partial(_match, members=True)
+        for item in pool.map(calculate, matches):
+            screen, rows, tracks, missing = item[:4]
+            if member_rows is not None:
+                member_rows.extend(item[4])
             screening.update(screen)
             reasons.update(missing)
             records.extend(rows)
@@ -160,16 +174,34 @@ def historical(workers=1):
     return _replay(workers)[0]
 
 
-def stops(workers=1):
-    """Do not publish stop diagnostics on a changed baseline."""
-    report, records = _replay(workers)
+def _verified_history(report):
     verified = verify("historical", report)
     if verified["sha256"] != "182d4799b2b0290c1f2e0a0dba21140ed433e48e46b64caa01032aa82c7b79a6":
         raise ValueError("Historical baseline is not the original development publication")
     return {
-        "schema": "wave-history-stops/1",
         "historical_sha256": verified["sha256"],
         **{k: report[k] for k in ("sources", "build", "matches", "development_only", "real_fits")},
+    }
+
+
+def members(workers=1):
+    """Only reconcile members from verified original development trajectories."""
+    rows = []
+    report, _ = _replay(workers, member_rows=rows)
+    identity = _verified_history(report)
+    return {
+        "schema": "wave-history-members/1",
+        **identity,
+        "lanes": wave_membership.summarize(rows, report["trajectories"]),
+    }
+
+
+def stops(workers=1):
+    """Do not publish stop diagnostics on a changed baseline."""
+    report, records = _replay(workers)
+    return {
+        "schema": "wave-history-stops/1",
+        **_verified_history(report),
         **wave_history.summarize_stops(records),
     }
 
@@ -180,6 +212,7 @@ def verify(cohort, result):
         "public": "wave-pilot-bounds-003.json",
         "historical": "wave-history-003.json",
         "stops": "wave-stops-003.json",
+        "members": "wave-members-003.json",
     }
     if cohort not in reports:
         raise ValueError("Unknown wave cohort")

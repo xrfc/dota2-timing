@@ -10,7 +10,7 @@ from dota_items.workflow import wave_geometry
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="cohort", required=True)
-    for key in ("public", "historical", "stops"):
+    for key in ("public", "historical", "stops", "members"):
         mode = modes.add_parser(key)
         mode.add_argument("--verify", action="store_true", help="Compare against published report")
         if key != "public":
@@ -21,8 +21,10 @@ def main():
             result = wave_geometry.public()
         elif args.cohort == "historical":
             result = wave_geometry.historical(args.workers)
-        else:
+        elif args.cohort == "stops":
             result = wave_geometry.stops(args.workers)
+        else:
+            result = wave_geometry.members(args.workers)
         if args.verify:
             result = wave_geometry.verify(args.cohort, result)
     except (ValueError, OSError, TypeError, LookupError, ArithmeticError):
