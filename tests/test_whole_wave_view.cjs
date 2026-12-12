@@ -208,3 +208,130 @@ test("missing front or invalid unit evidence never looks like an empty lane",asy
     assert.match(e.units.textContent,/无法核对/);
   }
 });
+
+for (const integrated of [false,true]) {
+  const mode=integrated?"integrated":"standalone";
+  const prefix=integrated?"wave/":"";
+
+  test(mode+" old filter response cannot undo navigation, reveal or a newer filter",async()=>{
+    for (const rejected of [false,true]) {
+      const {e,records,calls}=boot(prefix+"?case=wave-1",integrated); await flush();
+      const key="/outcome-index.json", original=records[key];
+      let finish;
+      records[key]=new Promise((resolve,reject)=>{
+        finish=()=>rejected?reject(Error("old failure")):resolve(original);
+      });
+      const pending=e["filter-button"].click();
+      await e.next.click();
+      await e.reveal.click();
+      assert.equal(e["filter-button"].disabled,false);
+      records[key]=original;
+      await e["filter-button"].click();
+      e.category.value="pull"; e.category.listeners.change(); await flush();
+      finish(); await pending; await flush();
+      assert.equal(e.notice.hidden,true);
+      assert.equal(e.moment.value,"wave-2");
+      assert.equal(e.page.textContent,"1 / 1");
+      assert.equal(e.category.value,"pull");
+      assert.equal(e.results.hidden,false);
+      assert.equal(calls.filter(x=>x.endsWith("/before/wave-1.json")).length,1);
+      assert.equal(calls.filter(x=>x.includes("/after/")).length,1);
+    }
+  });
+
+  test(mode+" switching to a disjoint category cancels a pending reveal and keeps browsing blind",async()=>{
+    const {e,records,calls}=boot(prefix+"?case=wave-1",integrated);
+    await flush(); await e["filter-button"].click();
+    assert(!calls.some(url=>url.includes("/after/") || url.startsWith("links/")));
+    let finish;
+    const evidence=records["/after/wave-1.json"];
+    records["/after/wave-1.json"]=new Promise(resolve=>{finish=resolve;});
+    const pending=e.reveal.click();
+    e.category.value="hold"; e.category.listeners.change(); await flush();
+    finish(evidence); await pending; await flush();
+    assert.equal(e.results.hidden,true);
+    assert.equal(e.moment.value,"wave-2");
+    assert(!calls.some(url=>url.includes("/after/wave-2") || url.startsWith("links/")));
+  });
+}
+
+test("old valid return URLs still restore the clock, camera and previous reveal without any filter read",async()=>{
+  const {e,calls}=boot("wave/?case=wave-2&waveSecond=56&revealed=1&world=1",true);
+  await flush();
+  assert.equal(e.results.hidden,false);
+  assert.equal(e.moment.value,"wave-2");
+  assert.equal(e.filters.hidden,true);
+  assert.equal(e.world.attrs["aria-pressed"],"true");
+  assert.equal(e["time-label"].textContent,"0:56");
+  assert(!calls.some(url=>url.includes("outcome-index")));
+});
+
+test("an explicit filtered return restores its scope; manual exit clears the scope and results",async()=>{
+  const journey="wave/?case=wave-2&waveSecond=88&revealed=1&world=1&waveFilter=";
+  for (const key of ["pull","all"]) {
+    const {e,records,calls}=boot(journey+key,true);
+    records["links/wave-2"]={entry:63,preferred:[63,"creep"]};
+    await flush();
+    assert.equal(e.filters.hidden,false);
+    assert.equal(e.category.value,key==="all"?"":key);
+    assert.equal(e.page.textContent,key==="all"?"2 / 2":"1 / 1");
+    assert.equal(e.results.hidden,false);
+    assert.equal(e["time-label"].textContent,"1:28");
+    const links=e["map-links"];
+    assert.equal(new URL(links.children[0].href).searchParams.get("waveFilter"),key);
+    e.category.value="hold";e.category.listeners.change();await flush();
+    assert.equal(e.results.hidden,false);
+    assert.equal(new URL(links.children[0].href).searchParams.get("waveFilter"),"hold");
+    await e.blind.click();
+    assert.equal(e.moment.value,"wave-2");
+    assert.equal(e.filters.hidden,true);
+    assert.equal(e.results.hidden,true);
+    assert.equal(links.hidden,true);
+    assert.equal(calls.filter(url=>url.includes("/after/")).length,1);
+    await e.reveal.click(); await flush();
+    assert.equal(new URL(links.children[0].href).searchParams.has("waveFilter"),false);
+  }
+});
+
+test("bad or inconsistent return context cannot open a different wave or request its outcome",async()=>{
+  for(const query of [
+    "waveFilter=pull","revealed=1","world=1&waveSecond=88",
+    "revealed=1&waveSecond=88&waveFilter=push","revealed=1&waveSecond=999",
+    "revealed=1&waveSecond=88&waveFilter=other","revealed=1&waveSecond=88&world=2",
+    "revealed=1&waveSecond=88&waveFilter=pull&waveFilter=push",
+    "revealed=1&waveSecond=88&waveSecond=63"
+  ]){
+    const {e,calls}=boot("wave/?case=wave-2&"+query,true); await flush();
+    assert.equal(e.moment.value,"wave-2",query);
+    assert.equal(e.notice.hidden,false,query);
+    assert.equal(e.results.hidden,true,query);
+    assert(!calls.some(url=>url.includes("/after/") || url.startsWith("links/")),query);
+    if(!query.endsWith("waveFilter=push") || query.includes("pull"))
+      assert(!calls.some(url=>url.includes("outcome-index")),query);
+    await e.reveal.click();
+    assert.equal(e.results.hidden,false,query);
+  }
+});
+
+test("a missing but well-formed return second cannot substitute the default meeting",async()=>{
+  const {e,calls}=boot("wave/?case=wave-2&revealed=1&waveSecond=70",true);await flush();
+  assert.equal(e.results.hidden,true);
+  assert.match(e["reveal-status"].textContent,/缺失/);
+  assert.equal(e["time-label"].textContent,"1:00");
+  assert(!calls.some(url=>url.startsWith("links/")));
+  await e.reveal.click();
+  assert.equal(e.results.hidden,false);
+});
+
+test("a newer map selection while restoration loads outranks the older saved position",async()=>{
+  const {e,records}=boot("wave/?case=wave-2&revealed=1&waveSecond=88&world=0",true);
+  let finish;
+  const key="/after/wave-2.json", stage=records[key];
+  records[key]=new Promise(resolve=>{finish=resolve;});
+  await flush();
+  e.time.value="0"; e.time.listeners.input();
+  e.world.click();
+  finish(stage); await flush();
+  assert.equal(e.world.attrs["aria-pressed"],"true");
+  assert.equal(e["time-label"].textContent,"0:56");
+});

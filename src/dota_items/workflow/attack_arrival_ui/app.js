@@ -475,29 +475,29 @@ async function openCase(index, bookmark) {
     notice("无法打开这段录像 · " + error.message);
   }
 }
-function bookmark(url) {
-  const mark = new URLSearchParams(url.hash.slice(1));
-  return mark.has("second") || mark.has("target") ? {
-    second: mark.get("second"),
-    target: mark.get("target")
-  } : null;
-}
 function locationCase() {
   const url = new URL(window.location.href);
-  const wanted = url.searchParams.get("case") || catalog.opening?.id || catalog.cases[0].id;
+  const wanted = url.searchParams.get("case") ?? catalog.opening?.id ?? catalog.cases[0].id;
   const idx = catalog.cases.findIndex(row => row.id === wanted);
-  const badMark = window.carryMaps && !window.carryMaps.validBookmark(
-    new URLSearchParams(url.hash.slice(1)), true);
-  if (idx < 0 || badMark) {
+  const mark = new URLSearchParams(url.hash.slice(1));
+  const seconds = mark.getAll("second"), targets = mark.getAll("target");
+  const linked = seconds.length || targets.length;
+  const badMark = linked && (seconds.length !== 1 || targets.length !== 1 || !targets[0] ||
+    !/^(0|[1-9]\d*)$/.test(seconds[0]));
+  const missing = linked && !badMark && idx >= 0 && !catalog.cases[idx].targets?.some(
+    ([t, target]) => String(t) === seconds[0] && String(target) === targets[0]);
+  if (idx < 0 || badMark || missing) {
     ++token;
     selected = before = after = null;
     el("clip").hidden = true;
     el("parent").hidden = true;
-    notice(badMark ? "时序链接需要唯一的采样秒和目标兵。" : "链接中的窗口未收入本机目录");
+    notice(badMark ? "时序链接需要唯一的采样秒和目标兵。" :
+      missing ? "链接指定的决策秒与兵未收入本段。" : "链接中的窗口未收入本机目录");
     return;
   }
-  const mark = bookmark(url) || (!url.searchParams.has("case") ? catalog.opening : null);
-  openCase(idx, mark);
+  const pair = linked ? {second: seconds[0], target: targets[0]} :
+    (!url.searchParams.has("case") ? catalog.opening : null);
+  openCase(idx, pair);
 }
 async function showTotals() {
   if (!el("numbers").open) return;

@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[书签、筛选与迟到请求](carry-integration.md#换例和筛选后怎样返回)记录三层独立与跨图页面的选例和恢复验收。[Windows 入口 #116](https://github.com/xrfc/dota2-timing/pull/116)
+
 12 月 12 日[Windows 启动器与旧页面识别](carry-integration.md#启动器如何识别旧地图)列出五层服务核对、失败提示和回退方式。[采样区间与时序展示 #115](https://github.com/xrfc/dota2-timing/pull/115)
 
 12 月 12 日[两张地图上的时间与位置](carry-integration.md#采样区间和事件位置)核对独立、跨图和旧版入口，保留原评分。[增援身份 #114](https://github.com/xrfc/dota2-timing/pull/114)
