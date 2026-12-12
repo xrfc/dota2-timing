@@ -222,3 +222,63 @@ def test_order_unit_name_is_bound_to_commanded_entity_not_its_controller():
         order["source_class"],
         order["source_team"],
     ) == ("24-5", "npc_dota_creep_goodguys_melee", "CDOTA_BaseNPC_Creep_Lane", 2)
+
+
+def test_filtered_handle_reuse_cannot_prove_which_projectile_ended():
+    """Characterize #92's frozen filter. A destroy message alone cannot confirm a hit."""
+    from dota_items.data import attack_arrival
+
+    def capture(second_source=None, second_handle=5):
+        window, parser = fixture()
+        window.raw_anchor = 100
+        parser.entity_manager.by_index[24] = Entity(24, 5)
+        parser.entity_manager.by_index[71] = Entity(71, 3)
+        events = []
+
+        def receive(tick, name, **fields):
+            parser.tick = tick
+            for event in native._events(name, Message(**fields), window, parser):
+                events.append(native._wire_row(parser, window, tick, event))
+
+        def launch(tick, source, target, handle):
+            receive(
+                tick,
+                "TE_Projectile",
+                source=native._handle(source),
+                target=native._handle(target),
+                is_attack=True,
+                launch_tick=tick,
+                handle=handle,
+                move_speed=900,
+            )
+
+        launch(100, window.actor_id, window.anchor["target"], 5)
+        if second_source is not None:
+            launch(101, second_source, "71-3", second_handle)
+        receive(102, "TE_DestroyProjectile", handle=5)
+        frames = [
+            dict(tick=t, dt=(t - 100) / 30, actor=None, creep=dict(life=0, hp=50))
+            for t in range(100, 104)
+        ]
+        assert not attack_arrival._health_rows(frames)
+        evidence = dict(actor_id=window.actor_id, target=window.anchor["target"], team=2)
+        return events, attack_arrival._actual({**evidence, "events": events}, frames)
+
+    baseline = capture()
+    # The window discards an unrelated launch before updating its handle table.
+    # Even the retained native rows cannot distinguish these three histories.
+    assert capture("24-5", second_handle=6) == baseline
+    assert capture("24-5", second_handle=5) == baseline
+    events, rows = baseline
+    assert [e["kind"] for e in events] == ["projectile", "projectile_end"]
+    assert events[-1]["target_id"] == "33-4"
+    assert [row["kind"] for row in rows] == ["projectile", "projectile"]
+    assert rows[-1]["tick"] == 102 and rows[-1]["label"] == "追踪弹道终止"
+    assert "编号 5 配对" in rows[-1]["detail"] and "是否造成伤害未知" in rows[-1]["detail"]
+
+    # The same hero changing targets instead keeps the second launch. The
+    # closure is now associated with the new target and absent from the old one.
+    events, rows = capture("8-3")
+    assert [e["kind"] for e in events] == ["projectile", "projectile", "projectile_end"]
+    assert events[-1]["target_id"] == "71-3"
+    assert [(row["kind"], row["tick"]) for row in rows] == [("projectile", 100)]

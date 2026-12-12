@@ -117,6 +117,10 @@ function commandUnit(e) {
   return unit === "本人" ? "本例英雄" : unit;
 }
 function eventForDisplay(e) {
+  if (e?.kind === "projectile" && e.label === "追踪弹道终止" && e.status === "observed") {
+    return {...e, label:"同编号弹道销毁消息",
+      detail:"记录只保留涉及本人或这只兵的发射。无法确认对应哪次发射，销毁原因和是否造成伤害未知。"};
+  }
   if (e?.kind !== "command") return e;
   if (e.status !== "observed")
     return {...e, label:"攻击指令待核对", detail:"受令单位和下令人均未核实。"};
@@ -149,7 +153,7 @@ function mapEvent(e) {
       note:symbols + "位置取自首条记录，不能确认出手或命中。"};
   } else if (e.kind === "projectile") {
     // Frozen rows share a kind. Only the two launch labels establish a direction.
-    if (e.label === "追踪弹道终止") return {note: "终止位置和是否命中均未知。"};
+    if (e.label === "追踪弹道终止") return {note: "对应发射未核实，终止位置和是否命中均未知。"};
     if (e.label === "目标出现躲避弹道消息") return {note: "无法确定躲避的是哪一发。"};
     if (!/的(?:普攻|追踪)弹道指向这只兵$/.test(e.label)) return {note: "没有可标注的发射方向。"};
     marker = placed(e.point) ? "弹道目标" : "发射源";

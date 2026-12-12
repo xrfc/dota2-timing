@@ -604,3 +604,60 @@ test("Only explicit offscreen map shortcuts move the viewport, retaining a usefu
     assert.equal(calls.length,requests);
   }
 });
+
+for (const integrated of [false,true]) {
+  test((integrated?"integrated":"standalone")+" destruction handle alone does not prove an exact shot",async()=>{
+    const records=fixture(), r=records["/after/second.json"].opportunities[1];
+    const old={kind:"projectile",status:"observed",label:"追踪弹道终止",lo:0.11,hi:0.11,
+      origin:{x:-35,y:8},point:{x:12,y:10},detail:"与发射时的弹道编号 5 配对；销毁原因和是否造成伤害未知。"};
+    r.timeline=[r.timeline[0],old];
+    const {e}=boot(records,"arrival/?case=second#second=38&target=right",integrated);
+    await flush();
+    const line=e.events.children[1].children[0];
+    assert.match(line.text,/同编号弹道销毁消息/);
+    assert.equal(traceCanvas(e.map)(line).segments,0);
+    assert.match(e["map-event"].text,/对应发射未核实.*是否命中均未知/);
+    assert.match(e["event-detail"].text,/无法确认对应哪次发射/);
+    assert.doesNotMatch(e["event-detail"].text,/配对/);
+    assert.equal(old.label,"追踪弹道终止");
+  });
+}
+
+test("blind review keeps private evidence out of prediction and qualifies feedback messages",async()=>{
+  const content=fs.readFileSync(path.resolve(__dirname,"../scripts/arrival_blind.html"),"utf8");
+  const body=content.split("<script>")[1].split("</script>")[0];
+  const nodes={}, noop=()=>{};
+  const canvas=new Proxy({},{get:()=>noop});
+  const getElementById=id=>nodes[id]??={
+    reset:noop, getContext:()=>canvas,
+    replaceChildren(...rows){this.rows=rows;}
+  };
+  const document={getElementById,createElement:()=>({})};
+  const scene={team:2,second:86,actor:{name:"甲",x:4,y:8},target:{x:8,y:8},
+    creeps:[],contacts:[],allies:[]};
+  const view={step:"answer",scene,position:0,total:6};
+  const calls=[];
+  const fetch=async path=>{calls.push(path);return {ok:true,json:async()=>view};};
+  const ctx=vm.createContext({document,window:{scrollTo:noop},fetch});
+  vm.runInContext(body,ctx);
+  await flush();
+  assert.equal(nodes.evidence.hidden,true);
+  assert.equal(nodes.events?.rows,undefined);
+  const command={kind:"command",status:"observed",label:"本人下令攻击这只兵",lo:0,hi:0};
+  const shot={kind:"projectile",status:"observed",label:"追踪弹道终止",lo:0.1,hi:0.1};
+  ctx.display({...view,step:"feedback",answer:{action:"a",reason:"b",change:"c"},
+    replay:{headline:"条件",detail:"说明",assumptions:[],timeline:[
+      command,{...command,label:"己方远程兵下令攻击这只兵"},
+      {...command,label:"来源未知单位下令攻击这只兵"},{...command,status:"unknown"},
+      shot,{...shot,label:"本人的普攻弹道指向这只兵"}]}});
+  const labels=nodes.events.rows.map(row=>row.textContent);
+  assert.equal(nodes.evidence.hidden,false);
+  assert.match(labels[0],/受令单位为本例英雄.*下令人未知/);
+  assert.match(labels[1],/受令单位为己方远程兵/);
+  assert.match(labels[2],/受令单位未知/);
+  assert.match(labels[3],/受令单位和下令人均未核实/);
+  assert.match(labels[4],/同编号弹道销毁消息.*无法确认对应发射或是否命中/);
+  assert.match(labels[5],/本人的普攻弹道指向这只兵/);
+  assert.doesNotMatch(labels.join(""),/下令攻击这只兵|追踪弹道终止/);
+  assert.deepEqual(calls,["/state"]);
+});
