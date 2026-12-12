@@ -70,7 +70,7 @@ def test_audit_authenticates_whole_population_and_does_not_call_server(monkeypat
         maps.audit_cases(docs, catalogs)
 
 
-def test_integrated_navigation_assets_use_the_same_local_routes_as_the_case(tmp_path):
+def test_integrated_navigation_assets_use_the_same_local_routes_as_the_case(tmp_path, monkeypatch):
     from http.client import HTTPConnection
     from threading import Thread
 
@@ -78,7 +78,21 @@ def test_integrated_navigation_assets_use_the_same_local_routes_as_the_case(tmp_
     scene = {"id": key, "match": 42, "team": 2, "t": 40}
     catalogs = {layer: {"cases": [scene]} for layer in maps.RELEASES}
     catalogs["arrival"]["opening"] = {"id": key}
-    books = {layer: (tmp_path, {}) for layer in catalogs}
+    from hashlib import sha256
+
+    books = {}
+
+    def mock_presentation(name, root, files):
+        assert name in ("whole", "swing", "arrival")
+        return {"app.js": b"registered script"}
+
+    monkeypatch.setattr(maps, "presentation", mock_presentation)
+    for layer in catalogs:
+        folder = tmp_path / layer
+        (folder / "public").mkdir(parents=True)
+        html = (maps.RELEASES[layer][0].UI / "index.html").read_bytes()
+        (folder / "public" / "index.html").write_bytes(html)
+        books[layer] = (folder, {"index.html": sha256(html).hexdigest()})
     with maps.make_server(books, catalogs, {}, 0) as server:
         thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
         thread.start()

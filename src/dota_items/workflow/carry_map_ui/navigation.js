@@ -77,6 +77,7 @@ window.carryMaps = (() => {
     restored: id => source.searchParams.get("case") === id ? source.searchParams : null,
     async wave(id, t, revealed, world, filter = null) {
       const panel = container(), ticket = ++request;
+      window.carryChronology?.show("wave", id, revealed);
       if (!revealed) return;
       try {
         const row = await lookup(id);
@@ -98,6 +99,7 @@ window.carryMaps = (() => {
       const back = document.getElementById("wave");
       back.href = common("wave", id).href;
       // The URL remembers the parent wave. Only this window can reveal its own targets.
+      window.carryChronology?.show("window", id, revealed, t, target);
       if (revealed !== true || target == null) return;
       try {
         const row = await lookup(id);
@@ -106,6 +108,7 @@ window.carryMaps = (() => {
       } catch (error) { failure(panel, error, ticket); }
     },
     arrival(id, t, target) {
+      window.carryChronology?.show("arrival", id, true, t, target);
       document.getElementById("parent").href = exact("window", id, t, target).href;
     }
   };

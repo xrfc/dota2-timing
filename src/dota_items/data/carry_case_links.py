@@ -2,8 +2,8 @@
 
 The caller authenticates the complete public inventories, the common development
 sources and the receipt chain before supplying their (before, after) pairs.
-Membership in the zero-gain subset is outcome information. This module neither
-selects live examples nor returns links, predictions, identities or timestamps.
+Membership in the zero-gain subset is outcome information. The public
+summary stays anonymous. A separate in-memory API is for local review only.
 """
 
 import math
@@ -139,7 +139,7 @@ def _waves(pairs, knives, links, facts, issues):
             ):
                 issues["anchor_snapshot"] += 1
             else:
-                links["wave_anchor_target"][k.key] += 1
+                links.hit("wave_anchor_target", k, before)
                 facts["front_target"] += int(before["front"]["enemy_id"] == k.target[0])
         check = after["checks"][1]
         access = after["access"]
@@ -168,7 +168,7 @@ def _waves(pairs, knives, links, facts, issues):
             k = knives.get((mid, team, second))
             if k is None or actor != k.actor[0]:
                 continue
-            links["access_actor"][k.key] += 1
+            links.hit("access_actor", k, before)
             if k.target[0] not in enemies:
                 # Nearby remnants of a different cohort are legitimate.
                 facts["target_outside_cohort"] += 1
@@ -240,7 +240,7 @@ def _windows(pairs, parents, knives, links, facts, issues, totals):
             ):
                 issues["window_snapshot"] += 1
             else:
-                links["window_target"][k.key] += 1
+                links.hit("window_target", k, before)
                 _counter(k, after["seconds"], start, end, facts, issues, totals)
                 if t + 8 <= end and k.target[0] in enemies:
                     facts["contained_in_cohort"] += 1
@@ -301,7 +301,7 @@ def _arrivals(pairs, expected, knives, links, facts, issues):
                 elif type(result["anchor_tick"]) is not int or result["anchor_tick"] != k.tick:
                     issues["arrival_tick"] += 1
                 else:
-                    links["arrival_tick"][k.key] += 1
+                    links.hit("arrival_tick", k, before)
                     verdict = result["verdict"]
                     if verdict not in ("conditional_before", "conditional_late", "unknown"):
                         raise ValueError("Unknown conditional arrival verdict")
@@ -321,6 +321,29 @@ def _arrivals(pairs, expected, knives, links, facts, issues):
     return len(seen)
 
 
+class _Stages(dict):
+    """Use the exact four original count sites. Keep different parents separate."""
+
+    def __init__(self, edges=None):
+        super().__init__((name, Counter()) for name in _STAGES)
+        self.edges = edges
+
+    def hit(self, stage, knife, parent):
+        self[stage][knife.key] += 1
+        if self.edges is not None:
+            key = (_identity(*knife.key), parent["id"], parent["t"], knife.key[2], knife.target[0])
+            self.edges[key].add(stage)
+
+
+def local_review(knives, waves, windows, arrivals):
+    """Only after authenticating all books. Never store or publish the second return."""
+    edges = defaultdict(set)
+    report = _audit(knives, waves, windows, arrivals, True, _Stages(edges))
+    if report["contradictions"]:
+        raise ValueError("Opening evidence conflicts")
+    return report, tuple((*key, frozenset(events)) for key, events in edges.items())
+
+
 def summarize(knives, waves, windows, arrivals, *, counters=False):
     """Audit complete verified #89/#90/#91/#92 (before, after) iterables.
 
@@ -328,9 +351,12 @@ def summarize(knives, waves, windows, arrivals, *, counters=False):
     counts. Facts and contradictions count comparisons, not unique cases.
     Malformed inventories raise. Missing evidence is never called a mismatch.
     """
+    return _audit(knives, waves, windows, arrivals, counters, _Stages())
+
+
+def _audit(knives, waves, windows, arrivals, counters, links):
     index, facts, issues = {}, Counter(), Counter()
     totals = carry_counters.empty_totals() if counters else None
-    links = {name: Counter() for name in _STAGES}
     try:
         for before, after in knives:
             k = _knife(before, after, require_intervals=counters)
