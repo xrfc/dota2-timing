@@ -241,7 +241,7 @@ function updateLink() {
   if (target) mark.set("target",String(target.id));
   dest.hash = mark.toString();
   window.history.replaceState(null,"",dest);
-  window.carryMaps?.lastHit(before.id, frame.t, target?.id);
+  window.carryMaps?.lastHit(before.id, frame.t, target?.id, Boolean(after));
 }
 function setSecond(index) {
   secondIndex = Math.max(0, Math.min(before.seconds.length-1,index));
@@ -273,11 +273,13 @@ function renderActual() {
 }
 function seekBookmark(data, requested) {
   const bookmarked = requested?.has("second") ? data.seconds.findIndex(s => String(s.t) === requested.get("second")) : -1;
-  if (window.carryMaps && requested?.has("second") && (bookmarked < 0 ||
-      (requested.has("target") && !data.seconds[bookmarked].targets.some(
+  if (window.carryMaps && (!window.carryMaps.validBookmark(requested, false) ||
+      (requested?.has("second") && bookmarked < 0) ||
+      (requested?.has("target") && !data.seconds[bookmarked].targets.some(
         u => String(u.id) === requested.get("target"))))) {
+    window.carryMaps.lastHit(data.id, null, null, false);
     el("clip").hidden = true; el("wave").hidden = true;
-    notice("链接指定的采样秒或目标兵在本窗缺失。");
+    notice("请核对链接。采样秒或目标兵缺失、重复或不在本窗口内。");
     return;
   }
   el("clip").hidden = false;
@@ -290,11 +292,20 @@ function chooseCase(id) {
   const idx = catalog.cases.findIndex(c => c.id === id);
   if (idx >= 0) return openCase(idx);
 }
-async function openCase(index, requested) {
-  const ticket = ++epoch, item = catalog.cases[index];
-  active = index; before = null; after = null; revealing = false; selectedId = ""; world = false;
-  el("clip").hidden = true; el("result").hidden = true; el("summary").hidden = true;
+function resetReveal() {
+  ++epoch; after = null; revealing = false;
+  el("result").hidden = true; el("summary").hidden = true;
   el("reveal").disabled = false; el("reveal").textContent = "查看这段录像的实况";
+  el("totals").disabled = Boolean(window.carryMaps);
+  el("totals").textContent = window.carryMaps ? "查看样本汇总（需先查看本例实况）" : "查看样本汇总";
+}
+async function openCase(index, requested) {
+  resetReveal();
+  const ticket = epoch, item = catalog.cases[index];
+  active = index; before = null; selectedId = ""; world = false;
+  // Invalidate an earlier lookup immediately, before waiting for the next case.
+  window.carryMaps?.lastHit(item.id, null, null, false);
+  el("clip").hidden = true;
   el("local").setAttribute("aria-pressed","true"); el("world").setAttribute("aria-pressed","false");
   el("wave").hidden = true;
   el("page").textContent = (index + 1) + " / " + catalog.cases.length;
@@ -316,6 +327,10 @@ async function openCase(index, requested) {
     el("window").textContent = "接线 " + clock(data.entry) + "　·　采样 " + clock(data.start) + "–" + clock(data.end);
     el("wave").href = "http://127.0.0.1:18776/?case=" + encodeURIComponent(data.id);
     el("time").max = data.seconds.length - 1;
+    // A same-document jump can arrive while the initial snapshot is pending.
+    if (window.carryMaps && requested) {
+      requested = new URLSearchParams(new URL(window.location.href).hash.slice(1));
+    }
     seekBookmark(data, requested);
   } catch (error) {
     if (epoch === ticket) { before = null; el("clip").hidden = true; notice("无法显示该例 · " + error.message); }
@@ -339,13 +354,21 @@ async function reveal() {
         data.seconds.some((s,i) => s.t !== item.seconds[i].t)) throw Error("实况与当秒记录不匹配");
     after = data; renderActual();
     el("result").hidden = false; el("reveal").textContent = "收起实况"; notice();
+    if (window.carryMaps) updateLink();
+    el("totals").disabled = false;
+    el("totals").textContent = "查看样本汇总";
   } catch (error) {
-    if (ticket === epoch) notice("实况未能展开 · " + error.message);
+    if (ticket === epoch) {
+      after = null;
+      el("result").hidden = true;
+      notice("实况未能展开 · " + error.message);
+    }
   } finally {
     if (ticket === epoch) { revealing = false; el("reveal").disabled = false; }
   }
 }
 async function toggleSummary() {
+  if (window.carryMaps && !after) return;
   if (!el("summary").hidden) { el("summary").hidden = true; return; }
   const ticket = epoch;
   el("totals").disabled = true;
@@ -366,7 +389,7 @@ async function toggleSummary() {
     table("summary-data", rows);
     el("summary").hidden = false; notice();
   } catch (error) { if (ticket === epoch) notice("汇总未能展开 · " + error.message); }
-  finally { el("totals").disabled = false; }
+  finally { if (ticket === epoch) el("totals").disabled = false; }
 }
 async function start() {
   try {
@@ -389,14 +412,12 @@ async function start() {
       el("local").setAttribute("aria-pressed",String(!world)); draw();
     };
     el("reveal").onclick = reveal;
-    el("totals").onclick = toggleSummary; el("totals").disabled = false;
+    el("totals").onclick = toggleSummary;
     window.addEventListener("resize",draw);
     window.addEventListener("hashchange",() => {
       if (!before) return;
       // Following another second in the same case can be a fragment-only navigation.
-      ++epoch; after = null; revealing = false;
-      el("result").hidden = true; el("summary").hidden = true; el("reveal").disabled = false;
-      el("reveal").textContent = "查看这段录像的实况";
+      resetReveal();
       seekBookmark(before, new URLSearchParams(new URL(window.location.href).hash.slice(1)));
     });
     const loc = new URL(window.location.href), wanted = loc.searchParams.get("case");

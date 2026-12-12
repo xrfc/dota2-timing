@@ -8,6 +8,7 @@ const vm = require("node:vm");
 const dir = path.join(__dirname, "../src/dota_items/workflow/last_hit_ui");
 const html = fs.readFileSync(path.join(dir,"index.html"),"utf8");
 const source = fs.readFileSync(path.join(dir,"app.js"),"utf8");
+const navigation = fs.readFileSync(path.join(dir,"../carry_map_ui/navigation.js"),"utf8");
 const flush = () => new Promise(resolve => setImmediate(resolve));
 class Element {
   children = [];
@@ -20,7 +21,7 @@ class Element {
   get text() { return [this.textContent,...this.children.map(c => c.text)].join(" "); }
   click() { if (!this.disabled) return this.onclick?.(); }
 }
-function boot(query = "") {
+function boot(query = "", integrated = false) {
   const calls = [], e = {}, urls = [], handlers = {};
   for (const [tag,id] of html.matchAll(/<[^>]+ id="([^"]+)"[^>]*>/g)) {
     e[id] = new Element(); e[id].hidden = /\bhidden\b/.test(tag); e[id].disabled = /\bdisabled\b/.test(tag);
@@ -45,12 +46,83 @@ function boot(query = "") {
       before_sha256:b.fingerprint,last_hits:0,damage_events:1,cohort_ids:["enemy-1"],
       seconds:b.seconds.map(s => ({t:s.t,observed:true,lh:12,delta:0,creeps:[{id:"enemy-1",hp:30}],damage:[{target:"ranged",value:33}]}))};
   }
+  if (integrated) {
+    e["map-links"] = new Element();
+    for (const row of cases) {
+      const [target] = records["/before/" + row.id + ".json"].seconds[1].targets;
+      Object.assign(target, {distance:100,step:0,status:"in_range"});
+      records["links/" + row.id] = {targets:[[41,target.id]],preferred:[41,target.id],entry:41};
+    }
+  }
   const script = vm.createContext({URL,URLSearchParams,document:{getElementById:id => e[id],createElement:() => new Element()},
     Image:class { async decode() {} },window:{location:new URL("http://127.0.0.1/" + query),history:{replaceState:(a,b,url) => urls.push(String(url))},addEventListener:(key,handler) => {handlers[key]=handler;}},
-    fetch:async route => { calls.push(route); return {ok:true,json:() => records[route]}; }});
+    fetch:async route => { calls.push(route); return {ok:true,json:() => records[route.replace(/^\.\//,"/")]}; }});
+  if (integrated) {
+    script.window.history.replaceState = (a,b,url) => { script.window.location = new URL(url); };
+    vm.runInContext(navigation,script);
+  }
   vm.runInContext(source,script);
   return {e,calls,urls,records,script,handlers};
 }
+test("only this window's verified reveal enables its exact arrival link", async () => {
+  const query = "window/?case=wave-1&waveSecond=90&revealed=1&world=1#second=41&target=enemy-1";
+  const {e,calls,records,handlers,script} = boot(query, true);
+  const links = e["map-links"];
+  await flush();
+  assert.equal(e.clip.hidden,false);
+  assert.equal(e.result.hidden,true);
+  assert.equal(links.hidden,true);
+  assert.match(html,/按事后结果选出/);
+  assert.doesNotMatch(html,/增量为 0/);
+  assert.match(e.wave.href,/revealed=1/);
+  await e.next.click(); await flush();
+  assert.equal(e.moment.value,"wave-2");
+  assert.equal(e.result.hidden,true);
+  assert.equal(links.hidden,true);
+  assert.doesNotMatch(e.wave.href,/revealed/);
+  e.forward.click(); e.back.click();
+  e.target.value="enemy-2"; e.target.onchange();
+  e.target.value="enemy-1"; e.target.onchange();
+  assert(!calls.some(p => p.includes("after/") || p.startsWith("links/")));
+  const replay = records["/after/wave-2.json"];
+  records["/after/wave-2.json"] = {...replay,before_sha256:"stale"};
+  await e.reveal.click(); await flush();
+  assert.equal(e.result.hidden,true);
+  assert(!calls.some(p => p.startsWith("links/")));
+  records["/after/wave-2.json"] = replay;
+  await e.reveal.click(); await flush();
+  assert.equal(e.result.hidden,false);
+  assert.deepEqual(calls.filter(p => p.startsWith("links/")),["links/wave-2"]);
+  assert.equal(links.hidden,false);
+  assert.match(links.children[0].href,/\/arrival\/\?case=wave-2#second=41&target=enemy-1$/);
+  e.target.value="enemy-2"; e.target.onchange(); await flush();
+  assert.equal(links.hidden,true);
+  e.target.value="enemy-1"; e.target.onchange(); await flush();
+  assert.equal(links.hidden,false);
+  vm.runInContext('window.location.hash="second=41"',script);
+  handlers.hashchange(); await flush();
+  assert.equal(e.result.hidden,true);
+  assert.equal(links.hidden,true);
+  assert.equal(links.children.length,0);
+});
+
+test("a pending arrival lookup cannot reappear during a case change", async () => {
+  const {e,records,calls} = boot("window/?case=wave-1", true);
+  const panel = e["map-links"], a = records["links/wave-1"], b = records["/before/wave-2.json"];
+  let finishLink, finishBefore;
+  records["links/wave-1"] = new Promise(resolve => { finishLink = resolve; });
+  records["/before/wave-2.json"] = new Promise(resolve => { finishBefore = resolve; });
+  await flush(); await e.reveal.click();
+  assert(calls.includes("links/wave-1"));
+  const switching = e.next.click();
+  finishLink(a); await flush();
+  assert.equal(panel.hidden,true);
+  assert.equal(panel.children.length,0);
+  finishBefore(b); await switching; await flush();
+  assert.equal(e.clip.hidden,false);
+  assert.equal(panel.hidden,true);
+  assert(!calls.includes("links/wave-2"));
+});
 test("arrival time, visible targets and only the historical position of a missing enemy", async () => {
   const {e,calls,urls} = boot(); await flush();
   assert.deepEqual(calls,["/catalog.json","/terrain.json","/before/wave-1.json"]);
@@ -131,8 +203,7 @@ test("following another bookmark in the same case selects that second and hides 
 });
 
 test("a valid deep link restores the wave link after a missing target", async () => {
-  const {e,script,handlers,calls} = boot("?case=wave-1#second=41"); await flush();
-  vm.runInContext('window.carryMaps={clearForeignOrigin(){},lastHit(){}}',script);
+  const {e,script,handlers,calls} = boot("window/?case=wave-1#second=41",true); await flush();
   vm.runInContext('window.location.hash="second=41&target=missing"',script);
   handlers.hashchange();
   assert.equal(e.clip.hidden,true); assert.equal(e.wave.hidden,true);
@@ -142,5 +213,62 @@ test("a valid deep link restores the wave link after a missing target", async ()
   assert.equal(e.clip.hidden,false); assert.equal(e.wave.hidden,false);
   assert.equal(e.notice.text,""); assert.equal(e.target.value,"enemy-2");
   assert.equal(e.result.hidden,true);
-  assert.equal(calls.some(url => url.startsWith("/after/")),false);
+  assert.equal(calls.some(url => url.includes("/after/")),false);
+});
+
+test("integrated window rejects missing or ambiguous seconds and targets without fallback", async () => {
+  for (const fragment of [
+      "target=enemy-2", "second=41&target=", "second=41&target=enemy-1&target=enemy-2",
+      "second=41&second=42", "second=41.0&target=enemy-1", "second=40&target=enemy-1"
+  ]) {
+    const {e,calls,handlers,script} = boot("window/?case=wave-1#" + fragment, true);
+    await flush();
+    assert.equal(e.clip.hidden,true,fragment);
+    assert.equal(e.wave.hidden,true);
+    assert.equal(e.notice.hidden,false);
+    assert.equal(script.window.location.hash,"#" + fragment);
+    vm.runInContext('window.location.hash="second=41&target=enemy-2"',script);
+    handlers.hashchange();
+    assert.equal(e.target.value,"enemy-2");
+    assert.equal(e.clip.hidden,false);
+    assert.equal(e.notice.hidden,true);
+    assert.equal(e["map-links"].hidden,true);
+    assert(!calls.some(p => p.includes("after/") || p.startsWith("links/")));
+  }
+});
+
+test("a newer same-case bookmark wins while the first snapshot is loading", async () => {
+  const {e,calls,records,handlers,script} = boot("window/?case=wave-1#second=41&target=enemy-2", true);
+  const key = "/before/wave-1.json", scene = records[key];
+  let finish;
+  records[key] = new Promise(resolve => { finish = resolve; });
+  await flush();
+  assert(calls.some(p => p.endsWith(key)));
+  vm.runInContext('window.location.hash="second=42"',script);
+  handlers.hashchange();
+  finish(scene); await flush();
+  assert.equal(script.window.location.hash,"#second=42");
+  assert.equal(e.target.disabled,true);
+  assert.equal(e["map-links"].hidden,true);
+});
+
+test("a previous window's pending summary cannot unlock or reveal the new one", async () => {
+  const {e,calls,records} = boot("window/?case=wave-1",true);
+  await flush();
+  assert.equal(e.totals.disabled,true);
+  await e.totals.onclick();
+  assert(!calls.some(p => p.endsWith("/summary.json")));
+  await e.reveal.click();
+  assert.equal(e.totals.disabled,false);
+  let resolve;
+  const data = records["/summary.json"];
+  records["/summary.json"] = new Promise(finish => { resolve = finish; });
+  const pending = e.totals.click();
+  await e.next.click(); await flush();
+  resolve(data); await pending;
+  assert.equal(e.summary.hidden,true);
+  assert.equal(e.totals.disabled,true);
+  assert.equal(e.result.hidden,true);
+  await e.reveal.click(); await e.totals.click();
+  assert.equal(e.summary.hidden,false);
 });

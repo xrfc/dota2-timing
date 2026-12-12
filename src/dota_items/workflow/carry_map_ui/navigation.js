@@ -28,7 +28,10 @@ window.carryMaps = (() => {
       panel = document.createElement("nav");
       panel.id = "map-links";
       panel.setAttribute("aria-label", "同一片段的复盘地图");
-      document.getElementById("clip").prepend(panel);
+      panel.setAttribute("aria-live", "polite");
+      const waveResults = document.getElementById("results");
+      if (waveResults) waveResults.prepend(panel);
+      else document.getElementById("reveal").after(panel);
     }
     panel.replaceChildren();
     panel.hidden = true;
@@ -58,6 +61,12 @@ window.carryMaps = (() => {
   }
   return {
     asset: path => "." + path,
+    validBookmark(mark, requireTarget) {
+      if (!mark || !(mark.has("second") || mark.has("target"))) return true;
+      const seconds = mark.getAll("second"), targets = mark.getAll("target");
+      return seconds.length === 1 && /^(0|[1-9]\d*)$/.test(seconds[0]) &&
+        ((!requireTarget && !targets.length) || (targets.length === 1 && targets[0] !== ""));
+    },
     clearForeignOrigin(url, id) {
       if (source.searchParams.get("case") !== id) {
         for (const key of ["waveSecond", "revealed", "world"]) url.searchParams.delete(key);
@@ -80,11 +89,12 @@ window.carryMaps = (() => {
              String(second%60).padStart(2, "0") + " 的出刀窗口");
       } catch (error) { failure(panel, error, ticket); }
     },
-    async lastHit(id, t, target) {
+    async lastHit(id, t, target, revealed = false) {
       const panel = container(), ticket = ++request;
       const back = document.getElementById("wave");
       back.href = common("wave", id).href;
-      if (target == null) return;
+      // The URL remembers the parent wave. Only this window can reveal its own targets.
+      if (revealed !== true || target == null) return;
       try {
         const row = await lookup(id);
         if (ticket !== request || !row?.targets.some(([s,c]) => s === t && c === target)) return;

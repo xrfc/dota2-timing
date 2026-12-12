@@ -68,3 +68,45 @@ def test_audit_authenticates_whole_population_and_does_not_call_server(monkeypat
     monkeypatch.setattr(books, "historical_matches", lambda: list(range(140)))
     with pytest.raises(ValueError, match="outside"):
         maps.audit_cases(docs, catalogs)
+
+
+def test_integrated_navigation_assets_use_the_same_local_routes_as_the_case(tmp_path):
+    from http.client import HTTPConnection
+    from threading import Thread
+
+    key = "42-2-40"
+    scene = {"id": key, "match": 42, "team": 2, "t": 40}
+    catalogs = {layer: {"cases": [scene]} for layer in maps.RELEASES}
+    catalogs["arrival"]["opening"] = {"id": key}
+    books = {layer: (tmp_path, {}) for layer in catalogs}
+    with maps.make_server(books, catalogs, {}, 0) as server:
+        thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
+        thread.start()
+
+        def get(path, status=200, **headers):
+            connection = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+            try:
+                connection.request("GET", path, headers=headers)
+                response = connection.getresponse()
+                assert response.status == status
+                return response.headers.get_content_type(), response.read()
+            finally:
+                connection.close()
+
+        try:
+            for layer in catalogs:
+                prefix = f"/{layer}/"
+                _, html = get(prefix + "?case=" + key)
+                assert b'<script src="navigation.js"></script>' in html
+                assert b'href="navigation.css"' in html
+                assert b'src="app.js"' in html and b'href="style.css"' in html
+                if layer == "window":
+                    assert "增量为 0" not in html.decode()
+                for name in ("navigation.js", "navigation.css"):
+                    path = maps.NAV.with_name(name)
+                    assert get(prefix + name) == (maps.TYPES[path.suffix], path.read_bytes())
+                get(prefix + "navigation.css", 403, Origin="https://example.invalid")
+                get(prefix + "navigation.css.map", 404)
+        finally:
+            server.shutdown()
+            thread.join()
