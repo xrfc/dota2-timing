@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[evaluate_lane_forecasts.py](evaluate_lane_forecasts.py) 提供历史公开汇总复算、档案状态检查、事前冻结、按场评分和去除逐例信息的导出。[输入与命令](../docs/lane-forecast.md)
+
 第六批使用 `download_carry_clock.py` 核验选场和录像，`carry_clock.py` 冻结开发结果、评估和重建汇总，`capture_carry_clock.py` 在冻结后读取独立验证录像。[第六批命令与恢复](../docs/carry-timing.md#第六批命令与恢复)
 
 第五批用 `download_carry_attribution.py` 登记和核验公开录像，`carry_attribution.py` 冻结开发比较、验证及汇总，`capture_carry_attribution.py` 只在冻结后解码新名单。开发复用原始档案。[第五批命令与恢复](../docs/carry-timing.md#第五批命令与恢复)
