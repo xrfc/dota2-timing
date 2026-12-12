@@ -555,12 +555,23 @@ function filterCases() {
   el("prev").disabled=true;el("next").disabled=true;el("page").textContent="0 / 0";
   history.replaceState(null,"",window.carryMaps ? location.pathname : "/");notice("该类实况在本批没有记录。");
 }
-function returnBlind() {
+function openBlind(i) {
   ++browseGeneration;filtered=false;
-  const current=entries[index]?.id;
   entries=catalog.cases;el("filters").hidden=true;el("filter-button").hidden=false;
   el("filter-button").disabled=false;el("filter-button").setAttribute("aria-expanded","false");
-  return openCase(Math.max(0,entries.findIndex(c=>c.id===current)));
+  return openCase(i);
+}
+function returnBlind() {
+  const current=entries[index]?.id;
+  return openBlind(Math.max(0,catalog.cases.findIndex(c=>c.id===current)));
+}
+function followCase() {
+  // Hash-only scrolling keeps the current wave. A different history entry
+  // selects from the full catalog without carrying over a reveal or filter.
+  const id=new URL(location.href).searchParams.get("case");
+  if (id===(entries[index]?.id ?? null)) return;
+  const i=id===null?0:catalog.cases.findIndex(c=>c.id===id);
+  if (i>=0) return openBlind(i);
 }
 async function beginFilter() {
   const token=++browseGeneration, own=generation;
@@ -645,6 +656,8 @@ async function start() {
     el("workspace").hidden=false;
     const i=id===null?0:entries.findIndex(row=>row.id===id);
     if (i<0) throw Error("这个波次没有登记到当前复盘册。");
+    window.addEventListener("popstate",followCase);
+    window.addEventListener("hashchange",followCase);
     await openCase(i,restore);
     if (warning && before?.id===id) notice(warning);
   } catch (err) { notice(err.message); }
