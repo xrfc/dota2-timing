@@ -174,3 +174,78 @@ def test_visible_lane_units_remain_countable_without_a_role():
     result = transition.score(1, {2: frames, 3: []})["summary"]["all"]
     assert result["both_lane_creeps"] == result["both_lane_creeps_without_proxy"] == 1
     assert result["both_lane_creeps_proxy_no_front"] == result["front"] == 0
+
+
+def test_aggregate_does_not_trust_a_matching_per_team_summary():
+    game = transition.score(1, {2: history(), 3: []})
+    for keys in (["proxy_status"], set(game["rows"][0]) - {"t"}):
+        changed = deepcopy(game)
+        first, second = changed["rows"][:2]
+        for key in keys:
+            first[key], second[key] = second[key], first[key]
+        assert transition._summary(changed["rows"]) == game["summary"]
+        with pytest.raises(ValueError, match="Changed"):
+            transition.aggregate({"1": changed}, single_candidate=True)
+    with pytest.raises(ValueError, match="Changed"):
+        transition.aggregate({"2": {**game, "match_id": 2}})
+    with pytest.raises(ValueError, match="at least one"):
+        transition.aggregate({})
+
+
+def test_distinct_team_seconds_must_also_have_a_common_clock():
+    with pytest.raises(ValueError, match="combined"):
+        transition.score(1, {2: [frame(600)], 3: [{**frame(601, 3), "tick": 1}]})
+
+
+@pytest.mark.parametrize("side", (2, 3))
+@pytest.mark.parametrize("inside", (True, False))
+@pytest.mark.parametrize("allies", (0, 1, 2, 3))
+def test_lone_candidate_not_assumed_to_be_in_lane_or_alone(side, inside, allies):
+    frames = history(side)
+    for f in frames:
+        f["heroes"].pop(1)
+    current = frames[-1]
+    candidate = current["heroes"][0]
+    # The other heroes have just appeared. Only the candidate has eight observations.
+    for index in range(allies):
+        current["heroes"].append({**candidate, "id": f"ally_{index}"})
+    if not inside:
+        candidate["x"] = 0
+    if allies == 1:
+        current["creeps"].pop(1)
+    game = transition.score(1, {side: frames, 5 - side: []})
+    row = next(r for r in game["rows"] if r["team"] == side and r["t"] == 600)
+    assert row["proxy_status"] == "one_candidate"
+    assert row["proxy_in_lane"] is row["front"] is row["balance"] is None
+    assert row["single_in_lane"] is inside
+    data = transition.aggregate({"1": game}, single_candidate=True)
+    detail = data.pop("single_candidate")
+    assert data == transition.aggregate({"1": game})
+    assert detail["matches_with_either_side"] == 1 and detail["matches_with_both_sides"] == 0
+    assert detail["all"]["seconds_per_team_match"] == {"min": 0, "median": 0.5, "max": 1}
+    bucket = ("zero", "one", "multiple")[min(2, allies)]
+    seen = "not_both_visible" if allies == 1 else "both_visible"
+    pos = "inside" if inside else "outside"
+    for group in ("all", transition.SIDES[side]):
+        assert detail[group]["joint"][pos][bucket][seen] == 1
+        assert detail[group]["by_minute"]["10"][pos][bucket][seen] == 1
+        assert detail[group]["by_minute"]["11"][pos][bucket][seen] == 0
+        assert detail[group]["seconds"] == 1
+    assert detail[transition.SIDES[5 - side]]["with_one_candidate"] == 0
+
+
+def test_one_candidate_keeps_missing_last_hits_and_zero_second_games():
+    views = {team: [frame(t, team) for t in range(630, 661)] for team in (2, 3)}
+    for frames in views.values():
+        for f in frames[-2:]:
+            f["heroes"][1]["lh"] = None
+    game = transition.score(1, views)
+    missing = transition.score(2, {2: [], 3: []})
+    result = transition.aggregate({"1": game, "2": missing}, single_candidate=True)
+    stats = result["single_candidate"]
+    assert stats["matches_with_both_sides"] == stats["matches_with_either_side"] == 1
+    assert stats["all"]["team_matches"] == 4
+    assert stats["all"]["seconds_per_team_match"] == {"min": 0, "median": 1, "max": 2}
+    assert result["all"]["counts"]["eligible_without_lh"]["one"] == 4
+    for m in ("10", "11"):
+        assert stats["all"]["by_minute"][m]["inside"]["one"]["both_visible"] == 2

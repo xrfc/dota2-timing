@@ -8,6 +8,10 @@ The nearby creep groups describe visible geometry, not spawn cohorts or intent.
 
 import math
 from collections import Counter, defaultdict
+from itertools import chain, pairwise
+from statistics import median
+
+from dota_items.storage import digest
 
 from . import whole_wave_review as wave
 
@@ -82,6 +86,7 @@ def _row(team, t, frames):
         "t": t,
         "proxy_status": "missing_frame",
         "proxy_in_lane": None,
+        "single_in_lane": None,
         "front": None,
         "balance": None,
         **dict.fromkeys(COUNTS),
@@ -111,11 +116,14 @@ def _row(team, t, frames):
     # The historical rule allows a current point outside the lane. Count those
     # candidates separately from the heroes currently observed inside the lane.
     eligible = [h for h in frame["heroes"] if h["team"] == team and presence[h["id"]] >= 8]
-    row["candidates"] = n = sum(type(h.get("lh")) is int for h in eligible)
+    ranked = [h for h in eligible if type(h.get("lh")) is int]
+    row["candidates"] = n = len(ranked)
     row["eligible_without_lh"] = len(eligible) - n
     actor = wave._actor(history, team)
     if actor is None:
         status = ("no_candidate", "one_candidate", "insufficient_lead")[min(n, 2)]
+        if n == 1:
+            row["single_in_lane"] = wave._in_lane(ranked[0], team)
         return {**row, "proxy_status": status}
 
     row["proxy_status"] = "proxy"
@@ -185,35 +193,112 @@ def score(match_id, views):
     if type(match_id) is not int or match_id <= 0 or views.keys() != SIDES.keys():
         raise ValueError("Expected one match with both team perspectives")
     frames = {side: _index(views[side]) for side in SIDES}
-    for t in frames[2].keys() & frames[3].keys():
-        if frames[2][t]["tick"] != frames[3][t]["tick"]:
+    ticks = {}
+    for f in chain(frames[2].values(), frames[3].values()):
+        if ticks.setdefault(f["t"], f["tick"]) != f["tick"]:
             raise ValueError("Mismatched team projection clocks")
+    timeline = [ticks[t] for t in sorted(ticks)]
+    if any(a >= b for a, b in pairwise(timeline)):
+        raise ValueError("Non-increasing combined projection clock")
     rows = [_row(side, t, frames[side]) for side in SIDES for t in range(START, STOP)]
-    return {"match_id": match_id, "rows": rows, "summary": _summary(rows)}
+    # A team total alone cannot detect rows swapped between two seconds.
+    return {
+        "match_id": match_id,
+        "rows": rows,
+        "rows_sha256": digest([match_id, rows]),
+        "summary": _summary(rows),
+    }
 
 
-def aggregate(reports):
+def aggregate(reports, *, single_candidate=False):
     """Count opportunities, not distinct players, creep identities or independent matches."""
     rows = []
     seen = set()
     grouped = defaultdict(list)
     expected = [(side, t) for side in SIDES for t in range(START, STOP)]
+    if not reports:
+        raise ValueError("Expected at least one transition report")
     for key, report in reports.items():
         mid, game = report["match_id"], report["rows"]
         if (
             type(mid) is not int
+            or mid <= 0
             or str(mid) != str(key)
             or mid in seen
+            or report.get("rows_sha256") != digest([mid, game])
             or [(r["team"], r["t"]) for r in game] != expected
-            or report["summary"] != _summary(game)
+            or digest(report["summary"]) != digest(_summary(game))
         ):
             raise ValueError("Changed match, denominator or transition summary")
         seen.add(mid)
         rows.extend(game)
         for r in game:
             grouped[r["t"]].append(r)
-    return {
+    result = {
         "matches": len(seen),
         **_summary(rows),
         "by_second": [{"t": t, **_coverage(grouped[t])} for t in range(START, STOP)],
+    }
+    if single_candidate:
+        result["single_candidate"] = _single_candidate(reports.values())
+    return result
+
+
+def _single_candidate(games):
+    """Cross-tabulate current visible lane allies; never assign the lone candidate a role."""
+    counts = Counter()
+    durations = defaultdict(list)
+    any_side = both_sides = 0
+    for game in games:
+        seconds = Counter()
+        for r in game["rows"]:
+            if r["proxy_status"] != "one_candidate":
+                continue
+            side, inside = r["team"], r["single_in_lane"]
+            if type(inside) is not bool or r["own_lane_heroes"] < int(inside):
+                raise ValueError("Inconsistent lane visibility for a single candidate")
+            others = min(2, r["own_lane_heroes"] - int(inside))
+            pair = r["own_lane_creeps"] > 0 and r["enemy_lane_creeps"] > 0
+            counts[side, r["t"] // 60, inside, others, pair] += 1
+            seconds[side] += 1
+        for side in SIDES:
+            durations[side].append(seconds[side])
+        any_side += bool(seconds)
+        both_sides += len(seconds) == 2
+
+    def joint(sides, minutes):
+        return {
+            position: {
+                allies: {
+                    visibility: sum(
+                        counts[side, m, inside, others, pair] for side in sides for m in minutes
+                    )
+                    for pair, visibility in ((True, "both_visible"), (False, "not_both_visible"))
+                }
+                for others, allies in enumerate(("zero", "one", "multiple"))
+            }
+            for inside, position in ((True, "inside"), (False, "outside"))
+        }
+
+    def section(sides):
+        values = [v for s in sides for v in durations[s]]
+        minutes = range(START // 60, STOP // 60)
+        return {
+            "team_matches": len(values),
+            "with_one_candidate": sum(v > 0 for v in values),
+            "seconds": sum(values),
+            "seconds_per_team_match": {
+                "min": min(values),
+                "median": median(values),
+                "max": max(values),
+            },
+            "joint": joint(sides, minutes),
+            "by_minute": {str(m): joint(sides, [m]) for m in minutes},
+        }
+
+    return {
+        "matches_with_either_side": any_side,
+        "matches_with_both_sides": both_sides,
+        "all": section(SIDES),
+        **{label: section([team]) for team, label in SIDES.items()},
     }
