@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[evaluate_wave_ablation.py](evaluate_wave_ablation.py) 对 30 场开发试跑进行交汇特征消融，支持事前核验、固定五折拟合和不重新训练的结果复算。[输入与命令](../docs/wave-state-ablation.md)
+
 [evaluate_lane_forecasts.py](evaluate_lane_forecasts.py) 提供历史公开汇总复算、档案状态检查、事前冻结、按场评分和去除逐例信息的导出。[输入与命令](../docs/lane-forecast.md)
 
 第六批使用 `download_carry_clock.py` 核验选场和录像，`carry_clock.py` 冻结开发结果、评估和重建汇总，`capture_carry_clock.py` 在冻结后读取独立验证录像。[第六批命令与恢复](../docs/carry-timing.md#第六批命令与恢复)

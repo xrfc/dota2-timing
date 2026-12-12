@@ -1,5 +1,7 @@
 # 文档索引
 
+[交汇方向的六变量消融与阵营差异](wave-state-ablation.md) · [12 组固定比较的完整汇总](acceptance/wave-state-ablation-001.json)
+
 [兵线预测的简单基线、配对误差和独立试跑](lane-forecast.md) · [历史界限](acceptance/lane-forecast-001.json) · [30 场试跑汇总](acceptance/lane-forecast-pilot-001.json)
 
 [第六批攻击时钟](carry-timing.md#第六批攻击时钟) 固定伤害配对和日志终点，对比发射接收包、提前半刻、原生发射刻，分别检查全体与核心代理。

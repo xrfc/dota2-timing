@@ -75,7 +75,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 182 / 3 | 134 |
+| `awareness` | 路线B 意识决策 | 186 / 3 | 135 |
 
 依赖规则：
 
@@ -196,6 +196,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [assess_lane_decisions.py](../scripts/assess_lane_decisions.py) | 路线 B，对线当秒判断与事后核验 | workflow.lane_assessment_inputs 绑定原开发来源并按时钟读取；data.lane_decision_assessment 固定判断及评分；workflow.lane_assessment_book 分两次原子封包并复验。[使用与边界](lane-decision-assessment.md) |
 | [diagnose_review_camp_distance.py](../scripts/diagnose_review_camp_distance.py) | 路线 B，只读开发诊断 | `workflow.review_camp_distance_inputs` 核验原折与预测，`data.review_camp_distance` 处理地图与当秒坐标，`modeling.review_camp_distance_metrics` 计算残差与覆盖率。[接口与证据](review-camp-distance.md) |
 | [diagnose_review_q17.py](../scripts/diagnose_review_q17.py) | 路线B，只读开发诊断 | 重放已保存的外折组件并复算误差与可靠性分箱，输出 JSON。[接口与结果](review-q17-diagnostics.md) |
+| [evaluate_wave_ablation.py](../scripts/evaluate_wave_ablation.py) | 路线 B，交汇方向的六变量消融 | `workflow.wave_ablation_inputs` 核对冻结包，`modeling.awareness.wave_ablation` 逐组拟合并复算配对结果，`wave_ablation_sides` 核查阵营差异。[协议、结果和复验](wave-state-ablation.md) |
 | [review_q18.py](../scripts/review_q18.py) | 路线 B 正式开发 | `preflight` 绑定开发输入并核对原乘积，`develop` 逐次扣费，`verify` 零拟合复验。[协议与结果](review-neutral-occurrence-plan.md) |
 | [review_q17.py](../scripts/review_q17.py) | 真实Q17开发对照 | `preflight`核实输入，`develop`经父授权及累计拟合账本执行；[协议、命令与输出](review-q17.md) |
 | [review_study_engineering.py](../scripts/review_study_engineering.py) | 新版本接口的构造状态／合成证据 | `protocol`查看精确描述，`self-check --destination <新目录>`验证工件、预测与展示修订；不接受真实研究输入、不提供训练／验收命令；[接口与验证](review-study-architecture.md) |
