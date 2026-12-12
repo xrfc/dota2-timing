@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from dota_items.workflow.carry_map_views import presentation
 from dota_items.workflow.lane_assessment_book import (
     BOOK,
     DEFAULT,
@@ -19,9 +20,10 @@ from dota_items.workflow.lane_assessment_book import (
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png"}
 
 
-def make_server(directory, frozen, port, *, original=False):
+def make_server(directory, frozen, port, *, original=False, original_view=False):
     files = source_book(directory)[0] if original else verify(directory, frozen)[0]
     case_folder = "case" if original else "before"
+    display = {} if original else presentation("single", directory, files, original=original_view)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -64,7 +66,8 @@ def make_server(directory, frozen, port, *, original=False):
             ):
                 return self.send_error(404)
             try:
-                payload = verified_file(directory, files, name)
+                data = verified_file(directory, files, name)
+                payload = display.get(name, data)
             except (ValueError, OSError):
                 return self.send_error(409)
             self.send_response(200)
@@ -102,14 +105,23 @@ def main():
         "--freeze-sha256", help="receipt digest printed by freeze, required to grade"
     )
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument(
+        "--original-view",
+        action="store_true",
+        help="Serve the original graded page without display corrections",
+    )
     args = parser.parse_args()
+    if args.original_view and args.command != "serve":
+        parser.error("--original-view applies only to serving the graded map")
     if args.workers < 1:
         parser.error("workers must be positive")
     if args.command in ("serve", "serve-original"):
         original = args.command == "serve-original"
         directory = args.book if original else args.directory
         port = args.port if args.port is not None else (18772 if original else 18774)
-        with make_server(directory, args.frozen, port, original=original) as http:
+        with make_server(
+            directory, args.frozen, port, original=original, original_view=args.original_view
+        ) as http:
             print(f"http://127.0.0.1:{http.server_port}/", flush=True)
             try:
                 http.serve_forever()

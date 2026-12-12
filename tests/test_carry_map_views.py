@@ -51,6 +51,10 @@ def test_view_is_bound_to_the_same_ui_as_integrated_maps():
         ("swing", "review_attack_arrival"),
         ("whole", "review_attack_arrival"),
         ("whole", "review_last_hit_window"),
+        ("single", "assess_lane_decisions"),
+        ("single", "review_whole_wave"),
+        ("single", "review_last_hit_window"),
+        ("single", "review_attack_arrival"),
     ],
 )
 def test_map_bookmarks_and_original_bytes_survive_refresh(tmp_path, monkeypatch, name, stem):
@@ -75,11 +79,16 @@ def test_map_bookmarks_and_original_bytes_survive_refresh(tmp_path, monkeypatch,
         html=(files["index.html"], source.html[1]) if source.html else None,
     )
     monkeypatch.setitem(VIEWS, name, pin)
-    if name in cli.ARCHIVED_MAPS:
-        monkeypatch.setitem(cli.ARCHIVED_MAPS, name, (tmp_path, pin.receipt, "before", 18778))
+    alias = "last-hit" if name == "single" and stem == "review_whole_wave" else name
+    if alias in getattr(cli, "ARCHIVED_MAPS", {}):
+        if name == "single":
+            assert cli.ARCHIVED_MAPS[alias][1] == source.receipt
+        monkeypatch.setitem(cli.ARCHIVED_MAPS, alias, (tmp_path, pin.receipt, "before", 18778))
     else:
         monkeypatch.setattr(cli, "verify", lambda *args: (files, {}))
-    args = [tmp_path, None] + ([None] if stem == "review_attack_arrival" else []) + [0, name]
+    args = [tmp_path, None] + ([None] if stem == "review_attack_arrival" else []) + [0]
+    if stem != "assess_lane_decisions":
+        args.append(alias)
     for old in (True, False):
         with cli.make_server(*args, original_view=old) as srv:
             worker = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.02})

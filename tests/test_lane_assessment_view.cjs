@@ -32,6 +32,8 @@ function boot(query = "") {
   }
   const cases = [1, 2].map(i => ({id:"wave-" + i, match:i, side:2, hero:"carry", t:20}));
   const calls = [];
+  const location = new URL("http://localhost/" + query);
+  const history = {replaceState(_state, _title, url) { location.href = new URL(url, location).href; }};
   const responses = {
     "/catalog.json": {cases, hero_names:{carry:"一号位"}},
     "/terrain.json": {north_up:true, bounds:{min_x:-1, max_x:1, min_y:-1, max_y:1}},
@@ -57,9 +59,9 @@ function boot(query = "") {
     fetch:async url => {calls.push(url); return {ok:true, json:() => responses[url]};},
     document:{getElementById:id => elements[id],createElement:() => new Element()},
     Image:class {async decode(){}}, window:{addEventListener(){}},
-    URL, location:new URL("http://localhost/" + query), history:{replaceState(){}}
+    URL, location, history
   });
-  return {elements, calls, responses};
+  return {elements, calls, responses, location};
 }
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -117,4 +119,136 @@ test("deep link pins the decision; stale responses and mismatched fingerprints n
   assert.equal(e.moment.value, "wave-1");
   assert.equal(e["reveal-status"].textContent, "");
   assert.ok(!calls.includes("/after/wave-1.json"));
+});
+
+// The first sentence is a rule in the published record. The rest belongs to this case.
+const claims = [
+  ["farm", "当前本人距观察兵不超过距这名对手，预期窗口内至少增加一个补刀。",
+    "距观察兵 300，距这名对手 200。"],
+  ["pressure", "本人和这名对手的距离比两秒前缩短，预期本人将在窗口内对其造成可核实的伤害。",
+    "距这名对手从 未知 变为 200。"],
+  ["partner_alive", "将队友过去两秒的净生命变化速度延续八秒，外推生命仍大于零时预期窗末存活。",
+    "两秒前生命 100，当前 60，按净变化外推至窗末为 -100。"],
+  ["self_alive", "将本人过去两秒的净生命变化速度延续八秒，外推生命仍大于零时预期窗末存活。",
+    "两秒前生命 250，当前 240，按净变化外推至窗末为 200。"],
+  ["separation", "队友与这名对手过去两秒的距离已经拉开，预期八秒末的距离比现在更大。",
+    "队友与这名对手的可见距离从 未知 变为 110。"]
+];
+
+test("conditional rules preserve the sealed forecast, evidence, order and independent review", async () => {
+  const {elements:e, responses, calls} = boot();
+  const before = responses["/before/wave-1.json"];
+  const after = responses["/after/wave-1.json"];
+  const expected = [false, null, false, true, null];
+  before.assessment.claims = claims.map(([key, rule, detail], i) =>
+    ({key, label:key, expected:expected[i], text:rule + detail}));
+  const answers = [true, false, true, true, null];
+  after.review.checks = before.assessment.claims.map((item, i) => ({
+    ...item, text:"实况依据 " + i, observed:answers[i],
+    verdict: ["contradicted","unknown","contradicted","supported","unknown"][i]
+  }));
+  const saved = JSON.stringify([before, after]);
+  await flush();
+  assert.equal(e.claims.children.length, 5);
+  claims.forEach(([key, rule, detail], i) => {
+    const row = e.claims.children[i];
+    assert.equal(row.children[0].children[0].textContent, key);
+    assert.equal(row.children[0].children[1].textContent, ["不会","未作预期","不会","会","未作预期"][i]);
+    assert.match(row.text(), /若.*本例依据/);
+    assert.ok(row.text().includes(detail));
+    assert.ok(!row.text().includes(rule));
+  });
+  assert.ok(!calls.some(url => url.startsWith("/after/") || url === "/summary.json"));
+  await e.reveal.click();
+  assert.equal(e.results.hidden, false);
+  assert.match(e.checks.text(), /farm 与预期相反.*事前判断 · 不会.*实况 · 发生/);
+  assert.match(e.checks.text(), /pressure 缺证.*事前判断 · 未作预期.*实况 · 未发生/);
+  assert.match(e.checks.text(), /self_alive 吻合.*事前判断 · 会.*实况 · 发生/);
+  assert.match(e.checks.text(), /separation 缺证.*事前判断 · 未作预期.*实况 · 未知/);
+  assert.doesNotMatch(e.checks.text(), /本例依据/);
+  assert.equal(JSON.stringify([before, after]), saved);
+});
+
+test("unrecognized text and exact ties do not produce new verdicts", async () => {
+  const {elements:e, responses} = boot();
+  const [key, rule] = claims[0];
+  const tie = "距观察兵 200，距这名对手 200。";
+  responses["/before/wave-1.json"].assessment.claims = [
+    {key, label:key, expected:true, text:rule + tie},
+    {key:"pressure", label:"施压", expected:false, text:"有另一种已登记说明。保留原样。"}
+  ];
+  await flush();
+  assert.match(e.claims.children[0].text(), /farm 会.*若.*本例依据.*距观察兵 200，距这名对手 200/);
+  assert.match(e.claims.children[1].text(), /施压 不会 有另一种已登记说明。保留原样。/);
+});
+
+test("unknown skill visibility stays separate from visible and hidden skills", async () => {
+  const {elements:e, responses} = boot();
+  const spell = {name:"learned", level:1, hidden:false, cd:0, mana_cost:50};
+  responses["/before/wave-1.json"].context.actor_state = {abilities:[
+    {...spell,name:"missing", hidden:null}, spell, {...spell,name:"secret", hidden:true},
+    {...spell,name:"unlearned",level:0}, {...spell,name:"special_bonus_hidden"}
+  ]};
+  await flush();
+  assert.match(e.abilities.text(), /可见技能.*learned.*隐藏状态未知.*missing/);
+  assert.doesNotMatch(e.abilities.text(), /secret|unlearned|special_bonus/);
+});
+
+test("a missing final counter can still leave verified increases without a named last hit", async () => {
+  const {elements:e, responses} = boot();
+  const src = responses["/after/wave-1.json"].observations;
+  src.last_hits = null;
+  src.last_hit_increases = [{from_t:20,to_t:21,increase:1}, {from_t:22,to_t:24,increase:2}];
+  responses["/after/wave-2.json"].observations.last_hits = 0;
+  await flush();
+  await e.reveal.click();
+  assert.match(e.observations.text(), /至少增加 3.*总增量未知.*0:20 至 0:21.*0:22 至 0:24.*具体最后一击归属未知/);
+  await e.next.click();
+  await e.reveal.click();
+  assert.match(e.observations.text(), /窗口内计数增量 · 0/);
+  assert.doesNotMatch(e.observations.text(), /至少增加/);
+});
+
+test("a failed selection keeps the requested bookmark and ignores a late answer from another case", async () => {
+  const {elements:e, responses, location, calls} = boot();
+  await flush();
+  let finish, fail;
+  const old = responses["/after/wave-1.json"];
+  responses["/after/wave-1.json"] = new Promise(resolve => { finish = resolve; });
+  const pending = e.reveal.click();
+  await flush();
+  responses["/before/wave-2.json"] = new Promise((_, reject) => { fail = reject; });
+  const next = e.next.click();
+  await flush();
+  assert.equal(location.searchParams.get("case"), "wave-2");
+  assert.equal(e.case.hidden, true);
+  fail(Error("读取中断"));
+  await next;
+  finish(old);
+  await pending;
+  assert.equal(location.searchParams.get("case"), e.moment.value);
+  assert.equal(e.results.hidden, true);
+  assert.match(e.notice.text(), /读取中断/);
+  assert.ok(!calls.includes("/after/wave-2.json"));
+  await e.prev.click();
+  assert.equal(location.searchParams.get("case"), "wave-1");
+  assert.equal(e.case.hidden, false);
+  assert.equal(e.results.hidden, true);
+});
+
+test("a late decision response cannot replace the selected case or its bookmark", async () => {
+  const {elements:e, responses, location} = boot();
+  await flush();
+  const record = responses["/before/wave-2.json"];
+  let finish;
+  responses["/before/wave-2.json"] = new Promise(resolve => { finish = resolve; });
+  const pending = e.next.click();
+  await flush();
+  await e.prev.click();
+  finish(record);
+  await pending;
+  assert.equal(e.moment.value, "wave-1");
+  assert.equal(location.searchParams.get("case"), "wave-1");
+  assert.match(e.original.href, /case=wave-1$/);
+  assert.equal(e.results.hidden, true);
 });
