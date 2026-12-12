@@ -445,6 +445,45 @@ def test_registered_collector_uses_one_parent_and_exact_tick(app, monkeypatch):
     ]
 
 
+def _lookup(app, missing=None):
+    def lookup(layer, case, *, access=False, second=None, target=None):
+        rows = app.lookup(layer, case, access=access, second=second, target=target)
+        if layer == missing:
+            return []
+        if layer == "single" and case == SINGLE:
+            return [dict(r, window_target=UNIT, window_second=63) for r in rows]
+        return rows
+
+    return lookup
+
+
+def test_example_is_optional_and_only_returns_one_key(app):
+    app.build(None)("/single/example", 404)
+    get = app.build((app.single, app.catalog, _lookup(app)))
+    for url in (
+        "/wave/example",
+        "/window/example",
+        "/arrival/example",
+        "/single/example/?case=" + SINGLE,
+        "/single/example?case=" + SINGLE,
+    ):
+        get(url, 404)
+    assert not app.calls
+    headers, body = get("/single/example")
+    assert json.loads(body) == {"case": SINGLE}
+    assert headers["Content-Type"] == "application/json"
+    assert [call[0] for call in app.calls] == ["single", "single", "window", "arrival"]
+    assert not any("/after/" in str(p) for p in app.reads)
+
+
+@pytest.mark.parametrize("missing", ["single", "window", "arrival", "target"])
+def test_missing_relation_cannot_recommend_a_different_example(app, missing):
+    if missing == "target":
+        app.links[PARENT]["targets"] = [[63, "43-7"]]
+    get = app.build((app.single, app.catalog, _lookup(app, missing)))
+    get("/single/example", 409)
+
+
 def test_local_footer_has_no_reveal_or_case_and_keeps_independent_original():
     wave = '<a href="http://127.0.0.1:18774/">对线一刀复盘 ↗</a>'.encode()
     assert maps._entry(wave, True).decode() == '<a href="../single/">打开八秒判断目录 ↗</a>'

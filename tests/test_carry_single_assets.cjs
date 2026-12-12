@@ -10,6 +10,7 @@ class Element {
   children = [];
   handlers = {};
   append(...nodes) { this.children.push(...nodes); }
+  after(node) { this.next=node; }
   replaceChildren(...nodes) { this.children = nodes; }
   setAttribute() {}
   scrollIntoView() {}
@@ -23,6 +24,7 @@ function start(integrated) {
   const location = new URL("http://localhost:18782"+base);
   const cases = [40,71].map(t => ({id:"9001-2-"+t,hero:"carry",match:9001,t,side:2}));
   const responses = {
+    [base+"example"]:{case:"9001-2-71"},
     [base+"catalog.json"]:{cases,hero_names:{carry:"本人"}},
     [base+"summary.json"]:{cases:2,matches:1,metrics:[],goals:[],actions:[]},
     [base+"terrain.json"]:{north_up:true,bounds:{}}
@@ -63,6 +65,7 @@ for (const integrated of [false,true]) {
     await new Promise(resolve=>setImmediate(resolve));
     assert.deepEqual(calls,["terrain.png","catalog.json","terrain.json","before/9001-2-40.json"].map(x=>base+x));
     assert.equal(dom.moment.children.length,2);
+    assert.equal(Boolean(dom.nav.next),integrated);
     assert.equal(dom.case.hidden,false);
     dom.moment.value="9001-2-71";
     await dom.moment.handlers.change();
@@ -121,3 +124,65 @@ test("a summary that arrives after navigation cannot display or unlock itself", 
   assert.equal(dom["summary-button"].disabled,true);
   assert.equal(dom.summary.children.length,0);
 });
+
+test("voluntary example selection opens only the decision and clears a previous reveal", async () => {
+  const {calls,base,dom,location} = start(true);
+  await new Promise(resolve=>setImmediate(resolve));
+  const [button,info,status] = dom.nav.next.children;
+  assert.match(button.textContent,/事后选例/);
+  assert.match(info.textContent,/未必覆盖/);
+  assert.equal(calls.includes(base+"example"),false);
+  for (let n=0;n<2;n++) {
+    await dom.reveal.handlers.click();
+    await dom["summary-button"].handlers.click();
+    assert.equal(dom.summary.hidden,false);
+    const before=calls.length;
+    await button.handlers.click();
+    assert.deepEqual(calls.slice(before),[base+"example",base+"before/9001-2-71.json"]);
+    assert.match(status.textContent,/已选示例/);
+    assert.ok(dom.results.hidden && dom.summary.hidden && dom["summary-button"].disabled);
+    assert.equal(location.search,"?case=9001-2-71");
+    assert.equal(button.disabled,false);
+  }
+  await dom.prev.handlers.click();
+  assert.equal(status.textContent,"");
+});
+
+for (const response of [null,{}, {case:"9001-2-9"}, {case:"9001-2-71",verdict:true}]) {
+  test("invalid example leaves the displayed decision intact and permits retry: "+JSON.stringify(response), async () => {
+    const {calls,base,dom,location,responses} = start(true);
+    await new Promise(resolve=>setImmediate(resolve));
+    const [button,,status] = dom.nav.next.children;
+    const saved = responses[base+"example"];
+    if (response) responses[base+"example"]=response;
+    else delete responses[base+"example"];
+    await button.handlers.click();
+    assert.equal(location.search,"?case=9001-2-40");
+    assert.equal(calls.at(-1),base+"example");
+    assert.ok(!button.disabled && !dom.case.hidden);
+    assert.match(status.textContent,/可重试/);
+    responses[base+"example"]=saved;
+    await button.handlers.click();
+    assert.equal(location.search,"?case=9001-2-71");
+  });
+}
+
+for (const action of ["next","reveal"]) {
+  test("newer "+action+" wins over an example still being resolved", async () => {
+    const {calls,base,dom,responses} = start(true);
+    await new Promise(resolve=>setImmediate(resolve));
+    const [button,,status] = dom.nav.next.children;
+    let resolve;
+    responses[base+"example"]=new Promise(done=>{resolve=done;});
+    const pending=button.handlers.click();
+    assert.ok(button.disabled);
+    await dom[action].handlers.click();
+    const count=calls.length;
+    resolve({case:action==="next"?"9001-2-40":"9001-2-71"});
+    await pending;
+    assert.equal(calls.length,count);
+    assert.equal(dom.results.hidden,action==="next");
+    assert.equal(status.textContent,"");
+    assert.equal(button.disabled,false);
+  });
+}

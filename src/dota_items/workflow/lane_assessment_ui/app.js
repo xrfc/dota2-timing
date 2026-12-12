@@ -269,8 +269,50 @@ function displayBefore() {
   drawMap();
 }
 
-async function openCase(next) {
+let sampleControl, sampleInfo, sampleTicket = 0;
+
+function resetSample(selected = false) {
+  ++sampleTicket;
+  if (!sampleControl) return;
+  sampleControl.disabled = false;
+  sampleInfo.textContent = selected ?
+    "已选示例。先看当秒判断，再查看实况和事后关联，按同秒同兵进入出刀窗口。" : "";
+}
+
+async function showSample() {
+  const ticket = ++sampleTicket;
+  sampleControl.disabled = true;
+  sampleInfo.textContent = "正在核对四张图…";
+  try {
+    const data = await getJson("/example");
+    if (ticket !== sampleTicket) return;
+    const next = catalog.cases.findIndex(row => row.id === data.case);
+    if (next === -1 || Object.keys(data).length !== 1) throw Error();
+    await openCase(next, true);
+  } catch {
+    if (ticket !== sampleTicket) return;
+    sampleInfo.textContent = "未能核对示例。当前选择不变，可重试。";
+    sampleControl.disabled = false;
+  }
+}
+
+function offerSample() {
+  const group = node("div", undefined, "map-note");
+  sampleControl = node("button", "打开四图示例（事后选例）");
+  sampleControl.id = "chronology-example";
+  sampleControl.type = "button";
+  sampleControl.addEventListener("click", showSample);
+  sampleInfo = node("p");
+  sampleInfo.setAttribute("role", "status");
+  group.append(sampleControl,
+    node("p", "按目录顺序选首个能核对到同兵、同一决策时刻的案例。出刀窗口未必覆盖整段八秒。"),
+    sampleInfo);
+  byId("nav").after(group);
+}
+
+async function openCase(next, sample = false) {
   if (next < 0 || next >= catalog.cases.length) return;
+  resetSample(sample);
   const own = ++generation;
   window.carryChronology?.clear();
   if (window.carryChronology) {
@@ -358,6 +400,7 @@ function sourceEvents(observed) {
 
 async function reveal() {
   if (!current) return;
+  if (sampleControl?.disabled) resetSample();
   const own = generation;
   const id = current.id;
   byId("reveal").disabled = true;
@@ -474,6 +517,7 @@ async function start() {
     byId("match").replaceChildren(...matches.map(value => option(value, "比赛 " + value)));
     byId("terrain-note").textContent = terrain.caption;
     byId("nav").hidden = false;
+    if (window.carryChronology) offerSample();
     byId("summary-button").disabled = Boolean(window.carryChronology);
     const id = new URL(location.href).searchParams.get("case");
     if (id !== null && !catalog.cases.some(item => item.id === id)) throw Error("链接中的案例不在本地目录，可从上方重新选择。");

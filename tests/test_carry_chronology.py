@@ -146,3 +146,103 @@ def test_no_partial_links_when_a_later_record_is_conflicting_or_incomplete():
     bad = sample._knife()
     with pytest.raises(ValueError, match="intervals"):
         original.local_review([bad], *sample._chain())
+
+
+def test_first_verified_example_uses_original_order_and_exact_reverse_links():
+    from dota_items.workflow.carry_chronology import example
+
+    parent = "42-2-40"
+    ids = ["42-2-50", "42-2-40", "42-2-55", "42-2-79", "42-2-62"]
+    catalog = {k: {"t": int(k.rsplit("-", 1)[-1]), "score": i} for i, k in enumerate(ids)}
+    books = {
+        "single": catalog,
+        "wave": {parent: {}},
+        "window": {parent: {}},
+        "arrival": {parent: {}},
+    }
+    links = {parent: {"targets": [[62, "12-4"], [79, "12-4"]]}}
+
+    def lookup(layer, case, access=False, second=None, target=None):
+        if layer == "single":
+            assert access
+            if case == ids[0]:
+                return []
+            if case == ids[1]:
+                return [dict(relation="same_anchor", case=parent, second=40)]
+            return [
+                dict(
+                    relation="in_access_window",
+                    case=parent,
+                    window_second=catalog[case]["t"],
+                    window_target="12-4",
+                )
+            ]
+        assert layer in {"arrival", "window"} and case == parent and target == "12-4"
+        return [
+            dict(case=f"42-2-{second}", second=second, relation="same_target", tick_verified=True)
+        ]
+
+    assert example(books, links, lookup) == ids[3]
+    for key in ids:
+        catalog[key]["score"] = -catalog[key]["score"]
+    assert example(books, links, lookup) == ids[3]
+    assert example({**books, "single": dict(reversed(catalog.items()))}, links, lookup) == ids[4]
+    for missing in ("window", "arrival"):
+        with pytest.raises(ValueError, match="No verified"):
+            example(
+                books,
+                links,
+                lambda layer, *a, omit=missing, **kw: (
+                    [] if layer == omit else lookup(layer, *a, **kw)
+                ),
+            )
+
+
+def test_example_uses_first_eligible_catalog_entry_and_both_return_paths():
+    from dota_items.workflow.carry_chronology import example
+
+    first = "9001-2-63"
+    other = "9001-2-61"
+    parent = "9001-2-40"
+    unit = "42-7"
+    cases = {
+        "single": {first: {"t": 63}, other: {"t": 61}},
+        "wave": {parent: {}},
+        "window": {parent: {}},
+        "arrival": {parent: {}},
+    }
+    links = {parent: {"targets": [[61, unit], [63, unit]]}}
+    miss = set()
+
+    def lookup(layer, case, *, access=False, second=None, target=None):
+        if layer == "single":
+            assert access is True
+            return [
+                dict(
+                    case=parent,
+                    second=40,
+                    relation="in_access_window",
+                    window_second=cases["single"][case]["t"],
+                    window_target=unit,
+                )
+            ]
+        assert target == unit and case == parent
+        key = first if second == 63 else other
+        return [
+            dict(
+                case=key,
+                second=second,
+                relation="same_target",
+                tick_verified=(layer, key) not in miss,
+            )
+        ]
+
+    assert example(cases, links, lookup) == first
+    miss.add(("arrival", first))
+    assert example(cases, links, lookup) == other
+    miss.add(("window", other))
+    with pytest.raises(ValueError):
+        example(cases, links, lookup)
+    cases["single"][first]["t"] = 62
+    with pytest.raises(ValueError):
+        example(cases, links, lookup)

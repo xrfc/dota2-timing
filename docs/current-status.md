@@ -1,6 +1,6 @@
 # 当前状态（2026-12-13）
 
-**[四图复盘](carry-integration.md#从八秒判断对照整波与同兵出刀)** 在仓库根运行 `PYTHONPATH=src .venv/bin/python scripts/review_carry_maps.py serve --with-single`。把第二个地址粘贴到本机浏览器，从八秒判断出发。491 段中有 156 段能对照整波，45 段能打开同秒同兵的出刀窗口。只供事后回看。
+**[四图复盘](carry-integration.md#从八秒判断对照整波与同兵出刀)** 在仓库根运行 `PYTHONPATH=src .venv/bin/python scripts/review_carry_maps.py serve --with-single`。把第二个地址粘贴到本机浏览器，点[打开四图示例（事后选例）](carry-integration.md#找一个能在四张图对上的例子)。491 段中有 156 段能对照整波，45 段能打开同秒同兵的出刀窗口。只供事后回看。
 
 **中期案例可用新版[分步揭晓入口](review-q17.md#先看当时再分两步揭晓)。** 在仓库根运行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py view --port 18770`。走法未识别时仍能核对实收。换例清空旧实况，旧版通过 `serve` 回看。
 

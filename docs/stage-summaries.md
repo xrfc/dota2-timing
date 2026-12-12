@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[四图示例](carry-integration.md#找一个能在四张图对上的例子)在原三段中按目录顺序选一段，记录事后选择的影响与回退方式。[八秒事件对照 #125](https://github.com/xrfc/dota2-timing/pull/125)
+
 12 月 13 日[八秒事件与指定对手](lane-decision-assessment.md#伤害记录和施法记录各在数什么)交叉核对站位与判断册，复现归属缺口的合成边界。保留原评分。
 
 12 月 12 日[复盘地图的浏览器后退](carry-integration.md#浏览器前进和后退时的案例)登记核对方法、适用范围与局限。[四图复盘 #123](https://github.com/xrfc/dota2-timing/pull/123)
