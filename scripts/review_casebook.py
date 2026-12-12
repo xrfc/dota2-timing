@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from dota_items.workflow.review_casebook import prepare_book, read_book
+from dota_items.workflow.review_casebook import audit_coverage, prepare_book, read_book
 
 DEFAULT = Path(__file__).resolve().parents[1] / "reports/review-casebook-20261210/book-v2"
 MIME = {
@@ -89,11 +89,21 @@ def make_server(directory, port):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["prepare", "verify", "serve"])
+    parser.add_argument("command", choices=["prepare", "verify", "audit-coverage", "serve"])
     parser.add_argument("--directory", type=Path, default=DEFAULT)
     parser.add_argument("--port", type=int, default=18770)
     args = parser.parse_args()
-    if args.command == "serve":
+    if args.command == "audit-coverage":
+        import sys
+
+        from dota_items.storage import json_bytes
+
+        try:
+            report = audit_coverage(args.directory)
+        except (OSError, ValueError, LookupError, TypeError, AttributeError, ArithmeticError):
+            parser.error("请核对原 140 场开发复盘册 book-v2、回执和全部发布文件。")
+        sys.stdout.buffer.write(json_bytes(report))
+    elif args.command == "serve":
         with make_server(args.directory, args.port) as server:
             print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             try:
