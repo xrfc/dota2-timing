@@ -424,3 +424,68 @@ for (const different of [false,true]) {
     assert.deepEqual(calls.slice(base),["./before/wave-1.json"]);
   });
 }
+
+for (const integrated of [false, true]) {
+  const mode = integrated ? "integrated" : "standalone";
+  test(mode + " first contact stays out of earlier frames until a verified reveal", async () => {
+    const {e,calls,records,script,handlers} = boot((integrated ? "window/" : "") + "?case=wave-1#second=40", integrated);
+    await flush();
+    function earlier() {
+      assert.equal(e.clock.text, "0:40");
+      assert.equal(e.result.hidden, true);
+      assert.match(e.window.text, /采样 0:40–0:42/);
+      assert.doesNotMatch(e.window.text + e.heading.text, /接线|0:41/);
+    }
+    earlier();
+    e.forward.click();
+    assert.match(e.window.text, /接线 0:41/);
+    e.forward.click();
+    assert.match(e.window.text, /接线 0:41/);
+    e.time.value = "0"; e.time.oninput();
+    earlier();
+    assert(!calls.some(path => path.includes("/after/") || path.startsWith("links/")));
+    const key = "/after/wave-1.json", replay = records[key];
+    records[key] = {...replay, entry:42};
+    await e.reveal.click();
+    earlier();
+    records[key] = replay;
+    await e.reveal.click();
+    assert.equal(e.result.hidden, false);
+    assert.match(e.window.text, /接线 0:41/);
+    e.forward.click(); e.back.click();
+    assert.match(e.window.text, /接线 0:41/);
+    // A duplicate event at the same address should not change the reveal.
+    handlers.hashchange();
+    assert.equal(e.result.hidden, false);
+    script.window.location.hash = "second=41&target=enemy-2";
+    handlers.hashchange();
+    assert.equal(e.result.hidden, true);
+    assert.equal(e.target.value, "enemy-2");
+    script.window.location.hash = "second=40";
+    handlers.hashchange();
+    earlier();
+  });
+}
+
+test("enemy visibility and historical positions stay distinct from current localization", async () => {
+  const {e,records} = boot();
+  const frame = records["/before/wave-1.json"].seconds[1];
+  frame.enemies.push(
+    {id:"live",status:"visible",x:12,y:13},
+    {id:"unlocated",status:"unlocated",last:{t:38,x:10,y:11}},
+    {id:"unknown",status:"unknown",last:{t:37,x:14,y:15}}
+  );
+  frame.targets[0].risk.unseen = 4;
+  await flush();
+  const rows = e.enemies.children.map(item => item.text);
+  assert.match(rows[0], /当前视野外.*0:39 · 2 秒前.*23，24/);
+  assert.match(rows[1], /可见性未知.*最后位置未知/);
+  assert.match(rows[2], /当前可见.*12，13/);
+  assert.match(rows[3], /标记可见，缺少当前定位.*0:38.*10，11/);
+  assert.match(rows[4], /可见性未知.*0:37.*14，15/);
+  assert.deepEqual(e.enemies.children.map(item => item.className), ["","","live","",""]);
+  assert.doesNotMatch(e.enemies.text, /9876|3:20/);
+  assert.match(e.risk.text, /2 秒前的位置.*520 → 510/);
+  assert.match(e.risk.text, /当秒无法定位的敌人 4 名/);
+  assert.doesNotMatch(e.risk.text, /当前未露头/);
+});

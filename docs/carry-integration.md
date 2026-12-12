@@ -72,6 +72,8 @@ PYTHONPATH=src .venv/bin/python scripts/diagnose_wave_geometry.py public --verif
 
 ## 采样区间和事件位置
 
+在出刀页拖回[接线前的采样秒](last-hit-window.md#接线前看得到哪些信息)，先区分当前能定位的敌人、仅有最后位置的敌人和缺定位证据的情况。未展开时不预告后面的接线时间。
+
 独立与跨图入口对[出刀比较区间](last-hit-window.md#揭晓后看哪段时间)和[可标注的事件](attack-arrival.md#哪些事件能画在地图上)使用相同脚本。独立出刀页也保留原有筛选说明，把补刀变化留到揭晓后。三个独立脚本及从时序脚本打开的上层地图按登记回执选择修订资源。出刀地图同时核对入口 HTML。原始页面文件仍按请求校验，原件变化时停止提供该文件。
 
 使用 `review_whole_wave.py`、`review_last_hit_window.py` 或 `review_attack_arrival.py` 的 `serve --original-view` 可对照旧版本。三个旧版入口均已验证原 HTML 和脚本逐字节相同。脚本校验读取的文件均在仓库内，未覆盖原始归档。独立页、跨图页仍按原数据访问范围运行。
