@@ -274,3 +274,141 @@ def test_counter_proof_requires_all_nine_points_inclusive():
         assert result["facts"].get("counter_unobserved", 0) == int(value is None)
         assert result["contradictions"].get("contained_counter", 0) == int(value == 10)
         assert result["facts"].get("contained_counter_zero", 0) == int(value == 6)
+
+
+def test_truncated_window_checks_shared_counter_without_extending_the_outcome():
+    knife = _knife(t=72, gain=1)
+    knife[0]["case"]["actor_lh"] = 5
+    report = carry_case_links.summarize([knife], *_chain(sample=72))
+    assert report["contradictions"] == {"overlap_counter": 1}
+    assert report["facts"]["overrun_positive_increment"] == 1
+    assert "contained_counter_zero" not in report["facts"]
+
+
+def test_missing_counter_does_not_mask_a_visible_conflict_or_prove_an_unseen_endpoint():
+    parts = _chain()
+    counters = parts[1][0][1]["seconds"]
+    counters[4]["lh"] = None  # Missing intermediate sample at 64.
+    report = carry_case_links.summarize([_knife(gain=1)], *parts)
+    assert report["contradictions"] == {"contained_counter": 1}
+    counters[11]["lh"] = None  # No shared endpoint at 71.
+    report = carry_case_links.summarize([_knife(gain=1)], *parts)
+    assert report["facts"]["counter_unobserved"] == 1
+    assert not report["contradictions"]
+    counters[3]["lh"] = 7
+    report = carry_case_links.summarize([_knife(gain=None)], *parts)
+    assert report["contradictions"] == {"contained_counter": 1}
+
+
+def _steps(knife, *changes):
+    knife[1]["observations"]["last_hit_increases"] = [
+        dict(from_t=a, to_t=b, increase=n, from_tick=30 * a, to_tick=30 * b) for a, b, n in changes
+    ]
+    return knife
+
+
+def test_counter_detail_needs_complete_change_intervals():
+    with pytest.raises(ValueError, match="intervals"):
+        carry_case_links.summarize([_knife()], *_chain(), counters=True)
+    case = _steps(_knife())
+    plain = carry_case_links.summarize([case], *_chain())
+    detailed = carry_case_links.summarize([case], *_chain(), counters=True)
+    assert detailed["schema"] == "carry-case-links/2"
+    assert plain["schema"] == "carry-case-links/1"
+    totals = detailed.pop("counter_overlap")
+    assert detailed | {"schema": plain["schema"]} == plain
+    assert totals["pairs"] == 1
+    assert totals["points"]["explicit_agreement"] == 2
+    assert totals["points"]["bounded_agreement"] == 7
+    assert sum(totals["intervals"].values()) == 0
+
+
+def test_increase_interval_boundary_against_all_possible_window_endings():
+    # All possible one-change intervals and all 1..9 sample intersections.
+    for count in range(1, 10):
+        t = 73 - count
+        for left in range(t, t + 8):
+            for right in range(left + 1, t + 9):
+                case = _steps(_knife(t=t, gain=1), (left, right, 1))
+                report = carry_case_links.summarize([case], *_chain(sample=t), counters=True)
+                overlap = report["counter_overlap"]
+                assert overlap["lengths"][str(count)] == 1
+                assert sum(overlap["points"].values()) == count
+                assert overlap["total_increase"] == 1
+                assert bool(report["contradictions"]) is (right <= 72)
+                boundary = (
+                    "ends_in_window"
+                    if right <= 72
+                    else "crosses_end"
+                    if left < 72
+                    else "starts_at_end"
+                    if left == 72
+                    else "starts_after_end"
+                )
+                assert overlap["intervals"][boundary] == 1
+
+
+def test_unknown_end_does_not_erase_midpoint_increase_or_prove_unchanged_counts():
+    case = _steps(_knife(t=70, gain=None), (71, 72, 2))
+    conflict = carry_case_links.summarize([case], *_chain(sample=70), counters=True)
+    assert conflict["contradictions"] == {"overlap_counter": 1}
+    assert conflict["facts"]["overrun_unknown_increment"] == 1
+    assert conflict["counter_overlap"]["total_increase"] == 2
+    parts = _chain(sample=70)
+    parts[1][0][1]["seconds"][-1]["lh"] = None
+    partial = carry_case_links.summarize([_steps(_knife(t=70, gain=None))], *parts, counters=True)
+    assert not partial["contradictions"]
+    checks = partial["counter_overlap"]["points"]
+    assert checks["missing_later_bound"] == checks["missing_window_sample"] == 1
+    assert checks["explicit_agreement"] == 1 and checks["bounded_agreement"] == 0
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda obs: obs.update(last_hits=0),
+        lambda obs: obs.update(start=63.0),
+        lambda obs: obs.update(end_tick=False),
+        lambda obs: obs.update(last_hit_increases=None),
+        lambda obs: obs["last_hit_increases"][0].update(increase=True),
+        lambda obs: obs["last_hit_increases"][0].update(from_t=62),
+        lambda obs: obs["last_hit_increases"][0].update(from_tick=1),
+        lambda obs: obs["last_hit_increases"][0].update(to_tick=30 * 70 + 1),
+        lambda obs: obs["last_hit_increases"][1].update(from_t=69),
+        lambda obs: obs["last_hit_increases"][1].update(to_tick=30 * 71 + 1),
+        lambda obs: obs.update(last_hits=None),
+    ],
+)
+def test_reject_changed_interval_ticks_ranges_and_totals(change):
+    case = _steps(_knife(gain=2), (69, 70, 1), (70, 71, 1))
+    change(case[1]["observations"])
+    with pytest.raises(ValueError):
+        carry_case_links.summarize([case], *_chain(), counters=True)
+
+
+def test_public_overlap_totals_partition_the_original_windows():
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parents[1] / "docs/acceptance"
+    original = json.loads((folder / "carry-case-links-001.json").read_bytes())
+    report = json.loads((folder / "carry-case-links-002.json").read_bytes())
+    overlap = report.pop("counter_overlap")
+    assert report.pop("schema") == "carry-case-links/2"
+    assert {**report, "schema": "carry-case-links/1"} == original
+    assert (
+        overlap["pairs"]
+        == sum(overlap["lengths"].values())
+        == report["coverage"]["window_target"]["pairs"]
+    )
+    assert overlap["lengths"]["9"] == report["facts"]["contained_counter_zero"]
+    assert (
+        sum(int(n) * cases for n, cases in overlap["lengths"].items())
+        == sum(overlap["points"].values())
+        == 243
+    )
+    assert overlap["points"]["explicit_agreement"] == 56
+    assert overlap["points"]["bounded_agreement"] == 185
+    assert overlap["points"]["missing_later_bound"] == 2
+    assert sum(overlap["intervals"].values()) == overlap["total_increase"] == 11
+    assert overlap["intervals"]["starts_after_end"] == 10
+    assert overlap["intervals"]["starts_at_end"] == 1

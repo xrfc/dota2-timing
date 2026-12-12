@@ -66,7 +66,7 @@ def load_reports(reports):
     return books, catalogs, link_catalog(catalogs)
 
 
-def audit_cases(books, catalogs):
+def audit_cases(books, catalogs, *, counters=False):
     """Read the four immutable publications after reveal, outside the HTTP server."""
     from dota_items.data import carry_case_links
     from dota_items.workflow import lane_forecast_inputs as archive
@@ -87,7 +87,11 @@ def audit_cases(books, catalogs):
             yield before, after
 
     report = carry_case_links.summarize(
-        archive.knife(followup=True), pairs("wave"), pairs("window"), pairs("arrival")
+        archive.knife(followup=True),
+        pairs("wave"),
+        pairs("window"),
+        pairs("arrival"),
+        counters=counters,
     )
     expected = {
         "knives": archive.KNIFE.cases,
@@ -200,14 +204,14 @@ def make_server(books, catalogs, links, port):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("verify", "serve", "audit"))
+    parser.add_argument("command", choices=("verify", "serve", "audit", "audit-counters"))
     parser.add_argument("--reports", type=Path, default=wave.ROOT / "reports")
     parser.add_argument("--port", type=int, default=18782)
     args = parser.parse_args()
     try:
         books, catalogs, links = load_reports(args.reports)
-        if args.command == "audit":
-            report = audit_cases(books, catalogs)
+        if args.command in ("audit", "audit-counters"):
+            report = audit_cases(books, catalogs, counters=args.command == "audit-counters")
             print(json.dumps(report, sort_keys=True, indent=2, allow_nan=False))
             if report["contradictions"]:
                 parser.exit(1, "已核验的同一局面中存在状态冲突。\n")

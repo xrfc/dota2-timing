@@ -185,6 +185,7 @@ MODULES = {
     "data.carry_attribution_metrics": ("awareness", "active"),
     "data.carry_clock": ("awareness", "active"),
     "data.carry_case_links": ("awareness", "active"),
+    "data.carry_counters": ("awareness", "active"),
     "data.carry_clock_metrics": ("awareness", "active"),
     "data.carry_launch_motion": ("awareness", "active"),
     "data.carry_motion_scores": ("awareness", "active"),
