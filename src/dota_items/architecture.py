@@ -333,6 +333,7 @@ MODULES = {
     "modeling.awareness.decision_score": ("awareness", "active"),
     "modeling.awareness.wave_ablation": ("awareness", "active"),
     "modeling.awareness.wave_ablation_sides": ("awareness", "active"),
+    "modeling.awareness.wave_metric_audit": ("awareness", "active"),
     "modeling.awareness.wave_retreat_bounds": ("awareness", "active"),
     "modeling.batch": ("recommend", "active"),
     "modeling.estimators": ("recommend", "active"),

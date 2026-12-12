@@ -2,6 +2,8 @@
 
 路线 B 的 `workflow.carry_map_views` 为[八秒判断](lane-decision-assessment.md#新旧页面对照)、整波、出刀和到达核对原始发布回执与[修订展示资源](carry-integration.md#采样区间和事件位置)。每次请求仍须校验原件。跨图入口使用对应的当前脚本。
 
+路线 B 的 `modeling.awareness.wave_metric_audit` 复核原职业赛交汇分档、纠错对数及描述性门槛。`workflow.wave_geometry.metrics` 先认证原公开报告。[核验范围](wave-state-ablation.md#公开汇总可以复核哪些指标)
+
 路线 B 的 `workflow.review_casebook.audit_coverage` 用原发布摘要限定离线复盘册。纯函数 `data.review_route_coverage.summarize` 关联目录、场景、走法与后果，核验共同分母后只输出[缺证汇总](review-q17.md#路线和后果分别缺了什么)。
 
 路线 B 的 `data.carry_competition` 只使用已认证的公开开发汇总，核对[配对数量并限定两窗交叉数](carry-motion.md#从发射到伤害哪些记录能配上)。`workflow.carry_motion.pairing` 绑定 004 至 006 的发布摘要，不加载逐场资料。
@@ -85,7 +87,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 205 / 3 | 138 |
+| `awareness` | 路线B 意识决策 | 206 / 3 | 138 |
 
 依赖规则：
 

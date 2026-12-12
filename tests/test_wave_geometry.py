@@ -23,6 +23,21 @@ def test_public_only_report_requires_no_replay_or_private_predictions(monkeypatc
         run.verify("public", report)
 
 
+def test_metric_reconciliation_uses_only_public_summaries(monkeypatch):
+    def refuse(*args, **kwargs):
+        pytest.fail("No per-game or private data may enter this report")
+
+    monkeypatch.setattr(run.archive, "historical_matches", refuse)
+    monkeypatch.setattr(run.archive, "wave", refuse)
+    result = run.metrics()
+    assert result["real_fits"] == 0 and result["development_only"] is True
+    assert result["sources"] == {"pilot": run.PILOT, "ablation": run.ABLATION}
+    assert run.verify("metrics", result)["matches"] == 30
+    result["calibrations"] += 1
+    with pytest.raises(ValueError, match="differs"):
+        run.verify("metrics", result)
+
+
 def test_bad_public_source_fails_early(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "ROOT", tmp_path)
     folder = tmp_path / "docs/acceptance"
@@ -30,6 +45,8 @@ def test_bad_public_source_fails_early(tmp_path, monkeypatch):
     (folder / "lane-forecast-pilot-001.json").write_bytes(b"{}")
     with pytest.raises(ValueError, match="changed"):
         run.public()
+    with pytest.raises(ValueError, match="changed"):
+        run.metrics()
 
 
 def test_history_requires_the_whole_development_roster(monkeypatch):

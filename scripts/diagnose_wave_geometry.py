@@ -1,4 +1,4 @@
-"""Report or verify the 30-game public bounds or the separate 140-game wave audit."""
+"""Verify public 30-game counts and scores or the separate 140-game wave diagnostics."""
 
 import argparse
 import sys
@@ -10,25 +10,27 @@ from dota_items.workflow import wave_geometry
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="cohort", required=True)
-    for key in ("public", "historical", "stops", "members"):
+    public_modes = {"public": wave_geometry.public, "metrics": wave_geometry.metrics}
+    historical_modes = {
+        "historical": wave_geometry.historical,
+        "stops": wave_geometry.stops,
+        "members": wave_geometry.members,
+    }
+    for key in (*public_modes, *historical_modes):
         mode = modes.add_parser(key)
         mode.add_argument("--verify", action="store_true", help="Compare against published report")
-        if key != "public":
+        if key in historical_modes:
             mode.add_argument("--workers", type=int, choices=range(1, 5), default=1)
     args = parser.parse_args()
     try:
-        if args.cohort == "public":
-            result = wave_geometry.public()
-        elif args.cohort == "historical":
-            result = wave_geometry.historical(args.workers)
-        elif args.cohort == "stops":
-            result = wave_geometry.stops(args.workers)
+        if args.cohort in public_modes:
+            result = public_modes[args.cohort]()
         else:
-            result = wave_geometry.members(args.workers)
+            result = historical_modes[args.cohort](args.workers)
         if args.verify:
             result = wave_geometry.verify(args.cohort, result)
     except (ValueError, OSError, TypeError, LookupError, ArithmeticError):
-        if args.cohort == "public":
+        if args.cohort in public_modes:
             parser.error("请核对原 30 场开发组的公开报告与摘要。")
         parser.error("请核对原 140 场开发档案、发布包与汇总。")
     sys.stdout.buffer.write(json_bytes(result))
