@@ -446,6 +446,8 @@ export PYTHONPATH=data/replay-pilot-2026-10-22/compat-v1:src
 
 ## 第六批攻击时钟
 
+后续用[同刻分包和两刻日志边界](carry-motion.md#哪些输入会改变唯一配对)检验配对的前提。以下结果保留原候选集与原时钟定义。仅凭第六批已配对发射的精度不能判断候选集中还遗漏了哪些发射。
+
 远程英雄对一只兵出手，录像在第 100 个模拟刻收到发射，原生消息里写的是第 99 刻。假设沿用第三批校正后的飞行时长为 12 刻，按接收时间预计第 112 刻到达，按原生时间预计第 111 刻。如果战斗日志写第 111 刻、录像直到第 112 刻才记录掉血，两种终点就会给出相反的胜负。这个例子说明，比较预测时必须固定同一批出手和同一个终点。
 
 [开发决定](decisions/2026-12-12-carry-clock.md) · [事先登记的比较](../configs/replay/carry-clock-protocol-006.json) · [新比赛清单](../configs/replay/carry-clock-plan-006.json) · [验收汇总](acceptance/carry-clock-006.json)

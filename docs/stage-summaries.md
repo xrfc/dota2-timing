@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[补刀配对的合成边界](carry-motion.md#哪些输入会改变唯一配对)覆盖时间戳与同刻消息的两条路径，保留原发布结果。[书签与筛选 #117](https://github.com/xrfc/dota2-timing/pull/117)
+
 12 月 12 日[书签、筛选与迟到请求](carry-integration.md#换例和筛选后怎样返回)记录三层独立与跨图页面的选例和恢复验收。[Windows 入口 #116](https://github.com/xrfc/dota2-timing/pull/116)
 
 12 月 12 日[Windows 启动器与旧页面识别](carry-integration.md#启动器如何识别旧地图)列出五层服务核对、失败提示和回退方式。[采样区间与时序展示 #115](https://github.com/xrfc/dota2-timing/pull/115)
