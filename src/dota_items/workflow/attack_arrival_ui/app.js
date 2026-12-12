@@ -35,13 +35,13 @@ const kindNames = {
   turn: "转身",
   windup: "抬手",
   projectile: "弹道",
-  other_attack: "其他单位攻击",
+  other_attack: "其他控制者出伤提示",
   hp: "血量变动",
-  death: "目标兵死亡",
+  death: "死亡时间",
   command: "操作指令",
-  own_damage: "本人伤害记录",
+  own_damage: "本人控制者出伤提示",
   last_hits: "本人正补计数",
-  damage: "伤害记录",
+  damage: "受击信息",
   gold: "金钱提示",
   deny: "反补提示",
   anchor: "决策时刻",
@@ -109,6 +109,32 @@ function choices() {
     label: clock(f.t) + " · " + creepName(u) + " · " + units(u.hp) + " 血 · " + u.id
   })));
 }
+function mapEvent(e) {
+  if (!e) return null;
+  if (e.kind === "death" && (e.status !== "observed" || !finite(e.hi)))
+    return {note: "未确认死亡，不能把最后存活位置当作死亡地点。"};
+  if (e.status === "unknown") return {note: "证据不足，不显示实况标记。"};
+  let marker = kindNames[e.kind] || "事件";
+  let note = "青色标记为相关单位的参考位置。";
+  if (e.status === "conditional") {
+    marker = "试算 · " + marker;
+    note = "金色标记为条件试算位置。";
+  } else if (e.kind === "projectile") {
+    // Frozen rows share a kind. Only the two launch labels establish a direction.
+    if (e.label === "追踪弹道终止") return {note: "终止位置和是否命中均未知。"};
+    if (e.label === "目标出现躲避弹道消息") return {note: "无法确定躲避的是哪一发。"};
+    if (!/的(?:普攻|追踪)弹道指向这只兵$/.test(e.label)) return {note: "没有可标注的发射方向。"};
+    marker = placed(e.point) ? "弹道目标" : "发射源";
+    note = "标记仅供核对发射源和目标的位置，不能确认命中。";
+  } else if (e.kind === "other_attack" || e.kind === "own_damage") {
+    // A controller hint identifies the victim but supplies no attacking entity.
+    return {point:e.point, marker, note:"提示关联到控制者，施伤单位和方式未知。"};
+  } else if (e.kind === "death") {
+    marker = "首次确认死亡";
+    note = "标记为首次确认死亡时的兵位，死亡时刻只能核对到采样区间。";
+  }
+  return {...e, marker, note:placed(e.point) || placed(e.origin) ? note : "缺少可定位的事件坐标。"};
+}
 function contact(enemy, t) {
   if (enemy.status === "visible" && placed(enemy)) return {
     p: enemy,
@@ -148,8 +174,9 @@ function draw() {
   const {
       frame,
       target,
-      event
+      event: selectedEvent
     } = view(),
+    event = mapEvent(selectedEvent),
     canvas = el("map"),
     ctx = canvas.getContext("2d");
   if (!ctx || !canvas.clientWidth || !canvas.clientHeight) return;
@@ -279,7 +306,7 @@ function draw() {
       ctx.moveTo(px, py - 8);
       ctx.lineTo(px, py + 8);
       ctx.stroke();
-      label(spot, (event.status === "conditional" ? "试算 · " : "") + (kindNames[event.kind] || "事件"), color);
+      label(spot, event.marker, color);
     }
   }
   label(target, creepName(target) + " · " + units(target.hp) + " 血", gold);
@@ -340,8 +367,7 @@ function selectEvent(i) {
   if (current && list.clientHeight && (current.offsetTop < list.scrollTop || current.offsetTop + current.offsetHeight > list.scrollTop + list.clientHeight)) {
     list.scrollTop = Math.max(0, current.offsetTop - list.clientHeight / 2);
   }
-  const hasPosition = e && (placed(e.point) || placed(e.origin));
-  const note = e ? (e.label || kindNames[e.kind] || "选中事件") + " · " + timing(e) + "。" + (hasPosition ? e.status === "conditional" ? "金色标记为条件试算位置。" : "青色标记为该事件记录的位置。" : "缺少可定位的事件坐标。") : "";
+  const note = e ? (e.label || kindNames[e.kind] || "选中事件") + " · " + timing(e) + "。" + mapEvent(e).note : "";
   el("map-event").textContent = "站位为 " + clock(frame.t) + " 决策秒。" + note;
   draw();
 }
@@ -361,7 +387,7 @@ function displayTimeline(analysis) {
   selectEvent(decision >= 0 ? decision : rows.length ? 0 : -1);
 }
 function displaySteps(analysis) {
-  const fields = [["previous_attack", "上次普攻"], ["ready", "再次可出手"], ["turn", "转身"], ["windup", "抬手"], ["flight", "飞行"], ["arrival", "本刀到达"], ["death", "兵死亡"]];
+  const fields = [["previous_attack", "上次普攻"], ["ready", "再次可出手"], ["turn", "转身"], ["windup", "抬手"], ["flight", "飞行"], ["arrival", "本刀到达"], ["death", "死亡时间"]];
   const steps = fields.map(([key, label]) => {
     const e = analysis.components?.[key];
     const row = make("div", "");

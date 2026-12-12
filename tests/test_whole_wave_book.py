@@ -119,8 +119,13 @@ def test_corrected_display_only_for_the_verified_original_map(tmp_path, monkeypa
     )
     cli = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cli)
-    assert cli.WHOLE_RECEIPT == PARENT_SHA
-    corrected = book.checked(book.UI / "app.js", cli.LOCAL_COUNTS_VIEW)
+    from dataclasses import replace
+
+    from dota_items.workflow.carry_map_views import VIEWS
+
+    release = VIEWS["whole"]
+    assert release.receipt == PARENT_SHA
+    corrected = book.checked(book.UI / "app.js", release.current)
     old = b"original JS"
     files = {"app.js": book.sha(old), "index.html": book.sha(b"original HTML")}
     (tmp_path / "public").mkdir()
@@ -130,10 +135,12 @@ def test_corrected_display_only_for_the_verified_original_map(tmp_path, monkeypa
     receipt = tmp_path / "receipt.json"
     receipt.write_bytes(book.encode({"files": files}))
     monkeypatch.setattr(cli, "verify", lambda directory, frozen: (files, {}))
-    monkeypatch.setattr(cli, "OLD_VIEW", files["app.js"])
+    monkeypatch.setitem(VIEWS, "whole", replace(release, original=files["app.js"]))
     with pytest.raises(ValueError, match="fingerprint"):
         cli.make_server(tmp_path, None, 0)
-    monkeypatch.setattr(cli, "WHOLE_RECEIPT", book.sha(receipt.read_bytes()))
+    monkeypatch.setitem(
+        VIEWS, "whole", replace(VIEWS["whole"], receipt=book.sha(receipt.read_bytes()))
+    )
     for original, expected in ((True, old), (False, corrected)):
         with cli.make_server(tmp_path, None, 0, original_view=original) as server:
             thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
@@ -158,7 +165,7 @@ def test_corrected_display_only_for_the_verified_original_map(tmp_path, monkeypa
             finally:
                 server.shutdown()
                 thread.join()
-    monkeypatch.setattr(cli, "LOCAL_COUNTS_VIEW", "a" * 64)
+    monkeypatch.setitem(VIEWS, "whole", replace(VIEWS["whole"], current="a" * 64))
     with pytest.raises(ValueError, match="fingerprint"):
         cli.make_server(tmp_path, None, 0)
 

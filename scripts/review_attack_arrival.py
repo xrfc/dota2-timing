@@ -19,6 +19,7 @@ from dota_items.workflow.attack_arrival_book import (
     verified_file,
     verify,
 )
+from dota_items.workflow.carry_map_views import presentation
 
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png"}
 
@@ -47,7 +48,7 @@ ARCHIVED_MAPS = {
 }
 
 
-def make_server(directory, frozen, evidence, port, map_name="arrival"):
+def make_server(directory, frozen, evidence, port, map_name="arrival", *, original_view=False):
     if map_name == "arrival":
         files, _ = verify(directory, frozen, evidence)
         case_folder = "before"
@@ -55,6 +56,8 @@ def make_server(directory, frozen, evidence, port, map_name="arrival"):
     else:
         directory, receipt_sha, case_folder, default_port = ARCHIVED_MAPS[map_name]
         files = parse_source_json(checked(directory / "receipt.json", receipt_sha))["files"]
+
+    display = presentation(map_name, directory, files, original=original_view)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -97,7 +100,8 @@ def make_server(directory, frozen, evidence, port, map_name="arrival"):
             ):
                 return self.send_error(404)
             try:
-                payload = verified_file(directory, files, name)
+                original = verified_file(directory, files, name)
+                payload = display.get(name, original)
             except (ValueError, OSError):
                 return self.send_error(409)
             self.send_response(200)
@@ -139,9 +143,25 @@ def main():
     parser.add_argument("--opening-target")
     parser.add_argument("--map", choices=("arrival", *ARCHIVED_MAPS), default="arrival")
     parser.add_argument("--port", type=int)
+    parser.add_argument(
+        "--original-view",
+        action="store_true",
+        help="Serve the original published assets without presentation updates",
+    )
     args = parser.parse_args()
+    if args.original_view and (
+        args.command != "serve" or args.map not in ("whole", "swing", "arrival")
+    ):
+        parser.error("--original-view applies only to serving the three carry maps")
     if args.command == "serve":
-        with make_server(args.directory, args.frozen, args.evidence, args.port, args.map) as server:
+        with make_server(
+            args.directory,
+            args.frozen,
+            args.evidence,
+            args.port,
+            args.map,
+            original_view=args.original_view,
+        ) as server:
             print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             try:
                 server.serve_forever()

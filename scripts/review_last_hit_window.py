@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from dota_items.data.source_io import parse_source_json
+from dota_items.workflow.carry_map_views import presentation
 from dota_items.workflow.last_hit_book import (
     DEFAULT,
     PARENT,
@@ -40,7 +41,7 @@ ARCHIVED_MAPS = {
 }
 
 
-def make_server(directory, frozen, port, map_name="swing"):
+def make_server(directory, frozen, port, map_name="swing", *, original_view=False):
     if map_name == "swing":
         files, _ = verify(directory, frozen)
         case_folder = "before"
@@ -48,6 +49,8 @@ def make_server(directory, frozen, port, map_name="swing"):
     else:
         directory, receipt_sha, case_folder, default_port = ARCHIVED_MAPS[map_name]
         files = parse_source_json(checked(directory / "receipt.json", receipt_sha))["files"]
+
+    display = presentation(map_name, directory, files, original=original_view)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -90,7 +93,8 @@ def make_server(directory, frozen, port, map_name="swing"):
             ):
                 return self.send_error(404)
             try:
-                payload = verified_file(directory, files, name)
+                original = verified_file(directory, files, name)
+                payload = display.get(name, original)
             except (ValueError, OSError):
                 return self.send_error(409)
             self.send_response(200)
@@ -130,11 +134,22 @@ def main():
         "--freeze-sha256", help="receipt digest printed by freeze, required to grade"
     )
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument(
+        "--original-view",
+        action="store_true",
+        help="Serve the original published assets without presentation updates",
+    )
     args = parser.parse_args()
+    if args.original_view and (
+        args.command != "serve" or args.map not in ("whole", "swing", "arrival")
+    ):
+        parser.error("--original-view applies only to serving the three carry maps")
     if args.workers < 1:
         parser.error("workers must be positive")
     if args.command == "serve":
-        with make_server(args.directory, args.frozen, args.port, args.map) as http:
+        with make_server(
+            args.directory, args.frozen, args.port, args.map, original_view=args.original_view
+        ) as http:
             print(f"http://127.0.0.1:{http.server_port}/", flush=True)
             try:
                 http.serve_forever()

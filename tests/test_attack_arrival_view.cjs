@@ -326,3 +326,94 @@ test("integrated timing rejects duplicate or incomplete target links, then resto
     assert.match(e.parent.href,/\/window\/\?case=second#second=38&target=right/);
   }
 });
+
+function traceCanvas(canvas) {
+  const labels = [];
+  let segments = 0;
+  const ctx = new Proxy({
+    measureText: s => ({width: s.length * 12}),
+    fillText: s => labels.push(s),
+    lineTo: () => ++segments
+  }, {get: (obj, key) => obj[key] ?? (() => {})});
+  Object.assign(canvas, {clientWidth: 880, clientHeight: 500, getContext: () => ctx});
+  return button => {
+    labels.length = segments = 0;
+    button.click();
+    return {labels: [...labels], segments};
+  };
+}
+
+for (const integrated of [false, true]) {
+  const mode = integrated ? "integrated" : "standalone";
+  test(mode + " map distinguishes alerts, launch, removal and conditional flight", async () => {
+    const records = fixture(), r = records["/after/second.json"].opportunities[1];
+    const point = {x: 12, y: 10}, origin = {x: -35, y: 8};
+    const shot = {status:"observed", kind:"projectile", origin, point, lo:0.1, hi:0.1};
+    r.timeline = [r.timeline[0],
+      {...shot, label:"本人的普攻弹道指向这只兵"},
+      {...shot, label:"追踪弹道终止", detail:"销毁原因和是否造成伤害未知。"},
+      {...shot, label:"目标出现躲避弹道消息"},
+      {...shot, label:"远程普通攻击飞行参考", status:"conditional"},
+      {...shot, label:"其他控制者对该兵的出伤提示", kind:"other_attack", origin:null},
+      {...shot, label:"本人控制者对该兵的出伤提示", kind:"own_damage", origin:null},
+      {...shot, label:"目标掉血 40 → 20", kind:"hp", origin:null},
+      {...shot, label:"本人正补 4 → 5", kind:"last_hits", point:null, detail:"累计计数记录，不单独绑定此兵。"},
+      {...shot, label:"未知弹道消息"},
+      {...shot, label:"己方小兵的追踪弹道指向这只兵", point:null}
+    ];
+    const {e} = boot(records, "arrival/?case=second#second=38&target=right", integrated);
+    await flush();
+    const draw = traceCanvas(e.map);
+    const pick = n => draw(e.events.children[n].children[0]);
+    const launch = pick(1);
+    assert.equal(launch.labels[0], "弹道目标");
+    assert.equal(launch.segments, 3); // One source-target segment and two cross strokes.
+    assert.match(e["map-event"].text, /不能确认命中/);
+    assert.equal(pick(2).segments, 0);
+    assert.match(e["map-event"].text, /终止位置和是否命中均未知/);
+    assert.match(e["event-detail"].text, /销毁原因/);
+    assert.equal(pick(3).segments, 0);
+    assert.match(e["map-event"].text, /无法确定躲避/);
+    assert.match(pick(4).labels[0], /试算.*弹道/);
+    assert.match(e["map-event"].text, /条件试算/);
+    for (const n of [5, 6]) {
+      const hint = pick(n);
+      assert.equal(hint.labels[0], n === 5 ? "其他控制者出伤提示" : "本人控制者出伤提示");
+      assert.equal(hint.segments, 2);
+      assert.match(e["map-event"].text, /施伤单位和方式未知/);
+    }
+    assert.equal(pick(7).labels[0], "血量变动");
+    assert.equal(pick(8).labels[0], "本人正补计数");
+    assert.match(e["event-detail"].text, /不单独绑定/);
+    assert.equal(pick(9).segments, 0);
+    assert.equal(pick(10).labels[0], "发射源");
+  });
+
+  test(mode + " last live sample never becomes a death marker", async () => {
+    for (const known of [false, true]) {
+      const records = fixture(), r = records["/after/second.json"].opportunities[1];
+      const death = {kind:"death", status:known ? "observed" : "unknown",
+        label:known ? "这只兵的死亡区间" : "未见同一实体的死亡端点",
+        lo:0.18, hi:known ? 0.24 : null, point:{x:12,y:10}};
+      r.components.death = r.timeline[2] = death;
+      r.timeline.push({kind:"turn", status:"unknown", origin:{x:5,y:8}, point:death.point, label:"转身用时未知"});
+      const {e} = boot(records, "arrival/?case=second#second=38&target=right", integrated);
+      await flush();
+      const draw = traceCanvas(e.map);
+      const result = draw(e.steps.children.at(-1).children[0]);
+      assert.equal(e["event-count"].text, "3 / 4");
+      if (known) {
+        assert.equal(result.labels[0], "首次确认死亡");
+        assert.match(e["death-time"].text, /0\.18 至 \+0\.24/);
+        assert.match(e["map-event"].text, /采样区间/);
+      } else {
+        assert.equal(result.segments, 0);
+        assert.doesNotMatch(result.labels.join(" "), /死亡/);
+        assert.match(e["death-time"].text, /≥ \+0\.18/);
+        assert.match(e["map-event"].text, /未确认死亡/);
+      }
+      assert.equal(draw(e.events.children[3].children[0]).segments, 0);
+      assert.doesNotMatch(e["map-event"].text, /青色标记/);
+    }
+  });
+}

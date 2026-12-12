@@ -254,22 +254,29 @@ function setSecond(index) {
   updateLink(); render();
 }
 function renderActual() {
-  const {frame, target} = view(), observed = after.seconds.find(s => s.t === frame.t);
+  // reveal() has already paired the ordered samples with the decision window.
+  const {frame, target} = view(), observed = after.seconds[secondIndex], previous = after.seconds[secondIndex-1];
   el("actual-heading").textContent = "实况 · " + clock(frame.t);
-  const rows = [["整窗补刀增量",rounded(after.last_hits)], ["整窗打兵伤害", rounded(after.damage_events) + " 条"],
-    ["当秒补刀计数", rounded(observed?.lh)], ["当秒计数增量",rounded(observed?.delta)],
-    ["最近攻击时间", observed?.attack_clock_advanced === true ? "这一秒有推进" :
-      observed?.attack_clock_advanced === false ? "这一秒未推进" : "当秒缺记录"]];
+  const rows = [["整窗补刀增量",rounded(after.last_hits)], ["整窗打兵伤害日志", rounded(after.damage_events) + " 条"],
+    ["采样时补刀计数", rounded(observed.lh)]];
   if (target) {
     const hp = observed?.creeps?.find(u => u.id === target.id)?.hp;
     rows.push(["选中兵录像血量",rounded(hp)],["原波身份", after.cohort_ids?.includes(target.id) ? "原波已核对的敌兵" : "未在原波已核对清单中"]);
   }
-  if (observed?.observed) {
-    const hits = observed.damage.map(d => creepName({name:d.target}) + " · " + rounded(d.value) + " 伤害");
-    rows.push(["当秒打兵伤害",hits.join("；") || "没有对应记录"]);
-  } else rows.push(["当秒打兵伤害","当秒缺记录"]);
+  if (!previous) {
+    rows.push(["窗口起点","首帧是比较基准，此前收到的伤害日志不计入本窗。"]);
+  } else {
+    const complete = previous.observed && observed.observed;
+    const advanced = complete ? observed.attack_clock_advanced : null;
+    const hits = (observed.damage || []).map(d => creepName({name:d.target}) + " · " + rounded(d.value) +
+      " 伤害 · " + (d.inflictor ? "来源 " + d.inflictor : "未注明来源"));
+    rows.push(["比较区间",clock(previous.t) + " 采样后至 " + clock(frame.t) + " 采样前"],
+      ["两帧补刀增量",complete ? rounded(observed.delta) : "未知"],
+      ["最近攻击时间",advanced === true ? "有推进" : advanced === false ? "未推进" : "未知"],
+      ["期间收到的打兵日志",hits.join("；") || (complete ? "未见对应记录" : "采样缺失，无法核对")]);
+  }
   table("actual", rows);
-  el("actual-note").textContent = "攻击时间推进只能说明本人有攻击记录。伤害日志只指向兵种，无法核对哪一条伤害落在这只兵上。录像中的零补刀不能证明当时没有出刀机会。";
+  el("actual-note").textContent = "攻击时间推进不指明目标。伤害日志只指向兵种，未注明来源也不能认定是普攻。整窗补刀增量为零不能说明没有出刀机会。";
 }
 function seekBookmark(data, requested) {
   const bookmarked = requested?.has("second") ? data.seconds.findIndex(s => String(s.t) === requested.get("second")) : -1;
@@ -378,12 +385,12 @@ async function toggleSummary() {
     const f = overview.screening;
     const rows = [["处理比赛",rounded(overview.processed_matches)],["原波窗口",rounded(f.anchors)],
       ["接到线",rounded(f.arrived)],["有补刀计数",rounded(f.counted)],
-      ["接线后补刀增量为 0",rounded(f.zero)],["接线后补刀增量为正",rounded(f.positive)],
+      ["交汇至窗末补刀增量为 0",rounded(f.zero)],["交汇至窗末补刀增量为正",rounded(f.positive)],
       ["本页窗口 / 涉及比赛",rounded(overview.cases) + " / " + rounded(overview.matches)]];
     if (overview.case_counts) {
       const n = overview.case_counts, ofCases = v => rounded(v) + " / " + rounded(overview.cases) + " 段";
-      rows.push(["接线后见到低血兵",ofCases(n.low_hp)],["同时在基础射程及伤害参照内",ofCases(n.in_range_within_reference)],
-        ["走向试算点会靠近可见敌人",ofCases(n.step_nearer_visible_enemy)],["接线后录到打兵伤害",ofCases(n.observed_damage)],
+      rows.push(["首次接线秒起见到低血兵",ofCases(n.low_hp)],["同时在基础射程及伤害参照内",ofCases(n.in_range_within_reference)],
+        ["走向试算点会靠近可见敌人",ofCases(n.step_nearer_visible_enemy)],["首次接线采样后录到打兵伤害",ofCases(n.observed_damage)],
         ["出现低血兵的采样秒",rounded(overview.low_hp_seconds) + " / " + rounded(overview.seconds) + " 秒"]);
     }
     table("summary-data", rows);
