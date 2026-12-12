@@ -110,16 +110,43 @@ function choices() {
     label: clock(f.t) + " · " + creepName(u) + " · " + units(u.hp) + " 血 · " + u.id
   })));
 }
+// The frozen label names the unit addressed by the order, not the issuer.
+function commandUnit(e) {
+  const unit = /^(.+)下令攻击这只兵$/.exec(e.label)?.[1];
+  if (!unit || unit === "来源未知单位") return null;
+  return unit === "本人" ? "本例英雄" : unit;
+}
+function eventForDisplay(e) {
+  if (e?.kind !== "command") return e;
+  if (e.status !== "observed")
+    return {...e, label:"攻击指令待核对", detail:"受令单位和下令人均未核实。"};
+  const unit = commandUnit(e);
+  // A single message may list multiple unresolved units at the very same tick.
+  const grouped = e.detail?.startsWith("同一单位多次下达同目标攻击指令") ||
+    (finite(e.lo) && finite(e.hi) && e.hi > e.lo);
+  const label = "对该兵的攻击指令 · 受令单位" + (unit ? "为" + unit : "未知");
+  const records = grouped ? "多条记录指向这只兵，合并显示首尾时刻。" +
+    (unit ? "" : "无法确认受令单位是否相同。") : "指令目标已核对为这只兵。";
+  return {...e, label, detail:records + "本页记录无法确认下令人。指令可能取消，实际出手和命中需另查。"};
+}
 function mapEvent(e) {
   if (!e) return null;
   if (e.kind === "death" && (e.status !== "observed" || !finite(e.hi)))
     return {note: "未确认死亡，不能把最后存活位置当作死亡地点。"};
-  if (e.status === "unknown") return {note: "证据不足，不显示实况标记。"};
+  if (e.status === "unknown" || e.kind === "command" && e.status !== "observed") return {note: "证据不足，不显示实况标记。"};
   let marker = kindNames[e.kind] || "事件";
   let note = "青色标记为相关单位的参考位置。";
   if (e.status === "conditional") {
     marker = "试算 · " + marker;
     note = "金色标记为条件试算位置。";
+  } else if (e.kind === "command") {
+    const origin = commandUnit(e) ? e.origin : null;
+    const target = placed(e.point), unit = placed(origin);
+    if (!target && !unit) return {note:"缺少可定位的指令坐标。"};
+    const symbols = target && unit ? "圆圈为受令单位，十字为指令目标。" :
+      target ? "十字为指令目标。" : "仅标出受令单位。";
+    return {kind:e.kind, origin, point:e.point, marker:target ? "指令目标" : "受令单位",
+      note:symbols + "位置取自首条记录，不能确认出手或命中。"};
   } else if (e.kind === "projectile") {
     // Frozen rows share a kind. Only the two launch labels establish a direction.
     if (e.label === "追踪弹道终止") return {note: "终止位置和是否命中均未知。"};
@@ -284,7 +311,7 @@ function draw() {
       dash = event.status === "conditional" ? [3, 4] : [];
     const a = event.origin,
       p = event.point;
-    if (placed(a) && placed(p)) {
+    if (event.kind !== "command" && placed(a) && placed(p)) {
       ctx.beginPath();
       ctx.lineWidth = 2;
       ctx.strokeStyle = color;
@@ -357,7 +384,7 @@ function selectEvent(i) {
     frame,
     analysis
   } = view();
-  const e = analysis.timeline[i];
+  const raw = analysis.timeline[i], e = eventForDisplay(raw);
   eventIndex = e ? i : -1;
   Array.from(el("events").children).forEach((li, n) => li.children[0].setAttribute("aria-pressed", String(n === eventIndex)));
   el("event-detail").textContent = e ? e.detail || e.label : "";
@@ -369,12 +396,13 @@ function selectEvent(i) {
   if (current && list.clientHeight && (current.offsetTop < list.scrollTop || current.offsetTop + current.offsetHeight > list.scrollTop + list.clientHeight)) {
     list.scrollTop = Math.max(0, current.offsetTop - list.clientHeight / 2);
   }
-  const note = e ? (e.label || kindNames[e.kind] || "选中事件") + " · " + timing(e) + "。" + mapEvent(e).note : "";
+  const note = e ? (e.label || kindNames[e.kind] || "选中事件") + " · " + timing(e) + "。" + mapEvent(raw).note : "";
   el("map-event").textContent = "站位为 " + clock(frame.t) + " 决策秒。" + note;
   draw();
 }
 function displayTimeline(analysis) {
-  const rows = analysis.timeline.map((e, i) => {
+  const rows = analysis.timeline.map((event, i) => {
+    const e = eventForDisplay(event);
     const li = make("li", ""),
       button = make("button", "");
     const status = make("span", proof[e.status]);
