@@ -321,6 +321,16 @@ def thresholds(workers=1):
     }
 
 
+def directions(workers=1):
+    """Count paired changes and the original hold proportion on the common score mask."""
+    report, records = _replay(workers)
+    return {
+        "schema": "wave-history-directions/1",
+        **_stop_identity(report, records),
+        **wave_history.summarize_directions(records),
+    }
+
+
 def windows(workers=1):
     """Explain what the original incomplete positive windows can and cannot change."""
     rows = []
@@ -352,6 +362,7 @@ def verify(cohort, result):
         "axis": "wave-axis-003.json",
         "access": "wave-access-003.json",
         "windows": "wave-access-windows-003.json",
+        "directions": "wave-directions-003.json",
     }
     if cohort not in reports:
         raise ValueError("Unknown wave cohort")

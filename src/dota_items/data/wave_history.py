@@ -597,3 +597,77 @@ def summarize_clocks(records):
         "later_than_grid": _timing_pair([c for c in paired if c.stop > c.grid]),
         "same_as_grid": _timing_pair([c for c in paired if c.stop == c.grid]),
     }
+
+
+def summarize_directions(records):
+    """Compare three rules on the original common mask. Arrays follow classes.
+
+    Each conditional table has legacy rows and mechanism columns. Unscored
+    predictions include cases lacking either a meeting or the legacy guess.
+    """
+    rows = _checked_rows(records)
+    scored, unscored = [], []
+    for row in rows:
+        if row.actual is None or row.legacy is None:
+            unscored.append(row)
+        else:
+            scored.append(row)
+    sizes = Counter(r.match for r in scored)
+    hold_hits = Counter(r.match for r in scored if r.actual == 0)
+    actual = Counter(r.actual for r in scored)
+
+    def vector(counts):
+        return [counts[i] for i in range(len(_CLASSES))]
+
+    def model(key):
+        def guess(row):
+            return 0 if key == "always_hold" else getattr(row, key)
+
+        skipped = Counter(guess(r) for r in unscored)
+        predicted = Counter(guess(r) for r in scored)
+        hits = [r for r in scored if guess(r) == r.actual]
+        correct = Counter(r.match for r in hits)
+        tp = Counter(r.actual for r in hits)
+        result = {
+            "correct": len(hits),
+            "micro_accuracy": len(hits) / len(scored) if scored else None,
+            "macro_accuracy": fmean(correct[m] / n for m, n in sizes.items()) if sizes else None,
+            "tp": vector(tp),
+            "fp": vector(predicted - tp),
+            "fn": vector(actual - tp),
+            "unscored_predictions": vector(skipped),
+            "unscored_abstentions": skipped[None],
+        }
+        if key != "always_hold":
+            gains = [(correct[m] - hold_hits[m]) / n for m, n in sizes.items()]
+            result["vs_always_hold"] = {
+                "fixed": len(hits) - tp[0],
+                "broken": actual[0] - tp[0],
+                "micro_accuracy_gain": (len(hits) - actual[0]) / len(scored) if scored else None,
+                "macro_accuracy_gain": fmean(gains) if gains else None,
+                "improved": sum(g > 0 for g in gains),
+                "tied": gains.count(0),
+                "worse": sum(g < 0 for g in gains),
+            }
+        return result
+
+    by_actual = {}
+    for i, name in enumerate(_CLASSES):
+        group = [r for r in scored if r.actual == i]
+        matrix = [[0] * len(_CLASSES) for _ in _CLASSES]
+        for row in group:
+            matrix[row.legacy][row.mechanism] += 1
+        by_actual[name] = {"legacy_by_mechanism": matrix, **_paired(group)}
+    return {
+        "classes": list(_CLASSES),
+        "selected": len(rows),
+        "selected_matches": len({r.match for r in rows}),
+        "scored": len(scored),
+        "scored_matches": len(sizes),
+        "unknown": len(unscored),
+        "missing_meeting": sum(r.actual is None for r in rows),
+        "missing_legacy": sum(r.legacy is None for r in rows),
+        "actual": vector(actual),
+        "models": {k: model(k) for k in ("always_hold", "legacy", "mechanism")},
+        "by_actual": by_actual,
+    }
