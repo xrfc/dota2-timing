@@ -1,5 +1,7 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-13）
 
+路线 B 的 `workflow.carry_motion.endpoints` 只读登记的六份开发汇总。`data.carry_endpoint_overlap` 复用原竞争表，核对[正补死亡包和伤害计分的交集](carry-motion.md#伤害计分里有多少发也配上了正补死亡包)。
+
 路线 B 的 `workflow.wave_geometry.windows` 先复验原接线表。`data.wave_access` 分开核对[接线未知的计数界限与完整窗](wave-geometry.md#静态距离能筛出较容易漏线的片段吗)。
 
 路线 B 的 `data.wave_history.summarize_clocks` 在相同可核对片段比较[交汇时间](wave-geometry.md#交汇时间的差异来自哪里)。`workflow.wave_geometry.clocks` 与进度门槛诊断共用原停算表核对。
@@ -103,7 +105,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 210 / 3 | 140 |
+| `awareness` | 路线B 意识决策 | 211 / 3 | 140 |
 
 依赖规则：
 

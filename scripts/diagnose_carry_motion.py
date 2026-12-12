@@ -9,7 +9,9 @@ from dota_items.workflow import carry_motion
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("public", "pairing", "preflight", "development"))
+    parser.add_argument(
+        "mode", choices=("public", "pairing", "endpoints", "preflight", "development")
+    )
     args = parser.parse_args()
     try:
         if args.mode == "preflight":
@@ -18,11 +20,15 @@ def main():
             report = preflight()
         elif args.mode == "pairing":
             report = carry_motion.pairing()
+        elif args.mode == "endpoints":
+            report = carry_motion.endpoints()
         else:
             report = carry_motion.public() if args.mode == "public" else carry_motion.development()
     except ImportError:
         parser.error("原逐包档案需要本项目的 zstandard 解压依赖。")
     except (OSError, ValueError, LookupError, TypeError, ArithmeticError, AttributeError):
+        if args.mode == "endpoints":
+            parser.error("请核对 003 到 006 的公开报告和两份 007 覆盖及竞争报告。")
         if args.mode == "pairing":
             parser.error("请核对 004、005、006 三份公开报告及其来源。")
         if args.mode == "public":

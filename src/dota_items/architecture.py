@@ -191,6 +191,7 @@ MODULES = {
     "data.carry_launch_motion": ("awareness", "active"),
     "data.carry_motion_scores": ("awareness", "active"),
     "data.carry_competition": ("awareness", "active"),
+    "data.carry_endpoint_overlap": ("awareness", "active"),
     "data.carry_retention": ("awareness", "active"),
     "data.carry_transition": ("awareness", "active"),
     "data.carry_front_coverage": ("awareness", "active"),

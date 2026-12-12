@@ -21,6 +21,8 @@ from dota_items.workflow import carry_clock as study
 from dota_items.workflow import carry_cohort as cohort
 
 SOURCE = "61a70faf045b3de0b7937dd9549f6d2e5d2cfa61ef4c3199fcf1940ec697857d"
+CALIBRATION = "846443023ed0f177c567cd7c92063570ad439e55c95d715a9a80b777c3a9fd9e"
+ATTRIBUTION = "e93fd65100323f0e1ef17d065a8733e27096a58688939670381582a1a567a821"
 SPLIT = "development"
 
 
@@ -111,10 +113,8 @@ def pairing():
     from dota_items.data import carry_competition
 
     folder = cohort.REPO / "docs/acceptance"
-    calibration_sha = "846443023ed0f177c567cd7c92063570ad439e55c95d715a9a80b777c3a9fd9e"
-    attribution_sha = "e93fd65100323f0e1ef17d065a8733e27096a58688939670381582a1a567a821"
-    earlier = _read(folder / "carry-calibration-004.json", calibration_sha)
-    pairs = _read(folder / "carry-attribution-005.json", attribution_sha)
+    earlier = _read(folder / "carry-calibration-004.json", CALIBRATION)
+    pairs = _read(folder / "carry-attribution-005.json", ATTRIBUTION)
     source = _original()
     return {
         "schema": "carry-competition-coverage/1",
@@ -123,11 +123,52 @@ def pairing():
         "real_fits": 0,
         "directions_available": False,
         "source_sha256": {
-            "calibration": calibration_sha,
-            "attribution": attribution_sha,
+            "calibration": CALIBRATION,
+            "attribution": ATTRIBUTION,
             "clock": SOURCE,
         },
         **carry_competition.summarize(earlier, pairs, source),
+    }
+
+
+def endpoints():
+    """Use only the original public aggregates, including both 007 checks."""
+    from dota_items.data import carry_endpoint_overlap
+
+    files = {
+        "followup": (
+            "followup-003",
+            "841a098009c64b499fb07dcc9d61179e3d063263480266d0ce182671e1e15956",
+        ),
+        "calibration": ("calibration-004", CALIBRATION),
+        "attribution": ("attribution-005", ATTRIBUTION),
+        "clock": ("clock-006", SOURCE),
+        "coverage": (
+            "motion-coverage-007",
+            "d84fb7460da9d289504a5a892c646b93c7b8b15c46e19e2286b5ee643f16810b",
+        ),
+        "pairing": (
+            "competition-007",
+            "cf00b7c7fd4bc61634acf2a6d68c265b4f19412b9e04a3c04476b606a688875c",
+        ),
+    }
+    folder = cohort.REPO / "docs/acceptance"
+    reports = {
+        k: _read_archive(folder / f"carry-{name}.json", sha) for k, (name, sha) in files.items()
+    }
+    sources = {k: sha for k, (_, sha) in files.items()}
+    if reports["coverage"]["source_sha256"] != SOURCE or reports["pairing"]["source_sha256"] != {
+        k: sources[k] for k in ("calibration", "attribution", "clock")
+    }:
+        raise ValueError("Unexpected 007 source reports")
+    return {
+        "schema": "carry-endpoint-overlap/1",
+        "development_only": True,
+        "matches": reports["clock"][SPLIT]["matches"],
+        "real_fits": 0,
+        "directions_available": False,
+        "source_sha256": sources,
+        **carry_endpoint_overlap.summarize(**reports),
     }
 
 
