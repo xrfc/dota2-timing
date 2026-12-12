@@ -1,0 +1,140 @@
+"""Synthetic archived maps. Every public request must recheck its source bytes."""
+
+import importlib.util
+import threading
+from dataclasses import replace
+from hashlib import sha256
+from http.client import HTTPConnection
+from pathlib import Path
+
+import pytest
+
+from dota_items.storage import json_bytes
+from dota_items.workflow import attack_arrival_book, last_hit_book
+from dota_items.workflow.carry_map_views import VIEWS, presentation
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def module(stem):
+    spec = importlib.util.spec_from_file_location(stem, ROOT / "scripts" / (stem + ".py"))
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    return cli
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def test_view_is_bound_to_the_same_ui_as_integrated_maps():
+    maps = module("review_carry_maps")
+    assert VIEWS["whole"].receipt == last_hit_book.PARENT_SHA
+    assert VIEWS["swing"].receipt == attack_arrival_book.PARENT_SHA
+    for key, layer in [("swing", "window"), ("whole", "wave"), ("arrival", "arrival")]:
+        spec = VIEWS[key]
+        book, pin = maps.RELEASES[layer]
+        assert book.UI == spec.folder
+        assert pin == spec.receipt
+        assert digest((book.UI / "app.js").read_bytes()) == spec.current
+        if spec.html:
+            entry = (book.UI / "index.html").read_bytes()
+            assert digest(entry) == spec.html[1]
+            assert "增量为 0".encode() not in entry
+
+
+@pytest.mark.parametrize(
+    "name,stem",
+    [
+        ("arrival", "review_attack_arrival"),
+        ("swing", "review_last_hit_window"),
+        ("swing", "review_attack_arrival"),
+        ("whole", "review_attack_arrival"),
+        ("whole", "review_last_hit_window"),
+    ],
+)
+def test_map_bookmarks_and_original_bytes_survive_refresh(tmp_path, monkeypatch, name, stem):
+    cli = module(stem)
+    original = {
+        "app.js": b"published",
+        "index.html": b"published html",
+        "before/1-2-40.json": b"{}",
+    }
+    files = {k: digest(v) for k, v in original.items()}
+    for path, content in original.items():
+        f = tmp_path / "public" / path
+        f.parent.mkdir(exist_ok=True, parents=True)
+        f.write_bytes(content)
+    receipt = tmp_path / "receipt.json"
+    receipt.write_bytes(json_bytes({"files": files}))
+    source = VIEWS[name]
+    pin = replace(
+        source,
+        original=files["app.js"],
+        receipt=digest(receipt.read_bytes()),
+        html=(files["index.html"], source.html[1]) if source.html else None,
+    )
+    monkeypatch.setitem(VIEWS, name, pin)
+    if name in cli.ARCHIVED_MAPS:
+        monkeypatch.setitem(cli.ARCHIVED_MAPS, name, (tmp_path, pin.receipt, "before", 18778))
+    else:
+        monkeypatch.setattr(cli, "verify", lambda *args: (files, {}))
+    args = [tmp_path, None] + ([None] if stem == "review_attack_arrival" else []) + [0, name]
+    for old in (True, False):
+        with cli.make_server(*args, original_view=old) as srv:
+            worker = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.02})
+            worker.start()
+
+            def get(path):
+                conn = HTTPConnection("127.0.0.1", srv.server_port, timeout=5)
+                try:
+                    conn.request("GET", path)
+                    res = conn.getresponse()
+                    return res.status, res.read()
+                finally:
+                    conn.close()
+
+            try:
+                html = (
+                    (pin.folder / "index.html").read_bytes()
+                    if not old and pin.html
+                    else original["index.html"]
+                )
+                js = original["app.js"] if old else (pin.folder / "app.js").read_bytes()
+                assert get("/") == get("/?case=1-2-40") == (200, html)
+                assert get("/app.js") == (200, js)
+                assert get("/before/1-2-40.json") == (200, b"{}")
+                for path in ("app.js", "index.html"):
+                    f = tmp_path / "public" / path
+                    assert f.read_bytes() == original[path]
+                    f.write_bytes(b"changed")
+                    assert get("/" + path)[0] == 409
+                    f.write_bytes(original[path])
+            finally:
+                srv.shutdown()
+                worker.join()
+
+
+def test_replacements_require_both_the_pinned_release_and_current_view(tmp_path, monkeypatch):
+    view = VIEWS["swing"]
+    files = {"index.html": view.html[0], "app.js": view.original}
+    assert presentation("swing", tmp_path, {"app.js": "other"}) == {}
+    assert presentation("swing", tmp_path, files, original=True) == {}
+    assert presentation("trade", tmp_path, files) == {}
+    receipt = tmp_path / "receipt.json"
+    raw = json_bytes({"files": files})
+    receipt.write_bytes(raw)
+    with pytest.raises(ValueError, match="fingerprint"):
+        presentation("swing", tmp_path, files)
+    view = replace(view, receipt=digest(raw))
+    monkeypatch.setitem(VIEWS, "swing", view)
+    with pytest.raises(ValueError, match="registered files"):
+        presentation("swing", tmp_path, dict(files, extra="x"))
+    for changed in (
+        replace(view, current="f" * 64),
+        replace(view, html=(view.html[0], "f" * 64)),
+        replace(view, html=("a" * 64, view.html[1])),
+    ):
+        monkeypatch.setitem(VIEWS, "swing", changed)
+        with pytest.raises(ValueError):
+            presentation("swing", tmp_path, files)

@@ -141,7 +141,7 @@ test("arrival time, visible targets and only the historical position of a missin
   e.back.click(); await e.reveal.click();
   assert.equal(e.result.hidden,false); assert.match(e.actual.text,/整窗补刀增量 0/); assert.match(e.actual.text,/原波已核对的敌兵/);
   assert.match(e["actual-note"].text,/兵种/);
-  await e.totals.click(); assert.equal(e.summary.hidden,false); assert.match(e["summary-data"].text,/接线后补刀增量为 0 2/);
+  await e.totals.click(); assert.equal(e.summary.hidden,false); assert.match(e["summary-data"].text,/交汇至窗末补刀增量为 0 2/);
   await e.next.click(); assert.equal(e.result.hidden,true); assert.equal(e.summary.hidden,true);
   assert.match(urls.at(-1),/case=wave-2#second=41/);
 });
@@ -272,3 +272,53 @@ test("a previous window's pending summary cannot unlock or reveal the new one", 
   await e.reveal.click(); await e.totals.click();
   assert.equal(e.summary.hidden,false);
 });
+
+for (const integrated of [false, true]) {
+  const mode = integrated ? "integrated" : "standalone";
+  test(mode + " separates the first counter from the following log intervals", async () => {
+    const {e, records, calls} = boot("window/?case=wave-1#second=40", integrated);
+    const after = records["/after/wave-1.json"];
+    const [first, middle, end] = after.seconds;
+    Object.assign(first,{damage:[], delta:null, attack_clock_advanced:null});
+    Object.assign(middle,{damage:[
+      {t:40,tick:1200,target:"foe_ranged",value:17,attack:"named_inflictor",inflictor:"test_spell"},
+      {t:40,tick:1201,target:"foe_melee",value:33,attack:"no_named_inflictor",inflictor:null}
+    ],attack_clock_advanced:true});
+    Object.assign(end,{damage:[],attack_clock_advanced:false});
+    after.damage_events = 2;
+    await flush();
+    assert.equal(e.result.hidden,true);
+    assert(!calls.some(p=>p.includes("/after/")));
+    await e.reveal.click();
+    assert.equal(e.result.hidden,false);
+    assert.match(e.actual.text,/首帧是比较基准/);
+    assert.match(e.actual.text,/采样时补刀计数 12/);
+    assert.doesNotMatch(e.actual.text,/未见对应|比较区间|最近攻击时间|两帧补刀增量/);
+    e.forward.click();
+    assert.match(e.actual.text,/0:40 采样后至 0:41 采样前/);
+    assert.match(e.actual.text,/两帧补刀增量 0/);
+    assert.match(e.actual.text,/最近攻击时间 有推进/);
+    assert.match(e.actual.text,/远程兵 · 17 伤害 · 来源 test_spell/);
+    assert.match(e.actual.text,/近战兵 · 33 伤害 · 未注明来源/);
+    assert.doesNotMatch(e.actual.text,/当秒打兵伤害|当秒计数增量/);
+    assert.match(e["actual-note"].text,/不指明目标.*兵种.*不能认定是普攻/);
+    e.forward.click();
+    assert.match(e.actual.text,/0:41 采样后至 0:42 采样前/);
+    assert.match(e.actual.text,/最近攻击时间 未推进/);
+    assert.match(e.actual.text,/未见对应记录/);
+    assert.doesNotMatch(e.actual.text,/test_spell/);
+  });
+  test(mode + " a missing adjacent sample does not imply no damage or an unchanged clock", async () => {
+    const {e,records}=boot("window/?case=wave-1#second=41",integrated);
+    const [,middle,end]=records["/after/wave-1.json"].seconds;
+    Object.assign(middle,{observed:false,damage:[],lh:null,delta:null,attack_clock_advanced:null});
+    Object.assign(end,{observed:true,damage:[],delta:null,attack_clock_advanced:null});
+    await flush(); await e.reveal.click();
+    for (const second of [41,42]) {
+      assert.equal(e.clock.text,"0:"+second);
+      assert.match(e.actual.text,/两帧补刀增量 未知.*最近攻击时间 未知.*采样缺失/);
+      assert.doesNotMatch(e.actual.text,/未见对应记录|未推进/);
+      if(second===41) e.forward.click();
+    }
+  });
+}

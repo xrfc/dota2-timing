@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[两张地图上的时间与位置](carry-integration.md#采样区间和事件位置)核对独立、跨图和旧版入口，保留原评分。[增援身份 #114](https://github.com/xrfc/dota2-timing/pull/114)
+
 12 月 12 日[决策时和事后的增援](wave-geometry.md#事前和事后看的是同一批兵吗)核对原始身份与中位数，列出两种选兵规则及视角限制。[复盘册的分步揭晓 #113](https://github.com/xrfc/dota2-timing/pull/113)
 
 12 月 12 日[开发复盘册的两步揭晓与切例](review-q17.md#先看当时再分两步揭晓)记录原件校验、12444 项显示核对与原版回退。[前沿覆盖 #112](https://github.com/xrfc/dota2-timing/pull/112)

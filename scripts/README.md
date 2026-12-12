@@ -36,6 +36,8 @@
 
 `review_attack_arrival.py` 提供出刀时序冻结、原录像读取、发布、复验与本机地图入口。[命令与数据前提](../docs/attack-arrival.md)
 
+[review_last_hit_window.py](review_last_hit_window.py) 和 [review_attack_arrival.py](review_attack_arrival.py) 的 `serve` 分别显示[采样区间与事件位置](../docs/carry-integration.md#采样区间和事件位置)。对照旧版时给相应入口添加 `--original-view`。从时序脚本打开上层整波和出刀地图时同样适用。
+
 一号位接线后，逐秒查看残血兵、本人射程、辅助和五个敌人的最后露头。覆盖原整波档案中接到兵线且补刀计数未增加的 516 段。[出刀复盘地图与判读依据](../docs/last-hit-window.md)
 
 [review_whole_wave.py](review_whole_wave.py) 在原前十分钟开发资料上分别运行 `freeze`、`grade`、`verify`、`serve`。整波 `serve` 在原登记包上应用[局部兵数修订](../docs/whole-wave-review.md#地图上的兵数以哪里为准)，`--original-view` 仅供复现旧页面。
