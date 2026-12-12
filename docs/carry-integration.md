@@ -1,5 +1,7 @@
 # 一号位开局研究与跨图集成
 
+[集成 PR #96](https://github.com/xrfc/dota2-timing/pull/96) 已合并。提交 `8a4231e` 全库通过 Ruff、7171 项 pytest、22 项 unittest 和 139 项 Node 测试，10667 份文件前后指纹一致。两个 Python 版本及 Windows 的分支和 PR 检查均通过。后续见[兵线 V0.3](wave-geometry.md)。
+
 在原地这一刀可能来得及的局面，能否返回同一波，确认是同一秒、同一只兵？本次从 `d7cdabb` 组合各阶段的来源、评估和地图。按[用户决定](decisions/2026-12-12-carry-integration.md)保留全部分支，独立验收资料继续封存。
 
 |阶段|PR 与头提交|入口与证据|

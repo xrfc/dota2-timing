@@ -1,5 +1,7 @@
 # 文档索引
 
+[兵线 V0.3 的回收漏判与空间核查](wave-geometry.md) · [30 场计数界限](acceptance/wave-pilot-bounds-003.json) · [140 场历史汇总](acceptance/wave-history-003.json)
+
 [一号位开局研究与跨图集成](carry-integration.md) · [验收和 140 场用途决定](decisions/2026-12-12-carry-integration.md)
 
 [交汇方向的六变量消融与阵营差异](wave-state-ablation.md) · [12 组固定比较的完整汇总](acceptance/wave-state-ablation-001.json)

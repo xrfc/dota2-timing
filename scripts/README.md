@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[diagnose_wave_geometry.py](diagnose_wave_geometry.py) 以 `public --verify` 核对职业赛 30 场的汇总界限，以 `historical --workers 4 --verify` 重放 6999 的 140 场开发证据。两者只读，不交叉补档。[说明](../docs/wave-geometry.md)
+
 [audit_attack_windup.py](audit_attack_windup.py) 的 `--verify-order` 只读复核同刻消息。三层地图入口 [review_carry_maps.py](review_carry_maps.py)，另见[组合命令](../docs/carry-integration.md)。
 
 [evaluate_wave_ablation.py](evaluate_wave_ablation.py) 对 30 场开发试跑进行交汇特征消融，支持事前核验、固定五折拟合和不重新训练的结果复算。[输入与命令](../docs/wave-state-ablation.md)

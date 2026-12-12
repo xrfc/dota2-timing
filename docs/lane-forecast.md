@@ -1,5 +1,7 @@
 # 兵线预测实验 001 ｜ 交汇、实际到场与八秒对线
 
+[V0.3 后续核查](wave-geometry.md)单列 30 场公开计数界限和原 140 场的机制误差、出兵轨迹。下文保留原阶段结果。
+
 **继续研究六变量交汇模型，保留简单到场参照，暂缓时序网络。** 预先指定的全特征逻辑回归两项都没有过关。交汇对照中出现了一个值得复核的小模型，增益集中在夜魇。30 场试跑只提供开发证据。本轮没有给出个人操作建议。
 
 [用户选择和边界](decisions/2026-12-12-lane-forecast.md) · [历史协议](../configs/replay/lane-forecast-001.json) · [试跑登记](../configs/replay/lane-forecast-pilot-001.json) · [完整汇总](acceptance/lane-forecast-pilot-001.json) · [七项历史界限](acceptance/lane-forecast-001.json)
