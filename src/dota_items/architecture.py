@@ -744,6 +744,7 @@ SCRIPTS = {
     "train_purchase_baseline": "recommend",
     "train_situational_items": "recommend",
     "verify_b5_feedback": "awareness",
+    "verify_carry_public": "awareness",
     "verify_context_replays": "shared",
     "verify_whole_log_handoff": "recommend",
     "vision_check": "awareness",

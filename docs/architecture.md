@@ -1,5 +1,7 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-13）
 
+路线 B 的 [verify_carry_public.py](../scripts/verify_carry_public.py) 使用 `workflow.lane_forecast_study` 的协议指纹与 `data.lane_forecast_bounds` 的原方法，随后核对 `workflow.carry_motion` 和 `workflow.wave_geometry` 的公开结果。[五项核对](carry-integration.md#只用仓库内的公开表复核)只比较固定的公开文件，和原本机发布包复验分开。
+
 路线 B 的 [Windows 四图入口](../scripts/open_carry_maps.cmd) 使用 `review_carry_maps.py` 的可选前台服务，保留原目录、回执和页面校验。[入口、前提与退出方式](carry-integration.md#在-windows-打开四图复盘)
 
 路线 B 的 `workflow.carry_map_views` 为[八秒判断](lane-decision-assessment.md#新旧页面对照)、整波、出刀和到达核对原始发布回执与[修订展示资源](carry-integration.md#采样区间和事件位置)。每次请求仍须校验原件。跨图入口使用对应的当前脚本。
@@ -95,7 +97,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 210 / 3 | 139 |
+| `awareness` | 路线B 意识决策 | 210 / 3 | 140 |
 
 依赖规则：
 

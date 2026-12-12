@@ -411,6 +411,10 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-13 只用公开表复算开局
+
+[只用公开表复算开局](carry-integration.md#只用仓库内的公开表复核)　一条命令复核五份公开输出，分列原 140 场开局和云端 30 场开发结果。逐例来源仍需另行验证。 下一项处理键盘展开事后关联时的焦点和窄屏地图跳转。
+
 ### 2026-12-13 Windows 四图入口
 
 [Windows 四图入口](carry-integration.md#在-windows-打开四图复盘)　双击 `scripts/open_carry_maps.cmd` 打开八秒复盘，使用独立空闲端口。加 `--check` 仅核对四册。 下一项把五项公开资料核对放到同一条命令下。
