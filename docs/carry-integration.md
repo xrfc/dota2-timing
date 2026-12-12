@@ -155,6 +155,10 @@ PYTHONPATH=src .venv/bin/python scripts/review_carry_maps.py serve --with-single
 
 ## 从整波往返同一只兵
 
+整波页的[青色接线圈](whole-wave-review.md#青色圈为什么和交汇兵不同)只解释本人靠近哪只兵。跳转出刀窗口仍按原来逐只核对的目标打开。
+
+预计接线看[距参照点是否超过 950](whole-wave-review.md#预计接线的-950-和实况的-650)，实况按该批可见敌兵的位置核对 650 的界限。
+
 看到整波补刀与出刀页数字不同时，先核对[交汇前后的两个时段](whole-wave-review.md#交汇前后各补到多少)。即使本人晚到，后段计数仍从交汇开始。
 
 看当时的整波判断时，先区分地图中线兵数量和[折算为满血兵后的差值](whole-wave-review.md#为什么图上相差一只仍可能预计保持)。推线选项和交汇预期采用同一组保存值。

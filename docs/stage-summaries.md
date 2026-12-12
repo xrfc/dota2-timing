@@ -1,5 +1,9 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[接线兵和交汇兵](whole-wave-review.md#青色圈为什么和交汇兵不同)登记核对方法、适用范围与局限。
+
+12 月 13 日[接线距离的取整](whole-wave-review.md#预计接线的-950-和实况的-650)登记核对方法、适用范围与局限。[接线漏报核对 #138](https://github.com/xrfc/dota2-timing/pull/138)
+
 12 月 13 日[原 140 场接线漏报](wave-geometry.md#本人会不会接到下一波)登记核对方法、适用范围与局限。[中期选例提示 #137](https://github.com/xrfc/dota2-timing/pull/137)
 
 12 月 13 日[中期示例和收入归属](review-q17.md#同一示例的提示和未知走法的实收)登记核对方法、适用范围与局限。[原件路径核验 #136](https://github.com/xrfc/dota2-timing/pull/136)

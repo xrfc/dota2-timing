@@ -80,6 +80,19 @@ function waveBalancePanels(packet) {
     claims:packet.claims?.map(c=>c.key==="meeting" ? {...c,text:meeting} : c)
   };
 }
+// The published text rounds to whole units. The frozen comparison did not.
+function accessClaim(claim) {
+  if (claim.key!=="access") return claim;
+  if (claim.expected==null) {
+    return {...claim,text:"交汇方位缺少依据，无法按参照点预计本人能否接线。"};
+  }
+  const registered=/本人距该参照点(\d+)。/.exec(claim.text);
+  const relation={"接到兵线":"不超过","未接到兵线":"超过"}[claim.expected];
+  if (!registered || !relation) return claim;
+  return {...claim,text:"预计前推或回收时，参照点沿进攻方向前移或后移 650 单位。预计保持时用原前沿。"+
+    "本人距参照点约 "+registered[1]+" 单位，取整前"+relation+" 950。实况另看本人是否靠近这批可见敌兵至 650 单位以内。"};
+}
+
 // A cumulative counter describes an interval. Entry into range may be later,
 // and neither the counter nor a positive damage event identifies a last hit.
 function farmIntervals(result) {
@@ -105,7 +118,7 @@ function farmIntervals(result) {
       if (Number.isInteger(entry) && from<=entry && entry<=to) {
         const distance=/秒距该批可见敌兵(\d+)单位/.exec(access.text)?.[1];
         detail=clock(entry)+" 首次核到接线"+
-          (distance ? "，距该批可见敌兵 "+distance+" 单位" : "")+"。";
+          (distance ? "，距该批可见敌兵约 "+distance+" 单位，取整前不超过 650" : "")+"。";
       } else if (short) {
         detail="窗内未核到接线，接线仍未知。";
       } else if (checks.some(c=>c.key==="access" && c.observed==="未接到兵线")) {
@@ -147,7 +160,18 @@ function missingPullUnits(frame, pull) {
 function pullFocus(frame) {
   return after?.pull?.t === frame.t ? pullUnits(frame,after.pull).filter(Boolean) : [];
 }
-function clipBounds(frame, focus = pullFocus(frame)) {
+// Reuse the recorded first approach. A later or nearer unit is not a substitute.
+function accessTarget(frame) {
+  const access=after?.access;
+  if (!Number.isInteger(access?.t) || access.t!==frame.t || access.enemy_id==null ||
+      !Number.isInteger(after.meeting?.t) || access.start!==after.meeting.t ||
+      !Number.isInteger(access.end) || frame.t<access.start || frame.t>access.end ||
+      !Object.hasOwn(after.cohorts?.enemy ?? {},access.enemy_id)) return null;
+  const self=frame.heroes.find(u=>u.id===before.actor && u.team===before.team && point(u));
+  const target=frame.creeps.find(u=>u.id===access.enemy_id && u.team===5-before.team && point(u));
+  return self && target ? target : null;
+}
+function clipBounds(frame, focus = [...pullFocus(frame),accessTarget(frame)].filter(Boolean)) {
   const bounds = terrain.bounds;
   if (fullMap) return [bounds.min_x,bounds.max_x,bounds.min_y,bounds.max_y];
   const center = before.front;
@@ -181,8 +205,8 @@ function draw() {
   canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const focus = pullFocus(frame);
-  const [x0,x1,y0,y1] = clipBounds(frame,focus), b = terrain.bounds;
+  const focus = pullFocus(frame), access = accessTarget(frame);
+  const [x0,x1,y0,y1] = clipBounds(frame,access ? [...focus,access] : focus), b = terrain.bounds;
   const scale = Math.min(w/(x1-x0), h/(y1-y0));
   const px = x => w/2+(x-(x0+x1)/2)*scale, py = y => h/2+((y0+y1)/2-y)*scale;
   ctx.fillStyle = "#213327"; ctx.fillRect(0,0,w,h);
@@ -203,7 +227,6 @@ function draw() {
     meetingIds.add(after.meeting.own_id);
     meetingIds.add(after.meeting.enemy_id);
   }
-  if (after?.access?.t === frame.t) meetingIds.add(after.access.enemy_id);
   for (const u of focus) meetingIds.delete(u.id);
   for (const u of frame.creeps.filter(point)) {
     ctx.fillStyle=teamColor(u);
@@ -218,8 +241,9 @@ function draw() {
     ctx.fillStyle="#c7acf9"; ctx.beginPath(); ctx.moveTo(x,y-4); ctx.lineTo(x+4,y);
     ctx.lineTo(x,y+4); ctx.lineTo(x-4,y); ctx.closePath(); ctx.fill();
   }
-  // Reserve both outlines before positioning labels. Draw them last, above any heroes.
+  // Reserve the outlines before positioning labels. Draw them last, above any heroes.
   const labels=focus.map(u=>[px(u.x)-10,py(u.y)-10,20,20]);
+  if (access) labels.push([px(access.x)-12,py(access.y)-12,24,24]);
   function label(text, x, y, color) {
     ctx.font='600 12px "Microsoft YaHei",sans-serif';
     const width=ctx.measureText(text).width+6;
@@ -268,6 +292,10 @@ function draw() {
     if (u.id===after.pull.creep_id) ctx.strokeRect(x-4,y-4,8,8);
     else { ctx.beginPath(); ctx.arc(x,y,8,0,2*Math.PI); ctx.stroke(); }
   }
+  if (access) {
+    ctx.strokeStyle="#7af7dc"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(px(access.x),py(access.y),10,0,2*Math.PI); ctx.stroke();
+  }
 }
 function localUnitCounts(frame, anchor, team) {
   if (!point(anchor) || ![2, 3].includes(team)) return null;
@@ -301,6 +329,13 @@ function setStep(i) {
       "，野怪 " + counts.neutral + "。" +
       (counts.tracked ? "另有 " + counts.tracked + " 只范围外的追踪线兵，未计入。" : "")
     : "缺少原前沿或单位位置与阵营记录，无法核对 2700 单位内的数量。";
+  const access=accessTarget(f);
+  if (access) {
+    const enemy=after.meeting.enemy_id;
+    const comparison=enemy==null ? "与交汇敌兵的关系未知" :
+      access.id===enemy ? "与交汇敌兵是同一只" : "与交汇敌兵不同";
+    el("units").textContent+=" 青色圈标出接线兵，"+comparison+"。只能确认本人靠近了它，无法确定攻击或补刀对象。";
+  }
   const pull=after?.pull;
   if (pull && [pull.route_t,pull.contact_t,pull.camp_hit_t,pull.t].includes(f.t)) {
     if (pull.t===f.t) {
@@ -374,7 +409,7 @@ async function openCase(i, restore=null) {
     el("before-action").replaceChildren(make("h4","本例优先核验 · "+before.action.label));
     const panels=waveBalancePanels(before);
     rows(el("options"),panels.options);
-    rows(el("claims"),panels.claims,c=>valueOf(c.expected));
+    rows(el("claims"),panels.claims?.map(accessClaim),c=>valueOf(c.expected));
     el("clip").hidden=false;
     setStep(nearest(before.t)); notice("");
     if (restore) {
