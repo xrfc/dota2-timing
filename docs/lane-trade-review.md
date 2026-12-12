@@ -26,9 +26,15 @@
 在仓库根目录使用现有环境。默认读取本机 `reports/lane-trade-20261210/published/`。重建请指定新目录，完成后用同一 `--directory` 参数校验或打开。
 
 ```sh
-PYTHONPATH=src .venv/bin/python scripts/review_lane_trade.py serve
 PYTHONPATH=src .venv/bin/python scripts/review_lane_trade.py verify
+PYTHONPATH=src .venv/bin/python scripts/review_lane_trade.py serve
+```
+
+上面的服务会在当前终端运行。只在另行复做时使用下面的命令，目录必须是尚未使用的新位置。
+
+```sh
 PYTHONPATH=src .venv/bin/python scripts/review_lane_trade.py prepare --directory reports/lane-trade-rebuilt/book
+PYTHONPATH=src .venv/bin/python scripts/review_lane_trade.py verify --directory reports/lane-trade-rebuilt/book
 ```
 
 打包器核对冻结的开发来源，完成全部比赛和校验后一次发布。本机来源清单包含逐场指纹和覆盖；浏览器只读取公开地图、目录、底图及手动揭示的窗口观察。原先的[中期留线与转野地图](http://127.0.0.1:18770/)使用另一组时点。

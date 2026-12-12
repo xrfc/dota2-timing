@@ -39,18 +39,40 @@
 
 ## 复验
 
-复用原工作目录的 `.venv` 及已登记的兼容包。上一层本地发布回执固定为 `2417fb35c064663e06271be0ec66bb34a706a2f73bbf45420bda6624a07b99ba`。每步产生独立回执；复做时指定新的输出目录保留原档案。
+查看已有档案时，在仓库根使用本机现有环境。只读复验后，用第二条命令在前台启动独立时序图。
 
 ```bash
-export PYTHONPATH=data/replay-pilot-2026-10-22/compat-v1:src
-.venv/bin/python scripts/review_attack_arrival.py freeze
-.venv/bin/python scripts/review_attack_arrival.py collect --freeze-sha256 "$FROZEN" --workers 4
-.venv/bin/python scripts/review_attack_arrival.py publish --freeze-sha256 "$FROZEN" --evidence-sha256 "$NATIVE"
-.venv/bin/python scripts/review_attack_arrival.py verify
-.venv/bin/python scripts/review_attack_arrival.py serve
+PYTHONPATH=src .venv/bin/python scripts/review_attack_arrival.py verify
+PYTHONPATH=src .venv/bin/python scripts/review_attack_arrival.py serve --port 18780
 ```
 
-`FROZEN`、`NATIVE` 分别取前两步输出的摘要。`--frozen`、`--evidence`、`--directory` 可覆盖默认目录。网页只在回环地址提供发布清单内的文件。
+**另行复做才使用以下命令。** 原时序阶段始终读取已登记的出刀发布包，父回执为 `2417fb35c064663e06271be0ec66bb34a706a2f73bbf45420bda6624a07b99ba`。在另一目录重建出刀窗口不会自动更换时序的父来源。复做还需要本机原录像及登记的兼容包。
+
+在 Bash 中为这一轮选一个尚未使用的父目录。下方三个目录互相独立。每一步从上一条成功命令的输出中读取摘要，任何一步失败都会退出子 Shell。不要沿用出刀窗口示例中的目录变量作为摘要。
+
+```bash
+(
+  set -eo pipefail
+  export PYTHONPATH=data/replay-pilot-2026-10-22/compat-v1:src
+  ARRIVAL_ROOT=reports/attack-arrival-repeat
+  ARRIVAL_FROZEN_DIR="$ARRIVAL_ROOT/frozen"
+  ARRIVAL_EVIDENCE_DIR="$ARRIVAL_ROOT/native-evidence"
+  ARRIVAL_PUBLISHED_DIR="$ARRIVAL_ROOT/published"
+  ARRIVAL_FREEZE_SHA256=$(.venv/bin/python scripts/review_attack_arrival.py freeze \
+    --frozen "$ARRIVAL_FROZEN_DIR" | .venv/bin/python -c 'import json,sys; print(json.load(sys.stdin)["freeze_sha256"])')
+  ARRIVAL_EVIDENCE_SHA256=$(.venv/bin/python scripts/review_attack_arrival.py collect \
+    --frozen "$ARRIVAL_FROZEN_DIR" --freeze-sha256 "$ARRIVAL_FREEZE_SHA256" \
+    --evidence "$ARRIVAL_EVIDENCE_DIR" --workers 4 | .venv/bin/python -c 'import json,sys; print(json.load(sys.stdin)["evidence_sha256"])')
+  .venv/bin/python scripts/review_attack_arrival.py publish \
+    --frozen "$ARRIVAL_FROZEN_DIR" --freeze-sha256 "$ARRIVAL_FREEZE_SHA256" \
+    --evidence "$ARRIVAL_EVIDENCE_DIR" --evidence-sha256 "$ARRIVAL_EVIDENCE_SHA256" \
+    --directory "$ARRIVAL_PUBLISHED_DIR"
+  .venv/bin/python scripts/review_attack_arrival.py verify \
+    --frozen "$ARRIVAL_FROZEN_DIR" --evidence "$ARRIVAL_EVIDENCE_DIR" --directory "$ARRIVAL_PUBLISHED_DIR"
+)
+```
+
+网页只在回环地址提供发布清单内的文件。旧目录保留，另行复做的结果不会自动接替跨图入口。
 
 ### Windows 打开地图
 
@@ -100,6 +122,6 @@ export PYTHONPATH=src
 
 跨图入口读取已发布的整波、出刀和时序三组目录，核对三份固定回执。抬手审计还读取时序目录中的 frozen 与 native-evidence，用原生观测核对原报告，并分开统计已在抬手的 20 个兵秒与其余 68 个。本机已核对全部 88 个兵秒，20 个抬手中有 4 个可核到区间内向该兵发射的本人普攻弹道。上方 `--verify-order` 只读复查同刻歧义。另用 `--output` 会向一个尚不存在的目录写入私有审计结果。详见[集成结果与局限](carry-integration.md)。
 
-以后在本地做六例盲看时，单独启动 `scripts/review_arrival_blind.py serve --port 18783`。默认复用本机 `reports/arrival-blind/session.sqlite3`，需要隔离一轮时用 `--database` 指定单独路径，恢复或导出时指定同一路径。保存六份判断后解锁实况，六份反馈齐备才能导出。导出含案例键和答复原文，仅留本机。当前阶段没有真人反馈。
+以后在本地做六例盲看时，单独启动 `PYTHONPATH=src .venv/bin/python scripts/review_arrival_blind.py serve --port 18783`。默认复用本机 `reports/arrival-blind/session.sqlite3`，需要隔离一轮时用 `--database` 指定单独路径，恢复或导出时指定同一路径。保存六份判断后解锁实况，六份反馈齐备才能导出。导出含案例键和答复原文，仅留本机。当前阶段没有真人反馈。
 
 离线工程样例由 `scripts/lane_transition.py` 读取标准化比赛，按指定玩家提取 09:30–15:30 的位置、补刀和可见事件。build 7024 的一场实测有 361 个逐秒位置样本。攻击目标在线兵与野怪间切换表示记录中的动作，路线意图仍须其他证据。
