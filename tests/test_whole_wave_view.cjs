@@ -26,7 +26,7 @@ class Element {
   text() { return [this.textContent,...this.children.map(child => child.text())].join(" "); }
 }
 
-function boot(query="") {
+function boot(query="", integrated=false) {
   const elements = {};
   for (const [tag,id] of html.matchAll(/<[^>]+ id="([^"]+)"[^>]*>/g)) {
     elements[id] = new Element();
@@ -51,14 +51,33 @@ function boot(query="") {
       action:{label:"实际形态"},evidence:[{label:"兵野交战",text:"缺证"}],
       checks:[{label:"接线",expected:null,observed:"到场",verdict:"unknown"}]};
   }
-  vm.runInNewContext(source, {
-    document:{getElementById:id=>elements[id],createElement:()=>new Element()},
-    fetch:async route=>{calls.push(route);return {ok:true,json:()=>records[route]};},
-    Image:class {async decode(){}},window:{addEventListener(){}},URL,location:new URL("http://localhost/"+query),
+  const location = new URL("http://localhost/"+query);
+  const window = {location,addEventListener(){}};
+  const context = vm.createContext({
+    document:{getElementById:id=>elements[id],createElement:()=>new Element(),
+      querySelector:selector=>selector===".intro > p"?elements.intro:null},
+    fetch:async route=>{calls.push(route);return {ok:true,json:()=>records[route.replace(/^\.\//,"/")]};},
+    Image:class {async decode(){}},window,URL,URLSearchParams,location,
     history:{replaceState(){}}
   });
+  if (integrated) {
+    elements.intro = new Element();
+    elements["map-links"] = new Element();
+    vm.runInContext(fs.readFileSync(path.join(directory,"../carry_map_ui/navigation.js"), "utf8"),context);
+  }
+  vm.runInContext(source,context);
   return {e:elements,calls,records};
 }
+
+test("integrated wave names the fixed example without loading its related targets", async () => {
+  const {e,calls} = boot("wave/?case=wave-2",true);
+  await flush();
+  assert.equal(e.clip.hidden,false);
+  assert.match(e.intro.textContent,/主宰.*事后|事后.*主宰/);
+  assert.equal(e["map-links"].hidden,true);
+  assert(!calls.some(path=>path.includes("after/") || path.startsWith("links/")));
+  assert.equal(e.moment.value,"wave-2");
+});
 
 test("first load and navigating stay blind; reveal binds both endpoints and resets on changing waves", async () => {
   const {e,calls} = boot();

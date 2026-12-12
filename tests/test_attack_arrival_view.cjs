@@ -139,7 +139,7 @@ function fixture() {
   }
   return records;
 }
-function boot(records = fixture(), address = "") {
+function boot(records = fixture(), address = "", integrated = false) {
   const e = {},
     calls = [],
     handlers = {};
@@ -157,7 +157,7 @@ function boot(records = fixture(), address = "") {
       calls.push(p);
       return {
         ok: true,
-        json: async () => records[p]
+        json: async () => records[integrated ? p.slice(1) : p]
       };
     },
     window: {
@@ -177,6 +177,10 @@ function boot(records = fixture(), address = "") {
       async decode() {}
     }
   });
+  if (integrated) {
+    const navigation = fs.readFileSync(path.join(dir, "../carry_map_ui/navigation.js"), "utf8");
+    vm.runInContext(navigation, context);
+  }
   vm.runInContext(source, context);
   return {
     e,
@@ -303,4 +307,22 @@ test("event controls and component shortcuts preserve the explicit evidence cate
   arrivalShortcut.children[0].click();
   assert.equal(e["event-count"].text, "2 / 3");
   assert.match(e["event-detail"].text, /按面向条件推算/);
+});
+
+test("integrated timing rejects duplicate or incomplete target links, then restores an exact pair", async () => {
+  for (const hash of ["second=38&target=right&target=left", "second=38&second=37&target=right",
+    "second=38.0&target=right", "second=38", "target=right", "second=38&target="]) {
+    const {e,handlers,location,calls} = boot(fixture(), "arrival/?case=second#" + hash, true);
+    await flush();
+    assert.equal(e.clip.hidden, true, hash);
+    assert.equal(e.parent.hidden, true);
+    assert.equal(e.notice.hidden, false);
+    assert(!calls.some(p => p.includes("/after/")));
+    location.hash = "second=38&target=right";
+    handlers.hashchange();
+    await flush();
+    assert.equal(e.clip.hidden,false);
+    assert.equal(e.anchor.value,"38/right");
+    assert.match(e.parent.href,/\/window\/\?case=second#second=38&target=right/);
+  }
 });

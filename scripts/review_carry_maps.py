@@ -167,12 +167,18 @@ def make_server(books, catalogs, links, port):
                     body = (
                         body.replace(b'"/style.css"', b'"style.css"')
                         .replace(b'"/app.js"', b'"app.js"')
-                        .replace(b"<head>", b'<head><script src="navigation.js"></script>')
+                        .replace(
+                            b"</head>",
+                            b'<link rel="stylesheet" href="navigation.css">'
+                            b'<script src="navigation.js"></script></head>',
+                        )
                     )
                 elif path == "app.js":
                     body = (RELEASES[layer][0].UI / path).read_bytes()
                 elif path == "navigation.js":
                     body = NAV.read_bytes()
+                elif path == "navigation.css":
+                    body = NAV.with_suffix(".css").read_bytes()
                 elif path.startswith("links/"):
                     case = path.removeprefix("links/")
                     if case not in cases[layer]:

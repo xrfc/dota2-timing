@@ -460,12 +460,14 @@ function locationCase() {
   const url = new URL(window.location.href);
   const wanted = url.searchParams.get("case") || catalog.opening?.id || catalog.cases[0].id;
   const idx = catalog.cases.findIndex(row => row.id === wanted);
-  if (idx < 0) {
+  const badMark = window.carryMaps && !window.carryMaps.validBookmark(
+    new URLSearchParams(url.hash.slice(1)), true);
+  if (idx < 0 || badMark) {
     ++token;
     selected = before = after = null;
     el("clip").hidden = true;
     el("parent").hidden = true;
-    notice("链接中的窗口未收入本机目录");
+    notice(badMark ? "时序链接需要唯一的采样秒和目标兵。" : "链接中的窗口未收入本机目录");
     return;
   }
   const mark = bookmark(url) || (!url.searchParams.has("case") ? catalog.opening : null);

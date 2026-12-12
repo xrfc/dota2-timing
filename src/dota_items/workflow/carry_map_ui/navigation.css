@@ -1,0 +1,38 @@
+/* Shared by the integrated views only. Each standalone release keeps its own stylesheet. */
+#map-links {
+  margin-block: 12px;
+  color: #ffda95;
+}
+#map-links a {
+  display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  color: #f5e2b6;
+  background: #30392b;
+  border: 1px solid #998653;
+  border-radius: 7px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-decoration: none;
+}
+#map-links a::after {
+  content: "→";
+  color: #ffd580;
+  font-size: 1.2em;
+}
+#map-links a:hover, #map-links a:focus-visible {
+  background: #404933;
+  border-color: #ffd580;
+}
+#map-links a:focus-visible {
+  outline: 2px solid #ffd580;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  #map-links a { width: 100%; }
+}

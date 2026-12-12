@@ -387,6 +387,10 @@ async function toggleSummary() {
 }
 async function start() {
   try {
+    if (window.carryMaps) {
+      document.querySelector(".intro > p").textContent +=
+        " 跨图首页固定打开事后选出的主宰示例，适合复盘。";
+    }
     backdrop=new Image();backdrop.src=window.carryMaps?.asset("/terrain.png") ?? "/terrain.png";
     [catalog,terrain]=await Promise.all([read("/catalog.json"),read("/terrain.json"),backdrop.decode()]);
     if (!catalog.cases?.length || !terrain.north_up || !terrain.bounds) throw Error("本机缺少可显示的整波地图。");
