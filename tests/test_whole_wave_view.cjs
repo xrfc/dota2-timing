@@ -644,3 +644,160 @@ test("missing endpoints never become default twelve-second windows",async()=>{
   assert.match(e.access.text(),/起止时间缺证，补刀增量未知/);
   assert.doesNotMatch(e.access.text(),/12 秒|补刀增加/);
 });
+
+for (const integrated of [false,true]) {
+  for (const [prediction,relation] of [["接到兵线","不超过"],["未接到兵线","超过"],[null,null]]) {
+    test("the frozen access comparison survives rounding "+prediction+"/"+integrated,async()=>{
+      const {e,calls,records}=boot(integrated?"wave/?case=wave-1":"",integrated);
+      const after=endpointResponse(records,"delayed");
+      const before=records["/before/wave-1.json"];
+      before.claims=[
+        {key:"access",label:"本人能否接线",expected:prediction,
+          text:"本人距该参照点950。950以内预计能接近下一波。"},
+        {key:"meeting",label:"下一波交汇",expected:prediction?"原地附近":null}
+      ];
+      const bytes=JSON.stringify(before);
+      await flush();
+      assert(!calls.some(url=>url.includes("after/")));
+      const claim=e.claims.children[0];
+      assert.equal(claim.children[1].textContent,prediction??"未知");
+      if (relation) {
+        assert(claim.text().includes("约 950 单位，取整前"+relation+" 950"));
+        assert.match(claim.text(),/650 单位以内/);
+      } else {
+        assert.match(claim.text(),/缺少依据/);
+        assert.doesNotMatch(claim.text(),/950/);
+      }
+      assert.equal(JSON.stringify(before),bytes);
+      assert(!claim.text().includes("1:02"));
+      await e.reveal.click();
+      assert.match(e.access.text(),/1:02 首次核到接线.*约 650 单位.*取整前不超过 650/);
+      assert(e.checks.text().includes(e.access.text()));
+      assert.equal(after.access.t,62);
+    });
+  }
+}
+
+// Record only the current draw. Project the registered enemy independently using
+// the backdrop transform, not the viewer's choice of which creep to emphasize.
+async function waveAccessView(kind,w=671,h=408,integrated=false,mutate) {
+  const {e,records,calls}=boot(integrated?"wave/?case=wave-1":"",integrated);
+  const before=records["/before/wave-1.json"], after=records["/after/wave-1.json"];
+  records["/terrain.json"].bounds={min_x:-8192,max_x:8192,min_y:-8192,max_y:8192};
+  records["/catalog.json"].cases[0].t=70;
+  Object.assign(before,{t:70,launch:60,front:{x:5025,y:-5500}});
+  const delayed=kind==="edge" || kind==="label", absent=kind==="no" || kind==="unknown";
+  const t=absent?null:delayed?93:88, enemy=absent?null:kind==="same"?"b0":"b1";
+  const x={same:5000,other:5900,edge:7285,label:6800,no:4559,unknown:4559}[kind];
+  const unit=(id,team,x,y=-5500)=>({id,team,x,y});
+  before.frames=[58,64,70].map(t=>({t,heroes:[unit("carry",2,5000)],creeps:[],neutrals:[]}));
+  const shot=second=>{
+    const creeps=[unit("a0",2,4850),unit("a1",2,4750),unit("b0",3,second<88?5720:5210),
+      unit("old",3,x-20)]; // Closer than either registered enemy, from a different wave.
+    if (!delayed || second>=93) creeps.push(unit("b1",3,kind==="edge"?7935:kind==="label"?6800:second<88?5820:5310,
+      -5500+(kind==="label"?(w===671?60:120):0)));
+    return {t:second,creeps,heroes:kind==="unknown"&&second===93?[]:[unit("carry",2,x)],
+      neutrals:kind==="label"?[unit("camp",4,4860,-5400)]:[]};
+  };
+  const observed=kind==="unknown"?null:kind==="no"?"未接到兵线":"接到兵线";
+  Object.assign(after,{
+    start:70,end:119,frames:[87,88,89,93,119].map(shot),
+    meeting:{t:88,x:5030,y:-5500,own_id:"a0",enemy_id:"b0"},
+    cohorts:{launch:60,lane:"bot",own:{a0:61,a1:61},enemy:{b0:61,b1:61}},
+    access:{t,enemy_id:enemy,start:88,end:100,last_hits:0,text:""},
+    checks:[{key:"access",label:"接线",expected:"接到兵线",observed,
+      verdict:kind==="unknown"?"unknown":absent?"contradicted":"supported"}],
+    pull:kind==="label"?{key:"pull_candidate",t:93,creep_id:"a0",neutral_id:"camp",
+      route_t:87,contact_t:88,camp_hit_t:89}:null
+  });
+  mutate?.(after,after.frames.find(f=>f.t===t));
+  let paint;
+  Object.assign(e.map,{clientWidth:w,clientHeight:h,getContext(){
+    paint={arcs:[],labels:[]};
+    let arc;
+    return new Proxy({
+      drawImage(_,left,top,width,height){
+        paint.project=u=>[left+(u.x+8192)*width/16384,top+(8192-u.y)*height/16384];
+      },
+      measureText:s=>({width:[...s].length*12}),
+      beginPath(){arc=null;}, arc(x,y,r){arc={x,y,r};},
+      stroke(){if (arc) paint.arcs.push({...arc,color:this.strokeStyle});},
+      fillRect(x,y,w,h){if (this.fillStyle==="#142019") paint.labels.push([x,y,w,h]);}
+    },{get:(obj,key)=>key in obj?obj[key]:()=>{}});
+  }});
+  const rings=()=>paint.arcs.filter(a=>a.color==="#7af7dc");
+  function clear() {
+    assert.equal(rings().length,0);
+    assert.doesNotMatch(e.units.textContent,/接线兵/);
+  }
+  function check() {
+    assert.equal(e["time-label"].textContent,t===88?"1:28":"1:33");
+    assert.match(e.units.textContent,/接线兵/);
+    assert.match(e.units.textContent,/靠近/);
+    assert.match(e.units.textContent,kind==="same"?/同一只/:/不同/);
+    const target=after.frames.find(f=>f.t===t).creeps.find(u=>u.id===enemy);
+    const [tx,ty]=paint.project(target);
+    assert.equal(rings().length,1);
+    const [ring]=rings();
+    assert.equal(ring.r,10);
+    assert(Math.hypot(ring.x-tx,ring.y-ty)<1e-6);
+    assert(tx>=11 && tx<=w-11 && ty>=11 && ty<=h-11);
+    for (const [left,top,width,height] of paint.labels) {
+      assert(left+width<=tx-10 || left>=tx+10 || top+height<=ty-10 || top>=ty+10);
+    }
+    if (kind==="label") assert(paint.arcs.some(a=>a.color==="#fff" && a.r===8));
+  }
+  await flush();
+  assert(!calls.some(url=>url.includes("/after/")));
+  clear();
+  await e.reveal.click();
+  assert.equal(e.results.hidden,false);
+  if (!mutate) assert.equal(e["at-access"].hidden,absent);
+  if (t!==88) clear();
+  return {e,check,clear};
+}
+
+test("access at the meeting marks the registered enemy, even if it differs from the meeting enemy",async()=>{
+  for (const kind of ["same","other"]) {
+    const {e,check,clear}=await waveAccessView(kind);
+    check();
+    e.time.value=String(Number(e.time.value)+1); e.time.listeners.input(); clear();
+    e["at-access"].click(); check();
+    await e.next.click(); clear();
+  }
+});
+
+test("delayed access keeps the 650-unit edge and the label overlap visible in both layouts",async()=>{
+  for (const [w,h] of [[671,408],[334,238]]) for (const kind of ["edge","label"]) {
+    const {e,check,clear}=await waveAccessView(kind,w,h,true);
+    e["at-access"].click(); check();
+    if (kind==="edge") assert.match(e.units.textContent,/1 只范围外/);
+    e.world.click(); check();
+    e.local.click(); check();
+    e["at-meeting"].click(); clear();
+    e["at-decision"].click(); clear();
+  }
+});
+
+test("meeting outlines never imply access when outside the whole window or missing evidence",async()=>{
+  for (const kind of ["no","unknown"]) {
+    const {e,clear}=await waveAccessView(kind);
+    for (let i=0;i<=Number(e.time.max);i++) {
+      e.time.value=String(i); e.time.listeners.input(); clear();
+    }
+  }
+});
+
+test("no access marker without the recorded cohort, actor and enemy at the exact second",async()=>{
+  for (const mutate of [
+    after=>{delete after.cohorts.enemy.b1;},
+    (_,f)=>{f.heroes=[];},
+    (_,f)=>{f.creeps=f.creeps.filter(u=>u.id!=="b1");},
+    (_,f)=>{f.heroes[0].team=3;},
+    (_,f)=>{f.creeps.find(u=>u.id==="b1").team=2;}
+  ]) {
+    const {e,clear}=await waveAccessView("other",671,408,false,mutate);
+    assert.equal(e["time-label"].textContent,"1:28");
+    clear();
+  }
+});
