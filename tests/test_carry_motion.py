@@ -84,6 +84,10 @@ def _archive(monkeypatch, *, fault=None):
         attack = lane["attacks"][0]
         attack.update(speed=1000, travel_s=0.4, source_class="CDOTA_Unit_Hero_Luna")
         lane["attacks"].append(dict(attack, launch_id=8, target_id="40-8"))
+        # Include the adjacent 110 -> 112 packet pair referenced by the scored clock.
+        lane["packets"].extend(
+            dict(tick=200 + raw, raw=raw, units={}) for raw in (105, 107, 109, 110, 112)
+        )
         rows = [
             shot(
                 7,
@@ -216,3 +220,72 @@ def test_consistent_hashes_do_not_admit_inconsistent_inputs(monkeypatch, fault, 
     _archive(monkeypatch, fault=fault)
     with pytest.raises(ValueError, match=reason):
         flow.development()
+
+
+def _score(lane, **updates):
+    row = (
+        shot(
+            7,
+            launch_previous=99,
+            launch_raw=101,
+            launch_wire=100,
+            damage_previous=101,
+            damage_wire=102,
+            damage_raw=103,
+        )
+        | updates
+    )
+    lane["attacks"][0].update(speed=1000, wire_launch_tick=row["launch_wire"])
+    record = dict(match_id=12, rows=[row], bias_s=-0.05)
+    # Even the recomputed 006 metric summary agrees with the modified values.
+    return flow._game(record, lane, clock.score([row], record["bias_s"]))
+
+
+@pytest.mark.parametrize(
+    "updates",
+    [
+        dict(launch_wire=99),
+        dict(launch_wire=102),
+        dict(damage_previous=99, damage_wire=101, damage_raw=101),
+        dict(damage_wire=101),
+        dict(damage_wire=104),
+        dict(damage_wire=102.0),
+        dict(damage_previous=102, damage_wire=103),
+        dict(rounding_error_ticks=-0.001),
+        dict(rounding_error_ticks=0.011),
+    ],
+)
+def test_reject_impossible_scored_packet_clock_even_with_matching_metrics(updates):
+    with pytest.raises(ValueError, match="damage bracket"):
+        _score(game(), **updates)
+
+
+def test_reject_wide_replay_gap_despite_valid_simulation_times():
+    lane = game()
+    lane["packets"][-1]["tick"] += 1
+    with pytest.raises(ValueError, match="damage bracket"):
+        _score(lane)
+
+
+def test_right_endpoints_and_pause_do_not_require_extra_motion_history():
+    lane = game()
+    lane["packets"].pop(0)
+    lane["packets"].insert(-1, dict(tick=302, raw=101, units={}))
+    result = _score(lane, launch_wire=101, damage_wire=103, rounding_error_ticks=0.01)
+    assert result["unknown_direction_reasons"] == {"insufficient_history": 1}
+    assert result["groups"]["all"]["unknown"]["all"]["scored"] == 1
+
+
+@pytest.mark.parametrize("suffix", ["invalid", "truncated", "extra", "second"])
+def test_single_complete_compressed_frame_required(monkeypatch, suffix):
+    zstd = pytest.importorskip("zstandard")
+    frame = zstd.ZstdCompressor().compress(b"{}")
+    raw = {
+        "invalid": b"not a frame",
+        "truncated": frame[:-1],
+        "extra": frame + b"trailing data",
+        "second": frame + frame,
+    }[suffix]
+    monkeypatch.setattr(flow, "read_source_bytes", lambda _: raw)
+    with pytest.raises(ValueError, match="Invalid compressed"):
+        flow._read(None, sha256(raw).hexdigest(), compressed=True)

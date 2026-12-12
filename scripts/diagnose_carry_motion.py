@@ -1,4 +1,4 @@
-"""Inspect 006 public coverage, or reproduce motion on the original development archives."""
+"""Inspect public coverage, check for originals, or reproduce development motion."""
 
 import argparse
 import sys
@@ -9,13 +9,22 @@ from dota_items.workflow import carry_motion
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("public", "development"))
+    parser.add_argument("mode", choices=("public", "preflight", "development"))
     args = parser.parse_args()
     try:
-        report = carry_motion.public() if args.mode == "public" else carry_motion.development()
-    except (OSError, ValueError, ImportError) as exc:
-        parser.error(str(exc))
+        if args.mode == "preflight":
+            from dota_items.workflow.carry_motion_readiness import preflight
+
+            report = preflight()
+        else:
+            report = carry_motion.public() if args.mode == "public" else carry_motion.development()
+    except ImportError:
+        parser.error("原逐包档案需要本项目的 zstandard 解压依赖。")
+    except (OSError, ValueError, LookupError, TypeError, ArithmeticError, AttributeError):
+        parser.error("未能核对原始资料。请用 preflight 查看各组缺档或校验状态。")
     sys.stdout.buffer.write(json_bytes(report))
+    if args.mode == "preflight" and not report["ready"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

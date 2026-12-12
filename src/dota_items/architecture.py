@@ -434,6 +434,7 @@ MODULES = {
     "workflow.carry_attribution": ("awareness", "active"),
     "workflow.carry_clock": ("awareness", "active"),
     "workflow.carry_motion": ("awareness", "active"),
+    "workflow.carry_motion_readiness": ("awareness", "active"),
     "workflow.transition_coverage": ("awareness", "active"),
     "workflow.carry_followup": ("awareness", "active"),
     "workflow.attack_windup": ("awareness", "active"),

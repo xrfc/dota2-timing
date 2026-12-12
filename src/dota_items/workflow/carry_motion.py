@@ -4,6 +4,7 @@ import math
 from collections import Counter
 from hashlib import sha256
 
+from dota_items.data import carry_clock, carry_contact
 from dota_items.data import carry_clock_metrics as clock
 from dota_items.data import carry_launch_motion as motion
 from dota_items.data import carry_motion_scores as scores
@@ -20,11 +21,14 @@ SPLIT = "development"
 def _read(path, expected, *, compressed=False):
     raw = read_source_bytes(path)
     if sha256(raw).hexdigest() != expected:
-        raise ValueError(f"Changed development evidence: {path.name}")
+        raise ValueError("Changed development evidence")
     if compressed:
         import zstandard
 
-        raw = zstandard.ZstdDecompressor().decompress(raw)
+        try:
+            raw = zstandard.ZstdDecompressor().decompress(raw, allow_extra_data=False)
+        except zstandard.ZstdError as exc:
+            raise ValueError("Invalid compressed development evidence") from exc
     return parse_source_json(raw)
 
 
@@ -113,7 +117,7 @@ def _development(source, ids):
     return report
 
 
-def _read_game(mid, report):
+def _receipt(mid, report):
     key = str(mid)
     game = report["matches"][key]
     receipt = _read(calibration.paths(calibration.ROOT, SPLIT, mid)[1], report["receipts"][key])
@@ -129,6 +133,13 @@ def _read_game(mid, report):
         or receipt["contact_version"] != report["binding"]["contact_sha256"]
     ):
         raise ValueError("Wrong capture or development receipt")
+    return receipt
+
+
+def _read_game(mid, report):
+    receipt = _receipt(mid, report)
+    game = report["matches"][str(mid)]
+    binding = receipt["binding"]
     record = _read(study.ROOT / f"experiment/rows/development/{mid}.json", game["rows_sha256"])
     lane = _read(
         cohort.evidence_path(cohort.ROOT, SPLIT, mid), receipt["lane_sha256"], compressed=True
@@ -149,19 +160,35 @@ def _game(record, lane, expected):
     moves = motion.rows(lane, [row["launch_id"] for row in rows])
     # The motion pass receives no 006 rows, endpoint fields, or fitted offsets.
     attacks = {a["launch_id"]: a for a in lane["attacks"] if a["kind"] == "projectile"}
-    packets = lane["packets"]
-    indices = {p["tick"]: i for i, p in enumerate(packets)}
+    # 006 saved damage times in raw ticks, not the replay tick of the event.
+    # Check an adjacent bracket exists without selecting a new damage event.
+    packets = carry_contact._Packets(lane["packets"])
+    brackets = {
+        (previous, p["raw"])
+        for p in packets.rows
+        if (previous := carry_clock._previous(packets, p)) is not None
+    }
     for row in rows:
         if row["status"] != "scored":
             continue
         a = attacks[row["launch_id"]]
-        i = indices.get(a.get("tick"), 0)
+        rounding = row.get("rounding_error_ticks")
         if (
-            i == 0
-            or row["launch_previous"] != packets[i - 1]["raw"]
-            or row["launch_raw"] != packets[i]["raw"]
+            any(
+                type(row.get(f"{event}_{field}")) is not int
+                for event in ("launch", "damage")
+                for field in ("previous", "wire", "raw")
+            )
+            or any(type(a.get(k)) is not int for k in ("tick", "raw", "wire_launch_tick"))
+            or row["launch_previous"] != carry_clock._previous(packets, a)
             or row["launch_raw"] != a["raw"]
             or row["launch_wire"] != a["wire_launch_tick"]
+            or not row["launch_previous"] < row["launch_wire"] <= row["launch_raw"]
+            or row["damage_previous"] < row["launch_raw"]
+            or not row["damage_previous"] < row["damage_wire"] <= row["damage_raw"]
+            or (row["damage_previous"], row["damage_raw"]) not in brackets
+            or type(rounding) not in (float, int)
+            or not 0 <= rounding <= carry_clock.LOG_TOLERANCE
             or any(
                 type(a.get(k)) not in (float, int) or not math.isfinite(a[k])
                 for k in ("distance", "speed")
@@ -170,7 +197,7 @@ def _game(record, lane, expected):
             or a["distance"] < 0
             or row["predicted_s"] != a["distance"] / a["speed"]
         ):
-            raise ValueError("Different launch clocks or travel time")
+            raise ValueError("Different launch clocks, damage bracket or travel time")
     if digest(clock.score(rows, record["bias_s"])) != digest(expected):
         raise ValueError("Original 006 receipt baseline does not reproduce")
     return scores.score(record, {"match_id": lane["identity"]["match_id"], "rows": moves})
