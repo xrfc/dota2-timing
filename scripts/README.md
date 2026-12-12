@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+第四批用 `download_carry_calibration.py` 核验清单与原件，`audit_carry_contact.py` 核对消息字段，`capture_carry_contact.py` 提取对线和原生事件，`carry_calibration.py` 分阶段开发、冻结、评估及汇总。[所需档案、命令与恢复](../docs/carry-timing.md#第四批命令和恢复)
+
 第三批用 `download_carry_followup.py` 获取及核对登记录像。`carry_followup.py` 依次运行 `develop`、`capture`、`validate`、`summary`，冻结参数后才解析新比赛。[运行前提与重跑](../docs/carry-timing.md#第三批命令与恢复)
 
 新批次用 `download_carry_timing.py` 下载与核验原件，`capture_carry_timing.py` 读取英雄、线兵、弹道与玩家计数，`evaluate_carry_timing.py` 执行开发分折、冻结和独立验证。[六版模型运行顺序](../docs/carry-timing.md#重跑与恢复)

@@ -1,5 +1,7 @@
 # 决策记录
 
+- [验证正补概率校准收益与远程普攻归因](2026-12-12-carry-calibration.md)
+
 - [继续开发远程时差、余血变化与累计正补概率](2026-12-12-carry-followup.md)
 
 - [按 V1 至 V6 开发一号位补刀模型](2026-12-12-carry-timing-versions.md)
