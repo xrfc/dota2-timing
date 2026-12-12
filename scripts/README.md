@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+用 [diagnose_carry_motion.py](diagnose_carry_motion.py) 的 `endpoints` 查看[伤害计分和正补死亡包的重合](../docs/carry-motion.md#伤害计分里有多少发也配上了正补死亡包)，只需六份公开汇总。
+
 运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `windows --verify` 核对[接线判断在缺证和完整窗口中的表现](../docs/wave-geometry.md#静态距离能筛出较容易漏线的片段吗)。
 
 用 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `clocks --verify` 复核[自由行进、半秒取整和旧兵阻挡](../docs/wave-geometry.md#交汇时间的差异来自哪里)。
