@@ -93,6 +93,17 @@ function accessClaim(claim) {
     "本人距参照点约 "+registered[1]+" 单位，取整前"+relation+" 950。实况另看本人是否靠近这批可见敌兵至 650 单位以内。"};
 }
 
+// Display the stored shift. Only the original comparison determines the direction.
+function meetingRow(row, result) {
+  const {meeting, action}=result;
+  if (!Number.isFinite(meeting?.shift) || !["push","hold","retreat"].includes(action?.key) ||
+      ![action.key,"meeting"].includes(row.key) || typeof row.text!=="string") return row;
+  const relation={push:"超过 +425",retreat:"低于 −425",hold:"在 −425 到 +425 之间，含两端"}[action.key];
+  const signed=(meeting.shift>0 ? "+" : "")+meeting.shift.toFixed(1);
+  return {...row,text:row.text.replace(/沿进攻方向移动[+-]\d+单位。/,
+    "沿进攻方向的位移约为 "+signed+" 单位。原判定按投影差比较，取整前"+relation+"。")};
+}
+
 // A cumulative counter describes an interval. Entry into range may be later,
 // and neither the counter nor a positive damage event identifies a last hit.
 function farmIntervals(result) {
@@ -100,7 +111,7 @@ function farmIntervals(result) {
   const delta=value=>Number.isInteger(value) ? "本人补刀增加 "+value : "本人补刀增量未知";
   const finish=meeting?.t ?? end;
   const first=evidence.map(row=>{
-    if (row.key!=="balance") return row;
+    if (row.key!=="balance") return meetingRow(row,result);
     const damage=Number.isInteger(result.hero_creep_hits)
       ? "核到对可见同名敌兵的正伤害 "+result.hero_creep_hits+" 条"
       : "打兵伤害记录未知";
@@ -131,7 +142,7 @@ function farmIntervals(result) {
         (entry>from ? "包含接线前的时间。" : "")+"补刀数无法指认某只兵。";
     }
   }
-  return {text,evidence:first,checks:checks.map(c=>c.key==="access" ? {...c,text} : c)};
+  return {text,evidence:first,checks:checks.map(c=>c.key==="access" ? {...c,text} : meetingRow(c,result))};
 }
 
 function frameList() {

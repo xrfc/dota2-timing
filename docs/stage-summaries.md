@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[交汇方向与约数](whole-wave-review.md#为什么显示约-425-仍然前推)登记核对方法、适用范围与局限。[增援进度门槛 #146](https://github.com/xrfc/dota2-timing/pull/146)
+
 12 月 13 日[交汇时差](wave-geometry.md#交汇时间的差异来自哪里)登记核对方法、适用范围与局限。
 
 12 月 13 日[前推所需进度](wave-geometry.md#前推需要多少己方增援进度)登记核对方法、适用范围与局限。[弹道编号核对 #145](https://github.com/xrfc/dota2-timing/pull/145)

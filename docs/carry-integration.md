@@ -173,6 +173,8 @@ PYTHONPATH=src .venv/bin/python scripts/review_carry_maps.py serve --with-single
 
 ## 从整波往返同一只兵
 
+从整波实况查看[交汇位移的约数与原方向](whole-wave-review.md#为什么显示约-425-仍然前推)。方向按原判定显示，不按已经取整的距离重算。
+
 整波页的[青色接线圈](whole-wave-review.md#青色圈为什么和交汇兵不同)只解释本人靠近哪只兵。跳转出刀窗口仍按原来逐只核对的目标打开。
 
 预计接线看[距参照点是否超过 950](whole-wave-review.md#预计接线的-950-和实况的-650)，实况按该批可见敌兵的位置核对 650 的界限。

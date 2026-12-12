@@ -801,3 +801,36 @@ test("no access marker without the recorded cohort, actor and enemy at the exact
     clear();
   }
 });
+
+for (const integrated of [false,true]) {
+  for(const [key,value,shift,relation] of [
+    ["hold","原地附近",425,"在 −425 到 +425 之间，含两端"],
+    ["push","向敌方推进",425,"超过 +425"],
+    ["hold","原地附近",-425,"在 −425 到 +425 之间，含两端"],
+    ["retreat","向己方回收",-425,"低于 −425"],
+    ["push","向敌方推进",425.3,"超过 +425"]
+  ]){
+    test("meeting projection "+key+" "+shift+" linked="+integrated,async()=>{
+      const {e,calls,records}=boot(integrated?"wave/?case=wave-1":"",integrated);
+      const a=endpointResponse(records,"delayed");
+      const text="60秒，双方该波实体由分离到连续两秒相距不超过480，首个近接点相对原前沿沿进攻方向移动"+
+        (shift<0?"-":"+")+"425单位。";
+      a.meeting.shift=shift;
+      a.action={key,label:"交汇结果",text};
+      Object.assign(a.checks[0],{observed:value,text,verdict:key==="hold"?"supported":"contradicted"});
+      a.evidence.push({...a.action,text:text+"仍需动作证据。"});
+      const saved=JSON.stringify(a);
+      await flush();
+      assert(!calls.some(u=>u.includes("after/")));
+      await e.reveal.click();
+      for(const row of [e.checks,e.evidence]){
+        assert(row.text().includes("取整前"+relation));
+        assert(row.text().includes("位移约为 "+(shift>0?"+":"")+shift.toFixed(1)+" 单位"));
+        assert.doesNotMatch(row.text(),/方向移动[+-]425单位/);
+      }
+      assert(e.checks.text().includes(value));
+      assert.match(e.evidence.text(),/仍需动作证据/);
+      assert.equal(JSON.stringify(a),saved);
+    });
+  }
+}

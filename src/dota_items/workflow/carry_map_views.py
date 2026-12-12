@@ -31,7 +31,7 @@ VIEWS = {
         "df3cd35f20cdd7169f634e4f64495ac45a9cd64e0c57da9419c1a3984eecb71b",
         Path(__file__).with_name("whole_wave_ui"),
         "d7954eb2ffc81cb046cbfd4fc7a27fd3d16098cdfbc99d8dc83af5c84b878f3e",
-        "ba1e3da33f32afe8962b46e38e80db1d2673ff688ec1c13a2e9272706215e061",
+        "1f3cbb8346bb76386d70b486f28d87c520b009d2878b29affe2bd2205b978ca0",
     ),
     "swing": View(
         "2417fb35c064663e06271be0ec66bb34a706a2f73bbf45420bda6624a07b99ba",
