@@ -20,6 +20,7 @@ function nearestTower(team, p) {
 function stepText(n) { return n > 0 && n < 1 ? "不足 1" : rounded(n); }
 function damageText(n) { return finite(n) ? String(Math.round(n*10)/10) : "未知"; }
 let catalog, terrain, background, before, after, overview;
+let handledAddress;
 let active = 0, epoch = 0, secondIndex = 0, selectedId = "", world = false, revealing = false;
 function unitName(id) { return catalog.hero_names?.[id] || id || "身份未知"; }
 function creepName(u) {
@@ -241,6 +242,7 @@ function updateLink() {
   if (target) mark.set("target",String(target.id));
   dest.hash = mark.toString();
   window.history.replaceState(null,"",dest);
+  handledAddress = window.location.href;
   window.carryMaps?.lastHit(before.id, frame.t, target?.id, Boolean(after));
 }
 function setSecond(index) {
@@ -422,6 +424,8 @@ async function start() {
     el("totals").onclick = toggleSummary;
     window.addEventListener("resize",draw);
     function followBookmark() {
+      if (handledAddress === window.location.href) return;
+      handledAddress = window.location.href;
       const loc = new URL(window.location.href), wanted = loc.searchParams.get("case");
       const requested = new URLSearchParams(loc.hash.slice(1));
       const index = wanted === null ? 0 : catalog.cases.findIndex(c => c.id === wanted);
@@ -438,6 +442,7 @@ async function start() {
       resetReveal();
       seekBookmark(before, requested);
     }
+    window.addEventListener("popstate", followBookmark);
     window.addEventListener("hashchange", followBookmark);
     await followBookmark();
   } catch (error) { notice("无法载入复盘地图 · " + error.message); }

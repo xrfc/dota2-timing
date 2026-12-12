@@ -396,3 +396,31 @@ for (const integrated of [false,true]) {
     assert.equal(calls.filter(url=>url.includes("after/")).length,2);
   });
 }
+
+for (const different of [false,true]) {
+  test("window history returns to the correct match once, hash changed="+different,async()=>{
+    const {e,calls,handlers,script}=boot("window/?case=wave-1#second=40",true);
+    await flush();
+    const initial=script.window.location.href;
+    // A bookmark creates another entry. Next then replaces that entry with B.
+    script.window.location.hash="second=41&target=enemy-2";
+    handlers.popstate?.(); handlers.hashchange();
+    await flush();
+    await e.next.click();
+    if (!different) e.back.click(); // same second, no target in either match
+    await e.reveal.click(); await flush();
+    assert(!e.result.hidden);
+    assert.equal(e.moment.value,"wave-2");
+    assert.equal(script.window.location.hash!==new URL(initial).hash,different);
+    const base=calls.length;
+    script.window.location.href=initial;
+    handlers.popstate?.();
+    if (different) handlers.hashchange();
+    await flush();
+    assert.equal(e.moment.value,"wave-1");
+    assert.equal(e.clock.text,"0:40");
+    assert(e.result.hidden && e.summary.hidden && e.totals.disabled && e["map-links"].hidden);
+    assert.match(e.wave.href,/case=wave-1$/);
+    assert.deepEqual(calls.slice(base),["./before/wave-1.json"]);
+  });
+}

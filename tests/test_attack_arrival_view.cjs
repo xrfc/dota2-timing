@@ -438,3 +438,29 @@ for (const integrated of [false,true]) {
     }
   });
 }
+
+for (const different of [false,true]) {
+  test("arrival history restores one exact pair once, hash changed="+different,async()=>{
+    const {e,calls,handlers,location}=boot(fixture(),"arrival/?case=first#second=37&target=left",true);
+    await flush();
+    const initial=location.href;
+    location.hash="second=38&target=right";
+    handlers.popstate?.(); handlers.hashchange();
+    await flush();
+    e.next.click(); await flush();
+    if (different) {
+      e.anchor.value="38/right"; e.anchor.onchange();
+    }
+    assert.equal(e.moment.value,"second");
+    assert.equal(location.hash!==new URL(initial).hash,different);
+    const base=calls.length;
+    location.href=initial;
+    handlers.popstate?.();
+    if (different) handlers.hashchange();
+    await flush();
+    assert.equal(e.moment.value,"first");
+    assert.equal(e.anchor.value,"37/left");
+    assert.match(e.parent.href,/case=first#second=37&target=left$/);
+    assert.deepEqual(calls.slice(base),["./before/first.json","./after/first.json"]);
+  });
+}
