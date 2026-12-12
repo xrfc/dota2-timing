@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[可见兵和代理附近的前沿](carry-transition.md#线上有兵离人还有多远)给出 84000 个阵营秒的缺证分解和复验办法。[逐帧读取 #111](https://github.com/xrfc/dota2-timing/pull/111)
+
 12 月 12 日[过渡期逐帧快照与连续段](carry-transition.md#复用逐秒对象与错误段长)记录错误段长反例、合成穷举及旧结果复验。[传播终点 #110](https://github.com/xrfc/dota2-timing/pull/110)
 
 12 月 12 日[传播终点与前推漏判](wave-geometry.md#前推漏判发生在什么时候)给出逐波终止分类、涉及场数与位移分解。回退使用原 140 场入口。[地图局部兵数 #109](https://github.com/xrfc/dota2-timing/pull/109)

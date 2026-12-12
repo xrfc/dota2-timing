@@ -2,6 +2,8 @@
 
 [audit_transition_coverage.py](audit_transition_coverage.py) 只读核对原 140 场开发组第 600 至 899 秒的逐秒覆盖，使用 `--workers 4 --verify` 与脱敏汇总逐字节比较。[来源和说明](../docs/carry-transition.md)
 
+同一入口另有三个互斥选项。用 `--single-candidate` 看同路队友，`--retention` 核对短时沿用，`--front-evidence` 区分[有兵可见、兵靠近本人和兵对过远](../docs/carry-transition.md#线上有兵离人还有多远)。
+
 [review_carry_maps.py](review_carry_maps.py) 的 `audit` 在原发布资料间核对八秒判断、整波、出刀与到达证据。`audit-counters` 另查增量区间，分开报告端点、推定和缺证。只打印脱敏汇总，有已核字段冲突时返回失败。[范围](../docs/carry-case-links.md)
 
 [diagnose_carry_motion.py](diagnose_carry_motion.py) 用 `public` 复查第六批开发组可计分率，`pairing` 核对第四至六批公开配对数量及两个竞争窗口。`preflight` 核对 91 份原件，未就绪返回 1，`development` 仅接受原 002、004、006 开发档案。没有验收组或重新拟合模式。[命令与局限](../docs/carry-motion.md#复验与交接)
