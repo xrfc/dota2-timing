@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[一号位组合复审](carry-integration.md#本轮审查能验证到哪一步)登记适用范围、现有入口、工程验收和研究限制。[分方向配对 #154](https://github.com/xrfc/dota2-timing/pull/154)
+
 12 月 13 日[按实际方向核对](wave-geometry.md#传播在哪些方向多答对了)登记样本、逐段配对、指标与使用限制。[八秒页距离与揭晓 #153](https://github.com/xrfc/dota2-timing/pull/153)
 
 12 月 13 日[跨图关联缺失时的核验](carry-integration.md#跨图关联没有加载)说明问题范围、复现方法、修复和限制。
