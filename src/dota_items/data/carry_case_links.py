@@ -11,6 +11,8 @@ import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
+from . import carry_counters
+
 _FIELDS = ("id", "team", "x", "y", "hp", "max_hp")
 _PARENT = ("id", "match", "team", "t", "actor")
 _WINDOW = (*_PARENT, "start", "entry", "end")
@@ -62,9 +64,10 @@ class _Knife:
     tick: int
     last_hits: int
     gain: int | None
+    evidence: carry_counters.Evidence
 
 
-def _knife(before, after):
+def _knife(before, after, *, require_intervals):
     c, ctx, assessment = (before[k] for k in ("case", "context", "assessment"))
     obs = after["observations"]
     mid, team, t = int(assessment["match"]), c["team"], c["t"]
@@ -96,7 +99,14 @@ def _knife(before, after):
     ):
         raise ValueError("Invalid eight-second opening case")
     return _Knife(
-        (mid, team, t), actor, c["partner"], target, ctx["tick"], c["actor_lh"], obs["last_hits"]
+        (mid, team, t),
+        actor,
+        c["partner"],
+        target,
+        ctx["tick"],
+        c["actor_lh"],
+        obs["last_hits"],
+        carry_counters.evidence(c["actor_lh"], obs, require_intervals=require_intervals),
     )
 
 
@@ -172,23 +182,27 @@ def _waves(pairs, knives, links, facts, issues):
     return len(seen), parents
 
 
-def _counter(k, follow, start, end, facts, issues):
+def _counter(k, follow, start, end, facts, issues, totals):
     second = k.key[2]
+    stop = min(second + 8, end)
+    counters = [follow[t - start]["lh"] for t in range(second, stop + 1)]
+    conflict = carry_counters.inspect(k.evidence, counters, end, totals)
     if second + 8 > end:
+        if conflict:
+            issues["overlap_counter"] += 1
         facts["counter_window_overrun"] += 1
         state = "unknown" if k.gain is None else "positive" if k.gain else "zero"
         facts[f"overrun_{state}_increment"] += 1
         return
-    counters = [follow[t - start]["lh"] for t in range(second, second + 9)]
-    if any(v is None for v in counters) or k.gain is None:
-        facts["counter_unobserved"] += 1
-    elif any(type(v) is not int or v != k.last_hits for v in counters) or k.gain != 0:
+    if conflict:
         issues["contained_counter"] += 1
+    elif any(v is None for v in counters) or k.gain is None:
+        facts["counter_unobserved"] += 1
     else:
         facts["contained_counter_zero"] += 1
 
 
-def _windows(pairs, parents, knives, links, facts, issues):
+def _windows(pairs, parents, knives, links, facts, issues, totals):
     expected = {}
     for before, after in pairs:
         key = before["id"]
@@ -227,7 +241,7 @@ def _windows(pairs, parents, knives, links, facts, issues):
                 issues["window_snapshot"] += 1
             else:
                 links["window_target"][k.key] += 1
-                _counter(k, after["seconds"], start, end, facts, issues)
+                _counter(k, after["seconds"], start, end, facts, issues, totals)
                 if t + 8 <= end and k.target[0] in enemies:
                     facts["contained_in_cohort"] += 1
                 if t >= entry:
@@ -307,7 +321,7 @@ def _arrivals(pairs, expected, knives, links, facts, issues):
     return len(seen)
 
 
-def summarize(knives, waves, windows, arrivals):
+def summarize(knives, waves, windows, arrivals, *, counters=False):
     """Audit complete verified #89/#90/#91/#92 (before, after) iterables.
 
     Each coverage row partitions the #89 cases. Pair counts can exceed case
@@ -315,22 +329,24 @@ def summarize(knives, waves, windows, arrivals):
     Malformed inventories raise. Missing evidence is never called a mismatch.
     """
     index, facts, issues = {}, Counter(), Counter()
+    totals = carry_counters.empty_totals() if counters else None
     links = {name: Counter() for name in _STAGES}
     try:
         for before, after in knives:
-            k = _knife(before, after)
+            k = _knife(before, after, require_intervals=counters)
             if k.key in index:
                 raise ValueError("Duplicate eight-second anchor")
             index[k.key] = k
         nw, parents = _waves(waves, index, links, facts, issues)
         windows_count = len(parents)
-        expected = _windows(windows, parents, index, links, facts, issues)
+        expected = _windows(windows, parents, index, links, facts, issues, totals)
         target_count = len(expected)
         na = _arrivals(arrivals, expected, index, links, facts, issues)
     except (KeyError, TypeError, IndexError, OverflowError) as exc:
         raise ValueError("Incomplete or invalid released opening pair") from exc
     return {
-        "schema": "carry-case-links/1",
+        "schema": "carry-case-links/2" if counters else "carry-case-links/1",
+        **({"counter_overlap": totals} if counters else {}),
         "counts": {
             "knives": len(index),
             "waves": nw,

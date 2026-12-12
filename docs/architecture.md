@@ -1,5 +1,7 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-12）
 
+路线 B 的 `data.carry_case_links` 在揭晓后核对四层发布记录，调用 `data.carry_counters` 比较两个窗口共有的累计正补数。两者都不访问文件。原开发名单和逐文件摘要由[离线复核入口](carry-case-links.md#怎样复查)核验。
+
 路线 B 的[过渡期覆盖核查](carry-transition.md)使用 `workflow.transition_coverage` 绑定开发采集与逐秒时钟，用 `data.carry_transition` 核查可见性和开局代理的可计算性。可选的 `data.carry_retention` 先按时间顺序固定短时沿用，再与后续首次双人判定核对。所有步骤均截止于第 899 秒，正式角色与模型不读取该诊断。
 
 路线 B 的攻击时序地图将原生逐包观测、条件耗时计算和本地档案分发分别登记。前十分钟截止，原生证据使用固定回执。[输入输出契约](attack-arrival.md)
@@ -77,7 +79,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 198 / 3 | 138 |
+| `awareness` | 路线B 意识决策 | 199 / 3 | 138 |
 
 依赖规则：
 

@@ -36,7 +36,9 @@ def test_audit_authenticates_whole_population_and_does_not_call_server(monkeypat
 
     def cases(*, followup):
         assert followup
-        return [_knife(t=64)]
+        sample = _knife(t=64)
+        sample[1]["observations"]["last_hit_increases"] = []
+        return [sample]
 
     monkeypatch.setattr(books, "historical_matches", lambda: list(range(MID, MID + 140)))
     monkeypatch.setattr(books, "knife", cases)
@@ -55,6 +57,11 @@ def test_audit_authenticates_whole_population_and_does_not_call_server(monkeypat
     result = maps.audit_cases(docs, catalogs)
     assert result["coverage"]["arrival_tick"]["unique"] == 1
     assert not result["contradictions"]
+    details = maps.audit_cases(docs, catalogs, counters=True)
+    assert "counter_overlap" not in result
+    assert details["schema"] == "carry-case-links/2"
+    assert details["published_sha256"] == result["published_sha256"]
+    assert details["counter_overlap"]["points"]["bounded_agreement"] == 7
     monkeypatch.setattr(maps.arrival, "POPULATION", (1, 1, 1, 2))
     with pytest.raises(ValueError, match="population"):
         maps.audit_cases(docs, catalogs)
