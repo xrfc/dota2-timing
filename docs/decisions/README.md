@@ -1,5 +1,7 @@
 # 决策记录
 
+- [按 V1 至 V6 开发一号位补刀模型](2026-12-12-carry-timing-versions.md)
+
 - [优先用新录像开发与校准](2026-12-11-new-replay-calibration.md)
 
 - [按对局进程开发](2026-12-11-carry-match-progression.md) · [整波决策](2026-12-11-whole-wave-review.md) · [接线后的第一刀](2026-12-11-last-hit-window.md)
