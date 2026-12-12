@@ -71,7 +71,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 125 / 3 | 102 |
+| `awareness` | 路线B 意识决策 | 128 / 3 | 103 |
 
 依赖规则：
 
@@ -187,6 +187,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [review_casebook.py](../scripts/review_casebook.py) | 路线 B，开发比赛的只读复盘 | 逐场绑定原报告、决策秒帧与实际观察；核齐所有分段文件才发布，浏览时仅读取已冻结的展示文件。[入口与覆盖](review-q17.md#全部开发比赛的地图复盘册) |
 | [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。地图版 `--map` 按原帧、底图和展示包分工，独立冻结。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
+| [review_whole_wave.py](../scripts/review_whole_wave.py) | 路线 B，整波兵线地图 | workflow.whole_wave_inputs 绑定原 140 场与己方视角，data.whole_wave_review 固定判断并核验下一波，workflow.whole_wave_book 封包、复验及生成逐波索引。[整波入口](whole-wave-review.md) |
 | [assess_lane_decisions.py](../scripts/assess_lane_decisions.py) | 路线 B，对线当秒判断与事后核验 | workflow.lane_assessment_inputs 绑定原开发来源并按时钟读取；data.lane_decision_assessment 固定判断及评分；workflow.lane_assessment_book 分两次原子封包并复验。[使用与边界](lane-decision-assessment.md) |
 | [diagnose_review_camp_distance.py](../scripts/diagnose_review_camp_distance.py) | 路线 B，只读开发诊断 | `workflow.review_camp_distance_inputs` 核验原折与预测，`data.review_camp_distance` 处理地图与当秒坐标，`modeling.review_camp_distance_metrics` 计算残差与覆盖率。[接口与证据](review-camp-distance.md) |
 | [diagnose_review_q17.py](../scripts/diagnose_review_q17.py) | 路线B，只读开发诊断 | 重放已保存的外折组件并复算误差与可靠性分箱，输出 JSON。[接口与结果](review-q17-diagnostics.md) |
