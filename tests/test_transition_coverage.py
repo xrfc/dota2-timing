@@ -319,8 +319,14 @@ def test_candidate_mode_requires_an_unchanged_original_report_and_verifies_separ
     assert report["all"]["seconds"] == 7
     with pytest.raises(FileNotFoundError):
         audit.verify(report)
-    (directory / "carry-transition-candidates-001.json").write_bytes(json_bytes(report))
+    candidates = directory / "carry-transition-candidates-001.json"
+    candidates.write_bytes(json_bytes(report))
     assert audit.verify(report)["team_seconds"] == 84000
+    with pytest.raises(ValueError, match="only one"):
+        audit.coverage(retention=True, single_candidate=True)
+    candidates.write_bytes(b"{}")
+    with pytest.raises(ValueError, match="differs"):
+        audit.coverage(retention=True)
     baseline.write_bytes(b"{}")
     with pytest.raises(ValueError, match="differs"):
         audit.coverage(single_candidate=True)

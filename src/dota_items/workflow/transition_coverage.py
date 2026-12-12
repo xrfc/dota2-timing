@@ -1,8 +1,10 @@
 """Audit presence in [600, 900) without importing the later carry assignment or outcomes."""
 
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from itertools import islice, takewhile
 
+from dota_items.data import carry_retention
 from dota_items.data import carry_transition as transition
 from dota_items.data.review_study_artifacts import verified_reference
 from dota_items.data.review_study_projection import CAPTURE_SCHEMA, COORDINATES
@@ -98,19 +100,23 @@ def _project(frames, selected, roster):
     return views
 
 
-def _measure(binding):
+def _measure(binding, *, retention=False):
     base, manifest = native._registered(binding)
     selected, roster = _source(base, manifest)
     path = verified_reference(manifest["frames"], base)
-    return transition.score(binding["match_id"], _project(_frames(path), selected, roster))
+    return transition.score(
+        binding["match_id"], _project(_frames(path), selected, roster), retention=retention
+    )
 
 
-def coverage(workers=1, *, single_candidate=False):
+def coverage(workers=1, *, single_candidate=False, retention=False):
     """Verify the original coverage in full before returning a candidate breakdown."""
     if type(workers) is not int or not 1 <= workers <= 4:
         raise ValueError("Expected one to four workers")
     if type(single_candidate) is not bool:
         raise ValueError("Expected a boolean single-candidate mode")
+    if type(retention) is not bool or (single_candidate and retention):
+        raise ValueError("Choose only one transition diagnostic")
     sources = native.load_development_sources()
     if (
         len(sources) != 140
@@ -119,8 +125,9 @@ def coverage(workers=1, *, single_candidate=False):
     ):
         raise ValueError("Expected 140 original development bindings")
     games = {}
+    measure = partial(_measure, retention=retention)
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        for binding, game in zip(sources, pool.map(_measure, sources), strict=True):
+        for binding, game in zip(sources, pool.map(measure, sources), strict=True):
             if game["match_id"] != binding["match_id"]:
                 raise ValueError("Mismatched development projection")
             games[str(game["match_id"])] = game
@@ -132,34 +139,45 @@ def coverage(workers=1, *, single_candidate=False):
         "start": transition.START,
         "stop_exclusive": transition.STOP,
     }
-    totals = transition.aggregate(games, single_candidate=single_candidate)
+    totals = transition.aggregate(games, single_candidate=single_candidate or retention)
     detail = totals.pop("single_candidate", None)
     result = {"schema": "carry-transition-coverage/1", **identity, **totals}
-    if not single_candidate:
+    if not (single_candidate or retention):
         return result
     baseline = verify(result)
     if detail["all"]["seconds"] != totals["all"]["proxy_statuses"].get("one_candidate", 0):
         raise ValueError("Single-candidate totals do not reproduce")
-    return {
-        "schema": "carry-transition-candidates/1",
+    common = {
         **identity,
         "coverage_sha256": baseline["sha256"],
         "matches": baseline["matches"],
         "team_seconds": baseline["team_seconds"],
-        **detail,
+    }
+    candidates = {"schema": "carry-transition-candidates/1", **common, **detail}
+    if not retention:
+        return candidates
+    checked = verify(candidates)
+    return {
+        "schema": "carry-transition-retention/1",
+        **common,
+        "candidates_sha256": checked["sha256"],
+        "changes_role_assignment": False,
+        **carry_retention.summarize(games, totals, candidates),
     }
 
 
 def verify(result):
     """Check the full time series, including gaps and per-side denominators."""
-    candidates = result.get("schema") == "carry-transition-candidates/1"
-    topic = "candidates" if candidates else "coverage"
+    topic = {
+        "carry-transition-candidates/1": "candidates",
+        "carry-transition-retention/1": "retention",
+    }.get(result.get("schema"), "coverage")
     published = native.ROOT / f"docs/acceptance/carry-transition-{topic}-001.json"
     if json_bytes(result) != read_source_bytes(published):
         raise ValueError("Transition coverage differs from the published report")
     return {
         "sha256": digest(result),
         "matches": result["matches"],
-        "team_seconds": result["team_seconds"] if candidates else result["all"]["seconds"],
+        "team_seconds": result["all"]["seconds"] if topic == "coverage" else result["team_seconds"],
         "real_fits": result["real_fits"],
     }
