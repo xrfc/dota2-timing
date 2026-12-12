@@ -5,14 +5,19 @@ window.carryMaps = (() => {
   const source = new URL(window.location.href);
   let request = 0;
   const records = new Map();
+  const contextKeys = ["waveSecond", "revealed", "world", "waveFilter"];
+  function copyOrigin(url, id) {
+    for (const key of contextKeys) {
+      url.searchParams.delete(key);
+      if (source.searchParams.get("case") === id) {
+        for (const value of source.searchParams.getAll(key)) url.searchParams.append(key, value);
+      }
+    }
+  }
   const common = (layer, id) => {
     const url = new URL("../" + layer + "/", source);
     url.searchParams.set("case", id);
-    if (source.searchParams.get("case") === id) {
-      for (const key of ["waveSecond", "revealed", "world"]) {
-        if (source.searchParams.has(key)) url.searchParams.set(key, source.searchParams.get(key));
-      }
-    }
+    copyOrigin(url, id);
     return url;
   };
   function exact(layer, id, t, target) {
@@ -61,19 +66,16 @@ window.carryMaps = (() => {
   }
   return {
     asset: path => "." + path,
+    // Older integrated scripts also call this API when following a bookmark.
     validBookmark(mark, requireTarget) {
       if (!mark || !(mark.has("second") || mark.has("target"))) return true;
       const seconds = mark.getAll("second"), targets = mark.getAll("target");
       return seconds.length === 1 && /^(0|[1-9]\d*)$/.test(seconds[0]) &&
         ((!requireTarget && !targets.length) || (targets.length === 1 && targets[0] !== ""));
     },
-    clearForeignOrigin(url, id) {
-      if (source.searchParams.get("case") !== id) {
-        for (const key of ["waveSecond", "revealed", "world"]) url.searchParams.delete(key);
-      }
-    },
+    clearForeignOrigin: copyOrigin,
     restored: id => source.searchParams.get("case") === id ? source.searchParams : null,
-    async wave(id, t, revealed, world) {
+    async wave(id, t, revealed, world, filter = null) {
       const panel = container(), ticket = ++request;
       if (!revealed) return;
       try {
@@ -85,6 +87,8 @@ window.carryMaps = (() => {
         url.searchParams.set("revealed", "1");
         if (world) url.searchParams.set("world", "1");
         else url.searchParams.delete("world");
+        if (filter !== null) url.searchParams.set("waveFilter", filter || "all");
+        else url.searchParams.delete("waveFilter");
         link(panel, url, "查看本波 " + Math.floor(second/60) + ":" +
              String(second%60).padStart(2, "0") + " 的出刀窗口");
       } catch (error) { failure(panel, error, ticket); }

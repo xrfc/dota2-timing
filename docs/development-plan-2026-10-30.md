@@ -411,6 +411,10 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-12 跨图筛选和书签
+
+[整波、出刀和到达](carry-integration.md#换例和筛选后怎样返回)保留事后筛选提示并拒绝错误目标。下一项用合成输入复核补刀配对对同刻分包和两刻日志边界的敏感性。
+
 ### 2026-12-12 Windows 启动入口
 
 [五层服务](carry-integration.md#启动器如何识别旧地图)复用前增加脚本与出刀首页核验，旧包与既有服务保留。下一项复核换例、书签和筛选时的状态恢复。

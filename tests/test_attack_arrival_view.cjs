@@ -417,3 +417,24 @@ for (const integrated of [false, true]) {
     }
   });
 }
+
+for (const integrated of [false,true]) {
+  test((integrated?"integrated":"standalone")+" timing rejects ambiguous or absent anchors before loading the replay",async()=>{
+    for (const mark of ["target=right","second=38&target=left","second=38&target=right&target=left",
+      "second=38&second=37&target=right","second=038&target=right","second=38", "second=38&target="]) {
+      const prefix=integrated?"arrival/":"";
+      const {e,calls,location,handlers}=boot(fixture(),prefix+"?case=second#"+mark,integrated);
+      await flush();
+      assert.equal(e.clip.hidden,true,mark);
+      assert.equal(e.parent.hidden,true);
+      assert.equal(e.notice.hidden,false);
+      assert.equal(location.hash,"#"+mark);
+      assert(!calls.some(p=>p.includes("/after/") || p.includes("/before/")));
+      location.hash="second=38&target=right";
+      handlers.hashchange(); await flush();
+      assert.equal(e.clip.hidden,false);
+      assert.equal(e.anchor.value,"38/right");
+      assert.match(e.parent.href,/case=second#second=38&target=right/);
+    }
+  });
+}

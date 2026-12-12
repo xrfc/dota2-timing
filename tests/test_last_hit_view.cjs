@@ -322,3 +322,77 @@ for (const integrated of [false, true]) {
     }
   });
 }
+
+for (const integrated of [false,true]) {
+  const mode = integrated ? "integrated" : "standalone";
+  const prefix = integrated ? "window/" : "";
+
+  test(mode+" invalid second or target never silently selects the first creep",async()=>{
+    for (const mark of ["target=enemy-1","second=42&target=enemy-1","second=41&target=other",
+      "second=41&target=enemy-2&target=enemy-1","second=41&second=40","second=041","second="]) {
+      const {e,urls,calls,handlers,script}=boot(prefix+"?case=wave-1#"+mark,integrated);
+      await flush();
+      assert.equal(e.clip.hidden,true,mark);
+      assert.equal(e.wave.hidden,true);
+      assert.equal(e.notice.hidden,false);
+      assert.equal(urls.length,0);
+      assert.equal(script.window.location.hash,"#"+mark);
+      script.window.location.hash="second=41&target=enemy-2";
+      handlers.hashchange(); await flush();
+      assert.equal(e.clip.hidden,false);
+      assert.equal(e.target.value,"enemy-2");
+      assert.equal(e.result.hidden,true);
+      assert.equal(e.notice.hidden,true);
+      assert(!calls.some(p=>p.includes("after/") || p.startsWith("links/")));
+    }
+  });
+
+  test(mode+" the latest valid bookmark wins during first load and during pending next", async()=>{
+    const {e,calls,records,handlers,script}=boot(prefix+"?case=wave-1#second=41&target=enemy-2",integrated);
+    const key="/before/wave-1.json", first=records[key];
+    let finish;
+    records[key]=new Promise(resolve=>{finish=resolve;});
+    await flush();
+    script.window.location.hash="second=42";
+    handlers.hashchange();
+    finish(first); await flush();
+    assert.equal(e.clock.text,"0:42");
+    assert.equal(e.target.disabled,true);
+    const second=records["/before/wave-2.json"];
+    records["/before/wave-2.json"]=new Promise(resolve=>{finish=resolve;});
+    const pending=e.next.click();
+    assert(calls.some(url=>url.endsWith("/before/wave-2.json")));
+    script.window.location.hash="second=41&target=enemy-2";
+    handlers.hashchange();
+    await flush();
+    finish(second); await pending; await flush();
+    assert.equal(e.moment.value,"wave-1");
+    assert.equal(e.target.value,"enemy-2");
+    assert.equal(e.result.hidden,true);
+    assert(!calls.some(url=>url.includes("after/") || url.startsWith("links/")));
+  });
+
+  test(mode+" a bookmark invalidates an in-flight reveal and allows an explicit retry",async()=>{
+    const {e,records,handlers,script,calls}=boot(prefix+"?case=wave-1#second=41&target=enemy-1",integrated);
+    await flush();
+    const key="/after/wave-1.json", replay=records[key];
+    let finish;
+    records[key]=new Promise(resolve=>{finish=resolve;});
+    const pending=e.reveal.click();
+    script.window.location.hash="second=41&target=missing";
+    handlers.hashchange();
+    finish(replay); await pending; await flush();
+    assert.equal(e.clip.hidden,true);
+    assert.equal(e.result.hidden,true);
+    assert.equal(e.notice.hidden,false);
+    script.window.location.hash="second=41&target=enemy-2";
+    handlers.hashchange(); await flush();
+    assert.equal(e.result.hidden,true);
+    assert.equal(e.target.value,"enemy-2");
+    assert.equal(calls.filter(url=>url.includes("after/")).length,1);
+    assert(!calls.some(url=>url.startsWith("links/")));
+    await e.reveal.click();
+    assert.equal(e.result.hidden,false);
+    assert.equal(calls.filter(url=>url.includes("after/")).length,2);
+  });
+}

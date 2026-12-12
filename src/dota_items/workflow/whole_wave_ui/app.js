@@ -220,7 +220,7 @@ function setStep(i) {
   }
   vis.append(make("p","空白区域没有可展示的单位位置。细线连接相邻快照中同一只可见线兵的采样位置。"));
   el("meeting-key").hidden=!(point(after?.meeting) && f.t>=after.meeting.t);
-  window.carryMaps?.wave(before.id, f.t, Boolean(after), fullMap);
+  window.carryMaps?.wave(before.id, f.t, Boolean(after), fullMap, filtered ? el("category").value : null);
   draw();
 }
 function selectLists() {
@@ -239,9 +239,13 @@ function goodFrames(list,start,end) {
     frame.t>=start && frame.t<=end && (!i || frame.t>list[i-1].t) &&
     ["creeps","heroes","neutrals"].every(k=>Array.isArray(frame[k])));
 }
-async function openCase(i, restore=false) {
+async function openCase(i, restore=null) {
   if (i<0 || i>=entries.length) return;
   const own=++generation;
+  if (!filtered && el("filter-button").disabled) {
+    ++browseGeneration;
+    el("filter-button").disabled=false;
+  }
   index=i; before=null; after=null; frames=[]; fullMap=false;
   selectLists(); el("clip").hidden=true; el("results").hidden=true;
   el("map-info").open=false;
@@ -264,19 +268,8 @@ async function openCase(i, restore=false) {
     rows(el("claims"),before.claims,c=>valueOf(c.expected));
     el("clip").hidden=false;
     setStep(nearest(before.t)); notice("");
-    const saved = restore ? window.carryMaps?.restored(entry.id) : null;
     history.replaceState(null,"",window.carryMaps ? location.pathname+"?case="+encodeURIComponent(entry.id) : "/?case="+encodeURIComponent(entry.id));
-    if (saved?.get("revealed") === "1") {
-      await reveal();
-      if (own !== generation || !after) return;
-      const savedStep = frames.findIndex(frame => String(frame.t) === saved.get("waveSecond"));
-      if (savedStep < 0) { notice("原兵线时刻在此复盘中缺失。"); return; }
-      fullMap = saved.get("world") === "1";
-      el("world").setAttribute("aria-pressed",String(fullMap));
-      el("local").setAttribute("aria-pressed",String(!fullMap));
-      setStep(savedStep);
-      el("map").scrollIntoView({block:"center"});
-    }
+    if (restore) await reveal(restore);
   } catch (err) { if (own===generation) notice(err.message); }
 }
 function pullTimeline(pull) {
@@ -307,9 +300,9 @@ function pullTimeline(pull) {
     }
   }
 }
-async function reveal() {
+async function reveal(restore=null) {
   if (!before || after || el("reveal").disabled) return;
-  const own=generation,id=before.id;
+  const own=generation,id=before.id, previousStep=step, previousWorld=fullMap;
   el("reveal").disabled=true; el("reveal-status").textContent="正在核对这一波的后续录像…";
   try {
     const result=await read("/after/"+encodeURIComponent(id)+".json");
@@ -317,6 +310,11 @@ async function reveal() {
     if (result.id!==id || result.start!==before.t || result.before_sha256!==before.fingerprint ||
        !Number.isInteger(result.end) || result.end<result.start || result.end>599 ||
        !goodFrames(result.frames,result.start,result.end)) throw Error("录像窗口与当秒判断不符。");
+    if (restore && !before.frames.some(f=>f.t===restore.second) &&
+        !result.frames.some(f=>f.t===restore.second)) {
+      throw Error("原兵线时刻在此复盘中缺失。可点击核验按钮，重新查看这一波。");
+    }
+    const chosen = step !== previousStep ? frames[step].t : restore?.second;
     after=result; frames=frameList();
     el("window").textContent=clock(after.start)+" — "+clock(after.end);
     el("meeting").textContent=point(after.meeting) ? clock(after.meeting.t)+" · "+pos(after.meeting)+"。 "+(after.meeting.text || "") : "下一波交汇位置缺证。";
@@ -334,10 +332,17 @@ async function reveal() {
     el("at-pull").hidden=!Number.isInteger(after.pull?.t);
     el("at-access").hidden=!Number.isInteger(after.access?.t);
     const meeting=after.meeting;
-    let target=meeting && frames.findIndex(f=>f.t>=meeting.t);
+    if (restore && fullMap===previousWorld) {
+      fullMap=restore.world;
+      el("world").setAttribute("aria-pressed",String(fullMap));
+      el("local").setAttribute("aria-pressed",String(!fullMap));
+    }
+    const target=chosen != null ? frames.findIndex(f=>f.t===chosen) :
+      meeting && frames.findIndex(f=>f.t>=meeting.t);
     setStep(Number.isInteger(target)&&target>=0 ? target : frames.length-1);
     el("reveal-status").textContent="已加载后续实况，可拖动时间轴对照。"; el("reveal").textContent="已展开录像核验";
-    el("results").scrollIntoView({block:"nearest"});
+    if (restore) el("map").scrollIntoView({block:"center"});
+    else el("results").scrollIntoView({block:"nearest"});
   } catch (err) {
     if (own===generation) { after=null; el("reveal").disabled=false; el("reveal-status").textContent=err.message; }
   }
@@ -346,10 +351,32 @@ const categories = {
   hold:"交汇保持 · 控线形态",push:"交汇推远",retreat:"交汇回收",
   pull:"兵野交战实证",pull_candidate:"疑似拉野",unknown:"交汇未知"
 };
+function matching(data,key) {
+  const ids=new Set(data.cases.filter(c=>!key || c.keys.includes(key)).map(c=>c.id));
+  return catalog.cases.filter(c=>ids.has(c.id));
+}
+function showFilters(data,key) {
+  if (data.cases.length!==catalog.cases.length || matching(data,"").length!==catalog.cases.length)
+    throw Error("实况目录与波次不一致。");
+  const counts=new Map();
+  for (const entry of data.cases) for (const value of new Set(entry.keys))
+    counts.set(value,(counts.get(value)||0)+1);
+  el("category").replaceChildren(option("","全部实况"),...Object.entries(categories).map(([value,label])=>
+    option(value,label+"（"+(counts.get(value)||0)+"）")));
+  el("category").value=key;
+  outcomeIndex=data;filtered=true;
+  el("filters").hidden=false;el("filter-button").hidden=true;el("filter-button").setAttribute("aria-expanded","true");
+}
 function filterCases() {
-  const key=el("category").value;
-  const ids=new Set(outcomeIndex.cases.filter(c=>!key || c.keys.includes(key)).map(c=>c.id));
-  entries=catalog.cases.filter(c=>ids.has(c.id));
+  const current=entries[index]?.id;
+  entries=matching(outcomeIndex,el("category").value);
+  const keep=entries.findIndex(c=>c.id===current);
+  if (keep>=0) {
+    // A change of browsing scope must not discard the current map or its reveal.
+    index=keep;selectLists();
+    if (before) setStep(step);
+    return;
+  }
   if (entries.length) return openCase(0);
   ++generation;before=null;after=null;frames=[];
   el("clip").hidden=true;el("results").hidden=true;el("match").replaceChildren();el("moment").replaceChildren();
@@ -358,25 +385,42 @@ function filterCases() {
 }
 function returnBlind() {
   ++browseGeneration;filtered=false;
+  const current=entries[index]?.id;
   entries=catalog.cases;el("filters").hidden=true;el("filter-button").hidden=false;
   el("filter-button").disabled=false;el("filter-button").setAttribute("aria-expanded","false");
-  return openCase(0);
+  return openCase(Math.max(0,entries.findIndex(c=>c.id===current)));
 }
 async function beginFilter() {
-  const token=++browseGeneration;
+  const token=++browseGeneration, own=generation;
   el("filter-button").disabled=true;
   try {
-    if (!outcomeIndex) outcomeIndex=await read("/outcome-index.json");
-    if (token!==browseGeneration) return;
-    if (outcomeIndex.cases.length!==catalog.cases.length) throw Error("实况目录与波次数量不一致。");
-    const counts=new Map();
-    for (const entry of outcomeIndex.cases) for (const key of new Set(entry.keys)) counts.set(key,(counts.get(key)||0)+1);
-    el("category").replaceChildren(option("","全部实况"),...Object.entries(categories).map(([key,label])=>
-      option(key,label+"（"+(counts.get(key)||0)+"）")));
-    filtered=true;el("filters").hidden=false;el("filter-button").hidden=true;el("filter-button").setAttribute("aria-expanded","true");
+    const data=outcomeIndex || await read("/outcome-index.json");
+    if (token!==browseGeneration || own!==generation) return;
+    showFilters(data,"");
     await filterCases();
-  } catch (err) { notice(err.message); }
+  } catch (err) { if (token===browseGeneration && own===generation) notice(err.message); }
   finally { if (token===browseGeneration) el("filter-button").disabled=false; }
+}
+async function restoreWave(id) {
+  const saved=window.carryMaps?.restored(id);
+  const keys=["revealed","waveSecond","world","waveFilter"];
+  if (!saved || !keys.some(key=>saved.has(key))) return null;
+  const second=saved.get("waveSecond"), category=saved.get("waveFilter");
+  if (keys.some(key=>saved.getAll(key).length>1) || saved.get("revealed")!=="1" ||
+      !/^(0|[1-9]\d{0,2})$/.test(second) || Number(second)>599 ||
+      ![null,"0","1"].includes(saved.get("world")) ||
+      (category!==null && category!=="all" && !Object.hasOwn(categories,category))) {
+    throw Error("返回链接的时刻或筛选条件不符。");
+  }
+  if (category!==null) {
+    // Only an explicit return from a revealed, filtered wave authorizes this index read.
+    const data=await read("/outcome-index.json"), key=category==="all"?"":category;
+    const selected=matching(data,key);
+    if (!selected.some(row=>row.id===id)) throw Error("当前波次不属于链接中的实况类别。");
+    showFilters(data,key);
+    entries=selected;
+  }
+  return {second:Number(second),world:saved.get("world")==="1"};
 }
 function table(box,titles,data) {
   const scroll=make("div",undefined,"table-scroll"), tab=make("table"), head=make("tr");
@@ -420,11 +464,17 @@ async function start() {
     [catalog,terrain]=await Promise.all([read("/catalog.json"),read("/terrain.json"),backdrop.decode()]);
     if (!catalog.cases?.length || !terrain.north_up || !terrain.bounds) throw Error("本机缺少可显示的整波地图。");
     entries=catalog.cases;el("terrain-note").textContent=terrain.caption;
-    el("workspace").hidden=false;
     const id=new URL(location.href).searchParams.get("case");
+    let restore=null,warning="";
+    if (id!==null && entries.some(row=>row.id===id)) {
+      try { restore=await restoreWave(id); }
+      catch (err) { warning=err.message+" 已保留当前波次，可重新选择筛选条件或手动核验。"; }
+    }
+    el("workspace").hidden=false;
     const i=id===null?0:entries.findIndex(row=>row.id===id);
     if (i<0) throw Error("这个波次没有登记到当前复盘册。");
-    await openCase(i, true);
+    await openCase(i,restore);
+    if (warning && before?.id===id) notice(warning);
   } catch (err) { notice(err.message); }
 }
 el("match").addEventListener("change",()=>openCase(entries.findIndex(e=>String(e.match)===el("match").value)));
@@ -440,7 +490,7 @@ el("at-meeting").addEventListener("click",()=>{const i=frames.findIndex(f=>f.t>=
 for (const mode of ["world","local"]) el(mode).addEventListener("click",()=>{
   fullMap=mode==="world"; el("world").setAttribute("aria-pressed",String(fullMap));el("local").setAttribute("aria-pressed",String(!fullMap));setStep(step);
 });
-el("reveal").addEventListener("click",reveal);
+el("reveal").addEventListener("click",()=>reveal());
 el("summary-button").addEventListener("click",toggleSummary);
 el("filter-button").addEventListener("click",beginFilter);
 el("category").addEventListener("change",()=>{if(filtered)filterCases();});

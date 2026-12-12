@@ -279,12 +279,12 @@ function renderActual() {
   el("actual-note").textContent = "攻击时间推进不指明目标。伤害日志只指向兵种，未注明来源也不能认定是普攻。整窗补刀增量为零不能说明没有出刀机会。";
 }
 function seekBookmark(data, requested) {
-  const bookmarked = requested?.has("second") ? data.seconds.findIndex(s => String(s.t) === requested.get("second")) : -1;
-  if (window.carryMaps && (!window.carryMaps.validBookmark(requested, false) ||
-      (requested?.has("second") && bookmarked < 0) ||
-      (requested?.has("target") && !data.seconds[bookmarked].targets.some(
-        u => String(u.id) === requested.get("target"))))) {
-    window.carryMaps.lastHit(data.id, null, null, false);
+  const seconds = requested?.getAll("second") ?? [], targets = requested?.getAll("target") ?? [];
+  const bookmarked = seconds.length === 1 ? data.seconds.findIndex(s => String(s.t) === seconds[0]) : -1;
+  if ((seconds.length || targets.length) && (bookmarked < 0 || targets.length > 1 ||
+      (targets.length && (!targets[0] || !data.seconds[bookmarked].targets.some(
+        u => String(u.id) === targets[0]))))) {
+    window.carryMaps?.lastHit(data.id, null, null, false);
     el("clip").hidden = true; el("wave").hidden = true;
     notice("请核对链接。采样秒或目标兵缺失、重复或不在本窗口内。");
     return;
@@ -335,7 +335,7 @@ async function openCase(index, requested) {
     el("wave").href = "http://127.0.0.1:18776/?case=" + encodeURIComponent(data.id);
     el("time").max = data.seconds.length - 1;
     // A same-document jump can arrive while the initial snapshot is pending.
-    if (window.carryMaps && requested) {
+    if (requested) {
       requested = new URLSearchParams(new URL(window.location.href).hash.slice(1));
     }
     seekBookmark(data, requested);
@@ -421,16 +421,25 @@ async function start() {
     el("reveal").onclick = reveal;
     el("totals").onclick = toggleSummary;
     window.addEventListener("resize",draw);
-    window.addEventListener("hashchange",() => {
-      if (!before) return;
-      // Following another second in the same case can be a fragment-only navigation.
+    function followBookmark() {
+      const loc = new URL(window.location.href), wanted = loc.searchParams.get("case");
+      const requested = new URLSearchParams(loc.hash.slice(1));
+      const index = wanted === null ? 0 : catalog.cases.findIndex(c => c.id === wanted);
+      if (index < 0) {
+        resetReveal();
+        before = null;
+        el("clip").hidden = el("wave").hidden = true;
+        notice("链接中的案例不在本机目录中");
+        return;
+      }
+      // The URL still identifies the old window while a new selection is loading.
+      // A later bookmark wins and invalidates the pending selection.
+      if (before?.id !== catalog.cases[index].id) return openCase(index, requested);
       resetReveal();
-      seekBookmark(before, new URLSearchParams(new URL(window.location.href).hash.slice(1)));
-    });
-    const loc = new URL(window.location.href), wanted = loc.searchParams.get("case");
-    const mark = new URLSearchParams(loc.hash.slice(1));
-    if (wanted && !catalog.cases.some(c => c.id === wanted)) throw Error("链接中的案例不在本机目录中");
-    await openCase(wanted ? catalog.cases.findIndex(c => c.id === wanted) : 0, mark);
+      seekBookmark(before, requested);
+    }
+    window.addEventListener("hashchange", followBookmark);
+    await followBookmark();
   } catch (error) { notice("无法载入复盘地图 · " + error.message); }
 }
 start();
