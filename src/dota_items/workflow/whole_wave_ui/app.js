@@ -5,6 +5,8 @@ const verdicts = {supported:"判断吻合",contradicted:"与实况相反",unknow
 let catalog, terrain, backdrop, entries = [], index = 0, generation = 0;
 let before, after, frames = [], step = 0, fullMap = false, outcomeIndex, filtered = false;
 let summaryData, browseGeneration = 0;
+// A user can explicitly return to the original second or view while a reveal is pending.
+let seekRevision = 0, cameraRevision = 0;
 
 function make(tag, content, cls) {
   const element = document.createElement(tag);
@@ -316,6 +318,9 @@ async function openCase(i, restore=null) {
   el("reveal").disabled=false; el("reveal").textContent="查看下一波实况与核验"; el("reveal-status").textContent="";
   const entry=entries[i]; notice("正在读取当时的局面…");
   try {
+    const address=(window.carryMaps ? location.pathname : "/")+"?case="+encodeURIComponent(entry.id);
+    // A manual selection, including a return to blind browsing, supersedes the old bookmark now.
+    if (!restore) history.replaceState(null,"",address);
     const packet=await read("/before/"+encodeURIComponent(entry.id)+".json");
     if (own!==generation) return;
     if (packet.id!==entry.id || packet.t!==entry.t || packet.team!==entry.team ||
@@ -331,8 +336,10 @@ async function openCase(i, restore=null) {
     rows(el("claims"),panels.claims,c=>valueOf(c.expected));
     el("clip").hidden=false;
     setStep(nearest(before.t)); notice("");
-    history.replaceState(null,"",window.carryMaps ? location.pathname+"?case="+encodeURIComponent(entry.id) : "/?case="+encodeURIComponent(entry.id));
-    if (restore) await reveal(restore);
+    if (restore) {
+      history.replaceState(null,"",address);
+      await reveal(restore);
+    }
   } catch (err) { if (own===generation) notice(err.message); }
 }
 function pullEvidence(row, pull) {
@@ -374,7 +381,7 @@ function pullTimeline(pull) {
 }
 async function reveal(restore=null) {
   if (!before || after || el("reveal").disabled) return;
-  const own=generation,id=before.id, previousStep=step, previousWorld=fullMap;
+  const own=generation,id=before.id, seek=seekRevision, camera=cameraRevision;
   el("reveal").disabled=true; el("reveal-status").textContent="正在核对这一波的后续录像…";
   try {
     const result=await read("/after/"+encodeURIComponent(id)+".json");
@@ -386,7 +393,7 @@ async function reveal(restore=null) {
         !result.frames.some(f=>f.t===restore.second)) {
       throw Error("原兵线时刻在此复盘中缺失。可点击核验按钮，重新查看这一波。");
     }
-    const chosen = step !== previousStep ? frames[step].t : restore?.second;
+    const chosen = seekRevision !== seek ? frames[step].t : restore?.second;
     after=result; frames=frameList();
     el("window").textContent=clock(after.start)+" — "+clock(after.end);
     el("meeting").textContent=point(after.meeting) ? clock(after.meeting.t)+" · "+pos(after.meeting)+"。 "+(after.meeting.text || "") : "下一波交汇位置缺证。";
@@ -409,7 +416,7 @@ async function reveal(restore=null) {
     el("at-pull").hidden=!frames.some(frame=>frame.t===after.pull?.t);
     el("at-access").hidden=!Number.isInteger(after.access?.t);
     const meeting=after.meeting;
-    if (restore && fullMap===previousWorld) {
+    if (restore && cameraRevision===camera) {
       fullMap=restore.world;
       el("world").setAttribute("aria-pressed",String(fullMap));
       el("local").setAttribute("aria-pressed",String(!fullMap));
@@ -558,8 +565,8 @@ el("match").addEventListener("change",()=>openCase(entries.findIndex(e=>String(e
 el("moment").addEventListener("change",()=>openCase(entries.findIndex(e=>e.id===el("moment").value)));
 el("prev").addEventListener("click",()=>openCase(index-1));
 el("next").addEventListener("click",()=>openCase(index+1));
-el("time").addEventListener("input",()=>setStep(Number(el("time").value)));
-el("at-decision").addEventListener("click",()=>setStep(nearest(before.t)));
+el("time").addEventListener("input",()=>{++seekRevision; setStep(Number(el("time").value));});
+el("at-decision").addEventListener("click",()=>{++seekRevision; setStep(nearest(before.t));});
 el("back-to-map").addEventListener("click",()=>el("map").scrollIntoView({block:"center"}));
 el("at-pull").addEventListener("click",()=>{
   const i=frames.findIndex(frame=>frame.t===after?.pull?.t);
@@ -568,6 +575,7 @@ el("at-pull").addEventListener("click",()=>{
 el("at-access").addEventListener("click",()=>setStep(nearest(after.access.t)));
 el("at-meeting").addEventListener("click",()=>{const i=frames.findIndex(f=>f.t>=after.meeting.t); if (i>=0) setStep(i);});
 for (const mode of ["world","local"]) el(mode).addEventListener("click",()=>{
+  ++cameraRevision;
   fullMap=mode==="world"; el("world").setAttribute("aria-pressed",String(fullMap));el("local").setAttribute("aria-pressed",String(!fullMap));setStep(step);
 });
 el("reveal").addEventListener("click",()=>reveal());

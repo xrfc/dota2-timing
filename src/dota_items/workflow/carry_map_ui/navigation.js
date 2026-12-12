@@ -4,12 +4,13 @@
 window.carryMaps = (() => {
   const source = new URL(window.location.href);
   let request = 0;
+  let originId = source.searchParams.get("case");
   const records = new Map();
   const contextKeys = ["waveSecond", "revealed", "world", "waveFilter"];
   function copyOrigin(url, id) {
     for (const key of contextKeys) {
       url.searchParams.delete(key);
-      if (source.searchParams.get("case") === id) {
+      if (originId !== null && id === originId) {
         for (const value of source.searchParams.getAll(key)) url.searchParams.append(key, value);
       }
     }
@@ -73,8 +74,13 @@ window.carryMaps = (() => {
       return seconds.length === 1 && /^(0|[1-9]\d*)$/.test(seconds[0]) &&
         ((!requireTarget && !targets.length) || (targets.length === 1 && targets[0] !== ""));
     },
-    clearForeignOrigin: copyOrigin,
-    restored: id => source.searchParams.get("case") === id ? source.searchParams : null,
+    clearForeignOrigin(url, id) {
+      // Commit a switch only when updating the bookmark. Preparing a hidden
+      // back-link while loading a different case can still be cancelled.
+      if (id !== originId) originId = null;
+      copyOrigin(url, id);
+    },
+    restored: id => originId !== null && id === originId ? source.searchParams : null,
     async wave(id, t, revealed, world, filter = null) {
       const panel = container(), ticket = ++request;
       window.carryChronology?.show("wave", id, revealed);

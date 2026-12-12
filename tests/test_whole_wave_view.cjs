@@ -58,7 +58,7 @@ function boot(query="", integrated=false) {
       querySelector:selector=>selector===".intro > p"?elements.intro:null},
     fetch:async route=>{calls.push(route);return {ok:true,json:()=>records[route.replace(/^\.\//,"/")]};},
     Image:class {async decode(){}},window,URL,URLSearchParams,location,
-    history:{replaceState(){}}
+    history:{replaceState(_state,_title,url){location.href=new URL(url,location).href;}}
   });
   if (integrated) {
     elements.intro = new Element();
@@ -66,7 +66,7 @@ function boot(query="", integrated=false) {
     vm.runInContext(fs.readFileSync(path.join(directory,"../carry_map_ui/navigation.js"), "utf8"),context);
   }
   vm.runInContext(source,context);
-  return {e:elements,calls,records};
+  return {e:elements,calls,records,location};
 }
 
 test("integrated wave names the fixed example without loading its related targets", async () => {
@@ -450,4 +450,98 @@ test("no nearest-second substitution if the evidence frame is absent",async()=>{
   assert.match(e["pull-steps"].children.at(-1).text(),/无对应地图快照/);
   e["at-pull"].click();
   assert.equal(e["time-label"].text(),second);
+});
+
+for (const [label,choose,clock,world] of [
+  ["returning to the initial second",e=>{
+    e.time.value="0"; e.time.listeners.input(); e["at-decision"].click();
+  },"1:00",true],
+  ["returning to the initial camera",e=>{
+    e.world.click(); e.local.click();
+  },"1:28",false],
+  ["explicitly choosing both initial values",e=>{
+    e["at-decision"].click(); e.local.click();
+  },"1:00",false],
+  ["redrawing only for a filter change",e=>{
+    e.category.value="hold"; e.category.listeners.change();
+  },"1:28",true]
+]) {
+  test("pending wave return honors "+label+" independently",async()=>{
+    const {e,records,calls}=boot(
+      "wave/?case=wave-2&revealed=1&waveSecond=88&world=1&waveFilter=all",true);
+    let finish;
+    const key="/after/wave-2.json", stage=records[key];
+    records[key]=new Promise(resolve=>{finish=resolve;});
+    records["links/wave-2"]={entry:63,preferred:[63,"creep"]};
+    await flush();
+    assert.equal(e.results.hidden,true);
+    assert.equal(e["time-label"].textContent,"1:00");
+    assert.equal(e.world.attrs["aria-pressed"],"false");
+    choose(e);
+    finish(stage); await flush();
+    assert.equal(e.results.hidden,false);
+    assert.equal(e["time-label"].textContent,clock);
+    assert.equal(e.world.attrs["aria-pressed"],String(world));
+    assert.equal(e.local.attrs["aria-pressed"],String(!world));
+    const link=new URL(e["map-links"].children[0].href);
+    assert.equal(link.searchParams.get("waveSecond"),clock==="1:00" ? "60" : "88");
+    assert.equal(link.searchParams.get("world"),world ? "1" : null);
+    assert.equal(link.searchParams.get("waveFilter"),e.category.value || "all");
+    assert.equal(calls.filter(p=>p.includes("after/")).length,1);
+  });
+}
+
+for (const integrated of [false,true]) {
+  test("a failed wave selection keeps the requested bookmark, integrated="+integrated,async()=>{
+    const prefix=integrated?"wave/":"";
+    const {e,records,calls,location}=boot(prefix+"?case=wave-1",integrated);
+    await flush();
+    let fail;
+    records["/before/wave-2.json"]=new Promise((_,reject)=>{fail=reject;});
+    const change=e.next.click();
+    await flush();
+    const pendingAddress=location.href;
+    fail(Error("读取中断"));
+    await change;
+    assert.equal(e.moment.value,"wave-2");
+    assert.equal(e.clip.hidden,true);
+    assert.match(e.notice.textContent,/读取中断/);
+    assert.equal(pendingAddress,"http://localhost/"+prefix+"?case=wave-2");
+    assert.equal(location.href,pendingAddress);
+    assert(!calls.some(p=>p.includes("/after/")));
+    const retry=boot(location.pathname.slice(1)+location.search,integrated);
+    await flush();
+    assert.equal(retry.e.moment.value,"wave-2");
+    assert.equal(retry.e.results.hidden,true);
+    assert(!retry.calls.some(p=>p.includes("/after/") || p.includes("outcome-index")));
+  });
+}
+
+test("returning to blind browsing removes the saved reveal before the decision fetch settles",async()=>{
+  const route="wave/?case=wave-2&waveSecond=88&revealed=1&world=1&waveFilter=pull";
+  const {e,calls,records,location}=boot(route,true);
+  let finish;
+  const key="/before/wave-2.json", saved=records[key];
+  records[key]=new Promise(resolve=>{finish=resolve;});
+  await flush();
+  assert.equal(e.filters.hidden,false);
+  assert.equal(e.category.value,"pull");
+  assert.equal(location.href,"http://localhost/"+route);
+  const pending=e.blind.click();
+  const refreshAt=location.pathname.slice(1)+location.search;
+  assert.equal(e.filters.hidden,true);
+  assert.equal(calls.filter(p=>p.includes("/before/")).length,2);
+  const refreshed=boot(refreshAt,true);
+  await flush();
+  finish(saved);
+  await pending;
+  await flush();
+  assert.equal(refreshAt,"wave/?case=wave-2");
+  assert.equal(location.href,"http://localhost/"+refreshAt);
+  assert.equal(e.results.hidden,true);
+  assert(!calls.some(p=>p.includes("/after/") || p.startsWith("links/")));
+  assert.equal(refreshed.e.moment.value,"wave-2");
+  assert.equal(refreshed.e.filters.hidden,true);
+  assert.equal(refreshed.e.results.hidden,true);
+  assert(!refreshed.calls.some(p=>p.includes("/after/") || p.startsWith("links/") || p.includes("outcome-index")));
 });

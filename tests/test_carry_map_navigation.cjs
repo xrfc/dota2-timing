@@ -75,3 +75,45 @@ test("post-review category follows only the originating wave and clears on retur
   assert.equal(next.searchParams.has("world"),false);
   assert.equal(next.searchParams.get("waveSecond"),"82");
 });
+
+test("cancelling a pending window switch keeps the original wave filter",async()=>{
+  const id="42-2-40";
+  const url=new URL("http://localhost/window/?case="+id+"&waveSecond=88&revealed=1&world=1&waveFilter=pull");
+  const {api,elements,calls}=view(url.href);
+  await api.lastHit("43-2-40",null,null,false);
+  assert.equal(new URL(elements.wave.href).search,"?case=43-2-40");
+  api.clearForeignOrigin(url,id);
+  await api.lastHit(id,54,"18-1",false);
+  assert.equal(new URL(elements.wave.href).search,"?case="+id+"&waveSecond=88&revealed=1&world=1&waveFilter=pull");
+  assert.deepEqual(calls,[]);
+});
+
+for (const layer of ["window","arrival"]) {
+  test(layer+" never restores an abandoned wave context after A → B → A",async()=>{
+    const a="42-2-40", b="43-2-40";
+    const url=new URL("http://localhost/"+layer+"/?case="+a+
+      "&waveSecond=88&revealed=1&world=1&waveFilter=pull#second=54&target=18-1");
+    const {api,elements,calls}=view(url.href);
+    const back=async (id,second,target)=>{
+      api.clearForeignOrigin(url,id);
+      url.searchParams.set("case",id);
+      if (layer==="window") await api.lastHit(id,second,target,false);
+      else api.arrival(id,second,target);
+      return new URL(layer==="window" ? elements.wave.href : elements.parent.href);
+    };
+    const initial={case:a,waveSecond:"88",revealed:"1",world:"1",waveFilter:"pull"};
+    for (const [second,target] of [[54,"18-1"],[55,"19-1"]]) {
+      const same=await back(a,second,target);
+      assert.deepEqual(Object.fromEntries(same.searchParams),initial);
+      if (layer==="arrival") assert.equal(same.hash,"#second="+second+"&target="+target);
+    }
+    for (const id of [b,a]) {
+      const other=await back(id,57,"18-2");
+      assert.deepEqual(Object.fromEntries(url.searchParams),{case:id});
+      assert.deepEqual(Object.fromEntries(other.searchParams),{case:id});
+      if (layer==="arrival") assert.equal(other.hash,"#second=57&target=18-2");
+    }
+    assert.equal(api.restored(a),null);
+    assert.deepEqual(calls,[]);
+  });
+}
