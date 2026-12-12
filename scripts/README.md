@@ -1,5 +1,9 @@
 # 脚本职责导航
 
+用 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `clocks --verify` 复核[自由行进、半秒取整和旧兵阻挡](../docs/wave-geometry.md#交汇时间的差异来自哪里)。
+
+[diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `thresholds --verify` 核对原 140 场的[己方增援进度门槛及交汇显示精度](../docs/wave-geometry.md#前推需要多少己方增援进度)。
+
 [verify_carry_public.py](verify_carry_public.py) 在没有录像和逐例档案时，按原开发组分别[核对五份公开汇总](../docs/carry-integration.md#只用仓库内的公开表复核)。不需要启动地图。
 
 [open_carry_maps.cmd](open_carry_maps.cmd) 在本机 Windows 运行前台四图服务。[打开、核查和退出](../docs/carry-integration.md#在-windows-打开四图复盘)
