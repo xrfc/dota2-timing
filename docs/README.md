@@ -1,5 +1,7 @@
 # 文档索引
 
+[交汇方向的六变量消融与阵营差异](wave-state-ablation.md) · [12 组固定比较的完整汇总](acceptance/wave-state-ablation-001.json)
+
 [7.42a / 6999 环境重建、只读预检和换机条件](review-study-recovery.md#ad5-固定解析环境的重建与预检)。
 
 [开发研究中断恢复的状态表、命令与验收](review-study-recovery.md)。
