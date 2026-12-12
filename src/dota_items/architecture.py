@@ -280,6 +280,7 @@ MODULES = {
     "data.viewer_wire_io": ("shared", "active"),
     "data.wave_forecast": ("awareness", "active"),
     "data.wave_history": ("awareness", "active"),
+    "data.wave_membership": ("awareness", "active"),
     "data.wave_tracks": ("awareness", "active"),
     "data.wave_observation": ("awareness", "active"),
     "data.vision_samples_review_v2": ("awareness", "active"),

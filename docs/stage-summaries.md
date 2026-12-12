@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[决策时和事后的增援](wave-geometry.md#事前和事后看的是同一批兵吗)核对原始身份与中位数，列出两种选兵规则及视角限制。[复盘册的分步揭晓 #113](https://github.com/xrfc/dota2-timing/pull/113)
+
 12 月 12 日[开发复盘册的两步揭晓与切例](review-q17.md#先看当时再分两步揭晓)记录原件校验、12444 项显示核对与原版回退。[前沿覆盖 #112](https://github.com/xrfc/dota2-timing/pull/112)
 
 12 月 12 日[可见兵和代理附近的前沿](carry-transition.md#线上有兵离人还有多远)给出 84000 个阵营秒的缺证分解和复验办法。[逐帧读取 #111](https://github.com/xrfc/dota2-timing/pull/111)
