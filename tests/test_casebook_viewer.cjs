@@ -1,0 +1,393 @@
+"use strict";
+const assert = require("node:assert/strict");
+const {readFileSync} = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+const ui = path.resolve(__dirname, "../src/dota_items/workflow/review_casebook_ui");
+const html = readFileSync(path.join(ui,"index.html"),"utf8");
+const script = readFileSync(path.join(ui,"viewer.js"),"utf8");
+const first = "a".repeat(64), next = "b".repeat(64);
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+class Element {
+  children = [];
+  listeners = {};
+  hidden = false;
+  disabled = false;
+  textContent = "";
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = children; }
+  addEventListener(type, f) { this.listeners[type] = f; }
+  click() { if (!this.disabled) return this.listeners.click(); }
+  get text() { return [this.textContent,...this.children.map(e=>e.text)].join(" "); }
+}
+function fields(seconds, status) {
+  return ["income_creep","income_neutral","risk_death"].map(task => {
+    const missing = status === "truncated" || (task === "risk_death" && status !== "available");
+    return {task:task+"_"+seconds, value:missing ? null : task==="income_creep" ? seconds : 0,
+      missing_reason:missing ? status : null};
+  });
+}
+async function page({
+  id=first, reason="ambiguous_geometry", twenty="available", thirty="available",
+  homepage=false, malformed, waitFor, navigate, render
+}={}) {
+  const e = {}, calls=[], destinations=[];
+  for (const [tag,key] of html.matchAll(/<[^>]* id="([^"]+)"[^>]*>/g)) {
+    e[key] = Object.assign(new Element(), {hidden:/\bhidden\b/.test(tag)});
+  }
+  const clips = [first,next].map((clip_id,k)=>({clip_id,t:900+120*k,hero_label:"合成英雄"}));
+  const c = clips.find(r=>r.clip_id===id);
+  const decision_key = {t:c.t,hero:"test"};
+  const identity = {clip_id:id,decision_key:{...decision_key,match:1},build:6999,patch:"7.42a",
+    protocol_sha256:"d".repeat(64),input_sha256:"e".repeat(64)};
+  const responses = {
+    "catalog.json": {matches:[{match:1,clips}],start:first},
+    case:{...c,match:1,decision_key,reasons:[],conditions:[],model_readings:[],headline:"举例",
+      decision_map:{t:c.t,points:[]},conditional_plans:{plans:[{action:"stay_lane",prerequisites:[]}] }},
+    action:{...identity,schema:"review-study-after-action/1",window_seconds:[0,6],
+      action:reason===null?"stay_lane":null,missing_reason:reason},
+    outcome:{...identity,schema:"review-study-after-outcome/1",window_seconds:[0,30],unchosen_outcomes:"unknown",
+      observations:[...fields(20,twenty),...fields(30,thirty)]}
+  };
+  const events = {};
+  let reloads = 0;
+  const window = {casebookLaneContext:()=>({}),renderDecisionMap:render || (async()=>{}),
+    addEventListener(name, handler){events[name] = handler;}};
+
+  vm.runInNewContext(script,{
+    URLSearchParams,window,Error,
+    location:{search:homepage?"":"?clip="+id,assign(url){
+      destinations.push(url);
+      if (navigate) navigate();
+    },reload(){reloads++;}},
+    document:{getElementById:key=>e[key],createElement:()=>new Element()},
+    fetch:async route=>{
+      const layer = route.split("/")[1];
+      calls.push(layer);
+      if (layer!=="catalog.json") assert.equal(route,"/"+layer+"/"+id+".json");
+      return {ok:true,json:async()=>{
+        if (waitFor && layer==="case") await waitFor;
+        if (malformed===layer) throw new SyntaxError("非法响应，包含不应展示的片段");
+        return responses[layer];
+      }};
+    }
+  });
+  await flush();
+  if (!waitFor && !render && malformed!=="case") assert.equal(e.case.hidden,false);
+  return {e,calls,destinations,responses,events,reloads:()=>reloads};
+}
+
+test("homepage identifies retrospective selection without revealing the example",async()=>{
+  const {e,calls}=await page({homepage:true});
+  assert.match(e.situation.text,/事后选取/);
+  assert.match(e.estimates.text,/未逐场留出/);
+  assert.deepEqual(calls,["catalog.json","case"]);
+  await e["action-button"].click();
+  await e["outcome-button"].click();
+  assert.match(e.outcome.text,/从决策秒起算.*不能相加/);
+});
+
+for (const failure of ["interrupted","exception"]) {
+  test("navigation can be retried after "+failure,async()=>{
+    const {e,destinations,reloads}=await page({navigate(){
+      if (failure==="exception") throw new Error("unavailable");
+    }});
+    await e["action-button"].click();
+    e.next.click();
+    assert.equal(e.action.children.length,0);
+    assert.equal(e.case.hidden,failure==="interrupted");
+    assert.equal(e["action-button"].hidden,failure==="interrupted");
+    assert(!e.retry.hidden && !e.status.hidden);
+    e.next.click();
+    assert.deepEqual(destinations,["/?clip="+next,"/?clip="+next]);
+    e.retry.click();
+    assert.equal(reloads(),1);
+  });
+}
+
+for(const stage of ["case","map"]) {
+  for(const result of ["success","error"]) {
+    test("late "+stage+" "+result+" cannot paint a departing page",async()=>{
+      let finish;
+      const pending = new Promise((resolve,reject)=>{
+        finish=()=>result==="success"?resolve():reject(new Error("late"));
+      });
+      const {e,events,reloads}=await page(stage==="case"?{waitFor:pending}:{render:()=>pending});
+      assert(e.case.hidden && !e.picker.hidden);
+      e.next.click();
+      const status=e.status.text;
+      finish();
+      await flush();
+      assert(e.case.hidden);
+      assert.equal(e.status.text,status);
+      events.pagehide({persisted:true});
+      events.pageshow({persisted:true});
+      assert.equal(reloads(),1);
+    });
+  }
+}
+
+for (const layer of ["case","action","outcome"]) {
+  test("malformed "+layer+" cannot expose raw response text",async()=>{
+    const {e}=await page({malformed:layer});
+    if (layer!=="case") await e["action-button"].click();
+    if (layer==="outcome") await e["outcome-button"].click();
+    const panel=e[layer==="case"?"status":"reveal-error"];
+    assert(!panel.hidden);
+    assert.match(panel.text,/未能读取|暂时无法核对/);
+    assert.doesNotMatch(panel.text,/不应展示/);
+  });
+}
+
+for (const [reason,label] of [
+  ["ambiguous_geometry",/区分留线和转野|留线.*转野/],
+  ["jump_before_commitment",/跳变|超过 700/],
+  ["interrupted_before_commitment",/中断|缺少.*位置/],
+]) {
+  test(reason+" does not hide available zero values or cause a premature request",async()=>{
+    const {e,calls}=await page({reason});
+    assert.equal(e["outcome-button"].hidden,true);
+    await e["outcome-button"].click();
+    assert.deepEqual(calls,["catalog.json","case"]);
+    assert.equal(e.action.children.length+e.outcome.children.length,0);
+    await e["action-button"].click();
+    assert.deepEqual(calls,["catalog.json","case","action"]);
+    assert.match(e.action.text,/走法未知/);
+    assert.match(e.action.text,label);
+    assert.equal(e.outcome.children.length,0);
+    await e["outcome-button"].click();
+    assert.deepEqual(calls,["catalog.json","case","action","outcome"]);
+    assert.match(e.outcome.text,/30 金.*野怪实收.*0 金.*未死亡/);
+    assert.match(e.outcome.text,/20 金.*野怪实收.*0 金.*未死亡/);
+  });
+}
+
+for (const [twenty,thirty] of [
+  ["available","truncated"],["truncated","truncated"],["available","event_state_conflict"],
+  ["event_state_conflict","available"],["event_state_conflict","event_state_conflict"]
+]) {
+  test("20="+twenty+", 30="+thirty,async()=>{
+    const {e}=await page({twenty,thirty});
+    await e["action-button"].click();
+    await e["outcome-button"].click();
+    for(const [group,status] of [[e.outcome.children[1],thirty],[e.outcome.children[2].children[1],twenty]]){
+      if(status==="truncated"){
+        assert.equal(group.text.match(/录像未覆盖完整观察窗/g)?.length,3);
+        assert.doesNotMatch(group.text,/未死亡|0 金/);
+      }else{
+        assert.match(group.text,/野怪实收.*0 金/);
+        assert.match(group.text,status==="available"?/未死亡/:/未知.*死亡事件与英雄状态记录不一致/);
+      }
+    }
+  });
+}
+
+test("a mismatched clip fails closed and can be retried", async()=>{
+  const {responses,e}=await page();
+  responses.action.clip_id=next;
+  await e["action-button"].click();
+  assert.equal(e["reveal-error"].hidden,false);
+  assert.equal(e["outcome-button"].hidden,true);
+  assert.equal(e.action.children.length,0);
+  responses.action.clip_id=first;
+  await e["action-button"].click();
+  assert.equal(e["reveal-error"].hidden,true);
+  assert.equal(e["outcome-button"].hidden,false);
+});
+
+test("navigation opens a fresh page independent of late predecessor responses",async()=>{
+  const {responses,e,destinations}=await page();
+  let done;
+  const record=responses.action;
+  responses.action=new Promise(r=>{done=r;});
+  const pending=e["action-button"].click();
+  e.next.click();
+  assert.deepEqual(destinations,["/?clip="+next]);
+  const b=await page({id:next});
+  done(record); await pending;
+  assert.equal(b.e.action.children.length+b.e.outcome.children.length,0);
+  assert.deepEqual(b.calls,["catalog.json","case"]);
+});
+
+for(const layer of ["action","outcome"]){
+  test("old "+layer+" cannot appear in the outgoing document after pressing next",async()=>{
+    const {responses,e,destinations}=await page();
+    if(layer==="outcome") await e["action-button"].click();
+    let done;
+    const record=responses[layer];
+    responses[layer]=new Promise(r=>{done=r;});
+    const pending=e[layer+"-button"].click();
+    e.next.click();
+    assert.equal(destinations.length,1);
+    done(record); await pending;
+    assert(e.case.hidden || !e[layer].children.length, "outgoing page rendered: "+e[layer].text);
+  });
+}
+
+for(const [name,damage] of [
+  ["omitted value", row=>{delete row.value;}],
+  ["contradictory conflict",row=>{row.value=0;}],
+  ["invalid death flag",row=>{row.missing_reason=null;row.value=2;}],
+]){
+  test("never turn "+name+" into observed survival",async()=>{
+    const {responses,e}=await page({thirty:"event_state_conflict"});
+    damage(responses.outcome.observations.find(r=>r.task==="risk_death_30"));
+    await e["action-button"].click(); await e["outcome-button"].click();
+    assert.doesNotMatch(e.outcome.children[1]?.text||"",/未死亡/);
+    assert.equal(e["reveal-error"].hidden,false);
+    assert.equal(e["outcome-button"].hidden,false);
+    responses.outcome.observations=[...fields(20,"available"),...fields(30,"event_state_conflict")];
+    await e["outcome-button"].click();
+    assert.match(e.outcome.children[1].text,/死亡事件与英雄状态记录不一致/);
+  });
+}
+
+test("the income windows cannot be silently swapped or duplicated",async()=>{
+  const {responses,e}=await page({reason:null});
+  await e["action-button"].click();
+  const item=responses.outcome.observations.find(r=>r.task==="income_creep_30");
+  for (const task of ["income_creep_20","income_creep_40"]){
+    item.task=task;
+    await e["outcome-button"].click();
+    assert.equal(e.outcome.children.length,0);
+    assert.equal(e["outcome-button"].hidden,false);
+  }
+});
+
+test("failed requests that arrive during navigation cannot re-open the old error panel",async()=>{
+  const {responses,e}=await page();
+  let reject;
+  responses.action = new Promise((_,fail)=>{reject=fail;});
+  const pending=e["action-button"].click();
+  e.next.click();
+  reject(new Error("old request failed"));
+  await pending;
+  assert.equal(e["reveal-error"].hidden,true);
+});
+
+test("after full reveal, changing clip clears both visible stages immediately",async()=>{
+  const {e,calls,destinations}=await page();
+  await e["action-button"].click();
+  await e["outcome-button"].click();
+  assert.match(e.outcome.text,/野怪实收/);
+  const currentCalls = calls.slice();
+  e["clip-picker"].value=next;
+  e["clip-picker"].listeners.change();
+  assert.deepEqual(destinations,["/?clip="+next]);
+  assert.equal(e.action.children.length+e.outcome.children.length,0);
+  await e["action-button"].click();
+  await e["outcome-button"].click();
+  assert.deepEqual(calls,currentCalls);
+});
+
+test("browser history restoration resets stage and invalidates the old response",async()=>{
+  const {e,calls,responses,events}=await page();
+  let released;
+  const observed=responses.outcome;
+  responses.outcome=new Promise(res=>{released=res;});
+  await e["action-button"].click();
+  const pending=e["outcome-button"].click();
+  events.pagehide({persisted:true});
+  events.pageshow({persisted:true});
+  released(observed);
+  await pending;
+  assert.equal(e.action.children.length+e.outcome.children.length,0);
+  assert.equal(e["outcome-button"].hidden,true);
+  assert.equal(e["action-button"].hidden,false);
+  await e["action-button"].click();
+  assert.deepEqual(calls,["catalog.json","case","action","outcome","action"]);
+});
+
+for (const [what,mutate] of [
+  ["hero", action=>{action.decision_key.hero="other";}],
+  ["wrong time", action=>{action.decision_key.t++;}],
+  ["wrong window", action=>{action.window_seconds=[0,30];}],
+  ["unknown reason", action=>{action.missing_reason="missing_case";}],
+  ["known action with reason", action=>{action.action="move_to_jungle";}],
+  ["wrong build", action=>{action.build=6993;}]
+]) {
+  test("invalid action "+what+" blocks the later stage and can be retried",async()=>{
+    const {e,responses,calls}=await page();
+    const original=structuredClone(responses.action);
+    mutate(responses.action);
+    await e["action-button"].click();
+    await e["outcome-button"].click();
+    assert.equal(e["reveal-error"].hidden,false);
+    assert.equal(e.action.children.length+e.outcome.children.length,0);
+    assert.deepEqual(calls,["catalog.json","case","action"]);
+    responses.action=original;
+    await e["action-button"].click();
+    assert.match(e.action.text,/分开核对/);
+    assert.equal(e["reveal-error"].hidden,true);
+  });
+}
+
+test("unknown route hint does not predict availability",async()=>{
+  const notes=[];
+  for(const thirty of ["available","truncated","event_state_conflict"]){
+    const {e,calls}=await page({thirty});
+    await e["action-button"].click();
+    assert.deepEqual(calls,["catalog.json","case","action"]);
+    notes.push(e.action.text);
+  }
+  assert.equal(new Set(notes).size,1);
+});
+
+test("an outcome reason for death cannot stand in for missing income",async()=>{
+  const {e,responses}=await page();
+  const income=responses.outcome.observations.find(row=>row.task==="income_neutral_20");
+  income.value=null;
+  income.missing_reason="event_state_conflict";
+  await e["action-button"].click();
+  await e["outcome-button"].click();
+  assert.equal(e["reveal-error"].hidden,false);
+  assert.equal(e.outcome.children.length,0);
+});
+
+for (const [what, mutate] of [
+  ["inconsistent input", row => { row.input_sha256 = "0".repeat(64); }],
+  ["different protocol", row => { row.protocol_sha256 = "1".repeat(64); }],
+  ["truncation on only one task", row => {
+    Object.assign(row.observations[4], {value:null, missing_reason:"truncated"});
+  }],
+  ["30s available with truncated 20s", row => {
+    row.observations = [...fields(20,"truncated"), ...fields(30,"available")];
+  }],
+  ["invented counterfactual", row => { row.unchosen_outcomes = "observed"; }],
+  ["incorrect death status", row => { row.observations[5].value = false; }],
+  ["missing observed income", row => { row.observations[4].value = null; }],
+  ["extra task", row => { row.observations.push(row.observations[0]); }],
+]) {
+  test("reject " + what + " without revealing a partial result", async () => {
+    const {e,responses,calls} = await page({reason:null});
+    const original = structuredClone(responses.outcome);
+    mutate(responses.outcome);
+    await e["action-button"].click();
+    await e["outcome-button"].click();
+    assert.match(e.action.text,/留在线上/);
+    assert.equal(e.outcome.children.length,0);
+    assert.equal(e["reveal-error"].hidden,false);
+    assert.equal(e["outcome-button"].disabled,false);
+    responses.outcome = original;
+    await e["outcome-button"].click();
+    assert.equal(e["reveal-error"].hidden,true);
+    assert.match(e.outcome.text,/野怪实收/);
+    assert.deepEqual(calls,["catalog.json","case","action","outcome","outcome"]);
+  });
+}
+
+test("an array cannot stand in for a route or reason", async () => {
+  const {responses,e} = await page();
+  responses.action.missing_reason = ["ambiguous_geometry"];
+  await e["action-button"].click();
+  assert.equal(e.action.children.length,0);
+  responses.action.action = ["move_to_jungle"];
+  responses.action.missing_reason = null;
+  await e["action-button"].click();
+  assert.equal(e.action.children.length,0);
+  responses.action.action = "move_to_jungle";
+  await e["action-button"].click();
+  assert.match(e.action.text,/离线转野/);
+});
