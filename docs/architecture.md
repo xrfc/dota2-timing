@@ -1,5 +1,7 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-13）
 
+路线 B 的 `workflow.wave_geometry.windows` 先复验原接线表。`data.wave_access` 分开核对[接线未知的计数界限与完整窗](wave-geometry.md#静态距离能筛出较容易漏线的片段吗)。
+
 路线 B 的 `data.wave_history.summarize_clocks` 在相同可核对片段比较[交汇时间](wave-geometry.md#交汇时间的差异来自哪里)。`workflow.wave_geometry.clocks` 与进度门槛诊断共用原停算表核对。
 
 路线 B 的 `data.wave_history.summarize_thresholds` 核对原简化传播的[增援进度门槛](wave-geometry.md#前推需要多少己方增援进度)。`workflow.wave_geometry.thresholds` 先对照原历史与停算汇总。

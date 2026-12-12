@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `windows --verify` 核对[接线判断在缺证和完整窗口中的表现](../docs/wave-geometry.md#静态距离能筛出较容易漏线的片段吗)。
+
 用 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `clocks --verify` 复核[自由行进、半秒取整和旧兵阻挡](../docs/wave-geometry.md#交汇时间的差异来自哪里)。
 
 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `thresholds --verify` 核对原 140 场的[己方增援进度门槛及交汇显示精度](../docs/wave-geometry.md#前推需要多少己方增援进度)。

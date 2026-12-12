@@ -260,7 +260,10 @@ def axis(workers=1):
 
 def access(workers=1):
     """Keep arrival labels separate from the geometry of missed positive examples."""
-    rows = []
+    return _measure_access(workers, [])
+
+
+def _measure_access(workers, rows):
     report, _ = _replay(workers, access_rows=rows)
     identity = _verified_history(report)
     result = wave_access.summarize(rows)
@@ -318,6 +321,24 @@ def thresholds(workers=1):
     }
 
 
+def windows(workers=1):
+    """Explain what the original incomplete positive windows can and cannot change."""
+    rows = []
+    current = _measure_access(workers, rows)
+    digest = verify("access", current)["sha256"]
+    if digest != "cd6b1091740b03af77c97c2260fe43a133c6c2be2f0699d43b5edf598189b87c":
+        raise ValueError("Original access table required")
+    return {
+        "schema": "wave-history-access-windows/1",
+        "real_fits": 0,
+        "matches": current["matches"],
+        "development_only": True,
+        "access_sha256": digest,
+        "build": current["build"],
+        **wave_access.summarize_windows(rows, current),
+    }
+
+
 def verify(cohort, result):
     """Compare the entire deterministic output, with no cross-cohort fallback."""
     reports = {
@@ -330,6 +351,7 @@ def verify(cohort, result):
         "members": "wave-members-003.json",
         "axis": "wave-axis-003.json",
         "access": "wave-access-003.json",
+        "windows": "wave-access-windows-003.json",
     }
     if cohort not in reports:
         raise ValueError("Unknown wave cohort")
