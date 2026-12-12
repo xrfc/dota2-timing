@@ -175,6 +175,7 @@ MODULES = {
     "data.mechanics_traits_v3": ("shared", "active"),
     "data.mechanics_traits_v4": ("shared", "active"),
     "data.observer": ("shared", "active"),
+    "data.last_hit_window": ("awareness", "active"),
     "data.lane_trade_waves": ("awareness", "active"),
     "data.review_study_artifacts": ("awareness", "active"),
     "data.review_study_conclusions": ("awareness", "active"),
@@ -373,6 +374,8 @@ MODULES = {
     "workflow.lane_trade_sources": ("awareness", "active"),
     "workflow.lane_trade_book": ("awareness", "active"),
     "workflow.review_study_collection": ("awareness", "active"),
+    "workflow.last_hit_book": ("awareness", "active"),
+    "workflow.last_hit_inputs": ("awareness", "active"),
     "workflow.review_study_app": ("awareness", "active"),
     "workflow.review_casebook": ("awareness", "active"),
     "workflow.review_casebook_enemies": ("awareness", "active"),
@@ -410,6 +413,7 @@ MODULES = {
 
 # scripts/<name>.py -> track (scripts are entry points; layer rules do not apply)
 SCRIPTS = {
+    "review_last_hit_window": "awareness",
     "review_lane_trade": "awareness",
     "review_study": "awareness",
     "diagnose_review_camp_distance": "awareness",

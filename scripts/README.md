@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+一号位接线后，逐秒查看残血兵、本人射程、辅助和五个敌人的最后露头。覆盖原整波档案中接到兵线且补刀计数未增加的 516 段。[出刀复盘地图与判读依据](../docs/last-hit-window.md)
+
 [review_whole_wave.py](review_whole_wave.py) 在原前十分钟开发资料上分别运行 `freeze`、`grade`、`verify`、`serve`。[数据前提与复现命令](../docs/whole-wave-review.md)
 
 [assess_lane_decisions.py](assess_lane_decisions.py) 分别冻结当秒判断、核对八秒录像，提供地图与全批汇总。[命令和必需的本地资料](../docs/lane-decision-assessment.md)
