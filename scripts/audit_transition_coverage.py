@@ -10,17 +10,25 @@ from dota_items.workflow import transition_coverage
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=1)
-    parser.add_argument(
+    diagnostics = parser.add_mutually_exclusive_group()
+    diagnostics.add_argument(
         "--single-candidate",
         action="store_true",
         help="Cross-check the original coverage, then count visible allies of lone candidates",
+    )
+    diagnostics.add_argument(
+        "--retention",
+        action="store_true",
+        help="Compare 5/10/20 second continuity with the next proxy without assigning roles",
     )
     parser.add_argument(
         "--verify", action="store_true", help="Compare all counts against the published summary"
     )
     args = parser.parse_args()
     try:
-        result = transition_coverage.coverage(args.workers, single_candidate=args.single_candidate)
+        result = transition_coverage.coverage(
+            args.workers, single_candidate=args.single_candidate, retention=args.retention
+        )
         if args.verify:
             result = transition_coverage.verify(result)
     except (ValueError, OSError) as exc:

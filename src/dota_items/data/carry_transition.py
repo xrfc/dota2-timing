@@ -13,6 +13,7 @@ from statistics import median
 
 from dota_items.storage import digest
 
+from . import carry_retention
 from . import whole_wave_review as wave
 
 START, STOP = 600, 900
@@ -124,9 +125,11 @@ def _row(team, t, frames):
         status = ("no_candidate", "one_candidate", "insufficient_lead")[min(n, 2)]
         if n == 1:
             row["single_in_lane"] = wave._in_lane(ranked[0], team)
+            row["person"] = ranked[0]["id"]
         return {**row, "proxy_status": status}
 
     row["proxy_status"] = "proxy"
+    row["person"] = actor["id"]
     row["proxy_in_lane"] = wave._in_lane(actor, team)
     front = wave._front(frame, team, actor)
     row["front"] = front is not None
@@ -188,7 +191,11 @@ def _summary(rows):
     }
 
 
-def score(match_id, views):
+def _stamp(mid, rows, segments):
+    return digest([mid, rows] if segments is None else [mid, rows, segments])
+
+
+def score(match_id, views, *, retention=False):
     """Retain every team-second, with no actor, foreknowledge or missing-frame imputation."""
     if type(match_id) is not int or match_id <= 0 or views.keys() != SIDES.keys():
         raise ValueError("Expected one match with both team perspectives")
@@ -200,13 +207,30 @@ def score(match_id, views):
     timeline = [ticks[t] for t in sorted(ticks)]
     if any(a >= b for a, b in pairwise(timeline)):
         raise ValueError("Non-increasing combined projection clock")
-    rows = [_row(side, t, frames[side]) for side in SIDES for t in range(START, STOP)]
+    rows = []
+    segments = {} if retention else None
+    for side in SIDES:
+        trace = []
+        for t in range(START, STOP):
+            row = _row(side, t, frames[side])
+            person = row.pop("person", None)
+            if retention:
+                inside = (
+                    row["proxy_in_lane"]
+                    if row["proxy_status"] == "proxy"
+                    else row["single_in_lane"]
+                )
+                trace.append(carry_retention.Signal(t, row["proxy_status"], person, inside))
+            rows.append(row)
+        if retention:
+            segments[side] = carry_retention.compare(trace)
     # A team total alone cannot detect rows swapped between two seconds.
     return {
         "match_id": match_id,
         "rows": rows,
-        "rows_sha256": digest([match_id, rows]),
+        "rows_sha256": _stamp(match_id, rows, segments),
         "summary": _summary(rows),
+        **({"retention": segments} if retention else {}),
     }
 
 
@@ -225,7 +249,7 @@ def aggregate(reports, *, single_candidate=False):
             or mid <= 0
             or str(mid) != str(key)
             or mid in seen
-            or report.get("rows_sha256") != digest([mid, game])
+            or report.get("rows_sha256") != _stamp(mid, game, report.get("retention"))
             or [(r["team"], r["t"]) for r in game] != expected
             or digest(report["summary"]) != digest(_summary(game))
         ):

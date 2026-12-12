@@ -188,6 +188,7 @@ MODULES = {
     "data.carry_clock_metrics": ("awareness", "active"),
     "data.carry_launch_motion": ("awareness", "active"),
     "data.carry_motion_scores": ("awareness", "active"),
+    "data.carry_retention": ("awareness", "active"),
     "data.carry_transition": ("awareness", "active"),
     "data.carry_credit_gaps": ("awareness", "active"),
     "data.carry_calibration": ("awareness", "active"),
