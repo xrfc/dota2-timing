@@ -416,6 +416,19 @@ function displayTimeline(analysis) {
   const decision = analysis.timeline.findIndex(e => e.kind === "anchor");
   selectEvent(decision >= 0 ? decision : rows.length ? 0 : -1);
 }
+function jumpToStep(i, button) {
+  selectEvent(i);
+  const map = el("map"), box = map.getBoundingClientRect?.();
+  if (!box || (box.top >= 0 && box.bottom <= window.innerHeight)) return;
+  const panel = map.closest(".map-panel");
+  const area = panel && panel.getBoundingClientRect().height <= window.innerHeight ? panel : map;
+  if (document.activeElement === button) {
+    area.tabIndex = -1;
+    area.setAttribute("aria-describedby", "map-event");
+    area.focus({preventScroll:true});
+  }
+  area.scrollIntoView({block:"center"});
+}
 function displaySteps(analysis) {
   const fields = [["previous_attack", "上次普攻"], ["ready", "再次可出手"], ["turn", "转身"], ["windup", "抬手"], ["flight", "飞行"], ["arrival", "本刀到达"], ["death", "死亡时间"]];
   const steps = fields.map(([key, label]) => {
@@ -434,7 +447,7 @@ function displaySteps(analysis) {
     const keyButton = i >= 0 ? make("button", label) : make("b", label);
     if (i >= 0) {
       keyButton.setAttribute("aria-label", "在地图上查看" + label);
-      keyButton.onclick = () => selectEvent(i);
+      keyButton.onclick = () => jumpToStep(i, keyButton);
     }
     row.append(keyButton, text);
     return row;

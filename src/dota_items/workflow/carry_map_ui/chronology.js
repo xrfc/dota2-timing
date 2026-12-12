@@ -23,6 +23,7 @@ window.carryChronology = (() => {
     if (!root) {
       root = document.createElement("nav");
       root.id = "chronology-links";
+      root.tabIndex = -1;
       root.setAttribute("aria-label", "整波与八秒判断的对应关系");
       root.setAttribute("aria-live", "polite");
       if (layer === "arrival") document.querySelector("#clip .case-title").after(root);
@@ -82,9 +83,10 @@ window.carryChronology = (() => {
     return links;
   }
 
-  async function load(source, context) {
+  async function load(source, context, trigger = null) {
     const {layer, id, second, target} = source;
     const root = panel(layer), ticket = ++generation;
+    if (trigger && document.activeElement === trigger) root.focus({preventScroll:true});
     root.replaceChildren(element("p", "正在核对对应的判断…"));
     const sample = layer === "window" || layer === "arrival";
     const path = (context ? "chronology-context/" : "chronology/") + encodeURIComponent(id) +
@@ -105,7 +107,7 @@ window.carryChronology = (() => {
         button.type = "button";
         button.id = "chronology-context";
         button.onclick = () => {
-          if (ticket === generation) load(source, true);
+          if (ticket === generation) load(source, true, button);
         };
         links.push(button);
       }
@@ -121,7 +123,7 @@ window.carryChronology = (() => {
       if (ticket !== generation) return;
       const retry = element("button", "重试");
       retry.type = "button";
-      retry.onclick = () => { if (ticket === generation) load(source, context); };
+      retry.onclick = () => { if (ticket === generation) load(source, context, retry); };
       root.replaceChildren(element("p", "关联资料无法核对。"), retry);
     }
   }

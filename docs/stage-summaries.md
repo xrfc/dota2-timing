@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[四图键盘操作](carry-integration.md#用键盘逐步展开证据)登记核对方法、适用范围与局限。[公开汇总核验 #142](https://github.com/xrfc/dota2-timing/pull/142)
+
 12 月 13 日[只用公开表复算开局](carry-integration.md#只用仓库内的公开表复核)登记核对方法、适用范围与局限。[Windows 四图入口 #141](https://github.com/xrfc/dota2-timing/pull/141)
 
 12 月 13 日[Windows 四图入口](carry-integration.md#在-windows-打开四图复盘)登记核对方法、适用范围与局限。[过渡期四表核对 #140](https://github.com/xrfc/dota2-timing/pull/140)
