@@ -85,6 +85,31 @@ def public():
     }
 
 
+def pairing():
+    """Use only published, development-side endpoint and clock marginals."""
+    from dota_items.data import carry_competition
+
+    folder = cohort.REPO / "docs/acceptance"
+    calibration_sha = "846443023ed0f177c567cd7c92063570ad439e55c95d715a9a80b777c3a9fd9e"
+    attribution_sha = "e93fd65100323f0e1ef17d065a8733e27096a58688939670381582a1a567a821"
+    earlier = _read(folder / "carry-calibration-004.json", calibration_sha)
+    pairs = _read(folder / "carry-attribution-005.json", attribution_sha)
+    source = _original()
+    return {
+        "schema": "carry-competition-coverage/1",
+        "development_only": True,
+        "matches": source[SPLIT]["matches"],
+        "real_fits": 0,
+        "directions_available": False,
+        "source_sha256": {
+            "calibration": calibration_sha,
+            "attribution": attribution_sha,
+            "clock": SOURCE,
+        },
+        **carry_competition.summarize(earlier, pairs, source),
+    }
+
+
 def _development(source, ids):
     expected = source[SPLIT]
     report = _read(study.ROOT / "experiment/development.json", expected["report_sha256"])

@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[第四至六批的配对与竞争](carry-motion.md#从发射到伤害哪些记录能配上)核对 5184 发和其中 1440 发可计分记录。两个观察时刻的竞争净差为 60 发，不能直接解释为 60 发改变分组。[原件预检 #105](https://github.com/xrfc/dota2-timing/pull/105)
+
 12 月 12 日[原件清点与时钟复核](carry-motion.md#复验与交接)检查 91 份原件。公开表和合成档案已核，原 30 场逐发复算仍缺档。上一项[跨图实况与书签 #104](https://github.com/xrfc/dota2-timing/pull/104)已合入。
 
 12 月 12 日[跨图实况与书签复验](carry-integration.md#从整波往返同一只兵)核查本窗口揭示前的请求、失败重试与跨例切换。限定于已选开发案例。另见[交集计数 #103](https://github.com/xrfc/dota2-timing/pull/103)。
