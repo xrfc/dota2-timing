@@ -162,7 +162,7 @@ test("conditional rules preserve the sealed forecast, evidence, order and indepe
   await e.reveal.click();
   assert.equal(e.results.hidden, false);
   assert.match(e.checks.text(), /farm 与预期相反.*事前判断 · 不会.*实况 · 发生/);
-  assert.match(e.checks.text(), /pressure 缺证.*事前判断 · 未作预期.*实况 · 未发生/);
+  assert.match(e.checks.text(), /pressure 缺证.*事前判断 · 未作预期.*实况 · 本人对指定对手.*未检出可归属的正伤害/);
   assert.match(e.checks.text(), /self_alive 吻合.*事前判断 · 会.*实况 · 发生/);
   assert.match(e.checks.text(), /separation 缺证.*事前判断 · 未作预期.*实况 · 未知/);
   assert.doesNotMatch(e.checks.text(), /本例依据/);
@@ -208,6 +208,113 @@ test("a missing final counter can still leave verified increases without a named
   assert.match(e.observations.text(), /窗口内计数增量 · 0/);
   assert.doesNotMatch(e.observations.text(), /至少增加/);
 });
+
+function endpointRecord(responses, partial) {
+  const after = responses["/after/wave-1.json"];
+  const {review, observations} = after;
+  Object.assign(observations, {id:review.id, start:review.start, end:review.end,
+    actor_state:{hero:"carry", alive:false, hp:0}, last_hits:null,
+    last_hit_increases: partial ? [{from_t:20,to_t:21,increase:1}, {from_t:22,to_t:24,increase:2}] : []});
+  const farm = {key:"farm", label:"本人补刀数增加",
+    text:partial ? "中间可见帧至少增加 3 个补刀，窗末累计值缺失。"
+      : "窗末缺少本人补刀累计值，中间帧也未能证实补刀数增加。"};
+  review.actions = [{...farm,status:partial?"observed":"unknown"}];
+  review.goals = [{...farm,status:partial?"met":"unknown"}];
+  review.focus = {...review.goals[0],action_text:farm.text,action_status:review.actions[0].status};
+  review.checks = [{...farm,expected:true,observed:partial?true:null,verdict:partial?"supported":"unknown"},
+    {key:"self_alive",label:"窗末本人存活",text:"窗末可见生命状态为死亡，生命值 0。",
+      expected:false,observed:false,verdict:"supported"}];
+  return after;
+}
+
+for (const partial of [true,false]) {
+  test("an explicit endpoint death explains the unusable counter, earlier increase="+partial, async()=>{
+    const {elements:e,responses,calls} = boot();
+    const after = endpointRecord(responses, partial);
+    const saved = JSON.stringify(after);
+    await flush();
+    assert(!calls.some(url=>url.startsWith("/after/")));
+    await e.reveal.click();
+    for (const key of ["observations","review-focus","goals","actions","checks"]) {
+      const text = e[key].text();
+      assert.match(text,/窗末本人已死亡.*不采用该帧.*补刀计数.*总增量未知/);
+      assert.doesNotMatch(text,/窗末累计值缺失|窗末缺少本人补刀累计值/);
+      if (partial) assert.match(text,/至少增加 3/);
+      else assert.doesNotMatch(text,/至少增加|增加 0/);
+    }
+    assert.match(e.checks.children[0].text(),partial?/吻合.*实况 · 发生/:/缺证.*实况 · 未知/);
+    assert.match(e.observations.text(),/具体最后一击归属未知/);
+    assert.equal(JSON.stringify(after),saved);
+    await e.next.click();
+    assert.equal(e.results.hidden,true);
+    await e.reveal.click();
+    assert.doesNotMatch(e.observations.text(),/不采用该帧|至少增加/);
+  });
+}
+
+test("the explanation requires the same actor, window and explicit corroborating death state",async()=>{
+  for (const change of [
+    a=>{a.observations.actor_state.alive=null;},
+    a=>{a.observations.actor_state.alive=true;},
+    a=>{a.observations.actor_state.hero="friend";},
+    a=>{a.observations.id="wave-2";},
+    a=>{a.observations.end++;},
+    a=>{a.observations.start++;},
+    a=>{a.review.checks[1].observed=null;},
+    a=>{a.review.checks.pop();}
+  ]) {
+    const {elements:e,responses} = boot();
+    change(endpointRecord(responses, true));
+    await flush();
+    await e.reveal.click();
+    for (const key of ["observations","review-focus","goals","actions","checks"]) {
+      assert.match(e[key].text(),/至少增加 3.*没有可用的补刀计数.*总增量未知/);
+      assert.doesNotMatch(e[key].text(),/不采用该帧|窗末本人已死亡/);
+    }
+  }
+});
+
+test("no retained focal damage is distinct from no damage anywhere, including combined goals",async()=>{
+  const {elements:e,responses} = boot();
+  const after = endpointRecord(responses,true);
+  const {review,observations} = after;
+  observations.damage = [{attacker:"carry",target:"other",tick:2100,t:21,value:52}];
+  const hit = {key:"pressure",label:"本人对这名敌人造成伤害",text:"完整窗口内没有检出本人对这名对手的正伤害。"};
+  const order = {key:"damage_then_farm",label:"本人对这名敌人造成伤害，随后补刀数增加",
+    status:"not_observed",text:"窗口内至少一项没有检出可核实的记录（本人对这名敌人造成伤害、补刀增加）。"};
+  const pair = {key:"dual_goal",label:"补到兵且本人对这名敌人造成伤害",status:"missed",
+    text:review.goals[0].text+hit.text};
+  review.focus = {...pair,action_status:order.status,action_text:order.text+"只核对先后顺序。"};
+  review.actions.push({...hit,status:"not_observed"},order);
+  review.goals.push({...hit,status:"missed"},pair);
+  review.checks.push({...hit,expected:true,observed:false,verdict:"contradicted"});
+  const saved = JSON.stringify(after);
+  await flush();
+  await e.reveal.click();
+  for (const element of [e["review-focus"],e.actions.children[1],e.actions.children[2],
+    e.goals.children[1],e.goals.children[2],e.checks.children[2],e.observations]) {
+    assert.match(element.text(),/本人对指定对手（opponent）未检出可归属的正伤害/);
+    assert.doesNotMatch(element.text(),/完整窗口内|未发生|没有造成伤害/);
+  }
+  assert.match(e.checks.children[2].text(),/与预期相反.*事前判断 · 会/);
+  assert.match(e["review-focus"].text(),/至少增加 3.*只核对先后顺序/);
+  assert.match(e.observations.text(),/一号位 → other，52 伤害/);
+  assert.equal(JSON.stringify(after),saved);
+});
+
+for (const observed of [true,null]) {
+  test("a focal hit and an unresolved report keep their own status, observed="+observed, async()=>{
+    const {elements:e,responses} = boot();
+    const {review} = responses["/after/wave-1.json"];
+    review.checks = [{key:"pressure",label:"施压",expected:true,observed,
+      text:observed?"本人对这名对手有 1 条可归属的正伤害，共 52。":"伤害窗口或事件归属有缺口。",
+      verdict:observed?"supported":"unknown"}];
+    await flush();
+    await e.reveal.click();
+    assert.match(e.checks.text(),observed?/吻合.*52.*实况 · 发生/:/缺证.*归属有缺口.*实况 · 未知/);
+    assert.doesNotMatch(e.checks.text()+e.observations.text(),/未检出可归属的正伤害/);
+  });
+}
 
 test("a failed selection keeps the requested bookmark and ignores a late answer from another case", async () => {
   const {elements:e, responses, location, calls} = boot();

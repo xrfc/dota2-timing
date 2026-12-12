@@ -362,7 +362,37 @@ async function openCase(next, sample = false) {
   }
 }
 
-function sourceEvents(observed) {
+// Describe the sealed checks without inferring the reason from HP or a missing count.
+function reviewWording(review, observed) {
+  const check = key => review.checks.find(item => item.key === key)?.observed;
+  const dead = observed.id === review.id && observed.start === review.start && observed.end === review.end &&
+    observed.actor_state?.hero === current.case.actor && observed.actor_state?.alive === false &&
+    check("self_alive") === false;
+  const counter = observed.last_hits !== null ? "" : dead
+    ? "窗末本人已死亡，原规则不采用该帧的补刀计数，总增量未知。"
+    : "窗末没有可用的补刀计数，总增量未知。";
+  const pressure = check("pressure") === false
+    ? "本人对指定对手（" + nameOf(current.case.opponent) + "）未检出可归属的正伤害" : "";
+  // These sentences also occur inside the combined goals and the selected focus.
+  function text(value) {
+    if (counter) value = value.replace("，窗末累计值缺失。", "。" + counter)
+      .replace("窗末缺少本人补刀累计值，", counter);
+    if (pressure) value = value.replace("完整窗口内没有检出本人对这名对手的正伤害。", pressure + "。")
+      .replace("窗口内至少一项没有检出可核实的记录（本人对这名敌人造成伤害、补刀增加）。",
+        pressure + "，无法核实先伤害该对手再补刀。");
+    return value;
+  }
+  const row = item => ({...item, text:text(item.text)});
+  const forecast = item => item.key === "pressure" && pressure
+    ? {...item, text:"只核对己方可见、双方身份与阵营均能确认的伤害记录。"} : row(item);
+  function result(item) {
+    if (item.key === "pressure" && pressure) return pressure;
+    return item.observed === true ? "发生" : item.observed === false ? "未发生" : "未知";
+  }
+  return {counter, pressure, text, row, forecast, result};
+}
+
+function sourceEvents(observed, wording) {
   const box = byId("observations");
   box.replaceChildren();
   const groups = [["本人", current.context.actor_state, observed.actor_state],
@@ -375,8 +405,8 @@ function sourceEvents(observed) {
   ]);
   const increases = observed.last_hit_increases || [];
   const minimum = increases.reduce((sum, e) => sum + e.increase, 0);
-  const increment = observed.last_hits === null && Number.isInteger(minimum) && minimum > 0
-    ? "已确认至少增加 " + minimum + "，窗末计数缺失，总增量未知。"
+  const increment = wording.counter
+    ? (Number.isInteger(minimum) && minimum > 0 ? "已确认至少增加 " + minimum + "。" : "") + wording.counter
     : "窗口内计数增量 · " + numberOrUnknown(observed.last_hits);
   listFacts(box, "本人补刀", [increment,
     ...increases.map(e => clock(e.from_t) + " 至 " + clock(e.to_t) + " · 增加 " + e.increase)]);
@@ -393,6 +423,7 @@ function sourceEvents(observed) {
     t: e.t, tick: e.tick, text: nameOf(e.attacker) + " → " + nameOf(e.target) + "，" + numberOrUnknown(e.value) + " 伤害"
   }));
   const events = [...castEvents, ...damageEvents].sort((a, b) => a.tick - b.tick);
+  if (wording.pressure) box.append(node("p", wording.pressure + "。", "map-note"));
   listFacts(box, "可核实的施法与英雄伤害", events.length
     ? events.map(e => clock(e.t) + "　" + e.text)
     : ["窗口内没有可展示的可归属事件。"]);
@@ -413,17 +444,17 @@ async function reveal() {
         review.end !== current.case.t + 8 || !review.fingerprint ||
         review.fingerprint !== current.assessment.fingerprint) throw Error("录像与已固定的事前判断不匹配。");
     byId("review-time").textContent = clock(review.start) + " 至 " + clock(review.end);
+    const wording = reviewWording(review, data.observations);
     const focus = review.focus;
     const verdict = statusOf(focus)[0];
     byId("review-focus").replaceChildren(node("strong", focus.label + " · " + verdict),
-      node("p", focus.text), node("p", "行动证据 · " +
-        (badges[focus.action_status] || badges.unknown)[0] + "。 " + localizeAbilities(focus.action_text)));
-    rows("actions", review.actions, statusOf);
-    rows("goals", review.goals, statusOf);
-    rows("checks", review.checks, item => badges[item.verdict] || badges.unknown, item =>
-      "事前判断 · " + yesNo(item.expected) + "　实况 · " +
-      (item.observed === true ? "发生" : item.observed === false ? "未发生" : "未知"));
-    sourceEvents(data.observations);
+      node("p", wording.text(focus.text)), node("p", "行动证据 · " +
+        (badges[focus.action_status] || badges.unknown)[0] + "。 " + localizeAbilities(wording.text(focus.action_text))));
+    rows("actions", review.actions.map(wording.row), statusOf);
+    rows("goals", review.goals.map(wording.row), statusOf);
+    rows("checks", review.checks.map(wording.forecast), item => badges[item.verdict] || badges.unknown, item =>
+      "事前判断 · " + yesNo(item.expected) + "　实况 · " + wording.result(item));
+    sourceEvents(data.observations, wording);
     byId("results").hidden = false;
     byId("reveal-status").textContent = "已核对该例事前判断";
     byId("reveal").textContent = "已展示后八秒";
