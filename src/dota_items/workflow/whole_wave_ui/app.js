@@ -174,13 +174,38 @@ function draw() {
   if (self) label("本人 · "+nameOf(self.id),px(self.x),py(self.y),"#f0cc84");
   if (!fullMap) for (const hero of heroes.filter(u=>u.id!==before.actor)) label(nameOf(hero.id),px(hero.x),py(hero.y),teamColor(hero));
 }
+function localUnitCounts(frame, anchor, team) {
+  if (!point(anchor) || ![2, 3].includes(team)) return null;
+  const counts = {own:0, enemy:0, neutral:0, tracked:0};
+  // The stored follow-up also retains distant members of both reinforcement
+  // cohorts for drawing. Those units are not part of this local headcount.
+  for (const [units, lane] of [[frame.creeps, true], [frame.neutrals, false]]) {
+    for (const u of units) {
+      if (!point(u) || (lane && ![2, 3].includes(u.team))) return null;
+      const dx = u.x - anchor.x, dy = u.y - anchor.y;
+      if (dx * dx + dy * dy > 2700 * 2700) {
+        if (lane) ++counts.tracked;
+        continue;
+      }
+      if (!lane) ++counts.neutral;
+      else if (u.team === team) ++counts.own;
+      else ++counts.enemy;
+    }
+  }
+  return counts;
+}
+
 function setStep(i) {
   step=i;
-  const f=frames[step], own=f.creeps.filter(u=>u.team===before.team).length;
+  const f=frames[step], counts=localUnitCounts(f, before.front, before.team);
   el("time").max=frames.length-1; el("time").value=step; el("time-label").textContent=clock(f.t);
   el("time").setAttribute("aria-valuetext",clock(f.t));
   el("map-state").textContent=(f.t===before.t?"决策秒":f.t<before.t?"决策前":"录像后续")+" · "+clock(f.t);
-  el("units").textContent="原前沿 2700 单位内可见：己方线兵 "+own+"，敌方线兵 "+(f.creeps.length-own)+"，野怪 "+f.neutrals.length+"。";
+  el("units").textContent = counts
+    ? "原前沿 2700 单位内可见：己方线兵 " + counts.own + "，敌方线兵 " + counts.enemy +
+      "，野怪 " + counts.neutral + "。" +
+      (counts.tracked ? "另有 " + counts.tracked + " 只范围外的追踪线兵，未计入。" : "")
+    : "缺少原前沿或单位位置与阵营记录，无法核对 2700 单位内的数量。";
   const vis=el("visibility"), names=f.heroes.filter(point);
   vis.replaceChildren(make("p","图中英雄："+(names.map(h=>nameOf(h.id)).join("、") || "无位置记录")+"。"));
   if (f.enemies?.length) {

@@ -166,3 +166,45 @@ test("a pull candidate links only evidence seconds present on the local timeline
   steps[1].click();
   assert.equal(e["time-label"].text(),"1:03");
 });
+
+for (const integrated of [false, true]) {
+  test("local counts exclude distant tracked units, with links=" + integrated, async () => {
+    const {e,records} = boot("",integrated);
+    const decision = records["/before/wave-1.json"];
+    decision.front = {x:1000,y:-1000};
+    const shot = records["/after/wave-1.json"].frames[0];
+    shot.creeps = [
+      {team:2,x:1000,y:-1000}, {team:3,x:3700,y:-1000}, {team:3,x:2620,y:1160},
+      {team:2,x:3700.01,y:-1000}, {team:2,x:2620,y:1161}
+    ];
+    shot.neutrals = [{x:1000,y:1700},{x:1000,y:1701}];
+    const original = JSON.stringify(shot);
+    await flush();
+    assert.match(e.units.textContent,/己方线兵 0，敌方线兵 0，野怪 0/);
+    assert.doesNotMatch(e.units.textContent,/追踪/);
+    await e.reveal.click();
+    e.time.value="2";
+    e.time.listeners.input();
+    assert.equal(e["time-label"].textContent,"1:03");
+    assert.match(e.units.textContent,/己方线兵 1，敌方线兵 2，野怪 1。另有 2 只范围外/);
+    const display = e.units.textContent;
+    e.world.click();
+    assert.equal(e.units.textContent,display);
+    assert.equal(JSON.stringify(shot),original);
+    e["at-decision"].click();
+    assert.doesNotMatch(e.units.textContent,/追踪/);
+  });
+}
+
+test("missing front or invalid unit evidence never looks like an empty lane",async () => {
+  const {e,records} = boot();
+  await flush();
+  assert.match(e.units.textContent,/无法核对/);
+  const decision=records["/before/wave-1.json"];
+  decision.front={x:0,y:0};
+  for (const unit of [{x:0,y:NaN,team:2},{x:0,y:0,team:4}]) {
+    decision.frames.at(-1).creeps = [unit];
+    e["at-decision"].click();
+    assert.match(e.units.textContent,/无法核对/);
+  }
+});
