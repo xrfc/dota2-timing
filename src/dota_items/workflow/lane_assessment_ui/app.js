@@ -37,11 +37,28 @@ const claimRules = new Map([
   ]]
 ]);
 
+// The published integer distances may coincide. Use the sealed comparison
+// without inferring strict inequality from a non-strict rule.
+function farmDistanceNote(expected) {
+  if (typeof expected !== "boolean") return "";
+  return expected ? "取整前，观察兵比焦点对手更近或同距。" : "取整前，焦点对手比观察兵更近。";
+}
+
+function claimDistanceNote({key, expected}, evidence) {
+  if (typeof expected !== "boolean") return "";
+  if (key === "farm" && /^距观察兵 (\d+)，距这名对手 \1。$/.test(evidence)) return farmDistanceNote(expected);
+  if (key === "pressure" && /^距这名对手从 (\d+) 变为 \1。$/.test(evidence))
+    return "取整前，过去两秒本人与焦点对手的距离" + (expected ? "缩短了。" : "未缩短。");
+  if (key === "separation" && /^队友与这名对手的可见距离从 (\d+) 变为 \1。$/.test(evidence))
+    return "取整前，过去两秒队友与焦点对手的距离" + (expected ? "增大了。" : "未增大。");
+  return "";
+}
+
 function displayClaim(claim) {
   const rule = claimRules.get(claim.key);
   if (!rule || !claim.text.startsWith(rule[0])) return claim;
   const evidence = claim.text.slice(rule[0].length);
-  return {...claim, text: rule[1] + " 本例依据 · " + evidence};
+  return {...claim, text: rule[1] + " 本例依据 · " + evidence + claimDistanceNote(claim, evidence)};
 }
 
 let catalog;
@@ -52,6 +69,9 @@ let current = null;
 let generation = 0;
 let wholeMap = false;
 let summaryLoaded = false;
+// The server marks four-book pages even if the optional link script failed to load.
+const summaryNeedsReveal = document.documentElement?.dataset?.chronology === "1" ||
+  Boolean(window.carryChronology);
 
 function node(tag, text, className) {
   const item = document.createElement(tag);
@@ -129,8 +149,11 @@ function renderMapFacts() {
   const partner = heroes.find(unit => unit.id === clip.partner);
   const opponent = heroes.find(unit => unit.id === clip.opponent);
   const target = creeps.find(unit => unit.id === clip.target);
-  byId("distances").textContent = "本人距观察兵 " + distance(actor, target) + " · 距" +
-    nameOf(clip.opponent) + " " + distance(actor, opponent) + " 游戏单位";
+  const creepDistance = distance(actor, target), enemyDistance = distance(actor, opponent);
+  const note = creepDistance !== "未知" && creepDistance === enemyDistance
+    ? farmDistanceNote(current.assessment.claims.find(item => item.key === "farm")?.expected) : "";
+  byId("distances").textContent = "本人距观察兵 " + creepDistance + " · 距" +
+    nameOf(clip.opponent) + " " + enemyDistance + " 游戏单位" + (note ? "。" + note : "");
   byId("units").textContent = target
     ? "观察兵 · " + (creepNames[target.kind] || "线兵") + "　生命 " +
       numberOrUnknown(target.hp) + " / " + numberOrUnknown(target.max_hp)
@@ -315,7 +338,7 @@ async function openCase(next, sample = false) {
   resetSample(sample);
   const own = ++generation;
   window.carryChronology?.clear();
-  if (window.carryChronology) {
+  if (summaryNeedsReveal) {
     byId("summary").hidden = true;
     const button = byId("summary-button");
     button.disabled = true;
@@ -373,6 +396,9 @@ function reviewWording(review, observed) {
     : "窗末没有可用的补刀计数，总增量未知。";
   const pressure = check("pressure") === false
     ? "本人对指定对手（" + nameOf(current.case.opponent) + "）未检出可归属的正伤害" : "";
+  const separation = check("separation");
+  const gapNote = typeof separation === "boolean"
+    ? "取整前，窗末距离" + (separation ? "大于" : "不超过") + "决策秒距离。" : "";
   // These sentences also occur inside the combined goals and the selected focus.
   function text(value) {
     if (counter) value = value.replace("，窗末累计值缺失。", "。" + counter)
@@ -380,6 +406,7 @@ function reviewWording(review, observed) {
     if (pressure) value = value.replace("完整窗口内没有检出本人对这名对手的正伤害。", pressure + "。")
       .replace("窗口内至少一项没有检出可核实的记录（本人对这名敌人造成伤害、补刀增加）。",
         pressure + "，无法核实先伤害该对手再补刀。");
+    if (gapNote) value = value.replace(/决策秒距离 (\d+)，窗末距离 \1。/, "$&" + gapNote);
     return value;
   }
   const row = item => ({...item, text:text(item.text)});
@@ -389,7 +416,7 @@ function reviewWording(review, observed) {
     if (item.key === "pressure" && pressure) return pressure;
     return item.observed === true ? "发生" : item.observed === false ? "未发生" : "未知";
   }
-  return {counter, pressure, text, row, forecast, result};
+  return {counter, pressure, gapNote, text, row, forecast, result};
 }
 
 function sourceEvents(observed, wording) {
@@ -400,8 +427,9 @@ function sourceEvents(observed, wording) {
     ["焦点敌人", current.context.opponent_state, observed.opponent_state]];
   listFacts(box, "窗口首尾生命", groups.map(([label, before, after]) =>
     label + " · " + numberOrUnknown(before?.hp) + " → " + numberOrUnknown(after?.hp)));
+  const start = numberOrUnknown(observed.gap_start), end = numberOrUnknown(observed.gap_end);
   listFacts(box, "队友与焦点敌人的距离", [
-    numberOrUnknown(observed.gap_start) + " → " + numberOrUnknown(observed.gap_end) + " 游戏单位"
+    start + " → " + end + " 游戏单位" + (start !== "未知" && start === end && wording.gapNote ? "。" + wording.gapNote : "")
   ]);
   const increases = observed.last_hit_increases || [];
   const minimum = increases.reduce((sum, e) => sum + e.increase, 0);
@@ -458,10 +486,10 @@ async function reveal() {
     byId("results").hidden = false;
     byId("reveal-status").textContent = "已核对该例事前判断";
     byId("reveal").textContent = "已展示后八秒";
-    if (window.carryChronology) {
+    if (summaryNeedsReveal) {
       byId("summary-button").disabled = false;
       byId("summary-button").textContent = "查看全体案例的自动核验";
-      window.carryChronology.show("single", id, true);
+      window.carryChronology?.show("single", id, true);
     }
     byId("results").scrollIntoView({block: "start"});
   } catch (error) {
@@ -517,20 +545,20 @@ function renderSummary(summary) {
 async function toggleSummary() {
   const button = byId("summary-button");
   const panel = byId("summary");
-  if (window.carryChronology && (button.disabled || byId("results").hidden)) return;
+  if (summaryNeedsReveal && (button.disabled || byId("results").hidden)) return;
   const ticket = generation;
   if (panel.hidden && !summaryLoaded) {
     button.disabled = true;
     try {
       const summary = await getJson("/summary.json");
-      if (window.carryChronology && ticket !== generation) return;
+      if (summaryNeedsReveal && ticket !== generation) return;
       renderSummary(summary);
       summaryLoaded = true;
     } catch (error) {
-      if (window.carryChronology && ticket !== generation) return;
+      if (summaryNeedsReveal && ticket !== generation) return;
       panel.replaceChildren(node("p", error.message));
     } finally {
-      if (!window.carryChronology || ticket === generation) button.disabled = false;
+      if (!summaryNeedsReveal || ticket === generation) button.disabled = false;
     }
   }
   panel.hidden = !panel.hidden;
@@ -556,7 +584,10 @@ async function start() {
     byId("terrain-note").textContent = terrain.caption;
     byId("nav").hidden = false;
     if (window.carryChronology) offerSample();
-    byId("summary-button").disabled = Boolean(window.carryChronology);
+    else if (summaryNeedsReveal) {
+      byId("nav").after(node("p", "跨图关联未加载。可继续核验本例，或刷新页面重试。", "map-note"));
+    }
+    byId("summary-button").disabled = summaryNeedsReveal;
     const id = new URL(location.href).searchParams.get("case");
     if (id !== null && !catalog.cases.some(item => item.id === id)) throw Error("链接中的案例不在本地目录，可从上方重新选择。");
     window.addEventListener("popstate", followCase);

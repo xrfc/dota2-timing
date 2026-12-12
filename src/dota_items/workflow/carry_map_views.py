@@ -25,7 +25,7 @@ VIEWS = {
         "49f427ee516d78cf9b6bd5c301d1e20f69850d06663ccf26fd203aa720a51bf8",
         Path(__file__).with_name("lane_assessment_ui"),
         "2d71483a4cada21450e5b1fccee448fc572f48b456b869c2d2fb1059ce70e709",
-        "63fdebe0f4a662f42a6fc60fd42622bac45b445135913dd15210c3f40c3efc76",
+        "b8f8abbff3fbe2d0cb5b7dec70e8a2b35d6b91d51a947aa18dca5afc6b9d5f7d",
     ),
     "whole": View(
         "df3cd35f20cdd7169f634e4f64495ac45a9cd64e0c57da9419c1a3984eecb71b",
