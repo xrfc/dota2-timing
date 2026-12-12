@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[整波返回与换例](carry-integration.md#换例和筛选后怎样返回)登记核对方法、适用范围与局限。[本机复盘入口 #129](https://github.com/xrfc/dota2-timing/pull/129)
+
 12 月 13 日[复盘命令核验](carry-integration.md#本机复盘先选哪个入口)分开查看、只读核对与另行生成。登记 CLI 解析和复验限制。[整波当量 #128](https://github.com/xrfc/dota2-timing/pull/128)
 
 12 月 13 日[整波推线依据](whole-wave-review.md#为什么图上相差一只仍可能预计保持)登记显示精度、交汇方向与距离界限复核。[兵野定位 #127](https://github.com/xrfc/dota2-timing/pull/127)
