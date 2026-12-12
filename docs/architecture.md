@@ -4,6 +4,8 @@
 
 路线 B 的 [audit_lane_events.py](../scripts/audit_lane_events.py) 使用登记的 `workflow.lane_forecast_inputs.knife` 读取原册，`data.lane_event_audit` 复现原评分、比对两册共同计数并汇总[事件证据](lane-decision-assessment.md#伤害记录和施法记录各在数什么)。
 
+路线 B 的 `data.wave_access` 在原开局结果绑定后核对[接线与位移证据](wave-geometry.md#本人会不会接到下一波)。`workflow.wave_geometry.access` 复用原历史复验，未来位置仅用于事后复核。
+
 路线 B 的 `data.wave_axis` 复用 `data.wave_membership` 同一只兵的完整轨迹。只有 `workflow.wave_geometry.axis` 复验原历史与成员两份汇总后才能发布[十秒坐标分项](wave-geometry.md#同一只兵的十秒进度)。
 
 路线 B 的 `modeling.awareness.wave_metric_audit` 复核原职业赛交汇分档、纠错对数及描述性门槛。`workflow.wave_geometry.metrics` 先认证原公开报告。[核验范围](wave-state-ablation.md#公开汇总可以复核哪些指标)
@@ -91,7 +93,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 209 / 3 | 139 |
+| `awareness` | 路线B 意识决策 | 210 / 3 | 139 |
 
 依赖规则：
 

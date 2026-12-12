@@ -279,6 +279,7 @@ MODULES = {
     "data.projectile_entity_anchor": ("shared", "active"),
     "data.viewer_motion": ("shared", "active"),
     "data.viewer_wire_io": ("shared", "active"),
+    "data.wave_access": ("awareness", "active"),
     "data.wave_axis": ("awareness", "active"),
     "data.wave_forecast": ("awareness", "active"),
     "data.wave_history": ("awareness", "active"),
