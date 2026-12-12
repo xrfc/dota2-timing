@@ -1,0 +1,174 @@
+"""Two non-interchangeable, read-only analyses of opening-wave geometry."""
+
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from hashlib import sha256
+from pathlib import Path
+
+from dota_items.data import wave_history, wave_tracks
+from dota_items.data.source_io import parse_source_json, read_source_bytes
+from dota_items.modeling.awareness import wave_retreat_bounds
+from dota_items.storage import json_bytes
+from dota_items.workflow import lane_forecast_cases as cases
+from dota_items.workflow import lane_forecast_inputs as archive
+
+ROOT = Path(__file__).resolve().parents[3]
+PILOT = "f1b7917655b27530421acdba6be3d57d4293438f075bdef727a2f2d9ff97dbf3"
+ABLATION = "8acf5a29da565609d2e90a48c6aa4114da5a14fb709a5b1413bda48b9739f91e"
+SCREEN = dict(considered=5040, eligible=2727, no_actor=1309, no_front=1004)
+
+
+def _summary(name, expected):
+    data = read_source_bytes(ROOT / "docs" / "acceptance" / name)
+    if sha256(data).hexdigest() != expected:
+        raise ValueError("Public development report changed")
+    return parse_source_json(data)
+
+
+def public():
+    pilot = _summary("lane-forecast-pilot-001.json", PILOT)
+    ablation = _summary("wave-state-ablation-001.json", ABLATION)
+    if (
+        pilot["scope"] != "pilot"
+        or pilot["development_only"] is not True
+        or pilot["matches"] != ablation["matches"]
+        or any(ablation["source"][k] != pilot[k] for k in ("frozen_sha256", "results_sha256"))
+    ):
+        raise ValueError("Different pilot population")
+    report = wave_retreat_bounds.diagnose(ablation)
+    phases = {}
+    for index in range(3):
+        key = "phase_" + str(index)
+        group = pilot["tasks"]["meeting"]["strata"][key]
+        paired = pilot["pilot_posthoc"]["meeting_lr_state_vs_simple_accuracy"][key]
+        if (
+            paired["rows"] != group["scored"]
+            or group["selected"] != group["scored"] + group["unknown"]
+        ):
+            raise ValueError("Paired control does not cover the selected phase")
+        phases[str(index)] = {
+            **{k: group[k] for k in ("selected", "scored", "unknown")},
+            "candidates": 360,
+            "actual": [group["counts"][str(i)] for i in range(3)],
+            "A0_vs_simple": paired,
+        }
+    totals = report["overall"]
+    if any(
+        sum(s[k] for s in phases.values()) != totals[k] for k in ("selected", "scored", "unknown")
+    ):
+        raise ValueError("Pilot phase totals changed")
+    return {
+        **report,
+        "phases": phases,
+        "development_only": True,
+        "real_fits": 0,
+        "sources": {"pilot": PILOT, "ablation": ABLATION},
+        "builds": pilot["builds"],
+        "screening": pilot["screening"],
+    }
+
+
+def _match(mid):
+    # Bind both predictions to the unmodified #90 decision record before
+    # loading follow-up evidence or using the other side to identify a cohort.
+    views, evidence, registered, _ = archive.wave(mid, followup=False)
+    packets, screen = cases.blind_wave(mid, views, registered)
+    del views, registered
+    views, followup, pairs, deaths = archive.wave(mid, followup=True)
+    if evidence != followup:
+        raise ValueError("Replay evidence changed between passes")
+    labels = cases.reveal_wave(mid, views, packets, deaths, pairs)
+    tracks = list(wave_tracks.trajectories(views, (pair[1] for pair in pairs.values())))
+    records = []
+    missing = Counter()
+    for packet in packets:
+        key = packet["id"]
+        before, after = pairs[key]
+        reason = labels[key]["meeting"]["reason"]
+        if reason is not None:
+            missing[reason] += 1
+        # Do not retain frames, IDs of units or player data in the aggregate.
+        records.append(
+            (
+                {
+                    k: before[k]
+                    for k in ("match", "team", "t", "lane", "id", "front", "claims", "fingerprint")
+                },
+                {
+                    k: after[k]
+                    for k in (
+                        "match",
+                        "team",
+                        "start",
+                        "end",
+                        "id",
+                        "checks",
+                        "meeting",
+                        "fingerprint",
+                    )
+                },
+                {"features": packet["features"], "guesses": packet["guesses"]},
+            )
+        )
+    return screen, records, tracks, missing
+
+
+def historical(workers=1):
+    if type(workers) is not int or not 1 <= workers <= 4:
+        raise ValueError("Use one to four workers")
+    matches = archive.historical_matches()
+    if len(set(matches)) != 140 or len(matches) != 140:
+        raise ValueError("Need the complete 140-match development roster")
+    screening, reasons = Counter(), Counter()
+    records, paths = [], []
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for screen, rows, tracks, missing in pool.map(_match, matches):
+            screening.update(screen)
+            reasons.update(missing)
+            records.extend(rows)
+            paths.extend(tracks)
+    report = wave_history.summarize(records)
+    group = report["overall"]
+    if (
+        screening != SCREEN
+        or len(records) != SCREEN["eligible"]
+        or len(paths) != 2 * len(records)
+        or (group["scored"], group["scored_matches"], group["unknown"]) != (2268, 140, 459)
+        or group["actual"] != [970, 645, 653]
+        or group["models"]["legacy"]["correct"] != 971
+        or reasons.total() != group["unknown"]
+    ):
+        raise ValueError("Different #90 coverage, labels, or scoring population")
+    return {
+        **report,
+        "screening": dict(screening),
+        "unknown_reasons": dict(reasons),
+        "trajectories": wave_tracks.summarize(paths),
+        "matches": len(matches),
+        "build": 6999,
+        "development_only": True,
+        "real_fits": 0,
+        "sources": {
+            "frozen": archive.WAVE.frozen_sha256,
+            "published": archive.WAVE.published_sha256,
+        },
+    }
+
+
+def verify(cohort, result):
+    """Compare the entire deterministic output, with no cross-cohort fallback."""
+    reports = {
+        "public": "wave-pilot-bounds-003.json",
+        "historical": "wave-history-003.json",
+    }
+    if cohort not in reports:
+        raise ValueError("Unknown wave cohort")
+    expected = read_source_bytes(ROOT / "docs" / "acceptance" / reports[cohort])
+    if json_bytes(result) != expected:
+        raise ValueError(f"{cohort} wave analysis differs from the published report")
+    return {
+        "cohort": cohort,
+        "matches": result["matches"],
+        "sha256": sha256(expected).hexdigest(),
+        "real_fits": result["real_fits"],
+    }

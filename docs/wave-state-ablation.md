@@ -1,5 +1,7 @@
 # 兵线交汇预测 V0.2 ｜ 六变量消融和阵营差异
 
+[V0.3 后续核查](wave-geometry.md)单列 30 场公开计数界限和原 140 场的机制误差、出兵轨迹。下文保留原阶段结果。
+
 **下一轮保留六变量模型作对照，优先用前沿位置和兵力差两个量检验地图坐标。** 两变量模型的场均准确率是 57.96%，六变量为 58.42%。两者差 −0.46 个百分点，配对 95% 区间为 −4.23 至 +3.14，目前不能断言等效。没有一个删减方案稳定超过六变量。
 
 [用户决定](decisions/2026-12-12-wave-state-ablation.md) · [拟合前协议](../configs/replay/wave-state-ablation-001.json) · [全精度结果](acceptance/wave-state-ablation-001.json) · [上轮开发报告](https://github.com/xrfc/dota2-timing/blob/75ba2808ff081d7af92b24e5adb63623f15c7373/docs/lane-forecast.md)
