@@ -1,5 +1,7 @@
 # 文档索引
 
+[一号位对线决策的八秒自动核验与复盘地图](lane-decision-assessment.md)
+
 [对线期补刀与帮打的复盘地图、数据覆盖及复验](lane-trade-review.md)。
 
 [7.42a / 6999 环境重建、只读预检和换机条件](review-study-recovery.md#ad5-固定解析环境的重建与预检)。
@@ -67,7 +69,7 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 [一号位兵线意识复盘与取样口径](lane-decision-review.md)
 
-**先看[当前状态](current-status.md)**：做完了什么、正在跑什么、接下来做什么（2026-12-08）。
+先看[当前状态](current-status.md)，一号位复盘从[按对局进程整理的开发路线](development-plan-2026-10-30.md#一号位按对局进程开发)接手。
 
 **从这里开始**：[开发计划](development-plan-2026-10-30.md)（唯一进度：§7）· [架构](architecture.md) · [决策记录](decisions/README.md) · [变更记录](../CHANGELOG.md)
 

@@ -1,0 +1,434 @@
+"use strict";
+
+const byId = id => document.getElementById(id);
+const clock = seconds => Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+const numberOrUnknown = value => Number.isFinite(value) ? String(Math.round(value)) : "未知";
+const yesNo = value => value === true ? "会" : value === false ? "不会" : "未作预期";
+const creepNames = {melee: "近战兵", ranged: "远程兵", siege: "攻城车", flagbearer: "旗手兵", lane: "线兵"};
+const badges = {
+  available: ["前提具备", "positive"], conditional: ["有条件", ""], unknown: ["缺证", "unknown"],
+  observed: ["已记录", "positive"], not_observed: ["未观察到", ""],
+  met: ["达成", "positive"], missed: ["未达成", "negative"],
+  supported: ["吻合", "positive"], contradicted: ["与预期相反", "negative"]
+};
+
+let catalog;
+let terrain;
+let background;
+let index = 0;
+let current = null;
+let generation = 0;
+let wholeMap = false;
+let summaryLoaded = false;
+
+function node(tag, text, className) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = String(text);
+  if (className) item.className = className;
+  return item;
+}
+
+async function getJson(url) {
+  const response = await fetch(url, {cache: "no-store"});
+  if (!response.ok) throw Error("本地文件读取失败，请重试。");
+  return response.json();
+}
+
+function nameOf(id) {
+  return catalog.hero_names[id] || String(id).replace(/^npc_dota_hero_/, "").replaceAll("_", " ");
+}
+
+function localizeAbilities(text) {
+  return text.replace(/[a-z][a-z0-9]*_[a-z0-9_]+/g, name => catalog.ability_names?.[name] || name);
+}
+
+function option(value, text) {
+  const item = node("option", text);
+  item.value = value;
+  return item;
+}
+
+function notice(text) {
+  byId("notice").textContent = text;
+  byId("notice").hidden = !text;
+}
+
+function distance(first, second) {
+  return first && second ? numberOrUnknown(Math.hypot(first.x - second.x, first.y - second.y)) : "未知";
+}
+
+function listFacts(container, title, entries) {
+  const list = node("ul", undefined, "facts");
+  for (const entry of entries) list.append(node("li", entry));
+  container.append(node("h4", title), list);
+}
+
+function rows(id, items, display, detail) {
+  const box = byId(id);
+  box.replaceChildren();
+  for (const item of items) {
+    const row = node("div", undefined, "row");
+    const header = node("header");
+    const [status, color] = display(item);
+    header.append(node("strong", item.label), node("span", status, ("badge " + color).trim()));
+    row.append(header, node("p", localizeAbilities(item.text)));
+    if (detail) row.append(node("p", detail(item)));
+    box.append(row);
+  }
+}
+
+function statusOf(item) {
+  return badges[item.status] || badges.unknown;
+}
+
+function lastSeenText(enemy, t) {
+  const state = {hidden: "视野外", visible: "可见，位置未知"}[enemy.status] || "可见性未知";
+  if (!enemy.last) return state + " · 没有已见坐标";
+  const age = t - enemy.last.t;
+  if (enemy.status === "visible" && age === 0) return "当秒可见";
+  return state + " · " + clock(enemy.last.t) + " 最后露头，距今 " + age + " 秒";
+}
+
+function renderMapFacts() {
+  const {case: clip, context} = current;
+  const frame = clip.frames.at(-1);
+  const {heroes, creeps} = frame;
+  const actor = heroes.find(unit => unit.id === clip.actor);
+  const partner = heroes.find(unit => unit.id === clip.partner);
+  const opponent = heroes.find(unit => unit.id === clip.opponent);
+  const target = creeps.find(unit => unit.id === clip.target);
+  byId("distances").textContent = "本人距观察兵 " + distance(actor, target) + " · 距" +
+    nameOf(clip.opponent) + " " + distance(actor, opponent) + " 游戏单位";
+  byId("units").textContent = target
+    ? "观察兵 · " + (creepNames[target.kind] || "线兵") + "　生命 " +
+      numberOrUnknown(target.hp) + " / " + numberOrUnknown(target.max_hp)
+    : "观察兵当前状态未知";
+  const visible = frame.enemies.filter(enemy => enemy.status === "visible").length;
+  byId("gank").textContent = "敌方当秒可见 " + visible + " / " + frame.enemies.length + "。 " +
+    (visible === frame.enemies.length ? "可在全图查看已知站位。" : "视野外敌人的移动方向未知，无法确认是否有人来抓。");
+  const vitals = byId("vitals");
+  vitals.replaceChildren();
+  listFacts(vitals, "决策秒血蓝", [actor, partner, opponent].filter(Boolean).map(unit =>
+    nameOf(unit.id) + " · 生命 " + numberOrUnknown(unit.hp) + " / " + numberOrUnknown(unit.max_hp) +
+    "，法力 " + numberOrUnknown(unit.mana) + " / " + numberOrUnknown(unit.max_mana)));
+  const spells = byId("abilities");
+  spells.replaceChildren();
+  const learned = (context.actor_state?.abilities || []).filter(spell =>
+    spell.level > 0 && spell.hidden !== true && !spell.name.startsWith("special_bonus"));
+  listFacts(spells, "本人已学习的可见技能", learned.length ? learned.map(spell => {
+    const label = catalog.ability_names?.[spell.name] || spell.name;
+    const cooldown = Number.isFinite(spell.cd) ? spell.cd.toFixed(1) + " 秒" : "未知";
+    return label + " · 等级 " + spell.level + "，冷却 " + cooldown +
+      "，耗蓝 " + numberOrUnknown(spell.mana_cost) +
+      (Number.isFinite(spell.base_cast_range) ? "，基础施法距离 " + spell.base_cast_range : "");
+  }) : ["缺少可展示的已学技能记录。"]);
+  const enemies = byId("sightings");
+  enemies.replaceChildren();
+  listFacts(enemies, "敌方五人的当时信息", frame.enemies.map(enemy =>
+    nameOf(enemy.id) + " · " + lastSeenText(enemy, clip.t)));
+}
+
+function drawMap() {
+  if (!current || !terrain || !background) return;
+  const clip = current.case;
+  const frame = clip.frames.at(-1);
+  const canvas = byId("map");
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const b = terrain.bounds;
+  const {heroes, creeps} = frame;
+  const actor = heroes.find(unit => unit.id === clip.actor);
+  const partner = heroes.find(unit => unit.id === clip.partner);
+  let lowX = b.min_x, highX = b.max_x, lowY = b.min_y, highY = b.max_y;
+  if (!wholeMap && actor && partner) {
+    const near = heroes.filter(unit => [actor, partner].some(ally =>
+      Math.hypot(unit.x - ally.x, unit.y - ally.y) <= 1150));
+    const points = [...near, ...creeps.filter(unit => unit.id === clip.target)];
+    lowX = Math.min(...points.map(p => p.x)) - 210;
+    highX = Math.max(...points.map(p => p.x)) + 210;
+    lowY = Math.min(...points.map(p => p.y)) - 210;
+    highY = Math.max(...points.map(p => p.y)) + 210;
+  }
+  const scale = Math.min(width / (highX - lowX), height / (highY - lowY));
+  const px = x => (x - (lowX + highX) / 2) * scale + width / 2;
+  const py = y => ((highY + lowY) / 2 - y) * scale + height / 2;
+  ctx.fillStyle = "#202e24";
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(background, px(b.min_x), py(b.max_y),
+    (b.max_x - b.min_x) * scale, (b.max_y - b.min_y) * scale);
+  const labels = [];
+  function label(text, x, y, color) {
+    ctx.font = '600 12px "Microsoft YaHei",sans-serif';
+    const w = ctx.measureText(text).width + 8, h = 17;
+    const left = Math.max(0, Math.min(width - w, x - w / 2));
+    const positions = [y - 25, y + 7, y - 42, y + 24].map(n => Math.max(0, Math.min(height - h, n)));
+    const top = positions.find(n => labels.every(r => left + w <= r.x || left >= r.x + r.w ||
+      n + h <= r.y || n >= r.y + r.h)) ?? positions[0];
+    ctx.fillStyle = "#121b16";
+    ctx.fillRect(left, top, w, h);
+    ctx.fillStyle = color;
+    ctx.fillText(text, left + 4, top + 13);
+    labels.push({x:left, y:top, w, h});
+  }
+  for (const unit of creeps) {
+    const x = px(unit.x), y = py(unit.y);
+    ctx.fillStyle = unit.team === clip.team ? "#8ed6ac" : "#f6a297";
+    ctx.fillRect(x - 2.5, y - 2.5, 5, 5);
+    if (unit.id === clip.target) {
+      ctx.strokeStyle = "#f2cf81";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 7, 0, 2 * Math.PI); ctx.stroke();
+      if (!wholeMap) label("观察兵 " + numberOrUnknown(unit.hp), x, y, "#f2cf81");
+    }
+  }
+  if (wholeMap) {
+    for (const enemy of frame.enemies) {
+      if (!enemy.last || enemy.last.t >= frame.t) continue;
+      const x = px(enemy.last.x), y = py(enemy.last.y);
+      ctx.strokeStyle = "#f6a297";
+      ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.arc(x, y, 6, 0, 2 * Math.PI); ctx.stroke();
+      ctx.setLineDash([]);
+      label(nameOf(enemy.id) + " · " + clock(enemy.last.t), x, y, "#f6a297");
+    }
+  }
+  for (const hero of heroes) {
+    const x = px(hero.x), y = py(hero.y);
+    if (x < 0 || x > width || y < 0 || y > height) continue;
+    const ally = hero.team === clip.team;
+    const color = hero.id === clip.actor ? "#f2cf81" : ally ? "#8ed6ac" : "#f6a297";
+    ctx.fillStyle = color; ctx.strokeStyle = "#142019"; ctx.lineWidth = 1.5; ctx.beginPath();
+    if (ally) ctx.arc(x, y, 5, 0, 2 * Math.PI);
+    else {
+      ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 6); ctx.lineTo(x - 6, y); ctx.closePath();
+    }
+    ctx.fill(); ctx.stroke();
+    const hp = !wholeMap && Number.isFinite(hero.hp) ? " " + numberOrUnknown(hero.hp) + "血" : "";
+    label((hero.id === clip.actor ? "你 · " : "") + nameOf(hero.id) + hp, x, y, color);
+  }
+  byId("local").setAttribute("aria-pressed", String(!wholeMap));
+  byId("world").setAttribute("aria-pressed", String(wholeMap));
+}
+
+function displayBefore() {
+  const {case: clip, assessment} = current;
+  const entry = catalog.cases[index];
+  byId("heading").textContent = clock(clip.t) + " · " + nameOf(clip.actor);
+  byId("context-line").textContent = (clip.team === 2 ? "天辉" : "夜魇") + "视角 · " +
+    (clip.lane === "bot" ? "下路" : "上路") + " · 同路队友 " + nameOf(clip.partner);
+  byId("original").href = "http://127.0.0.1:18772/?case=" + encodeURIComponent(entry.id);
+  byId("priority").replaceChildren(node("strong", assessment.focus.label), node("p", assessment.focus.text));
+  rows("plans", assessment.plans, statusOf);
+  rows("claims", assessment.claims, claim => [yesNo(claim.expected), claim.expected === null ? "unknown" : ""]);
+  renderMapFacts();
+  byId("case").hidden = false;
+  drawMap();
+}
+
+async function openCase(next) {
+  if (next < 0 || next >= catalog.cases.length) return;
+  const own = ++generation;
+  index = next;
+  current = null;
+  wholeMap = false;
+  const entry = catalog.cases[index];
+  byId("match").value = entry.match;
+  byId("moment").replaceChildren(...catalog.cases.filter(item => item.match === entry.match)
+    .map(item => option(item.id, clock(item.t) + " · " + nameOf(item.hero))));
+  byId("moment").value = entry.id;
+  byId("page").textContent = (index + 1) + " / " + catalog.cases.length;
+  byId("prev").disabled = index === 0;
+  byId("next").disabled = index === catalog.cases.length - 1;
+  byId("case").hidden = true;
+  byId("results").hidden = true;
+  byId("reveal").disabled = false;
+  byId("reveal").textContent = "查看后八秒的自动评估";
+  byId("reveal-status").textContent = "";
+  notice("正在读取决策秒…");
+  try {
+    const data = await getJson("/before/" + encodeURIComponent(entry.id) + ".json");
+    if (own !== generation) return;
+    if (data.id !== entry.id || data.case.id !== entry.id || data.assessment.id !== entry.id ||
+        data.case.actor !== entry.hero || data.case.team !== entry.side || data.case.t !== entry.t ||
+        !data.case.frames.length || data.case.frames.at(-1).t !== entry.t ||
+        data.case.frames.some(frame => frame.t > entry.t)) throw Error("片段身份、视角或时间不一致。");
+    current = data;
+    displayBefore();
+    notice("");
+    const url = new URL(location.href);
+    url.searchParams.set("case", entry.id);
+    history.replaceState(null, "", url);
+  } catch (error) {
+    if (own === generation) {
+      current = null;
+      byId("case").hidden = true;
+      notice(error.message || "该片段无法打开。");
+    }
+  }
+}
+
+function sourceEvents(observed) {
+  const box = byId("observations");
+  box.replaceChildren();
+  const groups = [["本人", current.context.actor_state, observed.actor_state],
+    ["同路队友", current.context.partner_state, observed.partner_state],
+    ["焦点敌人", current.context.opponent_state, observed.opponent_state]];
+  listFacts(box, "窗口首尾生命", groups.map(([label, before, after]) =>
+    label + " · " + numberOrUnknown(before?.hp) + " → " + numberOrUnknown(after?.hp)));
+  listFacts(box, "队友与焦点敌人的距离", [
+    numberOrUnknown(observed.gap_start) + " → " + numberOrUnknown(observed.gap_end) + " 游戏单位"
+  ]);
+  const increases = observed.last_hit_increases || [];
+  listFacts(box, "本人补刀", ["窗口内计数增量 · " + numberOrUnknown(observed.last_hits),
+    ...increases.map(e => clock(e.from_t) + " 至 " + clock(e.to_t) + " · 增加 " + e.increase)]);
+  const target = observed.target_state;
+  const targetStatus = {dead: "已记录死亡", visible_alive: "可见且存活"}[target?.status];
+  listFacts(box, "地图上的观察兵", [
+    targetStatus ? clock(target.t) + " · " + targetStatus + "，生命 " + numberOrUnknown(target.hp) : "后续状态未知",
+    "具体最后一击归属未知。本人补刀计数涵盖窗口内所有兵。"
+  ]);
+  const castEvents = (observed.casts || []).map(e => ({
+    t: e.t, tick: e.tick, text: nameOf(e.actor) + "施放 " + (catalog.ability_names?.[e.ability] || e.ability)
+  }));
+  const damageEvents = (observed.damage || []).map(e => ({
+    t: e.t, tick: e.tick, text: nameOf(e.attacker) + " → " + nameOf(e.target) + "，" + numberOrUnknown(e.value) + " 伤害"
+  }));
+  const events = [...castEvents, ...damageEvents].sort((a, b) => a.tick - b.tick);
+  listFacts(box, "可核实的施法与英雄伤害", events.length
+    ? events.map(e => clock(e.t) + "　" + e.text)
+    : ["窗口内没有可展示的可归属事件。"]);
+}
+
+async function reveal() {
+  if (!current) return;
+  const own = generation;
+  const id = current.id;
+  byId("reveal").disabled = true;
+  byId("reveal-status").textContent = "正在读取后八秒记录…";
+  try {
+    const data = await getJson("/after/" + encodeURIComponent(id) + ".json");
+    if (own !== generation) return;
+    const review = data.review;
+    if (data.id !== id || review.id !== id || review.start !== current.case.t ||
+        review.end !== current.case.t + 8 || !review.fingerprint ||
+        review.fingerprint !== current.assessment.fingerprint) throw Error("录像与已固定的事前判断不匹配。");
+    byId("review-time").textContent = clock(review.start) + " 至 " + clock(review.end);
+    const focus = review.focus;
+    const verdict = statusOf(focus)[0];
+    byId("review-focus").replaceChildren(node("strong", focus.label + " · " + verdict),
+      node("p", focus.text), node("p", "行动证据 · " +
+        (badges[focus.action_status] || badges.unknown)[0] + "。 " + localizeAbilities(focus.action_text)));
+    rows("actions", review.actions, statusOf);
+    rows("goals", review.goals, statusOf);
+    rows("checks", review.checks, item => badges[item.verdict] || badges.unknown, item =>
+      "事前判断 · " + yesNo(item.expected) + "　实况 · " +
+      (item.observed === true ? "发生" : item.observed === false ? "未发生" : "未知"));
+    sourceEvents(data.observations);
+    byId("results").hidden = false;
+    byId("reveal-status").textContent = "已核对该例事前判断";
+    byId("reveal").textContent = "已展示后八秒";
+    byId("results").scrollIntoView({block: "start"});
+  } catch (error) {
+    if (own === generation) {
+      byId("reveal").disabled = false;
+      byId("reveal-status").textContent = error.message;
+    }
+  }
+}
+
+function share(value) {
+  return Number.isFinite(value) ? (value * 100).toFixed(1) + "%" : "分母为零";
+}
+
+function table(parent, headings, entries) {
+  const scroll = node("div", undefined, "table-scroll");
+  const table = node("table");
+  const head = node("tr");
+  for (const title of headings) head.append(node("th", title));
+  table.append(head);
+  for (const cells of entries) {
+    const row = node("tr");
+    for (const cell of cells) row.append(node("td", cell));
+    table.append(row);
+  }
+  scroll.append(table);
+  parent.append(scroll);
+}
+
+function renderSummary(summary) {
+  const panel = byId("summary");
+  panel.replaceChildren(node("h3", "自动判断核验 · " + summary.cases + " 例 / " + summary.matches + " 场"));
+  panel.append(node("p", "每项只比较同时有事前预期和事后观察的案例。固定猜法在同一批可核验案例上计分。", "map-note"));
+  table(panel, ["核验问题", "吻合 / 可核验", "与预期相反", "缺证", "固定猜法及吻合数", "可核验比赛"],
+    summary.metrics.map(metric => [metric.label, metric.supported + " / " + metric.scored,
+      metric.contradicted, metric.unknown,
+      yesNo(metric.baseline_expected) + " · " + metric.baseline_correct + " / " + metric.scored,
+      metric.scored_matches + " / " + metric.matches]));
+  const more = node("details");
+  more.append(node("summary", "查看缺证分母与按比赛平均的吻合率"));
+  more.append(node("p", "同一案例可同时缺少预期和观察。先在每场比赛内算吻合率，再对可核验比赛取平均，每场权重相同。", "map-note"));
+  table(more, ["核验问题", "总例数", "缺预期", "缺观察", "两者都缺", "规则 / 固定猜法（按场）"],
+    summary.metrics.map(metric => [metric.label, metric.cases, metric.no_prediction, metric.no_observation,
+      metric.both_missing, share(metric.match_accuracy) + " / " + share(metric.match_baseline_accuracy)]));
+  panel.append(more);
+  const results = node("details");
+  results.append(node("summary", "查看各行动记录与目标达成例数"));
+  table(results, ["目标", "达成", "未达成", "未知"], summary.goals.map(g => [g.label, g.met, g.missed, g.unknown]));
+  table(results, ["行动", "已记录", "未观察到", "未知"], summary.actions.map(a => [a.label, a.observed, a.not_observed, a.unknown]));
+  panel.append(results);
+}
+
+async function toggleSummary() {
+  const button = byId("summary-button");
+  const panel = byId("summary");
+  if (panel.hidden && !summaryLoaded) {
+    button.disabled = true;
+    try {
+      renderSummary(await getJson("/summary.json"));
+      summaryLoaded = true;
+    } catch (error) {
+      panel.replaceChildren(node("p", error.message));
+    } finally {
+      button.disabled = false;
+    }
+  }
+  panel.hidden = !panel.hidden;
+  button.setAttribute("aria-expanded", String(!panel.hidden));
+  button.textContent = panel.hidden ? "查看全体案例的自动核验" : "收起全体案例的自动核验";
+}
+
+async function start() {
+  try {
+    background = new Image();
+    background.src = "/terrain.png";
+    [catalog, terrain] = await Promise.all([getJson("/catalog.json"), getJson("/terrain.json"), background.decode()]);
+    if (!catalog.cases.length || !terrain.north_up || !terrain.bounds) throw Error("缺少可用的案例或地图。");
+    const matches = [...new Set(catalog.cases.map(item => item.match))];
+    byId("match").replaceChildren(...matches.map(value => option(value, "比赛 " + value)));
+    byId("terrain-note").textContent = terrain.caption;
+    byId("nav").hidden = false;
+    byId("summary-button").disabled = false;
+    const id = new URL(location.href).searchParams.get("case");
+    if (id !== null && !catalog.cases.some(item => item.id === id)) throw Error("链接中的案例不在本地目录，可从上方重新选择。");
+    await openCase(id === null ? 0 : catalog.cases.findIndex(item => item.id === id));
+  } catch (error) {
+    notice(error.message || "本地入口无法打开。");
+  }
+}
+
+byId("match").addEventListener("change", () =>
+  openCase(catalog.cases.findIndex(item => String(item.match) === byId("match").value)));
+byId("moment").addEventListener("change", () =>
+  openCase(catalog.cases.findIndex(item => item.id === byId("moment").value)));
+byId("prev").addEventListener("click", () => openCase(index - 1));
+byId("next").addEventListener("click", () => openCase(index + 1));
+byId("world").addEventListener("click", () => { wholeMap = true; drawMap(); });
+byId("local").addEventListener("click", () => { wholeMap = false; drawMap(); });
+byId("reveal").addEventListener("click", reveal);
+byId("summary-button").addEventListener("click", toggleSummary);
+window.addEventListener("resize", drawMap);
+start();

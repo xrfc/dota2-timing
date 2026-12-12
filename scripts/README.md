@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[assess_lane_decisions.py](assess_lane_decisions.py) 分别冻结当秒判断、核对八秒录像，提供地图与全批汇总。[命令和必需的本地资料](../docs/lane-decision-assessment.md)
+
 [review_lane_trade.py](review_lane_trade.py) 预制、核验和打开原开发录像前十分钟的对线地图。默认端口 18772。[选例和证据](../docs/lane-trade-review.md)
 
 [review_casebook.py](review_casebook.py) 用已登记的本地开发报告预制、核验或打开含敌方历史视野与一塔信息的 140 场地图复盘册。[运行与恢复](../docs/review-q17.md#全部开发比赛的地图复盘册)

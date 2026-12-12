@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>对线决策 · 自动评估</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <strong>DOTA 2 <span>/</span> 一号位复盘</strong>
+      <span>7.42a · 前十分钟</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="introduction">
+      <h1>对线决策自动评估</h1>
+      <p>先看决策秒能做什么、预计会发生什么。系统用随后八秒的录像核对，无需填写答案。</p>
+    </div>
+    <nav id="nav" aria-label="选择复盘案例" hidden>
+      <label>比赛<select id="match"></select></label>
+      <label>决策秒<select id="moment"></select></label>
+      <div class="paging">
+        <button id="prev" type="button" aria-label="上一例">上一例</button>
+        <span id="page"></span>
+        <button id="next" type="button" aria-label="下一例">下一例</button>
+      </div>
+    </nav>
+    <p id="notice" class="message" role="status">正在读取本地地图…</p>
+    <article id="case" hidden>
+      <div class="case-heading">
+        <div><h2 id="heading"></h2><div id="context-line" class="muted"></div></div>
+        <a id="original" target="_blank" rel="noopener noreferrer">回看原地图 ↗</a>
+      </div>
+      <div class="columns">
+        <section class="panel map-panel" aria-labelledby="map-title">
+          <header class="section-head">
+            <h3 id="map-title">当秒站位</h3>
+            <div class="scales" role="group" aria-label="地图范围">
+              <button id="local" type="button" aria-pressed="true">局部</button>
+              <button id="world" type="button" aria-pressed="false">全图</button>
+            </div>
+          </header>
+          <canvas id="map" role="img" aria-label="该阵营在决策秒可见的英雄与线兵"></canvas>
+          <div class="legend" aria-label="地图图例">
+            <span><i class="dot actor"></i>本人</span><span><i class="dot ally"></i>己方</span>
+            <span><i class="dot enemy"></i>可见敌方</span><span><i class="dot creep"></i>观察兵</span>
+            <span><i class="dot sight"></i>最后露头（全图）</span>
+          </div>
+          <p id="distances" class="map-note"></p>
+          <p id="units" class="map-note"></p>
+          <p id="gank" class="map-note"></p>
+          <details><summary>英雄、技能与敌情</summary>
+            <div id="vitals"></div><div id="abilities"></div><div id="sightings"></div>
+            <p id="terrain-note" class="map-note"></p>
+          </details>
+        </section>
+        <section class="panel forecasts" aria-labelledby="before-title">
+          <h3 id="before-title">当时的自动判断</h3>
+          <div id="priority"></div>
+          <div class="section-head reveal-bar">
+            <button id="reveal" class="primary" type="button">查看后八秒的自动评估</button>
+            <span id="reveal-status" class="muted" role="status"></span>
+          </div>
+          <h4>行动前提</h4><div id="plans" class="rows"></div>
+          <h4>对后八秒的预期</h4><div id="claims" class="rows"></div>
+        </section>
+      </div>
+      <section id="results" class="panel" aria-labelledby="results-title" hidden>
+        <h3 id="results-title">录像核验</h3>
+        <p id="review-time" class="muted"></p>
+        <div id="review-focus"></div>
+        <h4>实际行动记录</h4><div id="actions" class="rows"></div>
+        <div class="columns results-columns">
+          <div><h4>行动目标</h4><div id="goals" class="rows"></div></div>
+          <div><h4>预期与实况</h4><div id="checks" class="rows"></div></div>
+        </div>
+        <details><summary>核对录像观察与事件</summary><div id="observations"></div></details>
+        <p class="map-note">仅核对录像中实际发生的后果。另一种走法会怎样仍然未知。</p>
+      </section>
+    </article>
+    <section class="overall">
+      <button id="summary-button" type="button" aria-expanded="false" aria-controls="summary" disabled>查看全体案例的自动核验</button>
+      <div id="summary" class="panel" hidden></div>
+    </section>
+  </main>
+</body>
+</html>
