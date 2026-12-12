@@ -1,5 +1,7 @@
 # 文档索引
 
+[第三批独立比赛验证](carry-timing.md#第三批独立比赛验证) 比较远程发射到正补死亡包的时差、目标兵余血变化和多时限概率顺序。
+
 一号位补刀阶段按比赛检验五个观察目标，逐版增加掉血、弹道、伤害与对线压力。[六版模型](carry-timing.md) · [第一批录像与缺证核查](projectile-flight-calibration.md)
 
 [整波地图](whole-wave-review.md) → [出刀窗口](last-hit-window.md) → [攻击时序与六例盲看](attack-arrival.md#跨地图复盘与六例盲看)。
