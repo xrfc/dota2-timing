@@ -18,7 +18,7 @@ class Element {
 }
 
 function start(integrated) {
-  const calls = [], dom = {}, lifecycle=[];
+  const calls = [], dom = {}, lifecycle=[], handlers={};
   const getElementById = id => dom[id] ??= new Element();
   const base = integrated ? "/single/" : "/";
   const location = new URL("http://localhost:18782"+base);
@@ -43,7 +43,7 @@ function start(integrated) {
     };
   }
   vm.runInNewContext(script,{
-    window:{addEventListener(){},
+    window:{addEventListener(type,fn){handlers[type]=fn;},
       carryChronology:integrated?{
         clear(){lifecycle.push("reset");}, show(...args){lifecycle.push(args);}
       }:undefined,carryMaps:integrated ? {asset:p=>"."+p} : undefined},
@@ -56,7 +56,13 @@ function start(integrated) {
     },
     URL,location,history:{replaceState(_state,_title,url){location.href=url.href;}}
   });
-  return {calls,dom,location,base,lifecycle,responses};
+  async function traverse(url,both=true) {
+    location.href=url;
+    handlers.popstate?.({state:null});
+    if (both) handlers.hashchange?.({});
+    await new Promise(resolve=>setImmediate(resolve));
+  }
+  return {calls,dom,location,base,lifecycle,responses,traverse};
 }
 
 for (const integrated of [false,true]) {
@@ -186,3 +192,55 @@ for (const action of ["next","reveal"]) {
     assert.equal(button.disabled,false);
   });
 }
+
+for (const integrated of [false,true]) {
+  test("history selects a decision blind, #map alone preserves the reveal (integrated="+integrated+")", async()=>{
+    const {calls,base,dom,location,lifecycle,traverse}=start(integrated);
+    await new Promise(resolve=>setImmediate(resolve));
+    const first=location.href;
+    await dom.reveal.handlers.click();
+    const shown=calls.length;
+    await traverse(first+"#map");
+    assert.equal(calls.length,shown);
+    assert.equal(dom.results.hidden,false);
+    await dom.next.handlers.click();
+    const second=location.href;
+    await dom.reveal.handlers.click();
+    assert.equal(dom.results.hidden,false);
+    const count=calls.length;
+    await traverse(first);
+    assert.equal(dom.moment.value,"9001-2-40");
+    assert.equal(dom.results.hidden,true);
+    if (integrated) {
+      assert.equal(lifecycle.at(-1),"reset");
+      assert.ok(dom["summary-button"].disabled && dom.summary.hidden);
+    }
+    await traverse(second,false);
+    assert.equal(dom.moment.value,"9001-2-71");
+    assert.equal(dom.results.hidden,true);
+    assert.deepEqual(calls.slice(count),[base+"before/9001-2-40.json",base+"before/9001-2-71.json"]);
+  });
+}
+
+test("history invalidates an unfinished reveal even when returning to that decision", async()=>{
+  const {calls,base,dom,location,lifecycle,responses,traverse}=start(true);
+  await new Promise(resolve=>setImmediate(resolve));
+  const first=location.href;
+  await traverse(first+"#map");
+  await dom.next.handlers.click();
+  const second=location.href;
+  const route=base+"after/9001-2-71.json", record=responses[route];
+  let finish;
+  responses[route]=new Promise(resolve=>{finish=resolve;});
+  const pending=dom.reveal.handlers.click();
+  const count=calls.length;
+  await traverse(first);
+  await traverse(second);
+  finish(record);
+  await pending;
+  assert.deepEqual(calls.slice(count),[base+"before/9001-2-40.json",base+"before/9001-2-71.json"]);
+  assert.equal(dom.moment.value,"9001-2-71");
+  assert.equal(dom.results.hidden,true);
+  assert.equal(dom.reveal.disabled,false);
+  assert.equal(lifecycle.at(-1),"reset");
+});

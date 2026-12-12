@@ -1,5 +1,9 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[历史书签的案例切换](carry-integration.md#手工定位地图后浏览器切回旧例)登记核对方法、适用范围与局限。
+
+12 月 13 日[四图合成回归](carry-integration.md#没有本机档案时怎样检查跨图浏览)登记核对方法、适用范围与局限。[八秒计数 #148](https://github.com/xrfc/dota2-timing/pull/148)
+
 12 月 13 日[八秒窗末计数与伤害证据](lane-decision-assessment.md#窗末死亡与未检出的伤害)登记核对方法、适用范围与局限。[交汇方向取整 #147](https://github.com/xrfc/dota2-timing/pull/147)
 
 12 月 13 日[交汇方向与约数](whole-wave-review.md#为什么显示约-425-仍然前推)登记核对方法、适用范围与局限。[增援进度门槛 #146](https://github.com/xrfc/dota2-timing/pull/146)

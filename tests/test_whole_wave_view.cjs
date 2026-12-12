@@ -27,7 +27,7 @@ class Element {
 }
 
 function boot(query="", integrated=false) {
-  const elements = {};
+  const elements = {}, handlers={};
   for (const [tag,id] of html.matchAll(/<[^>]+ id="([^"]+)"[^>]*>/g)) {
     elements[id] = new Element();
     elements[id].hidden = /\bhidden\b/.test(tag);
@@ -52,7 +52,7 @@ function boot(query="", integrated=false) {
       checks:[{label:"接线",expected:null,observed:"到场",verdict:"unknown"}]};
   }
   const location = new URL("http://localhost/"+query);
-  const window = {location,addEventListener(){}};
+  const window = {location,addEventListener(type,fn){handlers[type]=fn;}};
   const context = vm.createContext({
     document:{getElementById:id=>elements[id],createElement:()=>new Element(),
       querySelector:selector=>selector===".intro > p"?elements.intro:null},
@@ -66,7 +66,13 @@ function boot(query="", integrated=false) {
     vm.runInContext(fs.readFileSync(path.join(directory,"../carry_map_ui/navigation.js"), "utf8"),context);
   }
   vm.runInContext(source,context);
-  return {e:elements,calls,records,location};
+  async function traverse(url,both=true) {
+    location.href=url;
+    handlers.popstate?.({state:null});
+    if (both) handlers.hashchange?.({});
+    await flush();
+  }
+  return {e:elements,calls,records,location,traverse};
 }
 
 test("integrated wave names the fixed example without loading its related targets", async () => {
@@ -544,6 +550,67 @@ test("returning to blind browsing removes the saved reveal before the decision f
   assert.equal(refreshed.e.filters.hidden,true);
   assert.equal(refreshed.e.results.hidden,true);
   assert(!refreshed.calls.some(p=>p.includes("/after/") || p.startsWith("links/") || p.includes("outcome-index")));
+});
+
+for (const integrated of [false,true]) {
+  test("history changes the wave blind across a results filter, #map alone does not (integrated="+integrated+")",async()=>{
+    const {e,calls,location,traverse}=boot(integrated?"wave/":"",integrated);
+    await flush();
+    const first=location.href;
+    await traverse(first+"#map");
+    await e["filter-button"].click();
+    e.category.value="pull";
+    e.category.listeners.change();
+    await flush();
+    assert.equal(e.moment.value,"wave-2");
+    await e.reveal.click();
+    await flush();
+    const second=location.href;
+    const count=calls.length;
+    await traverse(second+"#map");
+    assert.equal(e.results.hidden,false);
+    assert.equal(e.filters.hidden,false);
+    assert.equal(e.category.value,"pull");
+    assert.equal(calls.length,count);
+    await traverse(first,false);
+    assert.equal(e.moment.value,"wave-1");
+    assert.equal(e.results.hidden,true);
+    assert.equal(e.filters.hidden,true);
+    assert.equal(e.page.textContent,"1 / 2");
+    assert.equal(e.time.value,1);
+    if (integrated) assert.equal(e["map-links"].hidden,true);
+    await traverse(second);
+    assert.equal(e.moment.value,"wave-2");
+    assert.equal(e.results.hidden,true);
+    assert.equal(e.page.textContent,"2 / 2");
+    assert.deepEqual(calls.slice(count),[1,2].map(i=>(integrated?"./":"/")+"before/wave-"+i+".json"));
+  });
+}
+
+test("a delayed history read cannot overwrite the newer wave or trigger a saved reveal",async()=>{
+  const {e,calls,records,location,traverse}=boot("wave/?case=wave-1",true);
+  await flush();
+  const first=location.href;
+  await traverse(first+"#map");
+  await e.next.click();
+  const second=location.href;
+  const key="/before/wave-1.json", saved=records[key];
+  let finish;
+  records[key]=new Promise(resolve=>{finish=resolve;});
+  const count=calls.length;
+  await traverse(first+"&revealed=1&waveSecond=88&world=1&waveFilter=push");
+  assert.equal(e.clip.hidden,true);
+  assert.equal(location.search,"?case=wave-1");
+  await traverse(second,false);
+  finish(saved);
+  await flush();
+  assert.deepEqual(calls.slice(count),["./before/wave-1.json","./before/wave-2.json"]);
+  assert.equal(e.moment.value,"wave-2");
+  assert.equal(e.clip.hidden,false);
+  assert.equal(e.results.hidden,true);
+  assert.equal(e.filters.hidden,true);
+  assert.equal(e.world.attrs["aria-pressed"],"false");
+  assert.equal(location.href,second);
 });
 
 // The two original paragraphs are intentionally ambiguous. They must not leak into revised copy.

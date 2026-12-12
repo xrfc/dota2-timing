@@ -25,13 +25,13 @@ VIEWS = {
         "49f427ee516d78cf9b6bd5c301d1e20f69850d06663ccf26fd203aa720a51bf8",
         Path(__file__).with_name("lane_assessment_ui"),
         "2d71483a4cada21450e5b1fccee448fc572f48b456b869c2d2fb1059ce70e709",
-        "440676df48fd1843924875d5408d3639a9bf876c7ab2d41ac5e77a754110a2a7",
+        "63fdebe0f4a662f42a6fc60fd42622bac45b445135913dd15210c3f40c3efc76",
     ),
     "whole": View(
         "df3cd35f20cdd7169f634e4f64495ac45a9cd64e0c57da9419c1a3984eecb71b",
         Path(__file__).with_name("whole_wave_ui"),
         "d7954eb2ffc81cb046cbfd4fc7a27fd3d16098cdfbc99d8dc83af5c84b878f3e",
-        "1f3cbb8346bb76386d70b486f28d87c520b009d2878b29affe2bd2205b978ca0",
+        "7695ae51baae655f2f858fa50b746413fa869f8cbc4d6eb5c49637d3f610a2d7",
     ),
     "swing": View(
         "2417fb35c064663e06271be0ec66bb34a706a2f73bbf45420bda6624a07b99ba",

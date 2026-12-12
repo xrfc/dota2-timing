@@ -538,6 +538,13 @@ async function toggleSummary() {
   button.textContent = panel.hidden ? "查看全体案例的自动核验" : "收起全体案例的自动核验";
 }
 
+function followCase() {
+  // Only the case query selects a decision. Scrolling to #map must not cancel a reveal.
+  const id = new URL(location.href).searchParams.get("case");
+  const next = id === null ? 0 : catalog.cases.findIndex(item => item.id === id);
+  if (next >= 0 && next !== index) return openCase(next);
+}
+
 async function start() {
   try {
     background = new Image();
@@ -552,6 +559,8 @@ async function start() {
     byId("summary-button").disabled = Boolean(window.carryChronology);
     const id = new URL(location.href).searchParams.get("case");
     if (id !== null && !catalog.cases.some(item => item.id === id)) throw Error("链接中的案例不在本地目录，可从上方重新选择。");
+    window.addEventListener("popstate", followCase);
+    window.addEventListener("hashchange", followCase);
     await openCase(id === null ? 0 : catalog.cases.findIndex(item => item.id === id));
   } catch (error) {
     notice(error.message || "本地入口无法打开。");
