@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from itertools import pairwise
 from pathlib import Path
 
+from dota_items.data import attack_arrival_order
 from dota_items.data.attack_arrival import _is_attack_anim, number
 from dota_items.data.source_io import parse_source_json, read_source_bytes
 from dota_items.workflow import attack_arrival_book as book
@@ -14,6 +15,50 @@ STAGES = {"frozen": "frozen", "native": "native-evidence", "published": "publish
 
 def required_inputs(root):
     return [Path(root) / folder / "receipt.json" for folder in STAGES.values()]
+
+
+def verify_order(root):
+    """Recheck the pinned book using conservative rulings, never republish it."""
+    registered = parse_source_json(read_source_bytes(AGGREGATE))
+    frozen, native, published = (root / STAGES[k] for k in ("frozen", "native", "published"))
+    digests = registered["local_book_sha256"]
+    book.receipt(published, book.RELEASE, digests["published"])
+    sealed, _ = book.receipt(frozen, book.SEALED, digests["frozen"])
+    observed, _ = book.receipt(native, book.NATIVE, digests["native"])
+    files, stats = book.verify(published, frozen, native)
+    if stats["verdict_counts"] != registered["target_seconds_by_verdict"]:
+        raise ValueError("baseline verdict counts changed")
+    catalog = book.checked_catalog(frozen, sealed)
+    counts = Counter()
+    changed = ambiguous = 0
+
+    def recheck(anchor, sample):
+        # Reverse only ties. Do not change clock order, identity, or source bytes.
+        events = sorted(reversed(sample["events"]), key=lambda event: event["tick"])
+        original = attack_arrival_order.analyze(anchor, sample)
+        alternate = attack_arrival_order.analyze(anchor, {**sample, "events": events})
+        for field in ("verdict", "ongoing_attack_or_control", "components"):
+            if original[field] != alternate[field]:
+                raise ValueError(f"Simultaneous message order changes {field}")
+        return original
+
+    for key, result in book.derived_cases(frozen, sealed, catalog, native, observed, recheck):
+        release = book.document(published, files, f"after/{key}.json")
+        for old, new in zip(release["opportunities"], result["opportunities"], strict=True):
+            counts[new["verdict"]] += 1
+            changed += new["verdict"] != old["verdict"]
+            ambiguous += new["ongoing_attack_or_control"] == attack_arrival_order.AMBIGUOUS_WINDUP
+    if counts.total() != stats["opportunities"]:
+        raise ValueError("Incomplete same-tick recheck")
+    return {
+        "schema": "attack-arrival-order/1",
+        "release_sha256": digests["published"],
+        "rule_sha256": book.module_digest(attack_arrival_order.__file__),
+        "checked": counts.total(),
+        "ambiguous": ambiguous,
+        "changed_verdicts": changed,
+        "verdicts": dict(counts),
+    }
 
 
 def pending_animation(native):

@@ -91,6 +91,8 @@ def test_no_reveal_until_six_committed_answers_and_immutable_resumption(tmp_path
     with pytest.raises(ValueError):
         s.submit({**answer, "position": 0, "reason": ""})
     for i in range(6):
+        with pytest.raises(ValueError, match="导出"):
+            s.export()
         assert "FUTURE-SECRET" not in str(s.state()) and "key" not in s.state()
         with pytest.raises(ValueError):
             s.submit({"step": "feedback", "position": 0, "reflection": "提前作答"})
@@ -102,6 +104,8 @@ def test_no_reveal_until_six_committed_answers_and_immutable_resumption(tmp_path
     with pytest.raises(ValueError, match="另一组"):
         Session(path, "different", rows)
     for i in range(6):
+        with pytest.raises(ValueError, match="导出"):
+            resumed.export()
         resumed.submit({"step": "feedback", "position": i, "reflection": "合成测试"})
     assert s.state()["step"] == "done"
     assert s.export()["feedback_count"] == s.export()["answer_count"] == 6

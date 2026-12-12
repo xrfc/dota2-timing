@@ -1,5 +1,7 @@
 # 文档索引
 
+[一号位开局研究与跨图集成](carry-integration.md) · [验收和 140 场用途决定](decisions/2026-12-12-carry-integration.md)
+
 [交汇方向的六变量消融与阵营差异](wave-state-ablation.md) · [12 组固定比较的完整汇总](acceptance/wave-state-ablation-001.json)
 
 [兵线预测的简单基线、配对误差和独立试跑](lane-forecast.md) · [历史界限](acceptance/lane-forecast-001.json) · [30 场试跑汇总](acceptance/lane-forecast-pilot-001.json)

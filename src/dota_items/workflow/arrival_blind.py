@@ -213,6 +213,8 @@ class Session:
         with closing(self.connect()) as db:
             entries = self.entries(db)
         answers, feedback = entries["answer"], entries["feedback"]
+        if len(answers) != len(self.rows) or len(feedback) != len(self.rows):
+            raise ValueError("完成全部判断和反馈后才能导出。")
         return {
             "schema": SCHEMA,
             "release_sha256": self.digest,
@@ -223,9 +225,8 @@ class Session:
                 {
                     "key": r["key"],
                     "answer": answers[i],
-                    "feedback": feedback[i] if i < len(feedback) else None,
+                    "feedback": feedback[i],
                 }
                 for i, r in enumerate(self.rows)
-                if i < len(answers)
             ],
         }

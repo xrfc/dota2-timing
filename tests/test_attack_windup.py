@@ -127,3 +127,58 @@ def test_join_and_report_all_88_comparison_and_windup_anchors(tmp_path, monkeypa
     assert [r["verified_result_sha256"] for r in result["regression"]] == [
         book.sha(book.encode(row)) for row in rows[20:]
     ]
+
+
+def test_order_check_rebuilds_only_the_pinned_anchors_and_detects_instability(
+    tmp_path, monkeypatch
+):
+    from dota_items.workflow import attack_windup as windup
+
+    folders = [tmp_path / k for k in ("frozen", "native-evidence", "published")]
+    for folder in folders:
+        folder.mkdir()
+    digests = {
+        k: book.seal(path, schema, {})
+        for k, path, schema in zip(
+            windup.STAGES, folders, (book.SEALED, book.NATIVE, book.RELEASE), strict=True
+        )
+    }
+    counts = {"conditional_before": 1}
+    index = tmp_path / "index.json"
+    index.write_bytes(
+        book.encode({"local_book_sha256": digests, "target_seconds_by_verdict": counts})
+    )
+    monkeypatch.setattr(windup, "AGGREGATE", index)
+    monkeypatch.setattr(
+        book, "verify", lambda *args: ({}, {"verdict_counts": counts, "opportunities": 1})
+    )
+    monkeypatch.setattr(book, "checked_catalog", lambda *_: {})
+    previous = {"opportunities": [{"verdict": "conditional_before"}]}
+    monkeypatch.setattr(book, "document", lambda *_: previous)
+    received = []
+
+    def rebuild(frozen, sealed, catalog, evidence, observed, analyze):
+        sample = native([anim(92), anim(99), event("animation_end", 99)])
+        yield "synthetic", {"opportunities": [analyze({}, sample)]}
+
+    def compare(_, record):
+        received.append([(e["tick"], e["kind"]) for e in record["events"]])
+        return {
+            "verdict": "unknown",
+            "ongoing_attack_or_control": windup.attack_arrival_order.AMBIGUOUS_WINDUP,
+            "components": {},
+        }
+
+    monkeypatch.setattr(book, "derived_cases", rebuild)
+    monkeypatch.setattr(windup.attack_arrival_order, "analyze", compare)
+    result = windup.verify_order(tmp_path)
+    assert result["checked"] == result["changed_verdicts"] == result["ambiguous"] == 1
+    assert received[0][:1] == received[1][:1] == [(92, "animation")]
+    assert received[0][1:] == list(reversed(received[1][1:]))
+
+    def unstable(anchor, sample):
+        return {**compare(anchor, sample), "components": sample["events"]}
+
+    monkeypatch.setattr(windup.attack_arrival_order, "analyze", unstable)
+    with pytest.raises(ValueError, match="Simultaneous"):
+        windup.verify_order(tmp_path)

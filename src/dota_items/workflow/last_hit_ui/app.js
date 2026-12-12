@@ -281,6 +281,8 @@ function seekBookmark(data, requested) {
     return;
   }
   el("clip").hidden = false;
+  el("wave").hidden = false;
+  notice();
   selectedId = bookmarked >= 0 ? requested.get("target") || "" : "";
   setSecond(bookmarked >= 0 ? bookmarked : Math.max(0,data.seconds.findIndex(s => s.t === data.entry)));
 }
@@ -313,9 +315,7 @@ async function openCase(index, requested) {
     el("heading").textContent = unitName(data.actor) + "接线";
     el("window").textContent = "接线 " + clock(data.entry) + "　·　采样 " + clock(data.start) + "–" + clock(data.end);
     el("wave").href = "http://127.0.0.1:18776/?case=" + encodeURIComponent(data.id);
-    el("wave").hidden = false;
     el("time").max = data.seconds.length - 1;
-    el("clip").hidden = false; notice();
     seekBookmark(data, requested);
   } catch (error) {
     if (epoch === ticket) { before = null; el("clip").hidden = true; notice("无法显示该例 · " + error.message); }

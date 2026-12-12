@@ -170,3 +170,18 @@ def test_archived_map_only_serves_verified_public_files(tmp_path, monkeypatch):
         finally:
             srv.shutdown()
             t.join()
+
+
+def test_windows_launcher_checks_every_catalog_and_stops_on_failed_layers():
+    import re
+
+    script = (book.ROOT / "scripts/open_attack_arrival.cmd").read_text(encoding="ascii")
+    expected = ["18780 arrival", "18778 swing", "18776 whole", "18774 single", "18772 trade"]
+    layers = re.findall(
+        r"(?m)^call :open_service (\d+ \w+) ([0-9a-f]{64})\nif errorlevel 1 goto :failed$",
+        script,
+    )
+    assert [service for service, _ in layers] == expected
+    assert len({digest for _, digest in layers}) == len(expected)
+    assert "ComputeHash($r.RawContentStream)" in script
+    assert 'if /i not "%~1"=="--check" pause' in script

@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[audit_attack_windup.py](audit_attack_windup.py) 的 `--verify-order` 只读复核同刻消息。三层地图入口 [review_carry_maps.py](review_carry_maps.py)，另见[组合命令](../docs/carry-integration.md)。
+
 [evaluate_wave_ablation.py](evaluate_wave_ablation.py) 对 30 场开发试跑进行交汇特征消融，支持事前核验、固定五折拟合和不重新训练的结果复算。[输入与命令](../docs/wave-state-ablation.md)
 
 [evaluate_lane_forecasts.py](evaluate_lane_forecasts.py) 提供历史公开汇总复算、档案状态检查、事前冻结、按场评分和去除逐例信息的导出。[输入与命令](../docs/lane-forecast.md)

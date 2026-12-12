@@ -197,6 +197,7 @@ MODULES = {
     "data.carry_timing_models": ("awareness", "active"),
     "data.lane_transition": ("awareness", "active"),
     "data.attack_arrival": ("awareness", "active"),
+    "data.attack_arrival_order": ("awareness", "active"),
     "data.last_hit_window": ("awareness", "active"),
     "data.lane_trade_waves": ("awareness", "active"),
     "data.review_study_artifacts": ("awareness", "active"),

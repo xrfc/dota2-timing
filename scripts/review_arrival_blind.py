@@ -69,7 +69,7 @@ def main():
     parser.add_argument("command", choices=("serve", "export"))
     parser.add_argument("--release", type=Path, default=RELEASE_PATH)
     parser.add_argument("--database", type=Path, default=DATABASE)
-    parser.add_argument("--port", type=int, default=18782)
+    parser.add_argument("--port", type=int, default=18783)
     args = parser.parse_args()
     try:
         if args.command == "export" and not args.database.is_file():

@@ -66,6 +66,6 @@ export PYTHONPATH=src
 .venv/bin/python scripts/audit_attack_windup.py --arrival-root reports/attack-arrival-20261211 --output reports/attack-windup-001
 ```
 
-跨图入口读取已发布的整波、出刀和时序三组目录，核对三份固定回执。抬手审计还读取时序目录中的 frozen 与 native-evidence，用原生观测核对原报告，并分开统计已在抬手的 20 个兵秒与其余 68 个。原机逐例结果待实测。独立命令 `scripts/review_arrival_blind.py serve --port 18783` 供以后在本地做六例盲看；保存六份判断后才解锁实况，答卷留在本机。当前阶段没有真人反馈。
+跨图入口读取已发布的整波、出刀和时序三组目录，核对三份固定回执。抬手审计还读取时序目录中的 frozen 与 native-evidence，用原生观测核对原报告，并分开统计已在抬手的 20 个兵秒与其余 68 个。本机已核对全部 88 个兵秒，20 个抬手中有 4 个可核到区间内向该兵发射的本人普攻弹道。使用 `scripts/audit_attack_windup.py --verify-order` 可只读复查同刻歧义。[集成结果与局限](carry-integration.md)独立命令 `scripts/review_arrival_blind.py serve --port 18783` 供以后在本地做六例盲看；保存六份判断后才解锁实况，答卷留在本机。当前阶段没有真人反馈。
 
 离线工程样例由 `scripts/lane_transition.py` 读取标准化比赛，按指定玩家提取 09:30–15:30 的位置、补刀和可见事件。build 7024 的一场实测有 361 个逐秒位置样本。攻击目标在线兵与野怪间切换表示记录中的动作，路线意图仍须其他证据。

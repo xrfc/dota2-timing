@@ -129,3 +129,18 @@ test("following another bookmark in the same case selects that second and hides 
   assert.equal(e.clock.text,"0:42"); assert.equal(e.result.hidden,true);
   assert.equal(calls.filter(route => route.startsWith("/after/")).length,1);
 });
+
+test("a valid deep link restores the wave link after a missing target", async () => {
+  const {e,script,handlers,calls} = boot("?case=wave-1#second=41"); await flush();
+  vm.runInContext('window.carryMaps={clearForeignOrigin(){},lastHit(){}}',script);
+  vm.runInContext('window.location.hash="second=41&target=missing"',script);
+  handlers.hashchange();
+  assert.equal(e.clip.hidden,true); assert.equal(e.wave.hidden,true);
+  assert.match(e.notice.text,/缺失/);
+  vm.runInContext('window.location.hash="second=41&target=enemy-2"',script);
+  handlers.hashchange();
+  assert.equal(e.clip.hidden,false); assert.equal(e.wave.hidden,false);
+  assert.equal(e.notice.text,""); assert.equal(e.target.value,"enemy-2");
+  assert.equal(e.result.hidden,true);
+  assert.equal(calls.some(url => url.startsWith("/after/")),false);
+});
