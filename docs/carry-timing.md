@@ -1,5 +1,7 @@
 # 一号位前十分钟补刀模型 V1 至 V6
 
+[第七阶段诊断](carry-motion.md)沿用原 30 场开发赛的接收基线。公开计分覆盖已复核，运动方向待原开发档案复算。下文保留六批研究结论。
+
 当英雄面前有一只残血兵，至少有三个不同的问题。半秒内它是否会死？届时还剩多少血？玩家最终能否取得这只兵的正补？即使一个人已经向它发射了普攻，另一名英雄也可能先反补。这里从所有符合观察条件的时刻开始取样，包含玩家还没出手的时刻。
 
 [开发决定](decisions/2026-12-12-carry-timing-versions.md) · [首批发射后半秒实验](projectile-flight-calibration.md) · [新批次清单](../configs/replay/carry-timing-plan-002.json) · [预登记比较](../configs/replay/carry-timing-protocol-002.json)
