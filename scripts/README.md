@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[audit_transition_coverage.py](audit_transition_coverage.py) 只读核对原 140 场开发组第 600 至 899 秒的逐秒覆盖，使用 `--workers 4 --verify` 与脱敏汇总逐字节比较。[来源和说明](../docs/carry-transition.md)
+
 [review_carry_maps.py](review_carry_maps.py) 的 `audit` 在原发布资料间核对八秒判断、整波、出刀与到达证据。只打印脱敏计数，有已核字段冲突时返回失败。[范围](../docs/carry-case-links.md)
 
 [diagnose_carry_motion.py](diagnose_carry_motion.py) 用 `public` 复查第六批开发组可计分率，`development` 仅接受原 002、004、006 开发档案。没有验收组或重新拟合模式。[命令与局限](../docs/carry-motion.md)

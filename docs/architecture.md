@@ -1,5 +1,7 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-12）
 
+路线 B 的[过渡期覆盖核查](carry-transition.md)使用 `workflow.transition_coverage` 绑定开发采集与逐秒时钟，用 `data.carry_transition` 核查可见性和开局代理的可计算性。第 900 秒和后续决策不进入统计。
+
 路线 B 的攻击时序地图将原生逐包观测、条件耗时计算和本地档案分发分别登记。前十分钟截止，原生证据使用固定回执。[输入输出契约](attack-arrival.md)
 
 一号位接线后的出刀复盘属路线 B。读取器绑定原生录像与己方视野，数据模块逐秒比较残血、伤害和几何距离，工作流按冻结回执分发当秒证据和录像核验。[契约与复验](last-hit-window.md)
@@ -75,7 +77,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 195 / 3 | 137 |
+| `awareness` | 路线B 意识决策 | 197 / 3 | 138 |
 
 依赖规则：
 
@@ -201,6 +203,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [evaluate_wave_ablation.py](../scripts/evaluate_wave_ablation.py) | 路线 B，交汇方向的六变量消融 | `workflow.wave_ablation_inputs` 核对冻结包，`modeling.awareness.wave_ablation` 逐组拟合并复算配对结果，`wave_ablation_sides` 核查阵营差异。[协议、结果和复验](wave-state-ablation.md) |
 | [diagnose_wave_geometry.py](../scripts/diagnose_wave_geometry.py) | 路线 B，兵线空间诊断 | `workflow.wave_geometry` 分开两条只读路径。`modeling.awareness.wave_retreat_bounds` 计算公开配对计数界限，`data.wave_history` 核对旧预测，`data.wave_tracks` 只在揭晓后量取轨迹。[复验](wave-geometry.md) |
 | [diagnose_carry_motion.py](../scripts/diagnose_carry_motion.py) | 路线 B，发射前运动覆盖 | `workflow.carry_motion` 绑定原开发档案，`data.carry_launch_motion` 只看发射前两包，`data.carry_motion_scores` 最后按场配对。[口径与证据](carry-motion.md) |
+| [audit_transition_coverage.py](../scripts/audit_transition_coverage.py) | 路线 B，过渡期证据 | `workflow.transition_coverage` 核验 6999 原开发组的时钟，`data.carry_transition` 计数逐秒可见性及开局代理缺口。[原始分母](carry-transition.md) |
 | [review_q18.py](../scripts/review_q18.py) | 路线 B 正式开发 | `preflight` 绑定开发输入并核对原乘积，`develop` 逐次扣费，`verify` 零拟合复验。[协议与结果](review-neutral-occurrence-plan.md) |
 | [review_q17.py](../scripts/review_q17.py) | 真实Q17开发对照 | `preflight`核实输入，`develop`经父授权及累计拟合账本执行；[协议、命令与输出](review-q17.md) |
 | [review_study_engineering.py](../scripts/review_study_engineering.py) | 新版本接口的构造状态／合成证据 | `protocol`查看精确描述，`self-check --destination <新目录>`验证工件、预测与展示修订；不接受真实研究输入、不提供训练／验收命令；[接口与验证](review-study-architecture.md) |
