@@ -82,12 +82,20 @@
 
 三个上限的观察彼此包含。单看第 6–10 秒，283 段可继续，共增加 1358 个阵营秒，其中 163 个后续换人，389 个未知。第 11–20 秒只剩 252 段，共增加 2280 个阵营秒，其中 229 个后续换人，689 个未知。没有独立的角色标注，暂不采用任何一档，也不把这些观察加入原地图或训练数据。
 
+## 复用逐秒对象与错误段长
+
+过渡期的同一秒可能参与多次向前回看。当读取程序反复填充同一份单位字典时，后一次修改位置会改写已经读过的帧。另一种情况下，若校验程序先数完只可遍历一次的单位流，再交给统计，统计看到的可能是空列表。现在 `data.carry_transition` 在首次校验时就保留当前帧及每个单位的独立副本。09:31–09:59 只保留此前规则需要的英雄历史，无须读取那一段的兵。
+
+先核对完整连续段，再统计 5、10、20 秒。将真实存在的 20 秒在合成数据中写成 299 秒，三档加总都不会变。新检查按场次、阵营和记录顺序逐段核对。每段必须紧接一次路上的双人判定，随后每秒都有路上的单候选。还要检查下次双人判定紧邻、间隔后出现，或先遇到缺帧或窗口结束。同一秒的双人判定既能核对前一段，也能开启下一段。匿名行看不见人的身份，只有当时的原始证据才能确认是否同人。
+
+合成回归枚举四秒内六种状态的 1296 种排列，对每种排列枚举两人的身份组合，核对哪些匿名连续段可能出现。另测跨场借用时长、重排、拆分、缺帧、迭代器和同一对象反复更新。这里复现的是接口可能接收到的错误输入。正式读取器原本就逐秒构造独立记录，原开发组的三份报告复算全部一致。没有更改双人规则、沿用上限、角色或标签，回退可用原版本和相同原件。
+
 ## 复验与交接
 
 根目录执行。第一条用合成数据和公开表，后三条需原 140 场开发档案和项目已有环境。去掉 `--verify` 输出完整 JSON。只读接口只接受 1 至 4 个进程，不提供指定比赛或更改时窗的参数。
 
 ```bash
-PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q tests/test_carry_transition.py tests/test_transition_coverage.py tests/test_carry_retention.py
+PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q tests/test_carry_transition*.py tests/test_transition_coverage.py tests/test_carry_retention.py
 PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/audit_transition_coverage.py --workers 4 --verify
 PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/audit_transition_coverage.py --workers 4 --single-candidate --verify
 PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/audit_transition_coverage.py --workers 4 --retention --verify

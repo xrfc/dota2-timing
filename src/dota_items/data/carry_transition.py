@@ -39,6 +39,8 @@ def _valid_number(x):
 
 
 def _points(units):
+    # Snapshot each unit before advancing a possibly reusable projection buffer.
+    points = []
     seen = set()
     for u in units:
         identity = u.get("id")
@@ -57,6 +59,8 @@ def _points(units):
         ):
             raise ValueError("Invalid or repeated projected living unit")
         seen.add(identity)
+        points.append(dict(u))
+    return points
 
 
 def _index(frames):
@@ -74,10 +78,12 @@ def _index(frames):
             previous and (t <= previous["t"] or f["tick"] <= previous["tick"])
         ):
             raise ValueError("Unordered or repeated transition frame")
-        _points(f["heroes"])
-        if t >= START:
-            _points(f["creeps"])
-        result[t] = previous = f
+        result[t] = previous = {
+            "t": t,
+            "tick": f["tick"],
+            "heroes": _points(f["heroes"]),
+            "creeps": _points(f["creeps"]) if t >= START else [],
+        }
     return result
 
 
