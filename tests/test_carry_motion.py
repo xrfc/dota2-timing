@@ -174,14 +174,29 @@ def _archive(monkeypatch, *, fault=None):
     )
     source_sha = put("source", flow.cohort.REPO / "docs/acceptance/carry-clock-006.json", source)
     monkeypatch.setattr(flow, "SOURCE", source_sha)
+
     # Any request for validation, a real development file or an extra input fails.
+    def regular(path):
+        assert path != paths["source"]
+        if path not in files:
+            raise FileNotFoundError("Synthetic missing original")
+
+    monkeypatch.setattr(flow, "_regular", regular)
     monkeypatch.setattr(flow, "read_source_bytes", files.__getitem__)
     return files, paths
 
 
 def test_development_recomputes_the_frozen_residual_and_retains_missing_targets(monkeypatch):
-    _archive(monkeypatch)
+    files, _ = _archive(monkeypatch)
+    reads = []
+
+    def read(path):
+        reads.append(path)
+        return files[path]
+
+    monkeypatch.setattr(flow, "read_source_bytes", read)
     result = flow.development()
+    assert set(reads) == set(files) and len(reads) == 92
     assert result["development_only"] and result["matches"] == 30 and result["real_fits"] == 0
     groups = result["groups"]["all"]
     overall = groups["all"]["all"]
