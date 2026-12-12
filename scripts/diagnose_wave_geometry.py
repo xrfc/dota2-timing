@@ -14,6 +14,8 @@ def main():
     historical_modes = {
         "historical": wave_geometry.historical,
         "stops": wave_geometry.stops,
+        "thresholds": wave_geometry.thresholds,
+        "clocks": wave_geometry.clocks,
         "members": wave_geometry.members,
         "access": wave_geometry.access,
         "axis": wave_geometry.axis,

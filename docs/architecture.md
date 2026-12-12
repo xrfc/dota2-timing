@@ -1,5 +1,9 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-13）
 
+路线 B 的 `data.wave_history.summarize_clocks` 在相同可核对片段比较[交汇时间](wave-geometry.md#交汇时间的差异来自哪里)。`workflow.wave_geometry.clocks` 与进度门槛诊断共用原停算表核对。
+
+路线 B 的 `data.wave_history.summarize_thresholds` 核对原简化传播的[增援进度门槛](wave-geometry.md#前推需要多少己方增援进度)。`workflow.wave_geometry.thresholds` 先对照原历史与停算汇总。
+
 路线 B 的 [verify_carry_public.py](../scripts/verify_carry_public.py) 使用 `workflow.lane_forecast_study` 的协议指纹与 `data.lane_forecast_bounds` 的原方法，随后核对 `workflow.carry_motion` 和 `workflow.wave_geometry` 的公开结果。[五项核对](carry-integration.md#只用仓库内的公开表复核)只比较固定的公开文件，和原本机发布包复验分开。
 
 路线 B 的 [Windows 四图入口](../scripts/open_carry_maps.cmd) 使用 `review_carry_maps.py` 的可选前台服务，保留原目录、回执和页面校验。[入口、前提与退出方式](carry-integration.md#在-windows-打开四图复盘)

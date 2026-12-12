@@ -287,6 +287,37 @@ def stops(workers=1):
     }
 
 
+def _stop_identity(report, records):
+    identity = _verified_history(report)
+    reference = verify(
+        "stops",
+        {"schema": "wave-history-stops/1", **identity, **wave_history.summarize_stops(records)},
+    )
+    if reference["sha256"] != "424751d1db2ce97f7c7f04b21cae5380c89330346e3272e5de15007fe6933c24":
+        raise ValueError("Original stop summary required")
+    return {**identity, "stops_sha256": reference["sha256"]}
+
+
+def clocks(workers=1):
+    """Audit the timing terms without scoring an expired stop as a predicted contact."""
+    report, records = _replay(workers)
+    return {
+        "schema": "wave-history-clocks/1",
+        **_stop_identity(report, records),
+        **wave_history.summarize_clocks(records),
+    }
+
+
+def thresholds(workers=1):
+    """Bind the diagnostic to the original history and stopping-point reports."""
+    report, records = _replay(workers)
+    return {
+        "schema": "wave-history-thresholds/1",
+        **_stop_identity(report, records),
+        **wave_history.summarize_thresholds(records),
+    }
+
+
 def verify(cohort, result):
     """Compare the entire deterministic output, with no cross-cohort fallback."""
     reports = {
@@ -294,6 +325,8 @@ def verify(cohort, result):
         "metrics": "wave-metrics-003.json",
         "historical": "wave-history-003.json",
         "stops": "wave-stops-003.json",
+        "thresholds": "wave-thresholds-003.json",
+        "clocks": "wave-clocks-003.json",
         "members": "wave-members-003.json",
         "axis": "wave-axis-003.json",
         "access": "wave-access-003.json",

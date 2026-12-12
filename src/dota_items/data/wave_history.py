@@ -100,7 +100,7 @@ def _row(before, after, prediction):
             raise ValueError("Invalid follow-up time")
         position = _number(wave._progress(meeting, team))
         offset = position - center
-        # Use unrounded coordinates, not the rounded display shift.
+        # Project the published two-decimal midpoints before rounding the displayed shift.
         actual = _CLASSES.index(wave._direction(position - front))
     verdict = "unknown"
     if actual is not None and legacy is not None:
@@ -367,17 +367,21 @@ def _stop_counts(stops):
     }
 
 
-def summarize_stops(records):
-    """Describe why the original propagation stopped, preserving all unknown outcomes."""
-    records = list(records)
+def _checked_stops(records):
     rows = _checked_rows(records)
     try:
-        stops = [
+        return [
             _stop(row, before, prediction)
             for row, (before, _, prediction) in zip(rows, records, strict=True)
         ]
     except (KeyError, TypeError, OverflowError) as exc:
         raise ValueError("Malformed propagation fields") from exc
+
+
+def summarize_stops(records):
+    """Describe why the original propagation stopped, preserving all unknown outcomes."""
+    records = list(records)
+    stops = _checked_stops(records)
     bands = {}
     for label, names in (
         ("all", ("behind", "near", "ahead")),
@@ -395,3 +399,201 @@ def summarize_stops(records):
             },
         }
     return {"classes": list(_CLASSES), "deadline_s": wave.HORIZON, "bands": bands}
+
+
+def summarize_thresholds(records):
+    """Express the original push constraint in the observed reinforcement's units."""
+    samples = list(records)
+    stops = _checked_stops(samples)
+    groups = {name: [] for name in ("behind", "near", "ahead")}
+    display = []
+    for stop, (_, after, prediction) in zip(stops, samples, strict=True):
+        row = stop.row
+        fields = prediction["features"]["mechanism"]
+        if not (stop.separated and row.own_tracked and not row.enemy_tracked):
+            raise ValueError("Need separated waves with only the allied progress observed")
+        # The forecast advances in signed x+y. Front and shift use signed (x+y)/sqrt(2).
+        advance = fields["mechanism_own_progress"]
+        required = 10 * wave_forecast.MARCH + 2 * math.sqrt(2) * (wave.SHIFT + row.front_offset)
+        margin = advance - required
+        if not math.isclose(
+            margin / (2 * math.sqrt(2)), stop.initial - wave.SHIFT, rel_tol=0, abs_tol=1e-9
+        ) or (margin > 0) != (stop.initial > wave.SHIFT):
+            raise ValueError("Reconstructed push threshold does not match initial separation")
+        groups[row.band].append((row, advance, required, margin))
+        meeting = after["meeting"]
+        if meeting is not None:
+            delta = (
+                wave._progress(meeting, row.team)
+                - prediction["features"]["state"]["state_front_progress"]
+            )
+            if _number(meeting.get("shift")) != round(delta, 1):
+                raise ValueError("Published shift differs from projected coordinates")
+            display.append(delta)
+
+    def band(items):
+        return {
+            "selected": len(items),
+            "unknown": sum(row.actual is None for row, *_ in items),
+            "above_required": sum(margin > 0 for *_, margin in items),
+            "observed_push": sum(row.actual == 1 for row, *_ in items),
+            "observed_push_above_required": sum(
+                row.actual == 1 and margin > 0 for row, _, _, margin in items
+            ),
+            "correct_push": sum(row.actual == row.mechanism == 1 for row, *_ in items),
+            "max_progress": max((p for _, p, _, _ in items), default=None),
+            "min_required": min((r for _, _, r, _ in items), default=None),
+            "max_paired_margin": max((m for *_, m in items), default=None),
+        }
+
+    return {
+        "by_front": {key: band(items) for key, items in groups.items()},
+        "display": {
+            "observed": len(display),
+            "rounds_to_integer_edge": sum(abs(round(d)) == wave.SHIFT for d in display),
+            "different_if_integer": sum(
+                wave._direction(round(d)) != wave._direction(d) for d in display
+            ),
+            "different_if_tenths": sum(
+                wave._direction(round(d, 1)) != wave._direction(d) for d in display
+            ),
+        },
+    }
+
+
+def _deadline_contact(own_distance, enemy_distance, own_block, enemy_block, seconds):
+    """Whether contact occurred by the indicated final step, including equality.
+
+    When one side alone could close the initial gap, a still-open gap requires
+    BOTH sides to have been held back. Measure limits from the initial front.
+    """
+    step = wave_forecast.STEP
+    if _number(seconds) not in (wave.HORIZON - step, wave.HORIZON):
+        raise ValueError("Expected the last two propagation steps")
+    a, b = _number(own_distance), _number(enemy_distance)
+    if not wave.CONTACT < a + b <= wave.CONTACT + seconds * wave_forecast.MARCH:
+        raise ValueError("Single-side travel must suffice to close the separated gap")
+    k = int(seconds / step)
+    released = 0
+    for block in (own_block, enemy_block):
+        wait = 0 if block is None else _number(block)
+        if not 0 <= wait <= wave.HORIZON:
+            raise ValueError("Invalid propagation wait")
+        released += max(0, k - math.floor(wait / step))
+    gap = min(a, wave.CONTACT) + min(b, wave.CONTACT) - released * step * wave_forecast.MARCH
+    return gap <= wave.CONTACT
+
+
+@dataclass(frozen=True, slots=True)
+class _Clock:
+    match: int
+    free: float
+    grid: float
+    stop: float
+    observed: int | None
+    expired: bool
+    capped: int
+
+
+def _clock(control, after, prediction):
+    m = prediction["features"]["mechanism"]
+    a, b = (m[f"mechanism_{owner}_distance"] for owner in ("own", "enemy"))
+    waits = [m[f"mechanism_{owner}_block_s"] for owner in ("own", "enemy")]
+    eta = m["mechanism_blocked_eta"]
+    expired = control.reason == "deadline_without_contact"
+    last = wave.HORIZON
+    step = wave_forecast.STEP
+    if _deadline_contact(a, b, *waits, last - step) != (eta < last) or _deadline_contact(
+        a, b, *waits, last
+    ) != (not expired):
+        raise ValueError("Different propagation deadline")
+    # The single-side travel check above excludes initial contact and truncation
+    # of the continuous, free-movement time in this historical population.
+    free = _number(m["mechanism_free_eta"])
+    calculated = (a + b - wave.CONTACT) / (2 * wave_forecast.MARCH)
+    grid = math.ceil(free / step) * step
+    if not math.isclose(free, calculated, rel_tol=0, abs_tol=1e-9) or not 0 < free <= grid <= eta:
+        raise ValueError("Invalid free contact time")
+    seen = None if after["meeting"] is None else after["meeting"]["t"] - control.row.t
+    return _Clock(control.row.match, free, grid, eta, seen, expired, waits.count(last))
+
+
+def _timing_pair(rows):
+    """Only pair contacts observed in both clocks. Keep raw signed differences."""
+    matches = sorted({r.match for r in rows})
+    counts = {"cases": len(rows), "matches": len(matches)}
+    if not rows:
+        return counts
+    groups = {mid: [] for mid in matches}
+    signs = Counter()
+    for r in rows:
+        groups[r.match].append(r)
+        signs[
+            "later" if r.stop > r.observed else "earlier" if r.stop < r.observed else "equal"
+        ] += 1
+
+    def error(r):
+        return abs(r.stop - r.observed) - abs(r.grid - r.observed)
+
+    paired = [error(r) for r in rows]
+    by_match = [fmean(map(error, group)) for group in groups.values()]
+
+    def changes(values):
+        return {
+            "smaller": sum(v < 0 for v in values),
+            "unchanged": values.count(0),
+            "larger": sum(v > 0 for v in values),
+            "mean_change": fmean(values),
+        }
+
+    clocks = {}
+    for key in ("free", "grid", "stop"):
+        errors = [getattr(r, key) - r.observed for r in rows]
+        clocks[key] = {
+            "signed_mean": fmean(errors),
+            "absolute_mean": fmean(map(abs, errors)),
+            "match_mean_absolute": fmean(
+                fmean(abs(getattr(r, key) - r.observed) for r in group) for group in groups.values()
+            ),
+        }
+    return {
+        **counts,
+        "observed_mean": fmean(r.observed for r in rows),
+        "step_added_mean": fmean(r.grid - r.free for r in rows),
+        "wait_added_mean": fmean(r.stop - r.grid for r in rows),
+        "errors_seconds": clocks,
+        "predicted_contact": {side: signs[side] for side in ("earlier", "equal", "later")},
+        "absolute_change_from_grid": {"by_case": changes(paired), "by_match": changes(by_match)},
+    }
+
+
+def summarize_clocks(records):
+    """Separate free motion, half-second rounding and stalls on the original axis."""
+    records = list(records)
+    checked = _checked_stops(records)
+    try:
+        clocks = [
+            _clock(control, after, prediction)
+            for control, (_, after, prediction) in zip(checked, records, strict=True)
+        ]
+    except (KeyError, TypeError, OverflowError) as exc:
+        raise ValueError("Malformed timing inputs") from exc
+    paired = [c for c in clocks if not c.expired and c.observed is not None]
+    ends = {}
+    for name in ("earlier_contact", "contact_at_deadline", "deadline_without_contact"):
+        group = [c for c, s in zip(clocks, checked, strict=True) if s.reason == name]
+        ends[name] = {
+            "observed": sum(c.observed is not None for c in group),
+            "unconfirmed": sum(c.observed is None for c in group),
+            "waits_at_horizon": {
+                k: sum(c.capped == n for c in group)
+                for n, k in enumerate(("neither", "one", "both"))
+            },
+        }
+    return {
+        "counts": ends,
+        "latest_grid_contact": max(r.grid for r in clocks),
+        "comparable": _timing_pair(paired),
+        "later_than_grid": _timing_pair([c for c in paired if c.stop > c.grid]),
+        "same_as_grid": _timing_pair([c for c in paired if c.stop == c.grid]),
+    }
