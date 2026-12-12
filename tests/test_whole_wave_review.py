@@ -237,3 +237,93 @@ def test_hero_hits_use_adjacent_native_enemy_soldier_names_including_a_dead_sieg
         42: frame(42, events=[event("siege")]),
     }
     assert w._visible_creep_hits(frames, 40, 42, actor, 2) == 2
+
+
+def endpoint_case(kind):
+    """Use the original synthetic wave. Decision 40, last observation 89."""
+    frames = original()
+    for f in frames:
+        t = f["t"]
+        for creep in f["creeps"]:
+            creep["kind"] = "melee"
+            if kind.startswith("short") and 60 <= t < 88 and creep["id"].startswith("b"):
+                creep["x"] += 510
+        hero = f["heroes"][0]
+        if t >= 60:
+            # The nearest registered enemy is at 5210 once the cohorts meet.
+            entry = {"delayed": 62, "missing": 60, "short_entry": 89}.get(kind, 90)
+            hero["x"] = 4560 if t >= entry else 4559
+        if kind in ("delayed", "no_meeting"):
+            hero["lh"] = 11 + sum(t >= endpoint for endpoint in (41, 60, 73, 89))
+            if t in (40, 41, 60, 61, 62, 63, 72, 73):
+                f["events"] = [
+                    dict(
+                        t=t - 1,
+                        tick=t * 30 - 1,
+                        attacker="core",
+                        attacker_team=2,
+                        target="old_enemy",
+                        target_team=3,
+                        value=22,
+                    )
+                ]
+    if kind == "gap":
+        frames[64]["heroes"] = []
+    if kind == "missing":
+        frames[60]["heroes"][0]["lh"] = None
+    b = first(frames)
+    a = w.grade_wave(b, frames, [] if kind == "no_meeting" else frames)
+    return frames, b, a
+
+
+def test_meeting_separates_farm_from_zero_delta_window_even_when_entry_is_later():
+    from dota_items.data.last_hit_window import freeze_window, grade_window
+
+    frames, before, after = endpoint_case("delayed")
+    x = after["access"]
+    assert (after["start"], after["meeting"]["t"], x["t"], x["end"], after["end"]) == (
+        40,
+        60,
+        62,
+        72,
+        89,
+    )
+    assert (after["farm"], x["last_hits"], after["hero_creep_hits"]) == (2, 0, 2)
+    case = {**before, "access": x, "cohorts": after["cohorts"]}
+    review = grade_window(case, freeze_window(case, frames), frames)
+    assert (review["last_hits"], review["damage_events"], review["damage_events_after_entry"]) == (
+        0,
+        4,
+        2,
+    )
+    assert review["seconds"][0]["damage"] == []
+    assert "old_enemy" not in review["cohort_ids"]
+
+
+def test_unverified_meeting_uses_wave_end_without_an_access_counter():
+    _, _, after = endpoint_case("no_meeting")
+    assert after["meeting"] is None and "last_hits" not in after["access"]
+    assert (after["farm"], after["hero_creep_hits"]) == (4, 7)
+
+
+@pytest.mark.parametrize(
+    "kind,observed,entry,span,farm,delta",
+    [
+        ("outside", w.ACCESS_NO, None, 12, 0, 1),
+        ("gap", None, None, 12, 0, 1),
+        ("missing", w.ACCESS_YES, 60, 12, None, None),
+        ("short", None, None, 1, 1, 0),
+        ("short_entry", w.ACCESS_YES, 89, 1, 1, 0),
+    ],
+)
+def test_access_evidence_and_counter_availability_vary_independently(
+    kind, observed, entry, span, farm, delta
+):
+    _, _, after = endpoint_case(kind)
+    x = after["access"]
+    assert (after["checks"][1]["observed"], x["t"], x["end"] - x["start"]) == (
+        observed,
+        entry,
+        span,
+    )
+    assert (after["farm"], x["last_hits"]) == (farm, delta)

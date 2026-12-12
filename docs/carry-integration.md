@@ -155,6 +155,8 @@ PYTHONPATH=src .venv/bin/python scripts/review_carry_maps.py serve --with-single
 
 ## 从整波往返同一只兵
 
+看到整波补刀与出刀页数字不同时，先核对[交汇前后的两个时段](whole-wave-review.md#交汇前后各补到多少)。即使本人晚到，后段计数仍从交汇开始。
+
 看当时的整波判断时，先区分地图中线兵数量和[折算为满血兵后的差值](whole-wave-review.md#为什么图上相差一只仍可能预计保持)。推线选项和交汇预期采用同一组保存值。
 
 整波页揭晓后可以[定位疑似拉野证据帧](whole-wave-review.md#怎样找疑似拉野的两只单位)。线兵用白方框表示，野怪用白圆圈表示。前波采样点、同名野怪的伤害记录与兵野近接分别标注。

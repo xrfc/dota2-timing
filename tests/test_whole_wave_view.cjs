@@ -545,3 +545,102 @@ test("returning to blind browsing removes the saved reveal before the decision f
   assert.equal(refreshed.e.results.hidden,true);
   assert(!refreshed.calls.some(p=>p.includes("/after/") || p.startsWith("links/") || p.includes("outcome-index")));
 });
+
+// The two original paragraphs are intentionally ambiguous. They must not leak into revised copy.
+function endpointResponse(records, kind) {
+  // [meeting, entry, observed, farm, access.last_hits, hero_creep_hits]
+  const [m, entry, observed, farm, delta, hits] = {
+    delayed: [60, 62, "接到兵线", 2, 0, 2],
+    outside: [60, null, "未接到兵线", 0, 1, 0],
+    gap: [60, null, null, 0, 1, 0],
+    missing: [60, 60, "接到兵线", null, null, 0],
+    short: [88, null, null, 1, 0, 0],
+    short_entry: [88, 89, "接到兵线", 1, 0, 0],
+    no_meeting: [null, null, null, 4, null, 7]
+  }[kind];
+  const b = records["/before/wave-1.json"], a = records["/after/wave-1.json"];
+  const frame = t => ({...b.frames[0], t});
+  records["/catalog.json"].cases[0].t = 40;
+  Object.assign(b,{t:40,actor_lh:11,frames:[28,34,40].map(frame),balance:{own:{n:1},enemy:{n:1}}});
+  const access = {t:entry,text:"缺少已核验的下一波交汇，无法确定接线窗口。"};
+  if (m !== null) {
+    const text = entry !== null ? entry+"秒距该批可见敌兵650单位。" :
+      observed ? "完整12秒内始终在可见的该批敌兵650单位以外。" : "视野、兵或本人位置不连续，接线未知。";
+    Object.assign(access, {start:m,end:Math.min(89,m+12),enemy_id:entry===null?null:"b0",last_hits:delta,
+      text:text+(delta===null?"该窗补刀增量未知。":"该窗本人补刀增量"+delta+"，计数无法指认某只兵。")});
+  }
+  const text = "40秒原前沿有己方1、敌方1只可见兵。"+(m??89)+"秒相同范围有己方3、敌方3只。"+
+    "期间本人的可核实打兵正伤害"+hits+"条；"+(farm===null?"本人补刀增量未知。":"本人补刀数增加"+farm+"。");
+  const times = new Set([40,48,56,64,72,80,89]);
+  if (m !== null) for (const t of [m-1,m,m+1]) times.add(t);
+  if (entry !== null) times.add(entry);
+  Object.assign(a,{start:40,end:89,frames:[...times].sort((x,y)=>x-y).map(frame),
+    balance:{own:{n:3},enemy:{n:3}},meeting:m===null?null:{x:1,y:0,t:m,own_id:"a0",enemy_id:"b0"},
+    farm,hero_creep_hits:hits,access,evidence:[{key:"balance",label:"原前沿的兵数和本人操作",text}],
+    checks:[{key:"meeting",label:"下一波交汇",expected:"原地附近",observed:m===null?null:"原地附近",
+      verdict:m===null?"unknown":"supported"},
+      {key:"access",label:"本人能否接线",expected:"接到兵线",observed,text:access.text,
+       verdict:observed===null?"unknown":entry===null?"contradicted":"supported"}]});
+  return a;
+}
+
+for (const integrated of [false,true]) {
+  for (const kind of ["delayed","outside","gap","missing","short","short_entry","no_meeting"]) {
+    test("farm endpoints "+kind+(integrated?" linked":" standalone"),async()=>{
+      const {e,calls,records}=boot(integrated?"wave/?case=wave-1":"",integrated);
+      const a=endpointResponse(records,kind);
+      const frozen=JSON.stringify(a);
+      await flush();
+      assert.equal(e.results.hidden,true);
+      assert(!calls.some(p=>p.includes("after/")));
+      await e.reveal.click(); await flush();
+      assert.equal(e.results.hidden,false);
+      assert.equal(JSON.stringify(a),frozen);
+      assert.equal(calls.filter(p=>p.includes("after/")).length,1);
+      const first=e.evidence.text(), second=e.access.text();
+      assert(e.checks.text().includes(second));
+      assert.doesNotMatch(second+first,/该窗|期间本人/);
+      assert.match(first,/伤害条数和补刀数无法一一对应/);
+      assert.match(first,new RegExp("正伤害 "+a.hero_creep_hits+" 条"));
+      assert.equal(e["at-access"].hidden,a.access.t===null);
+      if (kind==="no_meeting") {
+        assert.match(first,/决策至整波观察末.*0:40 至 1:29.*补刀增加 4/);
+        assert.match(second,/无法划出/);
+        assert.doesNotMatch(second,/补刀增加/);
+        return;
+      }
+      const short=kind.startsWith("short");
+      assert.match(first,short?/决策至交汇.*0:40 至 1:28/:/决策至交汇.*0:40 至 1:00/);
+      assert.match(second,short?/1:28 至 1:29.*未满 12 秒/:/1:00 至 1:12/);
+      if (short) assert.doesNotMatch(second,/不连续|完整 12/);
+      if (kind==="missing") {
+        for (const displayed of [first,second]) {
+          assert.match(displayed,/补刀增量未知/);
+          assert.doesNotMatch(displayed,/补刀增加 0/);
+        }
+      } else {
+        assert(first.includes("补刀增加 "+a.farm));
+        assert(second.includes("补刀增加 "+a.access.last_hits));
+      }
+      if (kind==="gap") assert.match(second,/位置不连续.*接线未知/);
+      if (kind==="outside") assert.match(second,/完整 12 秒.*超过 650/);
+      if (kind==="short") assert.match(second,/接线仍未知/);
+      if (kind==="short_entry") assert.match(second,/1:29 首次核到接线/);
+      if (kind==="delayed") {
+        assert.match(second,/1:02 首次核到接线.*650 单位.*包含接线前/);
+        await e.next.click(); await flush();
+        assert.equal(e.results.hidden,true);
+      }
+    });
+  }
+}
+
+test("missing endpoints never become default twelve-second windows",async()=>{
+  const {e,records}=boot();
+  const a=endpointResponse(records,"delayed");
+  delete a.access.end;
+  await flush();
+  await e.reveal.click();
+  assert.match(e.access.text(),/起止时间缺证，补刀增量未知/);
+  assert.doesNotMatch(e.access.text(),/12 秒|补刀增加/);
+});
