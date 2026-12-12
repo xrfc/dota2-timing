@@ -238,11 +238,11 @@ def _entry(body, enabled):
     )
 
 
-def make_server(books, catalogs, links, port, *, review=None):
-    opening = catalogs["arrival"]["opening"]["id"]
+def _views(books, catalogs, review):
+    """Load the same registered displays for the server and the optional offline check."""
     cases = {key: case_index(value) for key, value in catalogs.items()}
     if review is not None:
-        single, catalog, lookup = review
+        single, catalog, _ = review
         cases["single"] = case_index(catalog, single=True)
         books = {**books, "single": single}
     names = {"single": "single", "wave": "whole", "window": "swing", "arrival": "arrival"}
@@ -255,6 +255,15 @@ def make_server(books, catalogs, links, port, *, review=None):
     }
     if review is not None:
         navigation["chronology.js"] = NAV.with_name("chronology.js").read_bytes()
+    if not all(asset.strip() for asset in navigation.values()):
+        raise ValueError("Empty navigation resource")
+    return books, cases, displays, navigation
+
+
+def make_server(books, catalogs, links, port, *, review=None):
+    opening = catalogs["arrival"]["opening"]["id"]
+    books, cases, displays, navigation = _views(books, catalogs, review)
+    lookup = review[2] if review is not None else None
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -369,11 +378,13 @@ def main():
     parser.add_argument("--reports", type=Path, default=wave.ROOT / "reports")
     parser.add_argument("--port", type=int, default=18782)
     parser.add_argument(
-        "--with-single", action="store_true", help="mount the verified eight-second review"
+        "--with-single", action="store_true", help="serve or verify the four linked maps"
     )
     args = parser.parse_args()
-    if args.with_single and args.command != "serve":
-        parser.error("--with-single requires serve")
+    if args.with_single and args.command not in ("serve", "verify"):
+        parser.error("--with-single requires serve or verify")
+    check_four = args.command == "verify" and args.with_single
+    stage = "三图目录与原登记回执"
     try:
         books, catalogs, links = load_reports(args.reports)
         if args.command in ("audit", "audit-counters"):
@@ -382,22 +393,37 @@ def main():
             if report["contradictions"]:
                 parser.exit(1, "已核验的同一局面中存在状态冲突。\n")
             return
+        stage = "八秒目录、冻结资料及四册关联"
+        review = load_review(args.reports, books, catalogs) if args.with_single else None
         if args.command == "verify":
+            if check_four:
+                from dota_items.workflow.carry_chronology import example
+
+                stage = "四张图的展示脚本与导航资源"
+                books, cases, _, _ = _views(books, catalogs, review)
+                stage = "示例的同兵同秒与时序返回关系"
+                example(cases, links, review[2])
+                catalogs = {**catalogs, "single": review[1]}
+            stage = "原发布清单所列的文件"
             for root, files in books.values():
                 for name in files:
                     arrival.verified_file(root, files, name)
             print(json.dumps({k: len(v["cases"]) for k, v in catalogs.items()}))
             return
-        review = load_review(args.reports, books, catalogs) if args.with_single else None
         with make_server(books, catalogs, links, args.port, review=review) as server:
             print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             if review is not None:
                 print(f"http://127.0.0.1:{server.server_port}/single/", flush=True)
             server.serve_forever()
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+        if check_four:
+            parser.exit(1, f"四图核验未通过，请检查{stage}。\n")
+        if not isinstance(error, (OSError, ValueError)):
+            raise
         parser.exit(1, f"复盘地图无法启动或核验：{error}\n")
     except KeyboardInterrupt:
-        pass
+        if args.command != "serve":
+            parser.exit(130, "复盘核验已中断。\n")
 
 
 if __name__ == "__main__":

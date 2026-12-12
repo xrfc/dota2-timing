@@ -352,15 +352,6 @@ def test_opt_in_validates_the_same_public_audit_before_lookup(app, monkeypatch):
         maps.load_review(Path("mock"), app.books, app.catalogs)
 
 
-def test_cli_opt_in_only_for_serve(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["review_carry_maps.py", "verify", "--with-single"])
-    monkeypatch.setattr(maps, "load_reports", lambda *a: pytest.fail("Should not read any books"))
-    with pytest.raises(SystemExit) as stopped:
-        maps.main()
-    assert stopped.value.code == 2
-    assert "--with-single requires serve" in capsys.readouterr().err
-
-
 @pytest.mark.parametrize("enabled", [False, True])
 def test_cli_explicit_opt_in_without_binding_a_port(app, monkeypatch, capsys, enabled):
     from contextlib import nullcontext

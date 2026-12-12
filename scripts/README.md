@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[review_carry_maps.py](review_carry_maps.py) 的 `verify --with-single` 用于[四图离线核验](../docs/carry-integration.md#先查本机的四册资料)，省略选项只核对三册发布文件。
+
 一号位日常查看可直接选[开局或中期复盘命令](../docs/carry-integration.md#本机复盘先选哪个入口)。已有发布包时无需重建。
 
 [audit_lane_events.py](audit_lane_events.py) 加 `--verify` 核对八秒判断、伤害方向与[施法证据](../docs/lane-decision-assessment.md#伤害记录和施法记录各在数什么)。只读本机原发布册与开发登记。

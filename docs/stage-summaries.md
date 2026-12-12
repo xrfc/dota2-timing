@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[四册离线核验](carry-integration.md#先查本机的四册资料)登记核对方法、适用范围与局限。[上阶段过渡期复核 #133](https://github.com/xrfc/dota2-timing/pull/133)
+
 12 月 13 日[过渡期存活证据](carry-transition.md#可见和存活各需什么证据)登记核对方法、适用范围与局限。[攻击指令 #132](https://github.com/xrfc/dota2-timing/pull/132)
 
 12 月 13 日[受令单位与实际出手](attack-arrival.md#怎样读攻击指令)登记核对方法、适用范围与局限。[接线与敌情 #131](https://github.com/xrfc/dota2-timing/pull/131)
