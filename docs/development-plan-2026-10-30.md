@@ -411,6 +411,10 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-12 Windows 启动入口
+
+[五层服务](carry-integration.md#启动器如何识别旧地图)复用前增加脚本与出刀首页核验，旧包与既有服务保留。下一项复核换例、书签和筛选时的状态恢复。
+
 ### 2026-12-12 出刀和时序的记录解释
 
 [实况阅读](carry-integration.md#采样区间和事件位置)分开伤害日志、攻击时钟和控制者出伤提示，保留弹道终止位置未知。下一项核查 Windows 启动器复用旧服务时能否识别页面版本。

@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机五层复盘地图。`--check` 检查服务并按需启动，不打开浏览器。[端口和界面版本核对](../docs/carry-integration.md#启动器如何识别旧地图)
+
 [audit_transition_coverage.py](audit_transition_coverage.py) 只读核对原 140 场开发组第 600 至 899 秒的逐秒覆盖，使用 `--workers 4 --verify` 与脱敏汇总逐字节比较。[来源和说明](../docs/carry-transition.md)
 
 同一入口另有三个互斥选项。用 `--single-candidate` 看同路队友，`--retention` 核对短时沿用，`--front-evidence` 区分[有兵可见、兵靠近本人和兵对过远](../docs/carry-transition.md#线上有兵离人还有多远)。

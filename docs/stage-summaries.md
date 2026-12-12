@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[Windows 启动器与旧页面识别](carry-integration.md#启动器如何识别旧地图)列出五层服务核对、失败提示和回退方式。[采样区间与时序展示 #115](https://github.com/xrfc/dota2-timing/pull/115)
+
 12 月 12 日[两张地图上的时间与位置](carry-integration.md#采样区间和事件位置)核对独立、跨图和旧版入口，保留原评分。[增援身份 #114](https://github.com/xrfc/dota2-timing/pull/114)
 
 12 月 12 日[决策时和事后的增援](wave-geometry.md#事前和事后看的是同一批兵吗)核对原始身份与中位数，列出两种选兵规则及视角限制。[复盘册的分步揭晓 #113](https://github.com/xrfc/dota2-timing/pull/113)
