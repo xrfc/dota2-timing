@@ -80,6 +80,47 @@ function waveBalancePanels(packet) {
     claims:packet.claims?.map(c=>c.key==="meeting" ? {...c,text:meeting} : c)
   };
 }
+// A cumulative counter describes an interval. Entry into range may be later,
+// and neither the counter nor a positive damage event identifies a last hit.
+function farmIntervals(result) {
+  const {access,meeting,checks,evidence,start,end}=result;
+  const delta=value=>Number.isInteger(value) ? "本人补刀增加 "+value : "本人补刀增量未知";
+  const finish=meeting?.t ?? end;
+  const first=evidence.map(row=>{
+    if (row.key!=="balance") return row;
+    const damage=Number.isInteger(result.hero_creep_hits)
+      ? "核到对可见同名敌兵的正伤害 "+result.hero_creep_hits+" 条"
+      : "打兵伤害记录未知";
+    return {...row,label:(meeting ? "决策至交汇" : "决策至整波观察末")+" · "+clock(start)+" 至 "+clock(finish),
+      text:delta(result.farm)+"。"+damage+"。伤害条数和补刀数无法一一对应，也无法指认具体哪只兵。"};
+  });
+  let text="交汇时刻未知，无法划出交汇后的接线窗口。";
+  if (Number.isInteger(meeting?.t)) {
+    const {start:from,end:to,t:entry}=access;
+    if (from!==meeting.t || !Number.isInteger(to) || to!==Math.min(end,from+12) || to<from) {
+      text="接线窗口起止时间缺证，补刀增量未知。";
+    } else {
+      const short=to-from<12;
+      let detail;
+      if (Number.isInteger(entry) && from<=entry && entry<=to) {
+        const distance=/秒距该批可见敌兵(\d+)单位/.exec(access.text)?.[1];
+        detail=clock(entry)+" 首次核到接线"+
+          (distance ? "，距该批可见敌兵 "+distance+" 单位" : "")+"。";
+      } else if (short) {
+        detail="窗内未核到接线，接线仍未知。";
+      } else if (checks.some(c=>c.key==="access" && c.observed==="未接到兵线")) {
+        detail="完整 12 秒内始终距当时可见的该批敌兵超过 650 单位。";
+      } else {
+        detail="本人或该批敌兵的可见位置不连续，接线未知。";
+      }
+      text=detail+"从交汇计数 "+clock(from)+" 至 "+clock(to)+"，"+delta(access.last_hits)+"。"+
+        (short ? "整波观察到此结束，未满 12 秒。" : "")+
+        (entry>from ? "包含接线前的时间。" : "")+"补刀数无法指认某只兵。";
+    }
+  }
+  return {text,evidence:first,checks:checks.map(c=>c.key==="access" ? {...c,text} : c)};
+}
+
 function frameList() {
   const result = new Map(before.frames.map(frame => [frame.t, frame]));
   if (after) {
@@ -397,20 +438,21 @@ async function reveal(restore=null) {
     after=result; frames=frameList();
     el("window").textContent=clock(after.start)+" — "+clock(after.end);
     el("meeting").textContent=point(after.meeting) ? clock(after.meeting.t)+" · "+pos(after.meeting)+"。 "+(after.meeting.text || "") : "下一波交汇位置缺证。";
-    el("access").textContent=after.access.text;
+    const panels=farmIntervals(after);
+    el("access").textContent=panels.text;
     const quantities=b=>b ? b.own.n+" / "+b.enemy.n : "未知";
     el("wave-change").textContent="原前沿 1000 单位内的安全路线兵（己方 / 敌方）　"+
       clock(before.t)+" 时 "+quantities(before.balance)+"　→　"+
       clock(after.meeting?.t ?? after.end)+" 时 "+quantities(after.balance)+"。";
     el("after-action").replaceChildren(make("h4","录像中的形态 · "+after.action.label));
-    rows(el("evidence"),after.evidence.map(row=>pullEvidence(row,after.pull)));
+    rows(el("evidence"),panels.evidence.map(row=>pullEvidence(row,after.pull)));
     pullTimeline(after.pull);
     el("after-text").textContent=after.text || "";
     if (after.pull?.key==="pull_candidate") {
       el("after-text").textContent+=" 偏离按到前波采样点的距离判断，沿原方向继续走也可能满足。"+
         "伤害记在事件后的首帧，只能对上同名野怪。兵野近接无法证明双方交战或玩家主动拉野。";
     }
-    rows(el("checks"),after.checks,c=>verdicts[c.verdict] || "证据不足");
+    rows(el("checks"),panels.checks,c=>verdicts[c.verdict] || "证据不足");
     el("results").hidden=false; el("at-meeting").hidden=!point(after.meeting);
     el("at-pull").textContent="定位兵野证据帧";
     el("at-pull").hidden=!frames.some(frame=>frame.t===after.pull?.t);
