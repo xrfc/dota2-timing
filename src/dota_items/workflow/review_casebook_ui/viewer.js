@@ -101,7 +101,7 @@ function configureNavigation(catalog, wanted) {
       if (c.clip_id === wanted) current = {match, c};
     }
   }
-  if (!current) throw new ViewerError("片段链接与本册的比赛清单不符，可点页首标题打开第一段。");
+  if (!current) throw new ViewerError("片段链接与本册的比赛清单不符，可点页首标题打开首页示例。");
   const {match, c} = current;
   matchSelect.value = String(match.match);
   for (const entry of match.clips) {
@@ -203,7 +203,7 @@ function measure(parent, label, text, gap) {
 function measures(rows, horizon) {
   const group = el("div", undefined, "measures");
   for (const [type, label] of [
-    ["income_creep", "线上及敌方召唤物实收"], ["income_neutral", "野怪实收"], ["risk_death", "是否死亡"],
+    ["income_creep", "线上及敌方召唤物实收"], ["income_neutral", "野怪实收"], ["risk_death", "期间是否死亡"],
   ]) {
     const row = rows.find(item => item.task === type + "_" + horizon);
     if (!row) throw new ViewerError("实况观察项目与时间窗不符。");
@@ -238,6 +238,11 @@ function checkWindows(rows) {
   if (cuts.some(n => n !== 0 && n !== 3) || (cuts[0] && !cuts[1])) {
     throw new ViewerError("两段实况的观察时长无法核对。");
   }
+  const death = seconds => rows.find(row => row.task === "risk_death_" + seconds)?.value;
+  if (death(20) === 1 && death(30) === 0) {
+    throw new ViewerError("两个时段的死亡记录不一致。");
+  }
+  return cuts[1] === 3 && cuts[0] === 0;
 }
 
 async function reveal(kind) {
@@ -268,25 +273,28 @@ async function reveal(kind) {
           : typeof record.action !== "string" || !Object.hasOwn(actions, record.action) || record.missing_reason !== null) {
         throw new ViewerError("录像的走法记录无法识别。");
       }
-      actionIdentity = {input:record.input_sha256, protocol:record.protocol_sha256};
+      actionIdentity = {input:record.input_sha256, protocol:record.protocol_sha256, unknown};
       const route = unknown ? "走法未知" : actions[record.action];
       const why = unknown
         ? actionGaps[record.missing_reason]
         : "根据决策后六秒的移动轨迹识别。";
       actual.replaceChildren(el("strong", "随后六秒 · " + route), el("p", why));
-      if (record.action === null) actual.append(el("p", "走法和后续记录分开核对，仍可查看实收与生死。", "note"));
+      if (unknown) actual.append(el("p", "走法和后续记录分开核对。走法未知时，实收与生死仍可能有记录。", "note"));
       byId("outcome-button").hidden = false;
     } else {
       if (record.unchosen_outcomes !== "unknown" || record.input_sha256 !== actionIdentity.input ||
           record.protocol_sha256 !== actionIdentity.protocol) {
         throw new ViewerError("走法与后续实况的记录无法配对。");
       }
-      checkWindows(record.observations);
+      const onlyShort = checkWindows(record.observations);
       const extra = el("details");
-      extra.append(el("summary", "查看决策后 20 秒"), measures(record.observations, 20));
-      actual.replaceChildren(el("h3", "决策后 30 秒"), measures(record.observations, 30), extra,
-        el("p", "走法、实收与生死都从决策秒起算。20 秒和 30 秒的实收均为英雄分类收入的累计增量，不能相加。", "note"),
-        el("p", "实收与生死来自这一次录像。另一种走法会发生什么，仍然未知。", "note"));
+      extra.open = onlyShort;
+      extra.append(el("summary", "决策后 20 秒内"), measures(record.observations, 20));
+      actual.replaceChildren(el("h3", "决策后 30 秒内"), measures(record.observations, 30), extra,
+        el("p", "走法、实收与生死都从决策秒起算。即使后来复活，期间发生过死亡仍记为死亡。20 秒和 30 秒的实收均为英雄分类收入的累计增量，不能相加。", "note"),
+        el("p", actionIdentity.unknown
+          ? "走法未知。即使有实收记录，也无法把收入归到留线或转野。"
+          : "实收与生死来自这一次录像。另一种走法会发生什么，仍然未知。", "note"));
     }
     stage = kind;
     button.hidden = true;
@@ -315,7 +323,7 @@ async function start(ticket) {
     throw new ViewerError("比赛清单与片段身份不符。");
   }
   showEvidence(clip);
-  if (!selected) byId("situation").textContent += " 首页为事后选取的开发示例，仅供复盘。";
+  if (id === catalog.start) byId("situation").textContent += " 本段是事后选取的首页示例，仅供开发复盘。";
   if (clip.decision_map) {
     const overlay = window.casebookLaneContext(clip);
     await window.renderDecisionMap(clip, overlay);

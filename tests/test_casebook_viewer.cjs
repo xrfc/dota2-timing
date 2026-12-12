@@ -31,7 +31,7 @@ function fields(seconds, status) {
 }
 async function page({
   id=first, reason="ambiguous_geometry", twenty="available", thirty="available",
-  homepage=false, malformed, waitFor, navigate, render
+  homepage=false, start=first, requested=id, malformed, waitFor, navigate, render
 }={}) {
   const e = {}, calls=[], destinations=[];
   for (const [tag,key] of html.matchAll(/<[^>]* id="([^"]+)"[^>]*>/g)) {
@@ -43,7 +43,7 @@ async function page({
   const identity = {clip_id:id,decision_key:{...decision_key,match:1},build:6999,patch:"7.42a",
     protocol_sha256:"d".repeat(64),input_sha256:"e".repeat(64)};
   const responses = {
-    "catalog.json": {matches:[{match:1,clips}],start:first},
+    "catalog.json": {matches:[{match:1,clips}],start},
     case:{...c,match:1,decision_key,reasons:[],conditions:[],model_readings:[],headline:"举例",
       decision_map:{t:c.t,points:[]},conditional_plans:{plans:[{action:"stay_lane",prerequisites:[]}] }},
     action:{...identity,schema:"review-study-after-action/1",window_seconds:[0,6],
@@ -58,7 +58,7 @@ async function page({
 
   vm.runInNewContext(script,{
     URLSearchParams,window,Error,
-    location:{search:homepage?"":"?clip="+id,assign(url){
+    location:{search:homepage?"":"?clip="+requested,assign(url){
       destinations.push(url);
       if (navigate) navigate();
     },reload(){reloads++;}},
@@ -75,7 +75,7 @@ async function page({
     }
   });
   await flush();
-  if (!waitFor && !render && malformed!=="case") assert.equal(e.case.hidden,false);
+  if (requested===id && !waitFor && !render && malformed!=="case") assert.equal(e.case.hidden,false);
   return {e,calls,destinations,responses,events,reloads:()=>reloads};
 }
 
@@ -87,6 +87,38 @@ test("homepage identifies retrospective selection without revealing the example"
   await e["action-button"].click();
   await e["outcome-button"].click();
   assert.match(e.outcome.text,/从决策秒起算.*不能相加/);
+});
+
+test("the example notice follows its clip through paging and bookmarks",async()=>{
+  const example = {id:next, start:next, reason:null};
+  const home = await page({...example, homepage:true});
+  assert.match(home.e.situation.text,/事后选取/);
+  await home.e["action-button"].click();
+  let finish;
+  const outcome = home.responses.outcome;
+  home.responses.outcome = new Promise(resolve=>{finish=resolve;});
+  const pending = home.e["outcome-button"].click();
+  home.e.previous.click();
+  assert.deepEqual(home.destinations,["/?clip="+first]);
+  const other = await page({start:next});
+  assert.doesNotMatch(other.e.situation.text,/事后选取/);
+  other.e.next.click();
+  assert.deepEqual(other.destinations,["/?clip="+next]);
+  const bookmarked = await page(example);
+  finish(outcome);
+  await pending;
+  assert.equal(home.e.action.children.length+home.e.outcome.children.length,0);
+  assert.match(bookmarked.e.situation.text,/事后选取/);
+  assert.equal(bookmarked.e.action.children.length+bookmarked.e.outcome.children.length,0);
+  for (const p of [other,bookmarked]) assert.deepEqual(p.calls,["catalog.json","case"]);
+});
+
+test("an unknown bookmark points back to the example, not the first catalog entry",async()=>{
+  const {e,calls} = await page({start:next, requested:"c".repeat(64)});
+  assert.deepEqual(calls,["catalog.json"]);
+  assert(e.case.hidden && !e.status.hidden);
+  assert.match(e.status.text,/首页示例/);
+  assert.doesNotMatch(e.status.text,/第一段/);
 });
 
 for (const failure of ["interrupted","exception"]) {
@@ -172,6 +204,9 @@ for (const [twenty,thirty] of [
     const {e}=await page({twenty,thirty});
     await e["action-button"].click();
     await e["outcome-button"].click();
+    assert.equal(e.outcome.children[0].text,"决策后 30 秒内");
+    assert.equal(e.outcome.children[2].children[0].text,"决策后 20 秒内");
+    assert.equal(e.outcome.children[2].open,thirty==="truncated" && twenty!=="truncated");
     for(const [group,status] of [[e.outcome.children[1],thirty],[e.outcome.children[2].children[1],twenty]]){
       if(status==="truncated"){
         assert.equal(group.text.match(/录像未覆盖完整观察窗/g)?.length,3);
@@ -326,14 +361,38 @@ for (const [what,mutate] of [
 
 test("unknown route hint does not predict availability",async()=>{
   const notes=[];
-  for(const thirty of ["available","truncated","event_state_conflict"]){
-    const {e,calls}=await page({thirty});
+  for(const [twenty,thirty] of [
+    ["available","available"],["available","truncated"],["truncated","truncated"],
+    ["available","event_state_conflict"]
+  ]){
+    const {e,calls}=await page({twenty,thirty});
     await e["action-button"].click();
     assert.deepEqual(calls,["catalog.json","case","action"]);
+    assert.match(e.action.text,/实收与生死仍可能有记录/);
     notes.push(e.action.text);
+    await e["outcome-button"].click();
+    assert.deepEqual(calls,["catalog.json","case","action","outcome"]);
+    assert.match(e.outcome.text,/无法把收入归到留线或转野/);
+    assert.doesNotMatch(e.action.text,/下一步/);
+    assert.doesNotMatch(e.outcome.text,/另一种走法/);
+    if (twenty==="truncated") assert.doesNotMatch(e.outcome.text,/\d 金|未死亡/);
+    else assert.match(e.outcome.text,/20 金.*野怪实收.*0 金/);
   }
   assert.equal(new Set(notes).size,1);
 });
+
+for (const route of ["stay_lane","move_to_jungle"]) {
+  test("identified "+route+" keeps the original outcome caveat",async()=>{
+    const {e,calls,responses}=await page({reason:null});
+    responses.action.action=route;
+    await e["action-button"].click();
+    assert.deepEqual(calls,["catalog.json","case","action"]);
+    assert.doesNotMatch(e.action.text,/走法未知/);
+    await e["outcome-button"].click();
+    assert.match(e.outcome.text,/实收与生死来自这一次录像。另一种走法会发生什么，仍然未知。/);
+    assert.doesNotMatch(e.outcome.text,/走法未知/);
+  });
+}
 
 test("an outcome reason for death cannot stand in for missing income",async()=>{
   const {e,responses}=await page();
@@ -347,6 +406,7 @@ test("an outcome reason for death cannot stand in for missing income",async()=>{
 });
 
 for (const [what, mutate] of [
+  ["death by 20s missing at 30s", row => { row.observations[2].value=1; }],
   ["inconsistent input", row => { row.input_sha256 = "0".repeat(64); }],
   ["different protocol", row => { row.protocol_sha256 = "1".repeat(64); }],
   ["truncation on only one task", row => {
@@ -390,4 +450,18 @@ test("an array cannot stand in for a route or reason", async () => {
   responses.action.action = "move_to_jungle";
   await e["action-button"].click();
   assert.match(e.action.text,/离线转野/);
+});
+
+test("deaths are cumulative over the window even if the hero returns",async()=>{
+  for(const twenty of [0,1]){
+    const {e,responses}=await page({reason:null});
+    responses.outcome.observations[2].value=twenty;
+    responses.outcome.observations[5].value=1;
+    await e["action-button"].click();
+    await e["outcome-button"].click();
+    assert.equal(e["reveal-error"].hidden,true);
+    assert.equal(e.outcome.children[1].children[2].children[1].text,"死亡");
+    assert.equal(e.outcome.children[2].children[1].children[2].children[1].text,twenty?"死亡":"未死亡");
+    assert.equal(e.outcome.children[2].open,false);
+  }
 });
