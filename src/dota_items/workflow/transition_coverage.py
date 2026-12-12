@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from itertools import islice, takewhile
 
-from dota_items.data import carry_retention
+from dota_items.data import carry_front_coverage, carry_retention
 from dota_items.data import carry_transition as transition
 from dota_items.data.review_study_artifacts import verified_reference
 from dota_items.data.review_study_projection import CAPTURE_SCHEMA, COORDINATES
@@ -100,22 +100,24 @@ def _project(frames, selected, roster):
     return views
 
 
-def _measure(binding, *, retention=False):
+def _measure(binding, *, retention=False, front_evidence=False):
     base, manifest = native._registered(binding)
     selected, roster = _source(base, manifest)
     path = verified_reference(manifest["frames"], base)
     return transition.score(
-        binding["match_id"], _project(_frames(path), selected, roster), retention=retention
+        binding["match_id"],
+        _project(_frames(path), selected, roster),
+        retention=retention,
+        front_evidence=front_evidence,
     )
 
 
-def coverage(workers=1, *, single_candidate=False, retention=False):
+def coverage(workers=1, *, single_candidate=False, retention=False, front_evidence=False):
     """Verify the original coverage in full before returning a candidate breakdown."""
     if type(workers) is not int or not 1 <= workers <= 4:
         raise ValueError("Expected one to four workers")
-    if type(single_candidate) is not bool:
-        raise ValueError("Expected a boolean single-candidate mode")
-    if type(retention) is not bool or (single_candidate and retention):
+    flags = (single_candidate, retention, front_evidence)
+    if any(type(flag) is not bool for flag in flags) or sum(flags) > 1:
         raise ValueError("Choose only one transition diagnostic")
     sources = native.load_development_sources()
     if (
@@ -125,7 +127,7 @@ def coverage(workers=1, *, single_candidate=False, retention=False):
     ):
         raise ValueError("Expected 140 original development bindings")
     games = {}
-    measure = partial(_measure, retention=retention)
+    measure = partial(_measure, retention=retention, front_evidence=front_evidence)
     with ProcessPoolExecutor(max_workers=workers) as pool:
         for binding, game in zip(sources, pool.map(measure, sources), strict=True):
             if game["match_id"] != binding["match_id"]:
@@ -142,17 +144,23 @@ def coverage(workers=1, *, single_candidate=False, retention=False):
     totals = transition.aggregate(games, single_candidate=single_candidate or retention)
     detail = totals.pop("single_candidate", None)
     result = {"schema": "carry-transition-coverage/1", **identity, **totals}
-    if not (single_candidate or retention):
+    if not any(flags):
         return result
     baseline = verify(result)
-    if detail["all"]["seconds"] != totals["all"]["proxy_statuses"].get("one_candidate", 0):
-        raise ValueError("Single-candidate totals do not reproduce")
     common = {
         **identity,
         "coverage_sha256": baseline["sha256"],
         "matches": baseline["matches"],
         "team_seconds": baseline["team_seconds"],
     }
+    if front_evidence:
+        return {
+            "schema": "carry-transition-front/1",
+            **common,
+            **carry_front_coverage.summarize(games.values()),
+        }
+    if detail["all"]["seconds"] != totals["all"]["proxy_statuses"].get("one_candidate", 0):
+        raise ValueError("Single-candidate totals do not reproduce")
     candidates = {"schema": "carry-transition-candidates/1", **common, **detail}
     if not retention:
         return candidates
@@ -171,6 +179,7 @@ def verify(result):
     topic = {
         "carry-transition-candidates/1": "candidates",
         "carry-transition-retention/1": "retention",
+        "carry-transition-front/1": "front",
     }.get(result.get("schema"), "coverage")
     published = native.ROOT / f"docs/acceptance/carry-transition-{topic}-001.json"
     if json_bytes(result) != read_source_bytes(published):

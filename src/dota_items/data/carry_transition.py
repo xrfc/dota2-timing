@@ -13,7 +13,7 @@ from statistics import median
 
 from dota_items.storage import digest
 
-from . import carry_retention
+from . import carry_front_coverage, carry_retention
 from . import whole_wave_review as wave
 
 START, STOP = 600, 900
@@ -87,7 +87,7 @@ def _index(frames):
     return result
 
 
-def _row(team, t, frames):
+def _row(team, t, frames, *, front_evidence=False):
     row = {
         "team": team,
         "t": t,
@@ -139,6 +139,8 @@ def _row(team, t, frames):
     row["proxy_in_lane"] = wave._in_lane(actor, team)
     front = wave._front(frame, team, actor)
     row["front"] = front is not None
+    if front_evidence:
+        row["nearby_sides"] = carry_front_coverage.nearby(frame, team, actor)
     if front is not None:
         groups = wave._balance(frame, front, team)
         row["own_group"] = groups["own"]["n"]
@@ -201,8 +203,14 @@ def _stamp(mid, rows, segments):
     return digest([mid, rows] if segments is None else [mid, rows, segments])
 
 
-def score(match_id, views, *, retention=False):
+def score(match_id, views, *, retention=False, front_evidence=False):
     """Retain every team-second, with no actor, foreknowledge or missing-frame imputation."""
+    if (
+        type(retention) is not bool
+        or type(front_evidence) is not bool
+        or (retention and front_evidence)
+    ):
+        raise ValueError("Choose only one transition diagnostic")
     if type(match_id) is not int or match_id <= 0 or views.keys() != SIDES.keys():
         raise ValueError("Expected one match with both team perspectives")
     frames = {side: _index(views[side]) for side in SIDES}
@@ -218,7 +226,7 @@ def score(match_id, views, *, retention=False):
     for side in SIDES:
         trace = []
         for t in range(START, STOP):
-            row = _row(side, t, frames[side])
+            row = _row(side, t, frames[side], front_evidence=front_evidence)
             person = row.pop("person", None)
             if retention:
                 inside = (

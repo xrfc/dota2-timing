@@ -17,6 +17,11 @@ def main():
         help="Cross-check the original coverage, then count visible allies of lone candidates",
     )
     diagnostics.add_argument(
+        "--front-evidence",
+        action="store_true",
+        help="Separate lane visibility, proximity to the original proxy, and pair distance",
+    )
+    diagnostics.add_argument(
         "--retention",
         action="store_true",
         help="Compare 5/10/20 second continuity with the next proxy without assigning roles",
@@ -27,7 +32,10 @@ def main():
     args = parser.parse_args()
     try:
         result = transition_coverage.coverage(
-            args.workers, single_candidate=args.single_candidate, retention=args.retention
+            args.workers,
+            single_candidate=args.single_candidate,
+            retention=args.retention,
+            front_evidence=args.front_evidence,
         )
         if args.verify:
             result = transition_coverage.verify(result)

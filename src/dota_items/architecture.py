@@ -192,6 +192,7 @@ MODULES = {
     "data.carry_competition": ("awareness", "active"),
     "data.carry_retention": ("awareness", "active"),
     "data.carry_transition": ("awareness", "active"),
+    "data.carry_front_coverage": ("awareness", "active"),
     "data.carry_credit_gaps": ("awareness", "active"),
     "data.carry_calibration": ("awareness", "active"),
     "data.carry_calibrator": ("awareness", "active"),

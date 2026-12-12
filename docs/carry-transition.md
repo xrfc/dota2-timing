@@ -63,6 +63,25 @@
 
 只看已同时见到双方兵的 67242 个阵营秒，其中 36952 个无法选出代理，19974 个能选出代理却没有合格前沿。能看见兵不保证能判断某个玩家当下是否有接线机会。计数明细另列己方与敌方在安全路上的可见英雄、全图可见线兵、安全路可见线兵、前沿附近兵群的 0、1、多个及未知次数。单位秒为每秒可见个数的总和，重复观察会重复计数。
 
+## 线上有兵，离人还有多远
+
+已经选出代理、在安全路同时看见双方兵，仍有 **19974 个阵营秒** 没找到本人附近的交战前沿。这里面 17976 个（90.00%）是 1800 范围内至少一方缺兵。两边都在范围内、却找不到间距不超过 700 的一对兵，只有 1998 个。保持其他条件不变，只放宽兵对间距最多影响这 1998 个，占全部 84000 个阵营秒的 2.38%。本次沿用原距离，没有尝试放宽。
+
+下表从有原代理的 38418 个阵营秒出发。第二列表示本方在安全路上没同时看到双方存活线兵。余下五列都要求安全路已看到双方兵，再按这些兵离代理的距离细分。“双方都远”指两边都没有一只兵在 1800 以内。“兵对过远”要求双方都在 1800 以内，任意一对的间距却都大于 700。“合格前沿”这一列包含恰好落在距离上限的兵或兵对。
+
+| 开始分钟 | 路上未同时看到 | 双方都远 | 仅己方近 | 仅敌方近 | 兵对过远 | 合格前沿 | 合计 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 1133 | 2300 | 795 | 379 | 585 | 3144 | 8336 |
+| 11 | 1407 | 2576 | 942 | 417 | 387 | 2432 | 8161 |
+| 12 | 1849 | 2602 | 664 | 476 | 513 | 2001 | 8105 |
+| 13 | 1794 | 2597 | 701 | 275 | 261 | 1488 | 7116 |
+| 14 | 1945 | 2413 | 499 | 340 | 252 | 1251 | 6700 |
+| 合计 | 8128 | 12488 | 3601 | 1887 | 1998 | 10316 | 38418 |
+
+另有 45582 个阵营秒因角色未知而不查本人距离。其中 112 个没有在本方安全路看到兵，8042 个只见己方，476 个只见敌方，36952 个两边都能看到。缺帧单列，本批为零。看不到对面线兵不能推出对面没有兵。
+
+开局代理使用过去 30 秒的在路记录。原代理当下在路外的 4427 个阵营秒里，仍有 8 个能找到前沿，都在天辉的第 14 分钟。这并不矛盾。人刚越过区域边界，仍可能离路上的兵很近。8 个阵营秒不能解释为 8 次独立行动，也没有据此把本人在路上设为新条件。
+
 ## 能沿用上一次明确的人选多久
 
 **暂时保留原判定和未知状态。** 按[用户决定与核查前约定](decisions/2026-12-12-carry-retention.md)，只在原 140 场开发窗口里另列假设。举例说，10:10 有两位候选人，甲领先三刀且在路上。接下来只剩甲符合条件且仍在路上，5 秒档可以沿用到 10:15。如果 10:13 甲离开，即使 10:14 回来，也要等新的双人判定。
@@ -92,14 +111,17 @@
 
 ## 复验与交接
 
-根目录执行。第一条用合成数据和公开表，后三条需原 140 场开发档案和项目已有环境。去掉 `--verify` 输出完整 JSON。只读接口只接受 1 至 4 个进程，不提供指定比赛或更改时窗的参数。
+根目录执行。第一条用合成数据和公开表，后四条需原 140 场开发档案和项目已有环境。去掉 `--verify` 输出完整 JSON。只读接口只接受 1 至 4 个进程，不提供指定比赛或更改时窗的参数。
 
 ```bash
-PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q tests/test_carry_transition*.py tests/test_transition_coverage.py tests/test_carry_retention.py
+PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q tests/test_carry_transition*.py tests/test_transition_coverage.py tests/test_carry_retention.py tests/test_carry_front_coverage.py
 PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/audit_transition_coverage.py --workers 4 --verify
 PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/audit_transition_coverage.py --workers 4 --single-candidate --verify
 PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/audit_transition_coverage.py --workers 4 --retention --verify
+PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/audit_transition_coverage.py --workers 4 --front-evidence --verify
 ```
+
+`--front-evidence` 必须先逐字节复现原覆盖报告，不能与单候选或沿用诊断并用。[脱敏交叉表](acceptance/carry-transition-front-001.json)按阵营、分钟和代理当时是否在路上统计。先区分路上敌我兵的可见性，再看两方有没有兵靠近本人。局部计数必须能在路上计数中找到。独立程序从原开发档案重新计算，1224 个格子含结构上不可能出现的零格全部一致。测试覆盖距离边界、视角、角色缺证、路外代理、缺帧和时窗。原命令继续可用，去掉本选项即回到原覆盖报告。未新增角色判法、行动样本、训练或独立验收。
 
 `data.carry_transition.score` 对独立的两方视图按秒计数，`aggregate` 复核每场时点和汇总并去掉比赛身份。单场内部传输现在绑定场次和有序行的摘要，需用同版本重新生成。这样即使交换两秒的状态后总数不变，聚合仍会拒绝。该摘要用于发现传递中的错位，来源认证仍由 `workflow.transition_coverage` 完成。两遍解码凭据、完整时钟声明、玩家槽位、整数时刻、累计正补和观察通道不一致时停止。缺失的实体帧按未知保留。完整压缩文件按摘要认证，仅解码所需前缀，不把第 900 秒及之后的单位状态交给统计函数。
 
