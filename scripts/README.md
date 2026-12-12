@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+第六批使用 `download_carry_clock.py` 核验选场和录像，`carry_clock.py` 冻结开发结果、评估和重建汇总，`capture_carry_clock.py` 在冻结后读取独立验证录像。[第六批命令与恢复](../docs/carry-timing.md#第六批命令与恢复)
+
 第五批用 `download_carry_attribution.py` 登记和核验公开录像，`carry_attribution.py` 冻结开发比较、验证及汇总，`capture_carry_attribution.py` 只在冻结后解码新名单。开发复用原始档案。[第五批命令与恢复](../docs/carry-timing.md#第五批命令与恢复)
 
 第四批用 `download_carry_calibration.py` 核验清单与原件，`audit_carry_contact.py` 核对消息字段，`capture_carry_contact.py` 提取对线和原生事件，`carry_calibration.py` 分阶段开发、冻结、评估及汇总。[所需档案、命令与恢复](../docs/carry-timing.md#第四批命令和恢复)
