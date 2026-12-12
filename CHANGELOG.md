@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-13 Windows 四图入口
+
+- [Windows 四图入口](docs/carry-integration.md#在-windows-打开四图复盘)　双击 `scripts/open_carry_maps.cmd` 打开八秒复盘，使用独立空闲端口。加 `--check` 仅核对四册。
+
 ## 2026-12-13 过渡期汇总核验
 
 - [分阵营核对原过渡期四份公开汇总](docs/carry-transition.md#仅有公开表能核对到哪一步)，检查同一结果的片段在相邻时间段中能否具有公布的总时长。

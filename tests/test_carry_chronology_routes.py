@@ -34,7 +34,7 @@ def encode(value):
     return json.dumps(value).encode()
 
 
-def capture(address, handler):
+def capture(address, handler, *, marker=None):
     """Construct a handler with in-memory request and response streams."""
     assert address == ("127.0.0.1", 18782)
 
@@ -42,7 +42,9 @@ def capture(address, handler):
         wire = f"{method} {path} HTTP/1.1\r\nHost: {host}\r\n{extra}\r\n".encode()
         out = BytesIO()
         conn = SimpleNamespace(makefile=lambda *_: BytesIO(wire), sendall=out.write)
-        handler(conn, ("127.0.0.1", 4444), SimpleNamespace(server_port=18782))
+        handler(
+            conn, ("127.0.0.1", 4444), SimpleNamespace(server_port=18782, review_instance=marker)
+        )
         response = HTTPResponse(
             SimpleNamespace(makefile=lambda *_: BytesIO(out.getvalue())), method=method
         )

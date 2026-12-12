@@ -411,6 +411,10 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-13 Windows 四图入口
+
+[Windows 四图入口](carry-integration.md#在-windows-打开四图复盘)　双击 `scripts/open_carry_maps.cmd` 打开八秒复盘，使用独立空闲端口。加 `--check` 仅核对四册。 下一项把五项公开资料核对放到同一条命令下。
+
 ### 2026-12-13 过渡期四表交叉复核
 
 [公开表回归](carry-transition.md#仅有公开表能核对到哪一步)通过，原档位与未知保留。下一项核对四图本机启动和版本确认。

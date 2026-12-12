@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[open_carry_maps.cmd](open_carry_maps.cmd) 在本机 Windows 运行前台四图服务。[打开、核查和退出](../docs/carry-integration.md#在-windows-打开四图复盘)
+
 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `access --workers 4 --verify` 重放[原 140 场的接线预测与漏报](../docs/wave-geometry.md#本人会不会接到下一波)，需要原始档案和两阶段发布资料。
 
 [review_carry_maps.py](review_carry_maps.py) 的 `verify --with-single` 用于[四图离线核验](../docs/carry-integration.md#先查本机的四册资料)，省略选项只核对三册发布文件。
