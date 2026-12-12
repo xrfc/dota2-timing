@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[局部可见兵数复核](whole-wave-review.md#地图上的兵数以哪里为准)按二维半径核对原发布画面，单列额外追踪的远兵。另见[逐波轨迹与确认时刻 #108](https://github.com/xrfc/dota2-timing/pull/108)。
+
 12 月 12 日[交汇确认与轨迹统计](wave-geometry.md#预测何时停止录像何时确认)复验两个资料组的原输出，收紧直接调用时的错误处理。上一项[中期覆盖核查 #107](https://github.com/xrfc/dota2-timing/pull/107)。
 
 12 月 12 日[中期走法与后果覆盖](review-q17.md#路线和后果分别缺了什么)分别核对 20、30 秒截断和死亡冲突，汇总不披露逐局记录。上一项[补刀配对与竞争 #106](https://github.com/xrfc/dota2-timing/pull/106)。

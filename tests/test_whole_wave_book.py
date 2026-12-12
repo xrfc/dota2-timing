@@ -107,6 +107,62 @@ def test_case_identity_cannot_escape_its_match():
         book.entry({"id": "../secret", "team": 3, "match": 1, "t": 40, "actor": "test"})
 
 
+def test_corrected_display_only_for_the_verified_original_map(tmp_path, monkeypatch):
+    import importlib.util
+    import threading
+    from http.client import HTTPConnection
+
+    from dota_items.workflow.last_hit_book import PARENT_SHA
+
+    spec = importlib.util.spec_from_file_location(
+        "review_whole_wave_display", book.ROOT / "scripts/review_whole_wave.py"
+    )
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    assert cli.WHOLE_RECEIPT == PARENT_SHA
+    corrected = book.checked(book.UI / "app.js", cli.LOCAL_COUNTS_VIEW)
+    old = b"original JS"
+    files = {"app.js": book.sha(old), "index.html": book.sha(b"original HTML")}
+    (tmp_path / "public").mkdir()
+    script = tmp_path / "public/app.js"
+    script.write_bytes(old)
+    (tmp_path / "public/index.html").write_bytes(b"original HTML")
+    receipt = tmp_path / "receipt.json"
+    receipt.write_bytes(book.encode({"files": files}))
+    monkeypatch.setattr(cli, "verify", lambda directory, frozen: (files, {}))
+    monkeypatch.setattr(cli, "OLD_VIEW", files["app.js"])
+    with pytest.raises(ValueError, match="fingerprint"):
+        cli.make_server(tmp_path, None, 0)
+    monkeypatch.setattr(cli, "WHOLE_RECEIPT", book.sha(receipt.read_bytes()))
+    for original, expected in ((True, old), (False, corrected)):
+        with cli.make_server(tmp_path, None, 0, original_view=original) as server:
+            thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
+            thread.start()
+            try:
+
+                def get(path, port=server.server_port):
+                    conn = HTTPConnection("127.0.0.1", port, timeout=5)
+                    try:
+                        conn.request("GET", path)
+                        response = conn.getresponse()
+                        return response.status, response.read()
+                    finally:
+                        conn.close()
+
+                assert get("/app.js") == (200, expected)
+                assert get("/") == (200, b"original HTML")
+                assert script.read_bytes() == old
+                script.write_bytes(b"changed after startup")
+                assert get("/app.js")[0] == 409
+                script.write_bytes(old)
+            finally:
+                server.shutdown()
+                thread.join()
+    monkeypatch.setattr(cli, "LOCAL_COUNTS_VIEW", "a" * 64)
+    with pytest.raises(ValueError, match="fingerprint"):
+        cli.make_server(tmp_path, None, 0)
+
+
 def test_pinned_old_map_serves_only_listed_files_and_deep_links(tmp_path, monkeypatch):
     import importlib.util
     import threading

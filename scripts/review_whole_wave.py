@@ -10,6 +10,7 @@ from dota_items.data.source_io import parse_source_json
 from dota_items.workflow.whole_wave_book import (
     DEFAULT,
     ROOT,
+    UI,
     checked,
     freeze,
     grade,
@@ -18,6 +19,12 @@ from dota_items.workflow.whole_wave_book import (
 )
 
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png"}
+
+# Keep the original receipt and every archived byte verifiable. Only this
+# release gets the corrected presentation by default, never an unpinned file.
+WHOLE_RECEIPT = "df3cd35f20cdd7169f634e4f64495ac45a9cd64e0c57da9419c1a3984eecb71b"
+OLD_VIEW = "d7954eb2ffc81cb046cbfd4fc7a27fd3d16098cdfbc99d8dc83af5c84b878f3e"
+LOCAL_COUNTS_VIEW = "abe68811a8928bdb351f968c58d97f06ea919690a1f0c335b3c2f4b375649c8a"
 
 
 # These archived HTML maps fetch their own absolute routes, so keep their original ports.
@@ -37,9 +44,15 @@ ARCHIVED_MAPS = {
 }
 
 
-def make_server(directory, frozen, port, map_name="whole"):
+def make_server(directory, frozen, port, map_name="whole", *, original_view=False):
+    view = None
     if map_name == "whole":
         files, _ = verify(directory, frozen)
+        if not original_view and files["app.js"] == OLD_VIEW:
+            receipt = parse_source_json(checked(directory / "receipt.json", WHOLE_RECEIPT))
+            if receipt["files"] != files:
+                raise ValueError("Wave presentation differs from the registered files")
+            view = checked(UI / "app.js", LOCAL_COUNTS_VIEW)
         case_folder = "before"
         default_port = 18776
     else:
@@ -88,6 +101,8 @@ def make_server(directory, frozen, port, map_name="whole"):
                 return self.send_error(404)
             try:
                 payload = verified_file(directory, files, name)
+                if name == "app.js" and view is not None:
+                    payload = view
             except (ValueError, OSError):
                 return self.send_error(409)
             self.send_response(200)
@@ -127,11 +142,20 @@ def main():
         "--freeze-sha256", help="receipt digest printed by freeze, required to grade"
     )
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument(
+        "--original-view",
+        action="store_true",
+        help="Show the archived whole-wave interface unchanged",
+    )
     args = parser.parse_args()
+    if args.original_view and (args.command != "serve" or args.map != "whole"):
+        parser.error("--original-view applies only to serve --map whole")
     if args.workers < 1:
         parser.error("workers must be positive")
     if args.command == "serve":
-        with make_server(args.directory, args.frozen, args.port, args.map) as http:
+        with make_server(
+            args.directory, args.frozen, args.port, args.map, original_view=args.original_view
+        ) as http:
             print(f"http://127.0.0.1:{http.server_port}/", flush=True)
             try:
                 http.serve_forever()
