@@ -5,6 +5,7 @@ from collections import Counter
 from dataclasses import dataclass
 from statistics import fmean
 
+from . import wave_forecast
 from . import whole_wave_review as wave
 
 _SIDES = {2: "radiant", 3: "dire"}
@@ -211,14 +212,7 @@ def summarize(records):
     Reinforcement coverage counts eligible prefixes with a tracked trajectory.
     Distance uses all observed meetings, including any with missing legacy forecasts.
     """
-    rows = []
-    for triple in records:
-        try:
-            rows.append(_row(*triple))
-        except (KeyError, IndexError, TypeError, OverflowError) as exc:
-            raise ValueError("Malformed historical wave record") from exc
-    if not rows or len({(r.match, r.team, r.t) for r in rows}) != len(rows):
-        raise ValueError("Missing or duplicated historical anchors")
+    rows = _checked_rows(records)
     sides = {}
     for team, name in _SIDES.items():
         subset = [r for r in rows if r.team == team]
@@ -231,3 +225,173 @@ def summarize(records):
         "sides": sides,
         **_strata(rows),
     }
+
+
+def _checked_rows(records):
+    rows = []
+    for triple in records:
+        try:
+            rows.append(_row(*triple))
+        except (KeyError, IndexError, TypeError, OverflowError) as exc:
+            raise ValueError("Malformed historical wave record") from exc
+    if not rows or len({(r.match, r.team, r.t) for r in rows}) != len(rows):
+        raise ValueError("Missing or duplicated historical anchors")
+    return rows
+
+
+@dataclass(frozen=True, slots=True)
+class _Stop:
+    row: _Row
+    reason: str
+    initial: float
+    shift: float
+    separated: bool
+
+
+def _endpoint(left, right, front, blocks, eta, expired):
+    """Verify the first contact directly from lost travel, without stepping."""
+    step = wave_forecast.STEP
+    distance = step * wave_forecast.MARCH
+    if not step <= eta <= wave.HORIZON or eta % step:
+        raise ValueError("Expected a propagation time on the original grid")
+
+    def position(k):
+        def lost(room, wait):
+            # The wait is a deadline measured from the anchor. Units can
+            # still use the remaining space before the opposite blocker.
+            waiting_steps = min(k, math.floor((wait or 0) / step))
+            return max(0, waiting_steps * distance - max(0, room - wave.CONTACT))
+
+        own, enemy = blocks
+        a = left + k * distance - lost(front - left, enemy)
+        b = right - k * distance + lost(right - front, own)
+        return b - a, (a + b) / 2
+
+    k = int(eta / step)
+    gap, midpoint = position(k)
+    if (
+        (k > 1 and position(k - 1)[0] <= wave.CONTACT)
+        or (gap > wave.CONTACT) != bool(expired)
+        or (expired and eta != wave.HORIZON)
+    ):
+        raise ValueError("Inconsistent first contact or timeout")
+    return midpoint
+
+
+def _stop(row, before, prediction):
+    """Recheck the decision-time stopping flag. The endpoint alone is ambiguous."""
+    m = prediction["features"]["mechanism"]
+    eta = _number(m["mechanism_blocked_eta"])
+    limit = m["mechanism_censored"]
+    if type(limit) is not int or limit not in (0, 1):
+        raise ValueError("Invalid propagation stop flag")
+    blocks = [m[f"mechanism_{k}_block_s"] for k in ("own", "enemy")]
+    if any(b is not None and not 0 <= _number(b) <= wave.HORIZON for b in blocks):
+        raise ValueError("Invalid propagation wait")
+    front = wave_forecast._axis(before["front"], row.team)
+    left = front - _number(m["mechanism_own_distance"])
+    right = front + _number(m["mechanism_enemy_distance"])
+    # Independently reconstruct both starting points from the original
+    # staging coordinates and progress. The anchor is ten seconds after spawn.
+    for team, label, point, sign in (
+        (row.team, "own", left, 1),
+        (5 - row.team, "enemy", right, -1),
+    ):
+        origin = sum(wave.ORIGINS[team, before["lane"]]) * (1 if row.team == 2 else -1)
+        distance = m[f"mechanism_{label}_progress"]
+        expected = origin + sign * (wave_forecast.MARCH * 10 if distance is None else distance)
+        if not math.isclose(point, expected, rel_tol=0, abs_tol=1e-9):
+            raise ValueError("Initial projection differs from the visible progress")
+    midpoint = _endpoint(left, right, front, blocks, eta, limit)
+    initial = _number(((left + right) / 2 - front) / math.sqrt(2))
+    shift = _number(m["mechanism_shift"])
+    if not math.isclose(shift, (midpoint - front) / math.sqrt(2), rel_tol=1e-12, abs_tol=1e-9):
+        raise ValueError("Propagation endpoint differs from the visible control")
+    reason = (
+        "deadline_without_contact"
+        if limit
+        else ("contact_at_deadline" if eta == wave.HORIZON else "earlier_contact")
+    )
+    separated = right - left > wave.CONTACT
+    # Until contact the gap shrinks by at most one step per side.
+    # A delayed right endpoint stays at or below center + CONTACT.
+    # Otherwise the initial midpoint can only stay still or move back.
+    if separated and initial <= wave.SHIFT and shift > wave.SHIFT:
+        raise ValueError("Unexpected push from an initially insufficient projection")
+    return _Stop(row, reason, initial, shift, separated)
+
+
+def _stop_counts(stops):
+    scored = [s for s in stops if s.row.actual is not None and s.row.legacy is not None]
+    pushes = [s for s in scored if s.row.actual == 1]
+    missed = [s for s in pushes if s.row.mechanism != 1]
+    support = Counter(s.row.match for s in pushes)
+
+    def recall(model):
+        hits = Counter(s.row.match for s in pushes if getattr(s.row, model) == 1)
+        return {
+            "correct_matches": len(hits),
+            "macro_push_recall": fmean(hits[k] / n for k, n in support.items())
+            if support
+            else None,
+        }
+
+    def projection(items):
+        return {
+            "already_close": sum(not s.separated for s in items),
+            "initial_at_most_threshold": sum(
+                s.separated and s.initial <= wave.SHIFT for s in items
+            ),
+            "initial_above_threshold": sum(s.separated and s.initial > wave.SHIFT for s in items),
+        }
+
+    return {
+        "selected": len(stops),
+        "projection_at_selection": projection(stops),
+        "projection_when_push": projection(pushes),
+        "scored": len(scored),
+        "unknown": len(stops) - len(scored),
+        "predicted_push_at_selection": sum(s.row.mechanism == 1 for s in stops),
+        "actual_push": len(pushes),
+        "actual_push_matches": len(support),
+        "by_match": {name: recall(name) for name in ("legacy", "mechanism")},
+        "legacy_correct_push": sum(s.row.legacy == 1 for s in pushes),
+        "predicted_when_push": [sum(s.row.mechanism == i for s in pushes) for i in range(3)],
+        "missed_push_matches": len({s.row.match for s in missed}),
+        "largest_shift_when_push": max((s.shift for s in pushes), default=None),
+        "mean_initial_when_push": fmean(s.initial for s in pushes) if pushes else None,
+        "mean_wait_effect_when_push": fmean(s.shift - s.initial for s in pushes)
+        if pushes
+        else None,
+        "mean_shift_when_push": fmean(s.shift for s in pushes) if pushes else None,
+    }
+
+
+def summarize_stops(records):
+    """Describe why the original propagation stopped, preserving all unknown outcomes."""
+    records = list(records)
+    rows = _checked_rows(records)
+    try:
+        stops = [
+            _stop(row, before, prediction)
+            for row, (before, _, prediction) in zip(rows, records, strict=True)
+        ]
+    except (KeyError, TypeError, OverflowError) as exc:
+        raise ValueError("Malformed propagation fields") from exc
+    bands = {}
+    for label, names in (
+        ("all", ("behind", "near", "ahead")),
+        ("behind", ("behind",)),
+        ("near", ("near",)),
+        ("ahead", ("ahead",)),
+        ("near_ahead", ("near", "ahead")),
+    ):
+        group = [s for s in stops if s.row.band in names]
+        bands[label] = {
+            "all": _stop_counts(group),
+            **{
+                k: _stop_counts([s for s in group if s.reason == k])
+                for k in ("earlier_contact", "contact_at_deadline", "deadline_without_contact")
+            },
+        }
+    return {"classes": list(_CLASSES), "deadline_s": wave.HORIZON, "bands": bands}

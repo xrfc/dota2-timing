@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[传播终点与前推漏判](wave-geometry.md#前推漏判发生在什么时候)给出逐波终止分类、涉及场数与位移分解。回退使用原 140 场入口。[地图局部兵数 #109](https://github.com/xrfc/dota2-timing/pull/109)
+
 12 月 12 日[局部可见兵数复核](whole-wave-review.md#地图上的兵数以哪里为准)按二维半径核对原发布画面，单列额外追踪的远兵。另见[逐波轨迹与确认时刻 #108](https://github.com/xrfc/dota2-timing/pull/108)。
 
 12 月 12 日[交汇确认与轨迹统计](wave-geometry.md#预测何时停止录像何时确认)复验两个资料组的原输出，收紧直接调用时的错误处理。上一项[中期覆盖核查 #107](https://github.com/xrfc/dota2-timing/pull/107)。
