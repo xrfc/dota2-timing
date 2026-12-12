@@ -113,7 +113,7 @@ def _match(mid):
     return screen, records, tracks, missing
 
 
-def historical(workers=1):
+def _replay(workers):
     if type(workers) is not int or not 1 <= workers <= 4:
         raise ValueError("Use one to four workers")
     matches = archive.historical_matches()
@@ -139,7 +139,7 @@ def historical(workers=1):
         or reasons.total() != group["unknown"]
     ):
         raise ValueError("Different #90 coverage, labels, or scoring population")
-    return {
+    result = {
         **report,
         "screening": dict(screening),
         "unknown_reasons": dict(reasons),
@@ -153,6 +153,25 @@ def historical(workers=1):
             "published": archive.WAVE.published_sha256,
         },
     }
+    return result, records
+
+
+def historical(workers=1):
+    return _replay(workers)[0]
+
+
+def stops(workers=1):
+    """Do not publish stop diagnostics on a changed baseline."""
+    report, records = _replay(workers)
+    verified = verify("historical", report)
+    if verified["sha256"] != "182d4799b2b0290c1f2e0a0dba21140ed433e48e46b64caa01032aa82c7b79a6":
+        raise ValueError("Historical baseline is not the original development publication")
+    return {
+        "schema": "wave-history-stops/1",
+        "historical_sha256": verified["sha256"],
+        **{k: report[k] for k in ("sources", "build", "matches", "development_only", "real_fits")},
+        **wave_history.summarize_stops(records),
+    }
 
 
 def verify(cohort, result):
@@ -160,6 +179,7 @@ def verify(cohort, result):
     reports = {
         "public": "wave-pilot-bounds-003.json",
         "historical": "wave-history-003.json",
+        "stops": "wave-stops-003.json",
     }
     if cohort not in reports:
         raise ValueError("Unknown wave cohort")

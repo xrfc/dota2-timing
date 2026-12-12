@@ -6,7 +6,7 @@
 
 [diagnose_carry_motion.py](diagnose_carry_motion.py) 用 `public` 复查第六批开发组可计分率，`pairing` 核对第四至六批公开配对数量及两个竞争窗口。`preflight` 核对 91 份原件，未就绪返回 1，`development` 仅接受原 002、004、006 开发档案。没有验收组或重新拟合模式。[命令与局限](../docs/carry-motion.md#复验与交接)
 
-[diagnose_wave_geometry.py](diagnose_wave_geometry.py) 以 `public --verify` 核对职业赛 30 场的汇总界限，以 `historical --workers 4 --verify` 重放 6999 的 140 场开发证据。两者只读，不交叉补档。[说明](../docs/wave-geometry.md)
+[diagnose_wave_geometry.py](diagnose_wave_geometry.py) 以 `public --verify` 核对职业赛 30 场的汇总界限，以 `historical --workers 4 --verify` 重放 6999 的 140 场开发证据。`stops --workers 4 --verify` 先复现 140 场报告，再分开[传播接触与到期](../docs/wave-geometry.md#前推漏判发生在什么时候)。全程只读，不交叉补档。
 
 [audit_attack_windup.py](audit_attack_windup.py) 的 `--verify-order` 只读复核同刻消息。三层地图入口 [review_carry_maps.py](review_carry_maps.py)，另见[组合命令](../docs/carry-integration.md)。
 
