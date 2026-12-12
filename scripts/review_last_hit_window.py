@@ -141,9 +141,9 @@ def main():
     )
     args = parser.parse_args()
     if args.original_view and (
-        args.command != "serve" or args.map not in ("whole", "swing", "arrival")
+        args.command != "serve" or args.map not in ("whole", "swing", "arrival", "single")
     ):
-        parser.error("--original-view applies only to serving the three carry maps")
+        parser.error("--original-view applies only to serving a map with display corrections")
     if args.workers < 1:
         parser.error("workers must be positive")
     if args.command == "serve":

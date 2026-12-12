@@ -12,6 +12,38 @@ const badges = {
   supported: ["吻合", "positive"], contradicted: ["与预期相反", "negative"]
 };
 
+// Only the first sentence in the frozen claims describes the general rule.
+// Keep the exact case evidence, the expected value and the sealed assessment intact.
+const claimRules = new Map([
+  ["farm", [
+    "当前本人距观察兵不超过距这名对手，预期窗口内至少增加一个补刀。",
+    "若本人到观察兵的距离不超过到焦点对手的距离，就预计八秒内补刀数会增加。"
+  ]],
+  ["pressure", [
+    "本人和这名对手的距离比两秒前缩短，预期本人将在窗口内对其造成可核实的伤害。",
+    "若本人比两秒前更靠近焦点对手，就预计八秒内会对其造成可核实的伤害。"
+  ]],
+  ["partner_alive", [
+    "将队友过去两秒的净生命变化速度延续八秒，外推生命仍大于零时预期窗末存活。",
+    "按过去两秒的净生命变化速度推算，若队友八秒后生命值仍大于零，就预计队友在窗末存活。"
+  ]],
+  ["self_alive", [
+    "将本人过去两秒的净生命变化速度延续八秒，外推生命仍大于零时预期窗末存活。",
+    "按过去两秒的净生命变化速度推算，若本人八秒后生命值仍大于零，就预计本人在窗末存活。"
+  ]],
+  ["separation", [
+    "队友与这名对手过去两秒的距离已经拉开，预期八秒末的距离比现在更大。",
+    "若队友与焦点对手的距离比两秒前更远，就预计八秒后两人之间的距离比现在更大。"
+  ]]
+]);
+
+function displayClaim(claim) {
+  const rule = claimRules.get(claim.key);
+  if (!rule || !claim.text.startsWith(rule[0])) return claim;
+  const evidence = claim.text.slice(rule[0].length);
+  return {...claim, text: rule[1] + " 本例依据 · " + evidence};
+}
+
 let catalog;
 let terrain;
 let background;
@@ -115,13 +147,20 @@ function renderMapFacts() {
   spells.replaceChildren();
   const learned = (context.actor_state?.abilities || []).filter(spell =>
     spell.level > 0 && spell.hidden !== true && !spell.name.startsWith("special_bonus"));
-  listFacts(spells, "本人已学习的可见技能", learned.length ? learned.map(spell => {
+  const visibleSkills = learned.filter(spell => spell.hidden === false);
+  const uncertainSkills = learned.filter(spell => spell.hidden !== false);
+  function spellText(spell) {
     const label = catalog.ability_names?.[spell.name] || spell.name;
     const cooldown = Number.isFinite(spell.cd) ? spell.cd.toFixed(1) + " 秒" : "未知";
     return label + " · 等级 " + spell.level + "，冷却 " + cooldown +
       "，耗蓝 " + numberOrUnknown(spell.mana_cost) +
       (Number.isFinite(spell.base_cast_range) ? "，基础施法距离 " + spell.base_cast_range : "");
-  }) : ["缺少可展示的已学技能记录。"]);
+  }
+  listFacts(spells, "本人已学习的可见技能", visibleSkills.length
+    ? visibleSkills.map(spellText) : ["未确认有可见的已学技能。"]);
+  if (uncertainSkills.length) {
+    listFacts(spells, "已学技能 · 隐藏状态未知", uncertainSkills.map(spellText));
+  }
   const enemies = byId("sightings");
   enemies.replaceChildren();
   listFacts(enemies, "敌方五人的当时信息", frame.enemies.map(enemy =>
@@ -223,7 +262,8 @@ function displayBefore() {
   byId("original").href = "http://127.0.0.1:18772/?case=" + encodeURIComponent(entry.id);
   byId("priority").replaceChildren(node("strong", assessment.focus.label), node("p", assessment.focus.text));
   rows("plans", assessment.plans, statusOf);
-  rows("claims", assessment.claims, claim => [yesNo(claim.expected), claim.expected === null ? "unknown" : ""]);
+  rows("claims", assessment.claims.map(displayClaim), claim =>
+    [yesNo(claim.expected), claim.expected === null ? "unknown" : ""]);
   renderMapFacts();
   byId("case").hidden = false;
   drawMap();
@@ -250,6 +290,10 @@ async function openCase(next) {
   byId("reveal-status").textContent = "";
   notice("正在读取决策秒…");
   try {
+    // Keep reload and the selector on the same case even if the read fails.
+    const url = new URL(location.href);
+    url.searchParams.set("case", entry.id);
+    history.replaceState(null, "", url);
     const data = await getJson("/before/" + encodeURIComponent(entry.id) + ".json");
     if (own !== generation) return;
     if (data.id !== entry.id || data.case.id !== entry.id || data.assessment.id !== entry.id ||
@@ -259,9 +303,6 @@ async function openCase(next) {
     current = data;
     displayBefore();
     notice("");
-    const url = new URL(location.href);
-    url.searchParams.set("case", entry.id);
-    history.replaceState(null, "", url);
   } catch (error) {
     if (own === generation) {
       current = null;
@@ -283,7 +324,11 @@ function sourceEvents(observed) {
     numberOrUnknown(observed.gap_start) + " → " + numberOrUnknown(observed.gap_end) + " 游戏单位"
   ]);
   const increases = observed.last_hit_increases || [];
-  listFacts(box, "本人补刀", ["窗口内计数增量 · " + numberOrUnknown(observed.last_hits),
+  const minimum = increases.reduce((sum, e) => sum + e.increase, 0);
+  const increment = observed.last_hits === null && Number.isInteger(minimum) && minimum > 0
+    ? "已确认至少增加 " + minimum + "，窗末计数缺失，总增量未知。"
+    : "窗口内计数增量 · " + numberOrUnknown(observed.last_hits);
+  listFacts(box, "本人补刀", [increment,
     ...increases.map(e => clock(e.from_t) + " 至 " + clock(e.to_t) + " · 增加 " + e.increase)]);
   const target = observed.target_state;
   const targetStatus = {dead: "已记录死亡", visible_alive: "可见且存活"}[target?.status];

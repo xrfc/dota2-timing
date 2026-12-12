@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 12 日[对线八秒预期与依据](lane-decision-assessment.md#预期标签和下面的依据怎样读)复核原有预期、缺证与实况显示，保留四种入口。[配对时间边界 #118](https://github.com/xrfc/dota2-timing/pull/118)
+
 12 月 12 日[补刀配对的合成边界](carry-motion.md#哪些输入会改变唯一配对)覆盖时间戳与同刻消息的两条路径，保留原发布结果。[书签与筛选 #117](https://github.com/xrfc/dota2-timing/pull/117)
 
 12 月 12 日[书签、筛选与迟到请求](carry-integration.md#换例和筛选后怎样返回)记录三层独立与跨图页面的选例和恢复验收。[Windows 入口 #116](https://github.com/xrfc/dota2-timing/pull/116)

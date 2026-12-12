@@ -1,6 +1,6 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-12）
 
-路线 B 的 `workflow.carry_map_views` 为整波、出刀和到达三个独立服务核对原始发布回执与[修订展示资源](carry-integration.md#采样区间和事件位置)。每次请求仍须校验原件。跨图入口使用同一组当前脚本。
+路线 B 的 `workflow.carry_map_views` 为[八秒判断](lane-decision-assessment.md#新旧页面对照)、整波、出刀和到达核对原始发布回执与[修订展示资源](carry-integration.md#采样区间和事件位置)。每次请求仍须校验原件。跨图入口使用对应的当前脚本。
 
 路线 B 的 `workflow.review_casebook.audit_coverage` 用原发布摘要限定离线复盘册。纯函数 `data.review_route_coverage.summarize` 关联目录、场景、走法与后果，核验共同分母后只输出[缺证汇总](review-q17.md#路线和后果分别缺了什么)。
 

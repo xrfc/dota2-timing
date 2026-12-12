@@ -44,7 +44,7 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 
 [review_whole_wave.py](review_whole_wave.py) 在原前十分钟开发资料上分别运行 `freeze`、`grade`、`verify`、`serve`。整波 `serve` 在原登记包上应用[局部兵数修订](../docs/whole-wave-review.md#地图上的兵数以哪里为准)，`--original-view` 仅供复现旧页面。
 
-[assess_lane_decisions.py](assess_lane_decisions.py) 分别冻结当秒判断、核对八秒录像，提供地图与全批汇总。[命令和必需的本地资料](../docs/lane-decision-assessment.md)
+[assess_lane_decisions.py](assess_lane_decisions.py) 分别冻结当秒判断、核对八秒录像，提供地图与全批汇总。用 `serve` 查看修订说明，`serve --original-view` 回放原评分页面，`serve-original` 打开站位原图。[命令和必需的本地资料](../docs/lane-decision-assessment.md#新旧页面对照)
 
 [review_lane_trade.py](review_lane_trade.py) 预制、核验和打开原开发录像前十分钟的对线地图。默认端口 18772。[选例和证据](../docs/lane-trade-review.md)
 

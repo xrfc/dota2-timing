@@ -46,7 +46,9 @@ def make_server(directory, frozen, port, map_name="whole", *, original_view=Fals
         directory, receipt_sha, case_folder, default_port = ARCHIVED_MAPS[map_name]
         files = parse_source_json(checked(directory / "receipt.json", receipt_sha))["files"]
 
-    display = presentation(map_name, directory, files, original=original_view)
+    # The earlier whole-wave CLI calls the eight-second assessment "last-hit".
+    view_name = "single" if map_name == "last-hit" else map_name
+    display = presentation(view_name, directory, files, original=original_view)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -133,11 +135,11 @@ def main():
     parser.add_argument(
         "--original-view",
         action="store_true",
-        help="Show the archived whole-wave interface unchanged",
+        help="Show the archived whole-wave or assessment interface unchanged",
     )
     args = parser.parse_args()
-    if args.original_view and (args.command != "serve" or args.map != "whole"):
-        parser.error("--original-view applies only to serve --map whole")
+    if args.original_view and (args.command != "serve" or args.map not in ("whole", "last-hit")):
+        parser.error("--original-view applies only to the whole-wave or assessment map")
     if args.workers < 1:
         parser.error("workers must be positive")
     if args.command == "serve":
