@@ -47,3 +47,29 @@ def links_for(edges, layer, case, *, revealed=False, access=False, second=None, 
             if layer == "window" or tick:
                 rows.append(dict(case=knife, second=t, relation="same_target", tick_verified=tick))
     return sorted(rows, key=lambda r: (r["second"], r["case"]))
+
+
+def example(cases, links, lookup):
+    """First verified round trip in the original catalog order. Never rank by outcomes."""
+    for source, entry in cases["single"].items():
+        for row in lookup("single", source, access=True):
+            if row["relation"] != "in_access_window" or "window_target" not in row:
+                continue
+            parent, second, target = row["case"], row["window_second"], row["window_target"]
+            if (
+                parent not in cases["wave"]
+                or parent not in cases["window"]
+                or second != entry["t"]
+                or parent not in links
+            ):
+                raise ValueError("Unknown window for example")
+            if [second, target] not in links[parent]["targets"]:
+                continue
+
+            expected = dict(case=source, second=second, relation="same_target", tick_verified=True)
+            if parent in cases["arrival"] and all(
+                expected in lookup(layer, parent, second=second, target=target)
+                for layer in ("window", "arrival")
+            ):
+                return source
+    raise ValueError("No verified eight-second opening example")

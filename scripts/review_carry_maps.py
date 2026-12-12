@@ -322,6 +322,10 @@ def make_server(books, catalogs, links, port, *, review=None):
                     body = displays[layer].get(path, original)
                     if path == "index.html":
                         body = _entry(body, review is not None)
+                elif layer == "single" and path == "example" and review is not None:
+                    from dota_items.workflow.carry_chronology import example
+
+                    body = json.dumps({"case": example(cases, links, lookup)}).encode()
                 elif path in navigation:
                     body = navigation[path]
                 elif path.startswith(("chronology/", "chronology-context/")):
