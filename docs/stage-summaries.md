@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[兵野标记和同名伤害](whole-wave-review.md#怎样找疑似拉野的两只单位)登记原 355 段证据定位、缺失位置及局部图绘制检查。[四图示例 #126](https://github.com/xrfc/dota2-timing/pull/126)
+
 12 月 13 日[四图示例](carry-integration.md#找一个能在四张图对上的例子)在原三段中按目录顺序选一段，记录事后选择的影响与回退方式。[八秒事件对照 #125](https://github.com/xrfc/dota2-timing/pull/125)
 
 12 月 13 日[八秒事件与指定对手](lane-decision-assessment.md#伤害记录和施法记录各在数什么)交叉核对站位与判断册，复现归属缺口的合成边界。保留原评分。
