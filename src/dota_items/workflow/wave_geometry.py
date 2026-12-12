@@ -8,7 +8,7 @@ from pathlib import Path
 
 from dota_items.data import wave_history, wave_membership, wave_tracks
 from dota_items.data.source_io import parse_source_json, read_source_bytes
-from dota_items.modeling.awareness import wave_retreat_bounds
+from dota_items.modeling.awareness import wave_metric_audit, wave_retreat_bounds
 from dota_items.storage import json_bytes
 from dota_items.workflow import lane_forecast_cases as cases
 from dota_items.workflow import lane_forecast_inputs as archive
@@ -26,7 +26,7 @@ def _summary(name, expected):
     return parse_source_json(data)
 
 
-def public():
+def _pilot_reports():
     pilot = _summary("lane-forecast-pilot-001.json", PILOT)
     ablation = _summary("wave-state-ablation-001.json", ABLATION)
     if (
@@ -36,6 +36,22 @@ def public():
         or any(ablation["source"][k] != pilot[k] for k in ("frozen_sha256", "results_sha256"))
     ):
         raise ValueError("Different pilot population")
+    return pilot, ablation
+
+
+def metrics():
+    """Reconcile paired measures and calibration summaries without any replay or fitting."""
+    pilot, ablation = _pilot_reports()
+    return {
+        **wave_metric_audit.summarize(pilot, ablation),
+        "sources": {"pilot": PILOT, "ablation": ABLATION},
+        "builds": pilot["builds"],
+        "real_fits": 0,
+    }
+
+
+def public():
+    pilot, ablation = _pilot_reports()
     report = wave_retreat_bounds.diagnose(ablation)
     phases = {}
     for index in range(3):
@@ -210,6 +226,7 @@ def verify(cohort, result):
     """Compare the entire deterministic output, with no cross-cohort fallback."""
     reports = {
         "public": "wave-pilot-bounds-003.json",
+        "metrics": "wave-metrics-003.json",
         "historical": "wave-history-003.json",
         "stops": "wave-stops-003.json",
         "members": "wave-members-003.json",

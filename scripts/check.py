@@ -23,6 +23,7 @@ MODEL_TESTS = {
     "test_lineup_analysis.py",
     "test_lineup_comparison.py",
     "test_wave_ablation_sides.py",
+    "test_wave_metric_audit.py",
     "test_wave_retreat_bounds.py",
     "test_model_foundation.py",
     "test_model_foundation_validation.py",
