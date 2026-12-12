@@ -114,6 +114,35 @@ def test_missing_legacy_keeps_meeting_for_distance_only():
     assert result["paired"]["macro_accuracy_gain"] is None
 
 
+def test_last_valid_meeting_requires_confirmation_by_window_end():
+    from test_whole_wave_review import unit
+
+    def outcome(first_near):
+        frames = original()
+        for f in frames[52:]:
+            gap = 480 if f["t"] >= first_near else 600
+            f["creeps"][2:] = [
+                unit("a0", 2, 4850, -5500),
+                unit("b0", 3, 4850 + gap, -5500),
+            ]
+        before = first(frames)
+        return (
+            before,
+            wave.grade_wave(before, frames, frames),
+            wave_forecast.predict(before, frames[:41]),
+        )
+
+    last = outcome(88)
+    assert last[1]["end"] == 89 and last[1]["meeting"]["t"] == 88
+    assert wave_history.summarize([last])["overall"]["scored"] == 1
+    unconfirmed = outcome(89)
+    assert unconfirmed[1]["meeting"] is None
+    assert wave_history.summarize([unconfirmed])["overall"]["unknown"] == 1
+    last[1]["meeting"]["t"] = 89
+    with pytest.raises(ValueError, match="follow-up time"):
+        wave_history.summarize([last])
+
+
 @pytest.mark.parametrize(
     ("path", "value"),
     [

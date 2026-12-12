@@ -1,7 +1,6 @@
 """Post-hoc trajectory measurements only. Never an input to a wave prediction."""
 
 import math
-from collections import Counter
 from itertools import pairwise
 from statistics import fmean, median
 
@@ -106,14 +105,17 @@ def _statistics(rows):
 
 
 def summarize(tracks):
-    counts = Counter((r["lane"], r["group"]) for r in tracks)
-    for lane in wave.LANES.values():
-        if counts[lane, "own"] != counts[lane, "enemy"]:
+    """Bucket each track once, including when given a trajectories() iterator."""
+    buckets = {lane: {"own": [], "enemy": []} for lane in wave.LANES.values()}
+    for row in tracks:
+        lane, group = row["lane"], row["group"]
+        if lane not in buckets or group not in buckets[lane]:
+            raise ValueError("Unknown lane or cohort group")
+        buckets[lane][group].append(row)
+    for groups in buckets.values():
+        if len(groups["own"]) != len(groups["enemy"]):
             raise ValueError("Unequal cohort counts")
     return {
-        lane: {
-            group: _statistics([r for r in tracks if r["lane"] == lane and r["group"] == group])
-            for group in ("own", "enemy")
-        }
-        for lane in wave.LANES.values()
+        lane: {group: _statistics(rows) for group, rows in groups.items()}
+        for lane, groups in buckets.items()
     }

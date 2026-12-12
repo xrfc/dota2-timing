@@ -94,7 +94,8 @@ def _row(before, after, prediction):
     meeting = after["meeting"]
     actual = offset = None
     if meeting is not None:
-        if type(meeting["t"]) is not int or not t < meeting["t"] <= after["end"]:
+        # The next sample must confirm contact before this observation ends.
+        if type(meeting["t"]) is not int or not t < meeting["t"] < after["end"]:
             raise ValueError("Invalid follow-up time")
         position = _number(wave._progress(meeting, team))
         offset = position - center
