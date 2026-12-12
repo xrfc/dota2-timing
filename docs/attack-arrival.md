@@ -46,7 +46,15 @@ export PYTHONPATH=data/replay-pilot-2026-10-22/compat-v1:src
 .venv/bin/python scripts/review_attack_arrival.py serve
 ```
 
-`FROZEN`、`NATIVE` 分别取前两步输出的摘要。`--frozen`、`--evidence`、`--directory` 可覆盖默认目录。网页只在回环地址提供发布清单内的文件。Windows 可双击仓库内的 [open_attack_arrival.cmd](../scripts/open_attack_arrival.cmd)；本机 `reports/attack-arrival-20261211/打开出刀时序地图.cmd` 是同一入口。两者均使用本项目现有的 Ubuntu 工作目录及已发布的本地档案。
+`FROZEN`、`NATIVE` 分别取前两步输出的摘要。`--frozen`、`--evidence`、`--directory` 可覆盖默认目录。网页只在回环地址提供发布清单内的文件。
+
+### Windows 打开地图
+
+双击 [open_attack_arrival.cmd](../scripts/open_attack_arrival.cmd)，使用本机 Ubuntu 里的项目工作目录和原发布档案。当前工作站还有一个本地入口 `reports/attack-arrival-20261211/打开出刀时序地图-核验版.cmd`，直接调用仓库脚本。保留的旧副本 `打开出刀时序地图.cmd` 只检查目录中是否有案例，不能确认打开了修订页面。
+
+命令行添加 `--check` 可以只启动并检查服务，不打开浏览器。如果看到 `Wrong map catalog`，说明目录与登记版本不符。若显示 `Outdated or unexpected map UI`，目录已对上，页面脚本或出刀首页与当前版本不同。`Cannot verify` 表示未能完成检查。提示给出涉及的端口和文件。确认旧终端属于自己时可在原服务终端按 Ctrl+C 后重新启动。需要对照原版时，请用另一端口运行原版命令。
+
+启动器不会结束占用端口的进程。某一层检查失败后，本次已启动的其他层仍然保留。[检查项目和实测边界](carry-integration.md#启动器如何识别旧地图)
 
 ## 阶段总结
 
