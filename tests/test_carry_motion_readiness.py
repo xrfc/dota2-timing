@@ -30,6 +30,7 @@ def store(monkeypatch):
     monkeypatch.setattr(flow, "_game", forbidden)
     monkeypatch.setattr(Path, "iterdir", forbidden)
     monkeypatch.setattr(Path, "glob", forbidden)
+    real_regular = flow._regular
     files, paths = _archive(monkeypatch)
     allowed = set(files) - {paths["source"]}
     inspected = []
@@ -49,9 +50,11 @@ def store(monkeypatch):
             raise value
         return value
 
-    monkeypatch.setattr(check, "_regular", regular)
+    monkeypatch.setattr(flow, "_regular", regular)
     monkeypatch.setattr(flow, "read_source_bytes", read)
-    return SimpleNamespace(files=files, paths=paths, allowed=allowed, seen=inspected, reads=reads)
+    return SimpleNamespace(
+        files=files, paths=paths, allowed=allowed, seen=inspected, reads=reads, regular=real_regular
+    )
 
 
 def run():
@@ -186,14 +189,14 @@ def test_regular_file_limit_and_symlink_guard(monkeypatch):
     path = flow.cohort.REPO / "synthetic-only" / "archive"
     with monkeypatch.context() as guard:
         guard.setattr(Path, "is_symlink", lambda self: self == path)
-        assert check._attempt(lambda: check._regular(path))[0] == "mismatch"
-    info = SimpleNamespace(st_mode=stat.S_IFREG, st_size=check.MAX_BYTES)
-    monkeypatch.setattr(check, "inside", lambda *_: SimpleNamespace(stat=lambda: info))
-    assert check._attempt(lambda: check._regular(path))[0] == "verified"
+        assert check._attempt(lambda: flow._regular(path))[0] == "mismatch"
+    info = SimpleNamespace(st_mode=stat.S_IFREG, st_size=flow.MAX_BYTES)
+    monkeypatch.setattr(flow, "inside", lambda *_: SimpleNamespace(stat=lambda: info))
+    assert check._attempt(lambda: flow._regular(path))[0] == "verified"
     info.st_size += 1
-    assert check._attempt(lambda: check._regular(path))[0] == "oversized"
+    assert check._attempt(lambda: flow._regular(path))[0] == "oversized"
     info.st_mode = stat.S_IFIFO
-    assert check._attempt(lambda: check._regular(path))[0] == "mismatch"
+    assert check._attempt(lambda: flow._regular(path))[0] == "mismatch"
 
 
 def test_local_004_capture_file_is_informational_only(store, monkeypatch):
@@ -209,6 +212,61 @@ def _cli(monkeypatch, mode):
     tool = Path(__file__).resolve().parents[1] / "scripts/diagnose_carry_motion.py"
     monkeypatch.setattr(sys, "argv", [str(tool), mode])
     runpy.run_path(str(tool), run_name="__main__")
+
+
+@pytest.mark.parametrize("component", ["report", "receipt", "rows", "lane"])
+@pytest.mark.parametrize("issue", ["link", "parent_link", "directory"])
+def test_bad_original_path_blocks_both_commands_before_read(
+    store, monkeypatch, capsys, component, issue
+):
+    path = store.paths[component]
+    blocked = path.parent if issue == "parent_link" else path
+    simulated = flow._regular
+
+    def regular(candidate):
+        if blocked == candidate or blocked in candidate.parents:
+            return store.regular(candidate)
+        return simulated(candidate)
+
+    monkeypatch.setattr(flow, "_regular", regular)
+    if issue == "directory":
+        info = SimpleNamespace(st_mode=stat.S_IFDIR, st_size=0)
+        monkeypatch.setattr(flow, "inside", lambda *_: SimpleNamespace(stat=lambda: info))
+    else:
+        monkeypatch.setattr(Path, "is_symlink", lambda candidate: candidate == blocked)
+
+    result = run()
+    assert not result["ready"] and result["files"][component]["mismatch"]
+    with pytest.raises(SystemExit) as stop:
+        _cli(monkeypatch, "development")
+    output = capsys.readouterr()
+    assert stop.value.code == 2 and not output.out and "preflight" in output.err
+    assert path not in store.reads and str(path) not in output.err
+
+
+def test_each_missing_original_rejects_the_whole_development_set(monkeypatch, capsys):
+    files, paths = _archive(monkeypatch)
+    originals = set(files) - {paths["source"]}
+    assert len(originals) == 91
+    # Keep the source and protocol fixed for all 91 trials.
+    for module, name in (
+        (flow.cohort, "capture_version"),
+        (flow.study, "version"),
+        (flow.calibration, "source_version"),
+        (flow.study, "protocol"),
+    ):
+        value = getattr(module, name)()
+        monkeypatch.setattr(module, name, lambda value=value: value)
+    for path in sorted(originals):
+        data = files.pop(path)
+        result = run()
+        assert not result["ready"]
+        assert sum(group["missing"] for group in result["files"].values()) == 1
+        with pytest.raises(SystemExit) as stop:
+            _cli(monkeypatch, "development")
+        output = capsys.readouterr()
+        assert stop.value.code == 2 and not output.out and "preflight" in output.err
+        files[path] = data
 
 
 def test_cli_uses_nonzero_exit_with_complete_sanitized_missing_report(store, monkeypatch, capsys):

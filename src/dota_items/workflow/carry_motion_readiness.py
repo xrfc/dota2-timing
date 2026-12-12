@@ -5,12 +5,10 @@ development() decodes both, checks their identities, and reproduces 006 scores.
 """
 
 import re
-import stat
 from collections import Counter
 from hashlib import sha256
 
-from dota_items.data.source_io import MAX_BYTES, AuditInputError
-from dota_items.storage import inside
+from dota_items.data.source_io import AuditInputError
 from dota_items.workflow import carry_motion as flow
 
 _MATCHES = 30
@@ -67,17 +65,8 @@ def _version(source, key, local):
     return "verified" if source[key] == value else "mismatch"
 
 
-def _regular(path):
-    """Check a named file even if no upstream digest can be authenticated."""
-    root = flow.cohort.REPO
-    info = inside(root, path.relative_to(root).as_posix()).stat()
-    if not stat.S_ISREG(info.st_mode):
-        raise ValueError("Expected a regular file")
-    if info.st_size > MAX_BYTES:
-        raise AuditInputError("Exceeds the reader limit")
-
-
 def _bytes(path, expected):
+    flow._regular(path)
     if sha256(flow.read_source_bytes(path)).hexdigest() != expected:
         raise ValueError("Different development evidence")
 
@@ -102,9 +91,13 @@ def preflight():
     totals = {key: Counter() for key in ("report", "rows", "receipt", "lane")}
 
     def inspect(key, path, check):
-        state, value = _attempt(lambda: _regular(path))
-        if state == "verified":
-            state, value = _attempt(check) if check else ("unverified", None)
+        if check is not None:
+            state, value = _attempt(check)
+        else:
+            # Without a trusted digest, check only the original path.
+            state, value = _attempt(lambda: flow._regular(path))
+            if state == "verified":
+                state = "unverified"
         totals[key][state] += 1
         return value
 

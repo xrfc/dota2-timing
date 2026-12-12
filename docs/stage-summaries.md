@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[补刀原件复核](carry-motion.md#预检和直接复算认哪些原件)登记核对方法、适用范围与局限。[整波补刀区间 #135](https://github.com/xrfc/dota2-timing/pull/135)
+
 12 月 13 日[交汇前后的补刀](whole-wave-review.md#交汇前后各补到多少)登记核对方法、适用范围与局限。[四册核验 #134](https://github.com/xrfc/dota2-timing/pull/134)
 
 12 月 13 日[四册离线核验](carry-integration.md#先查本机的四册资料)登记核对方法、适用范围与局限。[上阶段过渡期复核 #133](https://github.com/xrfc/dota2-timing/pull/133)

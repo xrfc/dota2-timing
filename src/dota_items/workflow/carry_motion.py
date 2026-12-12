@@ -1,6 +1,7 @@
 """Read-only diagnostics on 006 development rows, with no release or validation loader."""
 
 import math
+import stat
 from collections import Counter
 from hashlib import sha256
 
@@ -8,8 +9,13 @@ from dota_items.data import carry_clock, carry_contact
 from dota_items.data import carry_clock_metrics as clock
 from dota_items.data import carry_launch_motion as motion
 from dota_items.data import carry_motion_scores as scores
-from dota_items.data.source_io import parse_source_json, read_source_bytes
-from dota_items.storage import digest
+from dota_items.data.source_io import (
+    MAX_BYTES,
+    AuditInputError,
+    parse_source_json,
+    read_source_bytes,
+)
+from dota_items.storage import digest, inside
 from dota_items.workflow import carry_calibration as calibration
 from dota_items.workflow import carry_clock as study
 from dota_items.workflow import carry_cohort as cohort
@@ -30,6 +36,21 @@ def _read(path, expected, *, compressed=False):
         except zstandard.ZstdError as exc:
             raise ValueError("Invalid compressed development evidence") from exc
     return parse_source_json(raw)
+
+
+def _regular(path):
+    """Check an original before reading it or reporting its availability."""
+    root = cohort.REPO
+    info = inside(root, path.relative_to(root).as_posix()).stat()
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("Expected a regular file")
+    if info.st_size > MAX_BYTES:
+        raise AuditInputError("Exceeds the reader limit")
+
+
+def _read_archive(path, expected, *, compressed=False):
+    _regular(path)
+    return _read(path, expected, compressed=compressed)
 
 
 def _original():
@@ -112,7 +133,7 @@ def pairing():
 
 def _development(source, ids):
     expected = source[SPLIT]
-    report = _read(study.ROOT / "experiment/development.json", expected["report_sha256"])
+    report = _read_archive(study.ROOT / "experiment/development.json", expected["report_sha256"])
     binding = report["binding"]
     games = report["matches"]
     keys = {str(m) for m in ids}
@@ -145,7 +166,9 @@ def _development(source, ids):
 def _receipt(mid, report):
     key = str(mid)
     game = report["matches"][key]
-    receipt = _read(calibration.paths(calibration.ROOT, SPLIT, mid)[1], report["receipts"][key])
+    receipt = _read_archive(
+        calibration.paths(calibration.ROOT, SPLIT, mid)[1], report["receipts"][key]
+    )
     binding = receipt["binding"]
     if (
         game["match_id"] != mid
@@ -165,8 +188,10 @@ def _read_game(mid, report):
     receipt = _receipt(mid, report)
     game = report["matches"][str(mid)]
     binding = receipt["binding"]
-    record = _read(study.ROOT / f"experiment/rows/development/{mid}.json", game["rows_sha256"])
-    lane = _read(
+    record = _read_archive(
+        study.ROOT / f"experiment/rows/development/{mid}.json", game["rows_sha256"]
+    )
+    lane = _read_archive(
         cohort.evidence_path(cohort.ROOT, SPLIT, mid), receipt["lane_sha256"], compressed=True
     )
     if (
