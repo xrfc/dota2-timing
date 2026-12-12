@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-13 只用公开表复算开局
+
+- [只用公开表复算开局](docs/carry-integration.md#只用仓库内的公开表复核)　一条命令复核五份公开输出，分列原 140 场开局和云端 30 场开发结果。逐例来源仍需另行验证。
+
 ## 2026-12-13 Windows 四图入口
 
 - [Windows 四图入口](docs/carry-integration.md#在-windows-打开四图复盘)　双击 `scripts/open_carry_maps.cmd` 打开八秒复盘，使用独立空闲端口。加 `--check` 仅核对四册。

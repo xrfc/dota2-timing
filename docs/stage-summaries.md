@@ -1,5 +1,7 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[只用公开表复算开局](carry-integration.md#只用仓库内的公开表复核)登记核对方法、适用范围与局限。[Windows 四图入口 #141](https://github.com/xrfc/dota2-timing/pull/141)
+
 12 月 13 日[Windows 四图入口](carry-integration.md#在-windows-打开四图复盘)登记核对方法、适用范围与局限。[过渡期四表核对 #140](https://github.com/xrfc/dota2-timing/pull/140)
 
 12 月 13 日[仅用公开汇总核查过渡期](carry-transition.md#仅有公开表能核对到哪一步)核对相邻时间段、按阵营和分钟的分母，以及总数相符但段长矛盾的反例。[接线距离取整 #139](https://github.com/xrfc/dota2-timing/pull/139)
