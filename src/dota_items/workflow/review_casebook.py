@@ -21,7 +21,7 @@ from dota_items.workflow.review_player_server import player_view
 
 UI = Path(__file__).with_name("review_casebook_ui")
 PUBLICATION_SHA256 = "b232f5401c56075e46ce1a159a831c995fe4ffa9624a1018da377a5bf2250489"
-VIEWER_SHA256 = "6cf3c623edc0d938b41b70d9b5290ef53acc6be440ed424c0ac73c7c489130bc"
+VIEWER_SHA256 = "3d8b576c81dc6abceead4b9ab612169b42fb4e76b81776d9587f5e1749320ca7"
 LEGACY_SCHEMA = "carry-development-casebook/1"
 SCHEMA = "carry-development-casebook/2"
 ASSETS = {

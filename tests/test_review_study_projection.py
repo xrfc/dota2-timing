@@ -283,6 +283,27 @@ def test_death_target_requires_complete_agreeing_state_and_event_evidence():
     assert case["labels"]["risk_death_20"] == 1
 
 
+def test_death_within_window_is_counted_even_if_alive_at_end():
+    source = capture()
+    source["events"] = [
+        dict(
+            t=910,
+            tick=27302,
+            log_type="DEATH",
+            target_name="hero_0",
+            target_is_illusion=False,
+            target_is_illusion_present=True,
+            target_is_hero=True,
+            target_is_hero_present=True,
+        )
+    ]
+    for frame in source["frames"][911:913]:
+        frame["heroes"][0]["life_state"] = 2
+    case = project(source)["cases"][0]
+    assert case["labels"]["risk_death_30"] == 1
+    assert case["labels"]["risk_death_20"] == 1
+
+
 def test_role_uncertainty_and_external_patch_binding_are_explicit():
     source = capture()
     for frame in source["frames"]:
