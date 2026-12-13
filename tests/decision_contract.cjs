@@ -13,6 +13,15 @@ function verify([point,action,outcome],i) {
 }
 payload.examples.forEach(verify);
 for (const extra of payload.extras) verify(extra,0);
+for (const item of Object.values(payload.feedback)) verify(item,0);
+const crossings = payload.feedback.crossings[1].events;
+const stamps = kind => crossings.filter(e => e.kind === kind).map(e => e.end.second);
+assert.deepEqual(stamps("enter_camp_area"),[621]);
+assert.deepEqual(stamps("leave_camp_area"),[622]);
+assert.deepEqual(stamps("entity_changed"),[624]);
+assert.deepEqual(stamps("enemy_visible"),[620,621,622,624]);
+assert.deepEqual(stamps("enemy_visibility_lost"),[621,622,623]);
+console.log("Feedback evidence checked", Object.keys(payload.feedback).length, "cases");
 
 // The order is six ticks into this second. Separate, locally valid sources
 // must agree even between two sampled frames. Network time may pause.
@@ -73,6 +82,71 @@ console.log("Life and return evidence checked",payload.evidence.length,"cases,",
 const other = structuredClone(payload.examples[0]);
 other[1].order.target = other[0].wave[1];
 verify(other,0);
+// Each edit below preserves local types. Keep associated episode pointers plausible as well.
+const sampled = [
+  [0,"replace initial enemy serial",a=>a.events.find(e=>e.kind==="enemy_visible").target.entity[1]++],
+  [4,"omit initial neutral",a=>a.events=a.events.filter(e=>e.kind!=="neutral_observed")],
+  [0,"remove initial position",a=>a.events=a.events.filter(e=>e.kind!=="position_available")],
+  [1,"invent an extra recovery",a=>{
+    const last = structuredClone(a.events.at(-1));
+    last.event_id="1".repeat(64);
+    a.events.push(last);
+  }],
+  [4,"invent entry from stationary origin",a=>{
+    const e = a.events.find(e=>e.kind==="position_available");
+    e.kind="enter_camp_area"; e.source="camp";
+    a.episodes=[{phase:"inside_camp",known:e.known,evidence:[e.event_id]}];
+  }],
+  [2,"shift an entry by one second",a=>{
+    const e = a.events.find(e=>e.kind==="enter_camp_area");
+    const stamp = ({second,tick,net_tick})=>({second,tick,net_tick});
+    e.start=stamp(a.positions[6]); e.end=e.known=stamp(a.positions[7]);
+    a.episodes.find(x=>x.phase==="inside_camp").known=e.known;
+  }],
+  [2,"hide an observed entry",a=>{
+    a.events=a.events.filter(e=>e.kind!=="enter_camp_area");
+    a.episodes=a.episodes.filter(x=>x.phase!=="inside_camp");
+  }],
+  [1,"shorten an approach to one step",a=>{
+    a.events.find(e=>e.kind==="approach_camp").start=a.events.find(e=>e.kind==="leave_wave_area").end;
+  }],
+  [0,"span movement in a stationary event",a=>{
+    a.events.find(e=>e.kind==="stationary").start=a.events.find(e=>e.kind==="attack_lane_creep").start;
+  }],
+  [1,"start a position loss at the wrong sample",a=>{
+    a.events.find(e=>e.kind==="position_lost").start=a.events[0].start;
+  }],
+  [2,"hide action sequence",a=>a.episodes=[{phase:"unknown",known:null,evidence:[]}]],
+  [2,"reorder action sequence",a=>a.episodes.reverse()],
+  [1,"repeat action phase",a=>a.episodes.push(a.episodes.at(-1))],
+  [3,"approach by a different enemy",a=>a.events.find(e=>e.kind==="enemy_approaching").target.entity[1]++],
+  [3,"approach without observed contact",a=>a.events=a.events.filter(e=>e.kind!=="enemy_visible")],
+  [3,"invent wave movement without registered creeps",a=>{
+    const e = a.events.find(e=>e.kind==="enemy_approaching");
+    Object.assign(e,{kind:"leave_wave_area",target:null,source:"wave",change:{player:12,reference:0}});
+    a.episodes.splice(1,0,{phase:"left_wave",known:e.known,evidence:[e.event_id]});
+  }],
+  [2,"hide supporting distance change",a=>a.events.find(e=>e.kind==="leave_wave_area").change=null],
+  [2,"invert observed direction",a=>a.events.find(e=>e.kind==="move_away_from_wave").change.player=-900],
+];
+const accepted = [];
+for (const [i,name,change] of sampled) {
+  const [p,a] = structuredClone(payload.examples[i]);
+  change(a);
+  try {
+    validate(a,"action",items[i],p);
+    accepted.push(name);
+  } catch (error) {
+    assert.match(error.message,/Invalid decision record/);
+  }
+}
+assert.deepEqual(accepted,[]);
+for (const layer of [1,2]) {
+  const copy = withinSecond([8,8],[9,9]);
+  copy[layer].events.find(e=>e.kind===(layer===1 ? "attack_lane_creep" : "lane_gold")).target.entity[1]++;
+  assert.throws(()=>verify(copy,0),/Invalid decision record/);
+}
+console.log("Rejected", sampled.length+2, "contact, movement and phase contradictions");
 const mutations = [
   [0,0,x=>x.future_gold=1],
   [0,0,x=>x.units[0].future_position=[0,0]],

@@ -8,21 +8,20 @@ const DecisionPanels = (() => {
   const idText = pair => pair ? pair.join(" / ") : "未知";
   const cooldown = s => s == null ? "冷却未知" : s === 0 ? "冷却结束" :
     s < 0.1 ? "冷却不足 0.1 秒" : "冷却剩 "+s+" 秒";
-  const distance = d => d == null ? "距离未知" : "直线约 "+Math.round(d)+" 个世界单位";
+  const distance = d => !Number.isFinite(d) ? "距离未知" : d === 0 ? "位置重合" :
+    d < 1 ? "直线不足 1 个世界单位" : "直线约 "+Math.round(d)+" 个世界单位";
+  const separation = (u,v) => Math.hypot(u.position[0]-v.position[0],u.position[1]-v.position[1]);
   const status = {met:"已满足",unmet:"未满足",unknown:"待确认"};
   const routes = {stay_lane:"继续留线",move_to_jungle:"转向野区"};
   const reasons = {
-    visible_resource:"观察到活着的资源单位", no_visible_stock:"尚未看到能核对的资源，库存未知",
-    not_alive_now:"本人当前未存活", already_in_area:"本人已经在范围内", no_route:"缺少实际通路与到达耗时",
+    already_in_area:"本人已经在范围内", no_route:"缺少实际通路与到达耗时",
     no_location:"缺本人位置", no_clear_time:"没有足够证据估算清理耗时", no_exit_route:"缺撤离路径和耗时",
-    slot_only:"只检查学习、冷却与魔法", attack_state_only:"只检查当前攻击准备状态",
-    ally_visible:"有队友可见，资源归属未知", competition_unknown:"队友是否争用资源未知",
-    enemy_visible:"有敌人露头，尚难判断风险", threat_unknown:"看不到敌人仍可能有威胁",
+    competition_unknown:"队友是否争用资源未知", threat_unknown:"缺少可核对的敌方位置，威胁仍未知",
     future_stock_unknown:"下一处资源与抵达时间未知"
   };
   const conditionNames = {
     lane_resource_present:"兵线",lane_accessible:"接线",lane_clearance_feasible:"清线",lane_exit_feasible:"撤离",
-    camp_resource_present:"野怪",jungle_route_reachable:"进野区",camp_clearance_feasible:"清野",jungle_exit_feasible:"撤离",
+    camp_resource_present:"野怪",jungle_route_reachable:"抵达",camp_clearance_feasible:"清野",jungle_exit_feasible:"撤离",
     skill_resources:"技能",attack_ready:"普攻",uncontested:"竞争",safe:"安全",continuation:"后续"
   };
   const sources = {actor:"本人状态",geometry:"区域几何",units:"本方观察",readiness:"当前状态",
@@ -102,6 +101,52 @@ const DecisionPanels = (() => {
     svg("text",{x:340,y:108},"本人");
   }
 
+  function skillEvidence(o) {
+    const r = o.readiness, mana = o.actor.mana;
+    if (r?.skill_slot == null) return "缺少技能槽记录";
+    const cost = [mana == null ? "当前魔法未知" : "当前魔法 "+mana,
+      r.mana_cost == null ? "耗魔未知" : "需要 "+r.mana_cost];
+    if (mana != null && r.mana_cost != null && mana < r.mana_cost) cost.unshift("魔法不足");
+    return [r.learned == null ? "学习情况未知" : r.learned ? "已学习" : "未学习",
+      cooldown(r.cooldown_s),...cost].join("，");
+  }
+
+  function contactEvidence(o,action,ally) {
+    const who = ally ? "队友" : "敌方英雄";
+    const limit = ally ? "支援与资源竞争未知" : "接近路线与威胁未知";
+    if (!action.resource_entities.length) return "能定位"+who+"，缺少资源位置，"+limit;
+    // Only the visible, qualified resource set for this action. A camp marker or
+    // a previous enemy sighting cannot serve as an endpoint for this distance.
+    const ids = new Set(action.resource_entities.map(e => e.join("/")));
+    const resources = o.units.filter(u => ids.has(u.target.entity.join("/")));
+    let nearest = Infinity;
+    for (const u of o.units) {
+      if (u.target.kind !== "hero" || (u.target.team === o.actor.player.observer_team) !== ally) continue;
+      for (const v of resources) nearest = Math.min(nearest,separation(u,v));
+    }
+    return "可见"+who+"与"+(action.action_type === "stay_lane" ? "同批敌兵" : "营地内野怪")+
+      "中，距离最近的一对"+distance(nearest)+"，"+limit;
+  }
+
+  function reasonText(o,action,reason) {
+    const lane = action.action_type === "stay_lane";
+    switch (reason) {
+      case "visible_resource":
+        return (lane ? "同批敌兵 " : "营地内野怪 ")+action.resource_entities.length+" 个，"+
+          (o.actor.position ? "最近一个与本人"+distance(action.nearest_resource_distance) : "缺本人位置");
+      case "no_visible_stock":
+        if (!o.unit_feed) return "缺少兵线和野怪观察记录";
+        if (lane) return "没有登记可追踪的兵群，兵量未知";
+        return o.camp ? "营地内可核对的活野怪数量未知" : "缺少营地范围，库存未知";
+      case "not_alive_now": return "本人当前"+lifeLabels[o.actor.status];
+      case "slot_only": return skillEvidence(o);
+      case "attack_state_only": return o.readiness?.attack_ready == null ? "缺少普攻准备记录" :
+        o.readiness.attack_ready ? "普攻已就绪，命中条件待核对" : "普攻未就绪";
+      case "ally_visible": case "enemy_visible": return contactEvidence(o,action,reason === "ally_visible");
+      default: return reasons[reason];
+    }
+  }
+
   function conditions(o) {
     const r = o.readiness;
     const slots = r?.equipped_slots;
@@ -116,9 +161,8 @@ const DecisionPanels = (() => {
       group.append(el("h3",routes[action.action_type]+" · "+status[action.feasibility_status]));
       for (const c of action.conditions) {
         const line = el("div",undefined,"premise");
-        const range = c.reason === "visible_resource" ? "，"+distance(action.nearest_resource_distance) : "";
         line.append(el("strong",conditionNames[c.name]),el("span",status[c.status],c.status),
-          el("span",reasons[c.reason]+range+"（"+sources[c.source]+"）"));
+          el("span",reasonText(o,action,c.reason)+"（"+sources[c.source]+"）"));
         group.append(line);
       }
       return group;
@@ -138,34 +182,38 @@ const DecisionPanels = (() => {
     get("hits").textContent = a.last_hits ?? "未知";
     draw(o);
     conditions(o);
-    get("question").textContent = !focus ? "没看到兵线，先确认什么？" :
-      jungle ? "留在线上，还是去打野？" : "要为这波兵继续停留吗？";
+    const creeps = o.units.filter(u => ["lane","siege"].includes(u.target.kind) && u.target.team !== p.observer_team);
+    get("question").textContent = !a.position ? "现在能确认哪些资源？" :
+      !creeps.length ? "如何确认下一波兵的位置？" :
+      jungle ? "留在线上，还是去打野？" : "要为这些兵继续停留吗？";
     const lines = [];
     if (a.status !== "located") lines.push("本人状态 · "+lifeLabels[a.status]);
     if (focus) {
-      const d = Math.hypot(focus.position[0]-a.position[0],focus.position[1]-a.position[1]);
-      lines.push("标记的敌兵还剩 "+focus.health+" 点生命，"+distance(d)+"。");
+      lines.push("标记的敌兵还剩 "+focus.health+" 点生命，"+distance(separation(a,focus))+"。");
+      if (!o.wave.some(t => same(t,o.focus))) lines.push("标记兵未登记在原兵群中，需单独核对。");
+    } else if (creeps.length) {
+      lines.push("本方能定位 "+creeps.length+" 个敌兵。"+(a.position ? "未指定目标。" : "缺少本人位置，无法核对距离。"));
     } else {
-      lines.push(!o.unit_feed ? "缺少兵线和野怪观察记录。" :
-        a.position ? "当前没有能定位的敌兵，兵线去向未知。" : "缺少本人位置，暂时无法核对距离。");
+      lines.push(o.unit_feed ? "当前缺少能定位的敌兵，兵线去向未知。" : "缺少兵线和野怪观察记录。");
     }
     if (enemies.length) lines.push("本方能定位 "+enemies.length+" 名敌方英雄。还要留意视野外的威胁。");
-    else if (o.last_seen.length) {
+    if (o.last_seen.length) {
       const seen = Math.max(...o.last_seen.map(s => s.second));
-      lines.push("最近一次敌方露头在 "+time(seen)+"，距今 "+(a.second-seen)+" 秒。当前位置未知。");
-    } else lines.push("目前看不到敌方英雄，附近仍可能有人。");
+      lines.push((enemies.length ? "另有 " : "")+o.last_seen.length+" 名敌人去向未知。最近露头在 "+
+        time(seen)+"，距今 "+(a.second-seen)+" 秒。");
+    } else if (!enemies.length) lines.push("缺少可核对的敌方英雄位置，附近仍可能有人。");
     if (allies.length) lines.push("能看到 "+allies.length+" 名队友，能否及时支援仍未知。");
     get("facts").replaceChildren(...lines.map(t => el("p",t)));
     get("uncertain").textContent = jungle ?
       "营地内能确认 "+jungle+" 只野怪。它能留到你赶到吗？还要核对进出路线和清野时间。" :
-      o.camp ? "已标出营地位置，野怪存量未知。离开前，哪些信息能帮你确认下一处资源？" :
-      "缺少营地位置和库存。现有观察不足以比较接线和转野。";
+      o.camp ? "已知营地位置，野怪存量未知。离开前，哪些信息能帮你确认下一处资源？" :
+      "缺少营地范围，无法核对库存。现有观察不足以比较接线和转野。";
     const proof = [
       ["合成对局",p.match_id+" · 槽位 "+p.player_slot+" · 英雄 "+p.hero_id+" · 经济角色未知"],
       ["观察时刻",time(a.second)+(a.tick === null ? " · 缺采样帧" : " · 本秒首个采样点，实体更新前")],
       ["原生时钟","接收 tick "+(a.tick ?? "未知")+" · 网络 tick "+(a.net_tick ?? "未知")],
       ["本人实体","索引 / 序列 "+idText(a.entity)+" · 位置 "+coords(a.position)],
-      ["装备槽位",o.readiness?.equipped_slots?.join("、") ?? "未知"],
+      ["装备槽位",o.readiness?.equipped_slots?.length === 0 ? "记录为 0 个" : o.readiness?.equipped_slots?.join("、") ?? "未知"],
       ["标记小兵",focus ? idText(focus.target.entity)+" · 事前选定的可见敌兵，能否补到仍未知" : "未选定"],
       ["原兵群",o.wave.length ? o.wave.length+" 个敌兵 · 仅追踪此时可见的同批实体" : "没有登记可追踪的兵群"],
       ["营地",o.camp ? "中心 "+coords(o.camp.center)+" · 半径 "+o.camp.radius+" 个世界单位" : "范围未知"],
@@ -186,7 +234,7 @@ const DecisionPanels = (() => {
     wave_moved_out:"距离增大，不能归为本人离线",wave_moved_in:"距离缩小，不能归为本人主动接线",
     wave_no_longer_observable:"原兵群有成员无法继续观察，停止比较距离",
     approach_camp:"连续靠近营地",enter_camp_area:"本人进入营地范围",leave_camp_area:"本人离开营地范围",
-    enemy_visible:"本方看到敌方英雄",enemy_visibility_lost:"失去敌方英雄位置，去向未知",
+    enemy_visible:"本方能定位敌方英雄",enemy_visibility_lost:"敌方英雄位置记录中断，去向未知",
     enemy_approaching:"可见敌方英雄向本人靠近",ally_approaching:"可见队友向本人靠近",
     neutral_observed:"本方看到中立单位",attack_lane_creep:"攻击线兵",attack_hero:"攻击敌方英雄",
     attack_neutral:"攻击中立单位",cast:"有施法记录",dying_observed:"观察到濒死状态",dead_observed:"观察到死亡状态",
@@ -377,13 +425,15 @@ const DecisionPanels = (() => {
   }
 
   // Use observable facts to offer a question, without scoring an unobserved alternative.
-  function compareChoice(answer,first) {
+  function compareChoice(answer,first,point) {
     if (!answer) return "你跳过了选择。可以重新盲看，试着先指出一个会改变判断的条件。";
     const prompt = {
       "继续在线":first("leave_wave_area") ? "记录中本人曾离开原兵群附近。当时还有哪些兵能接？" :
         first("attack_lane_creep") ? "记录中有攻击线兵。出手前还需要留意哪些敌人？" : "需要哪些兵线和位置证据才能核对？",
-      "向野区移动":first("enter_camp_area") ? "实际也进入了营地范围。你在移动之前能确认有野怪吗？" :
-        first("approach_camp") ? "只确认过靠近营地。你会在哪个位置再看一次库存？" : "还没有进入营地的证据。动身前要核对什么？",
+      "向野区移动":point.candidate_actions[1].conditions.some(c => c.reason === "already_in_area") ?
+        "开始时本人已在营地范围内。是否有野怪可以接着打？" :
+        first("enter_camp_area") ? "记录中有进入营地这一步。怎样区分路过和开始打野？" :
+        first("approach_camp") ? "记录中曾靠近营地。你会在哪个位置再看一次库存？" : "动身前需要哪些通路和库存证据？",
       "提前后撤":"即使观察到距离拉开，也无法据此判断撤退意图。你能确认哪条退路？",
       "支援":"相距多远、队友是否交战、能否赶到，这三点你能确认哪些？",
       "暂时观察":"你在等待哪一项新信息？到什么时候还看不到就需要改判？",
@@ -396,28 +446,38 @@ const DecisionPanels = (() => {
   function learning(o,point,prior,answer) {
     const step = el("section",undefined,"learning"), t = point.actor.second;
     const first = kind => prior.events.find(e => e.kind === kind);
-    const entry = first("enter_camp_area"), visible = first("enemy_visible"), exit = first("leave_wave_area");
+    const entry = first("enter_camp_area"), visible = first("enemy_visible");
+    const death = o.windows.find(w => w.death_evidence === "confirmed");
     const credit = o.events.find(e => e.kind === "lane_gold" && same(e.target,point.focus));
     let fact,ask;
     if (!o.source_present) {
-      fact = "独立结果记录缺失。已有的移动观察仍可核对，无法确认后续收益或风险。";
-      ask = "核对最后一次连续定位。中断前，你已看到哪些资源，哪些还只知道地点？";
+      fact = prior.source_present ? "独立结果记录缺失。请单独核对操作，后续收益和风险未知。" :
+        "操作与结果来源均缺失。只能核对决策时的观察。";
+      ask = "回到 "+time(t)+"，你已看到哪些资源，哪些还只知道地点？";
+    } else if (death) {
+      fact = death.span+" 秒窗确认 "+time(death.first_confirmed_death.second)+" 发生死亡。"+
+        (visible ? "操作观察在 "+time(visible.end.second)+" 记录到敌方英雄位置。" : "")+
+        "这些记录不足以判断死因或当时的选择是否有误。";
+      ask = "回到 "+time(t)+"，哪些方向的威胁仍未知？如果敌人靠近，哪些退路或队友支援还需要确认？";
     } else if (entry && !first("attack_neutral") && !o.events.some(e => e.kind === "neutral_gold")) {
-      fact = (exit && exit.known.second < entry.known.second ? time(exit.end.second)+" 离开原兵群附近，" : "")+
-        time(entry.end.second)+" 进入营地范围。尚无攻击野怪或野怪收入的确认记录。";
-      ask = "下次离线前，先确认营地里有没有野怪。若队友先到或敌人重新露头，你会在哪一步重新判断？";
-    } else if (o.windows.some(w => w.death_evidence === "confirmed") && visible?.end.second > t) {
-      fact = "敌方英雄到 "+time(visible.end.second)+" 才在这段观察中露头。后续死亡不能证明当时的选择有误。";
-      ask = "回到 "+time(t)+"，哪些方向的威胁仍未知？看到敌人靠近时，哪些退路或队友支援还需要确认？";
-    } else if (credit && first("attack_lane_creep")) {
+      // Sampling bounds can differ. Neither endpoint proves the log is complete.
+      const end = rows => rows.findLast(r => r.tick !== null)?.second;
+      const last = end(o.samples), actionEnd = end(prior.positions);
+      fact = time(entry.end.second)+" 进入营地范围。"+
+        (actionEnd == null ? "操作采样时刻未知。" : "操作采样截至 "+time(actionEnd)+"。")+
+        (last == null ? "结果窗口没有可核对的采样。" : "结果采样截至 "+time(last)+"。")+
+        (last == null || last <= entry.end.second ? "无法核对进入后的收入。" :
+          "尚无攻击野怪或野怪收入的确认记录，不能据此认定没有打野。");
+      ask = "下次动身前，先确认营地里有没有野怪。若队友先到或敌人重新露头，你会在哪一步重新判断？";
+    } else if (credit) {
       fact = "独立记录能把 "+credit.amount+" 金币关联到标记兵。仅凭正补计数的增加，无法确认是哪一刀。";
-      ask = "下次接近低血量小兵时，同时核对普攻是否就绪、敌方英雄的距离和补完后的退路。";
+      ask = "下次接近小兵时，同时核对普攻是否就绪、敌方英雄的距离和补完后的退路。";
     } else {
       fact = "当前记录不足以判断行动目的。看见资源不等于玩家已经决定获取资源。";
       ask = "如果看到队友先接线，或视野中出现敌方英雄，哪些条件会让你重新考虑？";
     }
     step.append(el("h3","带到下一局"),el("p",fact),el("p",ask));
-    step.append(el("p",compareChoice(answer,first)+" 未采取方案的结果仍然未知。","note"));
+    step.append(el("p",compareChoice(answer,first,point)+" 未采取方案的结果仍然未知。","note"));
     return step;
   }
 

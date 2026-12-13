@@ -1,8 +1,50 @@
 "use strict";
 // A separate loopback browser profile and fresh tabs. Only the synthetic book is served.
 const assert = require("node:assert/strict");
+const {readFileSync} = require("node:fs");
 const {host,scenario,sleep} = require("./loopback_browser.cjs");
 const posts = ["/observation","/action","/outcome"];
+const feedback = JSON.parse(readFileSync(0,"utf8"));
+
+// Render extra, separately validated server projections only after the normal journey.
+async function checkFeedback(run) {
+  const results = await run(projections => Object.fromEntries(
+    Object.entries(projections).map(([name,[point,action,result]]) => {
+      DecisionPanels.showPoint(point);
+      const learned = DecisionPanels.outcome(result,point,action,"向野区移动").querySelector(".learning");
+      const text = key => document.getElementById(key).textContent;
+      return [name,{question:text("question"),facts:text("facts"),limits:text("premises"),
+        uncertain:text("uncertain"),feedback:learned.textContent}];
+    })
+  ),feedback);
+  const {position,no_wave,near,unknown,feed,unlearned,down,late_enemy,short_result} = results;
+  assert.doesNotMatch(position.question+down.question,/没看到兵线/);
+  assert.match(position.facts,/能定位 1 个敌兵/);
+  assert.doesNotMatch(position.facts,/看不到敌方英雄/);
+  assert.doesNotMatch(position.uncertain,/已标出/);
+  assert.match(position.feedback,/操作与结果来源均缺失/);
+  assert.match(no_wave.limits,/没有登记可追踪的兵群/);
+  assert.match(no_wave.limits,/缺少营地范围/);
+  assert.match(feed.limits,/缺少兵线和野怪观察记录/);
+  assert.match(near.limits,/魔法不足.*110.*125/);
+  assert.match(near.limits,/队友.*直线不足 1 个世界单位/);
+  assert.doesNotMatch(near.facts+near.limits,/直线约 0 /);
+  assert.match(unknown.limits,/当前魔法未知/);
+  assert.match(unlearned.limits,/未学习/);
+  assert.match(down.limits,/濒死/);
+  assert.match(late_enemy.feedback,/10:26/);
+  assert.match(late_enemy.feedback,/10:28/);
+  assert.doesNotMatch(late_enemy.feedback,/后续死亡|才在/);
+  assert.match(short_result.feedback,/10:24.*10:21/);
+  assert.doesNotMatch(short_result.feedback,/10:21 离开|进入营地后.*没有/);
+  assert.match(results.no_clock.feedback,/结果窗口没有可核对的采样/);
+  assert.match(results.inside.feedback,/开始时本人已在营地范围内/);
+  assert.match(results.inside.facts,/位置重合/);
+  assert.match(results.inside.limits,/支援与资源竞争未知/);
+  assert.match(results.inside.limits,/接近路线与威胁未知/);
+  assert.match(results.crossings.feedback,/10:21 进入营地范围/);
+  assert.doesNotMatch(JSON.stringify(results),/undefined|NaN|Infinity/);
+}
 
 // Simulate late, failed and malformed responses. No changes to the production fetch path.
 function instrument() {
@@ -19,9 +61,11 @@ function instrument() {
       await new Promise(resolve => {window.releaseLate=resolve;});
       window.delivered = true;
     }
-    if (mode.corrupt || mode.falseConflict || mode.clockMismatch) {
+    if (mode.corrupt || mode.falseConflict || mode.clockMismatch || mode.wrongContact) {
       const data = await response.json();
-      if (mode.falseConflict) {
+      if (mode.wrongContact) {
+        data.events.find(e=>e.kind==="enemy_visible").target.entity[1]++;
+      } else if (mode.falseConflict) {
         const w = data.windows[0];
         w.death_event_observed = null;
         w.death_evidence = "conflict";
@@ -145,6 +189,7 @@ async function journey({send,run,until,paths,failures},width,height) {
   await advance();
   await ready(3,2);
   assert.match(await body(),/尚无攻击野怪或野怪收入的确认记录/);
+  assert.match(await body(),/操作采样截至 12:48。结果采样截至 13:06/);
   const bookmark = await run(()=>location.href);
   await clip(4);
   await blind(4);
@@ -222,6 +267,16 @@ async function journey({send,run,until,paths,failures},width,height) {
     !document.querySelector("#markers circle") && document.getElementById("answer").textContent===""));
   await click("#retry");
   await blind(1);
+  const observed = await run(()=>document.getElementById("facts").textContent);
+  const beforeAction = business().length;
+  await run(()=>{window.inject={route:"/action",wrongContact:true};});
+  await advance();
+  await error();
+  assert.deepEqual(business().slice(beforeAction),["/action"]);
+  assert.equal(await run(()=>document.getElementById("facts").textContent),observed);
+  assert.equal(await run(()=>document.querySelectorAll(".motion,#revealed article").length),0);
+  await click("#retry");
+  await blind(1);
   await run(()=>{window.inject={route:"/action",fail:true};});
   await advance();
   await error();
@@ -270,6 +325,7 @@ async function journey({send,run,until,paths,failures},width,height) {
   await run(()=>dispatchEvent(new PageTransitionEvent("pagehide",{persisted:true})));
   assert(await run(()=>document.getElementById("scene").hidden &&
     !document.querySelector("#revealed article,#options button,.motion")));
+  await checkFeedback(run);
   assert.deepEqual(failures,[]);
   console.log(width+"x"+height+" synthetic decision journeys passed");
 }

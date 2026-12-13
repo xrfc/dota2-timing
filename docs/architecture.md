@@ -34,7 +34,7 @@
 
 [指定槽位观察](carry-transition.md#角色未知时还能追踪谁)单列为 `transition-player/1`。`contracts.transition_player` 定义身份和逐秒状态，`data.transition_player` 只取本方可见的本人并检查相邻样本，`workflow.transition_player` 复用 `workflow.transition_coverage.transition_clock` 和 `aligned_frames` 校验两遍采集、完整时钟与实际读取的帧前缀。内存接口由调用方先认证来源。匿名核查入口复用 `development_bindings` 和 `registered_capture` 验证原开发组，核对英雄登记及帧文件摘要后按场一次读取十个槽位。仅返回 `carry-transition-players/1` 的覆盖与时长汇总。未接入角色、地图、实际行动、结局或模型。
 
-路线 B 的[合成决策案例](carry-transition.md#事前身份与揭晓边界)单独使用 `transition-decision/2`。在 `contracts.decision_case` 固定事前身份、观察、目标与几何，`contracts.decision_trace` 把同一时钟下的操作和结果作为两个可选输入。每次揭晓用 `require_consistent_clocks` 复核当前已提供的时间记录，不能为检查后一层预读资料。`data.decision_case` 投影本方观察及一对多关联，调用 `data.decision_conditions` 核对逐项条件、`data.decision_events` 识别可观察变化、`data.decision_windows` 分窗统计。`workflow.decision_case` 按访问阶段调用独立读取函数，`workflow.decision_demo` 提供固定合成场景。`scripts/review_casebook.py synthetic` 仅发布明确列出的 `decision*` 资源与事前目录。浏览器独立检查阶段、实体、时钟、证据和窗口，未接入旧复盘包、模型或正式观察生产者。
+路线 B 的[合成决策案例](carry-transition.md#事前身份与揭晓边界)单独使用 `transition-decision/2`。在 `contracts.decision_case` 固定事前身份、观察、目标与几何，`contracts.decision_trace` 把同一时钟下的操作和结果作为两个可选输入。每次揭晓用 `require_consistent_clocks` 复核当前已提供的时间记录，不能为检查后一层预读资料。`data.decision_case` 投影本方观察及一对多关联，调用 `data.decision_conditions` 核对逐项条件、`data.decision_events` 识别可观察变化、`data.decision_windows` 分窗统计。`workflow.decision_case` 按访问阶段调用独立读取函数，`workflow.decision_demo` 提供固定合成场景。`scripts/review_casebook.py synthetic` 仅发布明确列出的 `decision*` 资源与事前目录。浏览器独立检查阶段、实体、时钟、证据和窗口。`decision-schema.js` 以当前已揭晓的起点和位置复核可见接触、位移、进出营地及行为摘要，`decision-panels.js` 解释各项条件和观察期限。未接入旧复盘包、模型或正式观察生产者。
 
 路线 B 的攻击时序地图将原生逐包观测、条件耗时计算和本地档案分发分别登记。前十分钟截止，原生证据使用固定回执。[输入输出契约](attack-arrival.md)
 
