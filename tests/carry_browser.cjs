@@ -125,6 +125,14 @@ async function journey({send,run,until,paths,failures},width,height) {
   await ready("arrival",parent,start,"18-1");
   await until(s=>!!document.querySelector(s)?.offsetHeight,link("single"));
   assert(paths.includes("/arrival/chronology/"+parent+"/60/18-1"));
+  await click('#steps button[aria-label="在地图上查看生命记录"]');
+  assert(await run(()=>{
+    const text=id=>document.getElementById(id).innerText;
+    return text("verdict").includes("晚于生命记录终点") && text("event-count")==="2 / 3" &&
+      text("map-event").includes("零血、濒死或死亡") && text("event-detail").includes("无法区分") &&
+      !/首次确认死亡|死亡区间|已核实这只兵死亡|赶不上录像中的死亡/.test(text("clip")) &&
+      document.documentElement.scrollWidth<=innerWidth+1;
+  }));
   start=paths.length;
   await click(link("single"));
   await ready("single",single,start);
@@ -192,6 +200,10 @@ async function journey({send,run,until,paths,failures},width,height) {
         get("moment")?.value===b && get(layer==="single"?"case":"clip")?.hidden &&
         !get("notice").hidden && get("notice").textContent.includes("中断");
     },{layer,b});
+    if(layer==="arrival"){
+      assert(await run(()=>["steps","events","death-label","death-time","reason","facts"].every(
+        id=>!document.getElementById(id).textContent)));
+    }
     start=paths.length;
     await send("Page.reload",{ignoreCache:true});
     await ready(layer,b,start);

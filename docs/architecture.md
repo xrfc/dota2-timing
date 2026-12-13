@@ -185,7 +185,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 ## 5. 迁移策略：为什么不搬文件
 
-路线 B 的 `workflow.carry_map_views.presentation` 先校验登记的原脚本与回执，再按脚本名加载具有当前摘要的展示文件。早期站位图使用 `lane.js`，其余四图使用 `app.js`。每次服务请求仍校验磁盘原件。新[展示适配](lane-decision-assessment.md#第二轮核查与兼容展示)不更改原 `lane_assessment_inputs` 或 `lane_decision_assessment` 的生产身份。
+路线 B 的 `workflow.carry_map_views.presentation` 先校验登记的原脚本与回执，再按脚本名加载具有当前摘要的展示文件。早期站位图使用 `lane.js`，其余四图使用 `app.js`。每次服务请求仍校验磁盘原件。新[展示适配](lane-decision-assessment.md#第二轮核查与兼容展示)不更改原 `lane_assessment_inputs` 或 `lane_decision_assessment` 的生产身份。 出刀和时序两页还登记原版与新版 HTML 的摘要。时序图与 `workflow.arrival_blind.feedback_view` 使用[相同的时间边界](attack-arrival.md#生命记录终点能证明什么)，合成对照检查显示差异。六例投影用 `has_current_position` 标明能否定位当前可见敌人，不能从露头间隔反推。
 
 冻结产物的指纹记录了源码路径，例如：
 
