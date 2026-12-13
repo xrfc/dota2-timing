@@ -661,3 +661,49 @@ test("blind review keeps private evidence out of prediction and qualifies feedba
   assert.doesNotMatch(labels.join(""),/下令攻击这只兵|追踪弹道终止/);
   assert.deepEqual(calls,["/state"]);
 });
+
+for(const integrated of [false,true]) {
+  const base=integrated?"arrival/":"";
+  test("arrival changes case before the pair arrives and preserves it after read failure "+integrated, async()=>{
+    const records=fixture();
+    const {e,location}=boot(records,base+"?case=first#second=37&target=left",integrated);
+    await flush();
+    let fail;
+    records["/after/second.json"]=new Promise((_,bad)=>{fail=bad;});
+    e.next.click();
+    assert.equal(location.search,"?case=second");
+    assert.equal(location.hash,"");
+    assert(e.clip.hidden && e.parent.hidden);
+    assert.equal(e.anchor.children.length,0);
+    fail(Error("测试中断"));
+    await flush();
+    assert.match(e.notice.textContent,/测试中断/);
+    assert.equal(e.moment.value,"second");
+    const reload=boot(fixture(),base+location.search+location.hash,integrated);
+    await flush();
+    assert(!reload.e.clip.hidden);
+    assert.equal(reload.e.moment.value,"second");
+  });
+
+  test("duplicate cases and a newer target while reading, arrival "+integrated,async()=>{
+    const records=fixture();
+    const {e,calls,handlers,location}=boot(records,base+"?case=first&case=second",integrated);
+    await flush();
+    assert(e.clip.hidden);
+    assert(!calls.some(path=>path.includes("before/")));
+    location.search="?case=first";
+    handlers.popstate();
+    await flush();
+    const key="/before/second.json",original=records[key];
+    let done;
+    records[key]=new Promise(resolve=>{done=()=>resolve(original);});
+    e.next.click();
+    location.hash="second=38&target=right";
+    handlers.hashchange();
+    done();
+    await flush();
+    assert.equal(e.moment.value,"second");
+    assert.equal(e.anchor.value,"38/right");
+    assert(!e.clip.hidden);
+  });
+}

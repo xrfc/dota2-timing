@@ -20,7 +20,7 @@ function nearestTower(team, p) {
 function stepText(n) { return n > 0 && n < 1 ? "不足 1" : rounded(n); }
 function damageText(n) { return finite(n) ? String(Math.round(n*10)/10) : "未知"; }
 let catalog, terrain, background, before, after, overview;
-let handledAddress;
+let handledAddress, loadingId;
 let active = 0, epoch = 0, secondIndex = 0, selectedId = "", world = false, revealing = false;
 function unitName(id) { return catalog.hero_names?.[id] || id || "身份未知"; }
 function creepName(u) {
@@ -318,17 +318,21 @@ function chooseCase(id) {
 function resetReveal() {
   ++epoch; after = null; revealing = false;
   el("result").hidden = true; el("summary").hidden = true;
+  for (const id of ["actual-heading","actual","actual-note"]) el(id).replaceChildren();
   el("reveal").disabled = false; el("reveal").textContent = "查看这段录像的实况";
   el("totals").disabled = Boolean(window.carryMaps);
   el("totals").textContent = window.carryMaps ? "查看样本汇总（需先查看本例实况）" : "查看样本汇总";
 }
 async function openCase(index, requested) {
+  if (index < 0 || index >= catalog.cases.length) return;
   resetReveal();
   const ticket = epoch, item = catalog.cases[index];
   active = index; before = null; selectedId = ""; world = false;
-  // Invalidate an earlier lookup immediately, before waiting for the next case.
-  window.carryMaps?.lastHit(item.id, null, null, false);
+  loadingId = item.id;
+  window.carryMaps?.cancelSelection?.();
   el("clip").hidden = true;
+  el("target").replaceChildren();
+  el("wave").removeAttribute?.("href");
   el("local").setAttribute("aria-pressed","true"); el("world").setAttribute("aria-pressed","false");
   el("wave").hidden = true;
   el("page").textContent = (index + 1) + " / " + catalog.cases.length;
@@ -340,6 +344,11 @@ async function openCase(index, requested) {
   el("moment").value = item.id;
   notice("正在读取该段录像的当秒证据…");
   try {
+    if (!requested) {
+      if (window.carryMaps) window.carryMaps.selectCase(item.id);
+      else window.history.replaceState(null,"",new URL("?case="+encodeURIComponent(item.id), window.location.href));
+      handledAddress = window.location.href;
+    }
     const data = await read("/before/" + encodeURIComponent(item.id) + ".json");
     if (epoch !== ticket) return;
     if (data.id !== item.id || data.match !== item.match || data.actor !== item.actor || data.team !== item.team || data.t !== item.t ||
@@ -349,12 +358,11 @@ async function openCase(index, requested) {
     el("wave").href = "http://127.0.0.1:18776/?case=" + encodeURIComponent(data.id);
     el("time").max = data.seconds.length - 1;
     // A same-document jump can arrive while the initial snapshot is pending.
-    if (requested) {
-      requested = new URLSearchParams(new URL(window.location.href).hash.slice(1));
-    }
-    seekBookmark(data, requested);
+    seekBookmark(data, new URLSearchParams(new URL(window.location.href).hash.slice(1)));
   } catch (error) {
     if (epoch === ticket) { before = null; el("clip").hidden = true; notice("无法显示该例 · " + error.message); }
+  } finally {
+    if (epoch === ticket) loadingId = null;
   }
 }
 async function reveal() {
@@ -442,15 +450,18 @@ async function start() {
       const loc = new URL(window.location.href), wanted = loc.searchParams.get("case");
       const requested = new URLSearchParams(loc.hash.slice(1));
       const index = wanted === null ? 0 : catalog.cases.findIndex(c => c.id === wanted);
-      if (index < 0) {
+      if (index < 0 || loc.searchParams.getAll("case").length > 1) {
         resetReveal();
-        before = null;
+        loadingId = before = null;
+        window.carryMaps?.cancelSelection?.();
+        el("moment").value = "";
+        el("target").replaceChildren();
         el("clip").hidden = el("wave").hidden = true;
-        notice("链接中的案例不在本机目录中");
+        notice("链接中的案例重复或不在本机目录中");
         return;
       }
-      // The URL still identifies the old window while a new selection is loading.
-      // A later bookmark wins and invalidates the pending selection.
+      // A new target in this same pending case is read from the URL on completion.
+      if (loadingId === catalog.cases[index].id) return;
       if (before?.id !== catalog.cases[index].id) return openCase(index, requested);
       resetReveal();
       seekBookmark(before, requested);

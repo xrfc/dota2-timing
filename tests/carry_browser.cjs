@@ -173,7 +173,40 @@ async function journey({send,run,until,paths,failures},width,height) {
     }
   }
   assert.deepEqual(failures,[]);
-  console.log(width+"x"+height+" synthetic four-map round trip and history passed");
+  for (const layer of ["window","arrival","single","wave"]) {
+    const [a,b] = layer==="single" ? [single,"9001-2-90"] : [parent,single];
+    start=paths.length;
+    await send("Page.navigate",{url:host+"/"+layer+"/?case="+a});
+    await ready(layer,a,start);
+    await run(()=>{
+      const original=window.fetch;
+      window.fetch=async (path,...args)=>{
+        if (String(path).includes("before/")) throw new Error("模拟读取中断");
+        return original(path,...args);
+      };
+    });
+    await click("#next");
+    await until(({layer,b})=>{
+      const get=id=>document.getElementById(id);
+      return new URL(location).searchParams.get("case")===b && !location.hash &&
+        get("moment")?.value===b && get(layer==="single"?"case":"clip")?.hidden &&
+        !get("notice").hidden && get("notice").textContent.includes("中断");
+    },{layer,b});
+    start=paths.length;
+    await send("Page.reload",{ignoreCache:true});
+    await ready(layer,b,start);
+    if(layer==="single"){
+      assert(await run(()=>document.getElementById("abilities").textContent.includes("仍在冷却")));
+      await click("#reveal");
+      await until(()=>!document.getElementById("results").hidden);
+      const text=await run(()=>document.getElementById("results").textContent);
+      assert.match(text,/未存活.*濒死与死亡/s);
+      assert.match(text,/至少增加 1.*总增量未知/s);
+      assert.doesNotMatch(text,/状态为死亡|本人已死亡/);
+    }
+  }
+  assert.deepEqual(failures,[]);
+  console.log(width+"x"+height+" synthetic four-map round trip, history, failed selections and life evidence passed");
 }
 
 async function scenario(width,height) {

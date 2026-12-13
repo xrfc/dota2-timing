@@ -23,7 +23,9 @@ TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".p
 def make_server(directory, frozen, port, *, original=False, original_view=False):
     files = source_book(directory)[0] if original else verify(directory, frozen)[0]
     case_folder = "case" if original else "before"
-    display = {} if original else presentation("single", directory, files, original=original_view)
+    display = presentation(
+        "trade" if original else "single", directory, files, original=original_view
+    )
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -108,11 +110,11 @@ def main():
     parser.add_argument(
         "--original-view",
         action="store_true",
-        help="Serve the original graded page without display corrections",
+        help="Serve the original published page without display corrections",
     )
     args = parser.parse_args()
-    if args.original_view and args.command != "serve":
-        parser.error("--original-view applies only to serving the graded map")
+    if args.original_view and args.command not in ("serve", "serve-original"):
+        parser.error("--original-view applies only to serving a map")
     if args.workers < 1:
         parser.error("workers must be positive")
     if args.command in ("serve", "serve-original"):

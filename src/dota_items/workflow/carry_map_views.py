@@ -18,26 +18,34 @@ class View:
     original: str
     current: str
     html: tuple[str, str] | None = None
+    script: str = "app.js"
 
 
 VIEWS = {
+    "trade": View(
+        "9068b1f528e5c86097794c1808ab1541099c9fa990bcc663fd2a8a54d9685afd",
+        Path(__file__).with_name("lane_trade_ui"),
+        "62e79a175f8fbd2775d47092d955f1b96aef9695621dca84a2e4484e8b2fb4ab",
+        "b3d8886aa6b3bd725f48ce7b12e8bdce7c7502d8c99c647bf31fe0a1e19173b5",
+        script="lane.js",
+    ),
     "single": View(
         "49f427ee516d78cf9b6bd5c301d1e20f69850d06663ccf26fd203aa720a51bf8",
         Path(__file__).with_name("lane_assessment_ui"),
         "2d71483a4cada21450e5b1fccee448fc572f48b456b869c2d2fb1059ce70e709",
-        "b8f8abbff3fbe2d0cb5b7dec70e8a2b35d6b91d51a947aa18dca5afc6b9d5f7d",
+        "fee420249baf1cdcee16c283d8541975f885cb54777e348236053869f0a5091a",
     ),
     "whole": View(
         "df3cd35f20cdd7169f634e4f64495ac45a9cd64e0c57da9419c1a3984eecb71b",
         Path(__file__).with_name("whole_wave_ui"),
         "d7954eb2ffc81cb046cbfd4fc7a27fd3d16098cdfbc99d8dc83af5c84b878f3e",
-        "7695ae51baae655f2f858fa50b746413fa869f8cbc4d6eb5c49637d3f610a2d7",
+        "1aac3e4409d883a0d3f19a35659f12b22fc2cf71322361a72e456e15920ec732",
     ),
     "swing": View(
         "2417fb35c064663e06271be0ec66bb34a706a2f73bbf45420bda6624a07b99ba",
         Path(__file__).with_name("last_hit_ui"),
         "07c821a69d66e824ae67a1bf0324f3c7afc8c361f01dc15ba8cd8255596dd631",
-        "f366e2767f68104c3b8f8701f3b507ad8ab54eb873cbfa8449b9b40225b1e0a6",
+        "cc56a6818bcff6b4d7d3289da746dc5ae05a3222eaf2d39a2c29bd46d18acb7c",
         (
             "9ca5a7527d4805a7e6df1c344f1a82d2e865407bf7866046f3f24c2adc408e65",
             "42ff2258a21e56acb91a31f6080e1363aaac850dd439230ce6c6ad4cfc03ce96",
@@ -47,7 +55,7 @@ VIEWS = {
         "fe3ad4761047bb3417ba9a5c534f68024bb7c2565463e9bef1704069aedd41f6",
         Path(__file__).with_name("attack_arrival_ui"),
         "37d65f2fb07537d8671b88c36c185c630bbe5bdd87cda2a43501e88406737f74",
-        "124a1ab0975aa7118e5c8d17069141f60556e115804eb66c8bd4219ebbf0920a",
+        "b7da3d89c7cd8fc57fd891b458d31a6666a44a25cb2dea919514285f50cc1c17",
     ),
 }
 
@@ -62,12 +70,12 @@ def _checked(path, expected):
 def presentation(name, directory, files, *, original=False):
     """Leave other archived maps and fresh publications unchanged."""
     view = VIEWS.get(name)
-    if original or view is None or files.get("app.js") != view.original:
+    if original or view is None or files.get(view.script) != view.original:
         return {}
     receipt = parse_source_json(_checked(directory / "receipt.json", view.receipt))
     if receipt["files"] != files:
         raise ValueError("Map presentation differs from the registered files")
-    result = {"app.js": _checked(view.folder / "app.js", view.current)}
+    result = {view.script: _checked(view.folder / view.script, view.current)}
     if view.html is not None:
         old, new = view.html
         if files.get("index.html") != old:

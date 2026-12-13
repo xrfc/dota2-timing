@@ -38,6 +38,18 @@ function singlePair(t) {
     actions:[action],goals:[{...action,status:"missed"}]};
   const observations={...context,start:t,end:t+8,start_tick:t*30,end_tick:(t+8)*30,
     last_hits:0,last_hit_increases:[],casts:[],damage:[],target_state:{t:t+8,status:"visible_alive",hp:30}};
+  if (t===90) {
+    context.actor_state.abilities=[{name:"learned",level:1,hidden:false,cd:.04,mana_cost:50}];
+    observations.actor_state={hero:actor.id,hp:0,alive:false};
+    observations.last_hits=null;
+    observations.last_hit_increases=[{from_t:t+1,to_t:t+2,from_tick:(t+1)*30,to_tick:(t+2)*30,increase:1}];
+    Object.assign(review.checks[0],{observed:true,verdict:"supported"});
+    Object.assign(review.focus,{status:"met",action_status:"observed"});
+    review.goals[0].status="met";
+    action.status="observed";
+    review.checks.push({key:"self_alive",label:"窗末本人存活",expected:true,observed:false,
+      verdict:"contradicted",text:"窗末可见生命状态为死亡。"});
+  }
   return [{id:key,case:clip,context,assessment},{id:key,review,observations}];
 }
 

@@ -74,7 +74,7 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 
 [assess_lane_decisions.py](assess_lane_decisions.py) 分别冻结当秒判断、核对八秒录像，提供地图与全批汇总。用 `serve` 查看修订说明，`serve --original-view` 回放原评分页面，`serve-original` 打开站位原图。[命令和必需的本地资料](../docs/lane-decision-assessment.md#新旧页面对照)
 
-[review_lane_trade.py](review_lane_trade.py) 预制、核验和打开原开发录像前十分钟的对线地图。默认端口 18772。[选例和证据](../docs/lane-trade-review.md)
+[review_lane_trade.py](review_lane_trade.py) 预制、核验和打开原开发录像前十分钟的对线地图。默认端口 18772。[选例和证据](../docs/lane-trade-review.md) `serve` 默认说明旧版未存活标志合并了濒死和死亡。本站位图的 `serve`、上面的 `serve-original` 和其他三个地图命令的 `serve --map trade` 均可加 `--original-view` 查看原文。
 
 [review_casebook.py](review_casebook.py) 用已登记的本地开发报告预制、核验或打开 140 场地图复盘册。日常使用 [view --port 18770](../docs/review-q17.md#先看当时再分两步揭晓) 分开看走法与后果，`serve` 原样打开归档。`audit-coverage` 只读原 book-v2，核对[六秒走法与两档后果](../docs/review-q17.md#路线和后果分别缺了什么)。[运行与恢复](../docs/review-q17.md#全部开发比赛的地图复盘册)
 

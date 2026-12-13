@@ -486,12 +486,21 @@ function selectAnchor(key) {
   displayTimeline(analysis);
   updateURL();
 }
-async function openCase(index, bookmark) {
-  const request = ++token;
-  active = index;
-  before = after = selected = null;
+function clearSelection() {
+  selected = before = after = null;
+  window.carryMaps?.cancelSelection?.();
+  for (const id of ["anchor","verdict","reason","arrival-time","death-time","assumptions","facts",
+                    "events","event-detail","event-count","map-event"]) el(id).replaceChildren();
   el("clip").hidden = true;
   el("parent").hidden = true;
+  el("parent").removeAttribute?.("href");
+}
+
+async function openCase(index, bookmark) {
+  if (index < 0 || index >= catalog.cases.length) return;
+  const request = ++token;
+  active = index;
+  clearSelection();
   notice("正在读取这一段…");
   const row = catalog.cases[index];
   el("match").value = String(row.match);
@@ -502,6 +511,11 @@ async function openCase(index, bookmark) {
   el("next").disabled = index === catalog.cases.length - 1;
   el("page").textContent = index + 1 + " / " + catalog.cases.length;
   try {
+    if (bookmark === undefined) {
+      if (window.carryMaps) window.carryMaps.selectCase(row.id);
+      else window.history.replaceState(null, "", new URL("?case="+encodeURIComponent(row.id), window.location.href));
+      handledAddress = window.location.href;
+    }
     const [scene, replay] = await Promise.all(["before", "after"].map(group => read("/" + group + "/" + encodeURIComponent(row.id) + ".json")));
     if (request !== token) return;
     validatePair(row, scene, replay);
@@ -535,12 +549,12 @@ function locationCase() {
     !/^(0|[1-9]\d*)$/.test(seconds[0]));
   const missing = linked && !badMark && idx >= 0 && !catalog.cases[idx].targets?.some(
     ([t, target]) => String(t) === seconds[0] && String(target) === targets[0]);
-  if (idx < 0 || badMark || missing) {
+  const ambiguous = url.searchParams.getAll("case").length > 1;
+  if (idx < 0 || ambiguous || badMark || missing) {
     ++token;
-    selected = before = after = null;
-    el("clip").hidden = true;
-    el("parent").hidden = true;
-    notice(badMark ? "时序链接需要唯一的采样秒和目标兵。" :
+    clearSelection();
+    el("moment").value = "";
+    notice(ambiguous ? "时序链接只能指定一个案例。" : badMark ? "时序链接需要唯一的采样秒和目标兵。" :
       missing ? "链接指定的决策秒与兵未收入本段。" : "链接中的窗口未收入本机目录");
     return;
   }
