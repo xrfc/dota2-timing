@@ -1,66 +1,7 @@
 "use strict";
 // Invoked from test_carry_browser.py against a synthetic server and a dedicated CDP port.
 const assert = require("node:assert/strict");
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-function origin(port) {
-  assert(/^\d+$/.test(port) && Number(port)>0 && Number(port)<65536);
-  return "http://127.0.0.1:"+Number(port);
-}
-const host = origin(process.argv[2]), debug = origin(process.argv[3]);
-const options = () => ({redirect:"error", signal:AbortSignal.timeout(5000)});
-
-async function connect(tab) {
-  const url = new URL(tab.webSocketDebuggerUrl);
-  assert.equal(url.protocol,"ws:");
-  assert.equal(url.host,new URL(debug).host);
-  assert.equal(url.pathname,"/devtools/page/"+tab.id);
-  const socket = new WebSocket(url), pending = new Map(), paths = [], failures = [];
-  let serial = 0;
-  await new Promise((resolve,reject) => {
-    socket.onopen = resolve;
-    socket.onerror = () => reject(Error("Cannot open Chromium test tab"));
-  });
-  socket.onmessage = e => {
-    const {id,method,params,result,error} = JSON.parse(e.data);
-    const job = pending.get(id);
-    if (job) {
-      pending.delete(id);
-      clearTimeout(job.timer);
-      if (error) job.reject(Error(error.message));
-      else job.resolve(result);
-    } else if (method==="Runtime.exceptionThrown") failures.push(params.exceptionDetails.text);
-    else if (method==="Network.requestWillBeSent") {
-      const url = new URL(params.request.url);
-      if (url.origin!==host || params.request.method!=="GET") failures.push("unexpected request");
-      paths.push(url.pathname);
-    } else if (method==="Network.responseReceived" && params.response.status>=400) {
-      const path = new URL(params.response.url).pathname;
-      if (path!=="/favicon.ico") failures.push(path);
-    }
-  };
-  function send(method,params={}) {
-    return new Promise((resolve,reject) => {
-      const id = ++serial, timer = setTimeout(() => reject(Error("Timeout: "+method)),5000);
-      pending.set(id,{resolve,reject,timer});
-      socket.send(JSON.stringify({id,method,params}));
-    });
-  }
-  async function run(fn,arg) {
-    const expression = "("+fn+")("+JSON.stringify(arg)+")";
-    const result = await send("Runtime.evaluate",{expression,returnByValue:true});
-    assert(!result.exceptionDetails,"Error in browser check");
-    return result.result.value;
-  }
-  async function until(fn,arg) {
-    for(let n=0;n<120;n++) {
-      assert.deepEqual(failures,[]);
-      if(await run(fn,arg)) return;
-      await sleep(40);
-    }
-    throw Error("Timed out on "+JSON.stringify(arg)+" after "+paths.at(-1));
-  }
-  return {send,run,until,paths,failures,close:()=>socket.close()};
-}
+const {host,scenario,sleep} = require("./loopback_browser.cjs");
 
 async function journey({send,run,until,paths,failures},width,height) {
   const mobile = width<600, single="9001-2-60", parent="9001-2-30";
@@ -176,19 +117,5 @@ async function journey({send,run,until,paths,failures},width,height) {
   console.log(width+"x"+height+" synthetic four-map round trip and history passed");
 }
 
-async function scenario(width,height) {
-  const fresh=await fetch(debug+"/json/new?about:blank",{...options(),method:"PUT"});
-  assert(fresh.ok);
-  const tab=await fresh.json();
-  assert(/^[a-z0-9-]+$/i.test(tab.id));
-  let session;
-  try {
-    session=await connect(tab);
-    await journey(session,width,height);
-  } finally {
-    session?.close();
-    await fetch(debug+"/json/close/"+tab.id,options());
-  }
-}
-(async()=>{await scenario(1440,900);await scenario(390,844);})()
+(async()=>{await scenario(journey,1440,900);await scenario(journey,390,844);})()
   .catch(error=>{console.error(error);process.exitCode=1;});
