@@ -302,6 +302,30 @@ PYTHONPATH=src .venv/bin/python scripts/verify_carry_public.py
 
 不同来源只在各自表内复算，不把开局 140 场和云端 30 场拼接，也不凭场数相同认定逐例可以互换。命令不读取本机逐例资料、独立验收场或用户配置，不拟合。可运行 `PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_verify_carry_public.py`，逐项模拟输入缺失、仅增一个换行、重复读取时内容变化、类型不符和目录错配。完整本地四册另用 `scripts/review_carry_maps.py verify --with-single`。
 
+## 公开指标怎样对账
+
+2026-12-13。需要快速确认一条统计的分母、缺失和版本时，在仓库根目录运行下列命令。原无参数五项核对保持不变。
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/verify_carry_public.py --metrics
+```
+
+新增入口读取 15 份已登记的公开 JSON，在内存里按同一份字节核对 SHA-256 并解析。另对 8 份文档的 24 行做数值核查。结果一次性输出到终端。原件改动、文档行缺失或来源不一致均返回 2，无部分分数。可按错误提示回查原始回执和引用的表格。不要拿新文件摘要覆盖旧登记。停用参数即可继续原五项核对。
+
+| 查看哪组指标 | 从哪里来 | 应留意的分母 |
+|---|---|---|
+| `last_hit`、`self_preservation`、`links` | [八秒事件](acceptance/lane-assessment-events-001.json)、[评分](acceptance/lane-forecast-001.json)、[同一时刻关联](acceptance/carry-case-links-002.json) | 原表 491 段。53 次预期未存活只有[主题表](lane-decision-assessment.md#预期标签和下面的依据怎样读)提供边际数，另由正确数和实际边际推算交集。无法逐例恢复严格死亡 |
+| `player`、`role` | [匿名槽位](acceptance/carry-transition-players-001.json)、[角色覆盖](acceptance/carry-transition-coverage-001.json) | 10:00 至 14:59，按玩家秒、窗口起点或阵营秒分别核对。h 秒连续定位要求同一实体 h+1 个点，每段 L 个点贡献 max(0, L−h) 个起点 |
+| `route`、`outcomes`、`income`、`support` | [路线和实收](acceptance/carry-route-coverage-001.json)、[短序列](acceptance/review-study-development-20261203.json)、[Q17](acceptance/review-q17-20261208.json)、[Q18](acceptance/review-q18-20261210.json) | 2074 时点中有 2051 个实收，扣 1124 个走法未知后才有 927 个路线条件收入。Q17、Q18 核对后续口径与结案，不改变原短序列比较 |
+| `wave` | [位置参照及四份交汇表](wave-geometry.md#只靠位置能筛出多少前推) | 按段和按场分开，可评提示和入选时提示分开。前推二分类不能替代方向三分类 |
+| `shots` | [云端 30 场时钟](acceptance/carry-clock-006.json)与[开发交集](acceptance/carry-endpoints-007.json) | 只用开发 build 数与发射统计。伤害计分和正补死亡包配对分别计算。未确认统一补丁，输出为空，不混入 6999 |
+
+读 `metrics` 时依 `metric_id` 找到分子、分母、比例、统计组、排除项和解释。比例值采用 0 至 1 尺度。缺项数按所列原因合计，例如前推精确率只列缺实况的提示，召回率另列全部缺实况段，两者不能相加。分数改善保留原目标、基准、比赛等权误差、未过门槛的原因。程序不从页面猜标签。由 `source_artifact` 回查 `artifacts` 的文件与摘要。旧版未写 schema 的表保留空值。版本 `carry-public-metrics/1` 的 32 项均为历史开发统计，独立效果仍未知。
+
+`wave_comparison` 的混淆矩阵每一行对应一个实况类别，每一列对应一个预测类别，顺序见 `classes`。分母为零时比例为未知。平衡准确率取各真实类别召回率的均值，宏平均 F1 对各类别的 F1 等权。场均只引用原表明确提供的项目。无逐场联合表不反推差异区间。
+
+新入口不会扫描工作区、读取逐例资料、重训或写回回执。自动核查只覆盖登记行，其他叙述仍需人工阅读。专项 `tests/test_carry_public_metrics.py`、`tests/test_wave_comparison.py` 和原五项测试覆盖逐件篡改、链接替换、文本漂移、异常分母与合成配对。只做公开复核，不能替代原件身份核对、真实重放、浏览或真人试读。
+
 ## 复验与交付
 
 12 月 12 日另行复核[原前沿 2700 单位内的计数](whole-wave-review.md#地图上的兵数以哪里为准)。跨图版和 18776 独立入口使用同一份修订脚本。旧归档可通过 `review_whole_wave.py serve --original-view` 单独回看。两个入口的原资料与原揭晓顺序不变。
