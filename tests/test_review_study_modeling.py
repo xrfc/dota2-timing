@@ -505,3 +505,95 @@ def test_non_finite_prediction_and_duplicate_evaluation_records_are_rejected():
     rows = records()
     with pytest.raises(ValueError, match="Duplicate"):
         evaluation.compare([*rows, rows[0]], task_spec("income_creep_30"), "tree")
+
+
+# Teaching examples for the next design. There is no production candidate or new task.
+def test_income_mean_and_median_trade_places_under_absolute_and_tail_loss():
+    task = task_spec("income_neutral_30")
+    anchors = examples(task.name, per_fold=3, cases=1)
+
+    def fold_rows(fold):
+        keys = [r.key for r in anchors if r.fold == fold]
+        return [
+            Example(k, fold, (None,) * 7, ((None,) * 7,) * 3, y, ACTIONS[0])
+            for k, y in zip(keys, (0.0, 0.0, 120.0), strict=True)
+        ]
+
+    train, test = fold_rows(1), fold_rows(0)
+    assert {r.key.match for r in train}.isdisjoint({r.key.match for r in test})
+    state = models.fit_model(train, task, "mean", seed=191, max_iter=0)
+    # Compute this illustration using only the training cases on the same route.
+    midpoint = float(np.median([r.target for r in train]))
+    pred = models.predict_model(state, [replace(r, target=None) for r in test], task)
+    assert midpoint == 0 and pred.tolist() == [40, 40, 40]
+    scores = [
+        dict(
+            key=vars(r.key),
+            action=r.action,
+            target=r.target,
+            predictions={"mean": float(p), "training_median": midpoint},
+        )
+        for r, p in zip(test, pred, strict=True)
+    ]
+    a = evaluation.metrics(scores, task, "mean")
+    b = evaluation.metrics(scores, task, "training_median")
+    assert a["mae"] == pytest.approx(160 / 3)
+    assert b["mae"] == 40
+    assert (a["p90_absolute_error"], b["p90_absolute_error"]) == (80, 120)
+    for name, expected in (("mean", 3200), ("training_median", 4800)):
+        assert np.mean([(r["target"] - r["predictions"][name]) ** 2 for r in scores]) == expected
+    assert not evaluation.support(scores, task)["eligible"]
+
+
+def test_case_and_match_weighted_absolute_error_can_favor_opposite_constants():
+    task = task_spec("income_neutral_30")
+    # Two fixed forecasts, independent of the evaluation outcomes.
+    rows = records(task.name, matches=3, cases=4)
+    rows = [r for r in rows if r["key"]["match"] == 1 or r["key"]["t"] == 0]
+    for row in rows:
+        row["action"] = ACTIONS[0]
+        row["target"] = 0.0 if row["key"]["match"] == 1 else 100.0
+        row["predictions"] = {"low": 0.0, "high": 100.0}
+    absolute = {k: [abs(r["target"] - r["predictions"][k]) for r in rows] for k in ("low", "high")}
+    assert np.mean(absolute["low"]) < np.mean(absolute["high"])
+    assert evaluation.metrics(rows, task, "low")["mae"] == pytest.approx(200 / 3)
+    assert evaluation.metrics(rows, task, "high")["mae"] == pytest.approx(100 / 3)
+
+
+def test_perfect_aggregate_calibration_can_hide_uninformative_risk():
+    name = "risk_death_30"
+    rows = records(name, matches=4, cases=1)
+    # Constant risk is perfectly calibrated in aggregate and never distinguishes a case.
+    for row, y, score in zip(rows, (1, 0, 0, 0), (0.8, 0.2, 0.2, 0.2), strict=True):
+        row.update(action=None, target=y, predictions={"constant": 0.25, "variable": score})
+    flat = evaluation.metrics(rows, task_spec(name), "constant")
+    spread = evaluation.metrics(rows, task_spec(name), "variable")
+    assert flat["ece"] == 0 and flat["brier"] == 0.1875
+    assert spread["ece"] == pytest.approx(0.2)
+    assert spread["brier"] == pytest.approx(0.04)
+    assert spread["log_loss"] < flat["log_loss"]
+    assert not evaluation.support(rows, task_spec(name))["eligible"]
+
+
+def test_route_means_reverse_with_a_change_in_resource_mix():
+    # Resource level is known at the anchor. No episode has two realized outcomes.
+    task = task_spec("income_creep_30")
+    anchors = [r for r in examples(task.name, per_fold=8, cases=1) if r.fold == 1]
+    observed = (
+        [(ACTIONS[0], 0, 20)] * 3
+        + [(ACTIONS[0], 1, 100), (ACTIONS[1], 0, 10)]
+        + [(ACTIONS[1], 1, 90)] * 3
+    )
+    rows = [
+        Example(r.key, r.fold, (None,) * 7, ((None,) * 7,) * 3, y, route)
+        for r, (route, _, y) in zip(anchors, observed, strict=True)
+    ]
+
+    def means(cases):
+        return models.fit_model(cases, task, "mean", seed=191, max_iter=0)["means"]
+
+    assert means(rows) == {"stay_lane": 40.0, "move_to_jungle": 70.0}
+    for level in (0, 1):
+        group = [r for r, (_, resource, _) in zip(rows, observed, strict=True) if resource == level]
+        by_action = means(group)
+        assert by_action["stay_lane"] - by_action["move_to_jungle"] == 10
