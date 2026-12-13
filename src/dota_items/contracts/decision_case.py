@@ -148,7 +148,9 @@ class DecisionPoint:
             raise ValueError("Expected a player sample and immutable observations")
         if self.actor.entity is not None:
             _entity(self.actor.entity)
-        if self.actor.status in ("missing_frame", "missing_entity_manager") and self.units:
+        if self.actor.status in ("missing_frame", "missing_entity_manager") and (
+            self.units or self.unit_feed
+        ):
             raise ValueError("Unavailable frame cannot attest to units")
         if any(type(u) is not VisibleUnit for u in self.units):
             raise ValueError("Unexpected observation")

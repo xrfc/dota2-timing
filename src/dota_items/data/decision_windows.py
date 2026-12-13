@@ -105,15 +105,16 @@ def _death(samples, signals, complete):
     verified = []
     for e in events:
         t = e.occurred.second
-        adjacent = [seen.get(t), seen.get(t + 1)]
+        current = seen[t]
+        adjacent = [current, seen.get(t + 1)]
         prior = seen.get(t - 1)
-        if (
-            prior
+        if life(current) == "dead" and (
+            current.tick < e.occurred.tick
+            or prior
             and prior.entity == e.entity
             and life(prior) == "dead"
-            and life(seen.get(t)) == "dead"
         ):
-            # An already-dead entity remaining dead cannot corroborate another event.
+            # This also covers a late entry in the very first, already-dead second.
             continue
         if any(s and s.entity == e.entity and life(s) in ("dying", "dead") for s in adjacent):
             verified.append(e)

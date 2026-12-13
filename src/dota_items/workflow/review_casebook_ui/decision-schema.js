@@ -222,7 +222,46 @@ const DecisionRecords = (() => {
     return next && ordered(left,t) && ordered(t,next);
   }
 
-  function events(o,rows,prior) {
+  function checkEventTarget(e,team) {
+    const t = e.target;
+    switch (e.kind) {
+      case "attack_lane_creep": case "lane_gold":
+        return t && ["lane","siege"].includes(t.kind) && t.team === 5-team;
+      case "neutral_observed": case "attack_neutral": case "neutral_gold":
+        return t?.kind === "neutral";
+      case "enemy_visible": case "enemy_visibility_lost": case "enemy_approaching":
+      case "damage_dealt": case "damage_received": case "attack_hero":
+        return t?.kind === "hero" && t.team === 5-team;
+      case "ally_approaching":
+        return t?.kind === "hero" && t.team === team;
+      default:
+        return t === null;
+    }
+  }
+
+  function lifeEvents(records,rows) {
+    // These entries are derived directly from samples, independently of damage and death logs.
+    const entries = records.filter(e => e.source === "life");
+    let index = 0;
+    function expect(kind,start,end,value = null) {
+      const e = entries[index++];
+      check(e?.kind === kind && sameStamp(e.start,start) && sameStamp(e.end,end) &&
+        sameStamp(e.known,end) && e.amount === value);
+    }
+    rows.slice(1).forEach((r,i) => {
+      const left = rows[i], sameEntity = left.entity && eq(left.entity,r.entity);
+      const state = life(r);
+      if (["dying","dead"].includes(state) && (!sameEntity || state !== life(left)))
+        expect(state+"_observed",r,r);
+      if (sameEntity && r.health !== null && left.health > r.health)
+        expect("health_decreased",left,r,left.health-r.health);
+      if (sameEntity && life(left) === "dead" && state === "alive")
+        expect("respawn_observed",left,r);
+    });
+    check(index === entries.length);
+  }
+
+  function events(o,rows,prior,team) {
     const sources = prior ? resultSources : actionSources;
     const lookup = new Map(prior?.events.map(e => [e.event_id,e]));
     const failures = {
@@ -237,7 +276,8 @@ const DecisionRecords = (() => {
       check(exact(e,"event_id kind source entity target start end known status missing_reason amount change ordinal") &&
         digest(e.event_id) && !lookup.has(e.event_id) && typeof e.source === "string" &&
         Object.hasOwn(sources,e.source) && sources[e.source].includes(e.kind) &&
-        (e.target === null || target(e.target)) && stamp(e.start) && stamp(e.end) && stamp(e.known) &&
+        (e.target === null || target(e.target)) && checkEventTarget(e,team) &&
+        stamp(e.start) && stamp(e.end) && stamp(e.known) &&
         before(e.start,e.end) && before(e.end,e.known) && (!i || before(o.events[i-1].known,e.known)) &&
         eq(e.entity,rows[e.end.second-rows[0].second].entity));
       const failure = failures[e.kind] || null, logged = e.source === "event_log";
@@ -248,6 +288,7 @@ const DecisionRecords = (() => {
           Number.isFinite(e.change.player) && Number.isFinite(e.change.reference)));
       lookup.set(e.event_id,e);
     });
+    if (prior) lifeEvents(o.events,rows);
     for (const p of o.episodes) {
       check(exact(p,"phase known evidence") && list(p.evidence,k => lookup.has(k)));
       if (p.phase === "unknown") {
@@ -261,7 +302,12 @@ const DecisionRecords = (() => {
         sameStamp(p.known,last.known));
       if (p.phase === "return_after_clear") {
         const clear = lookup.get(p.evidence[0]);
-        check(clear.kind === "camp_clear" && ordered(clear.known,last.end));
+        const boundary = prior.events.slice(0,prior.events.indexOf(last)).findLast(e =>
+          ["leave_wave_area","return_to_wave","entity_changed","position_lost","displacement_jump",
+            "wave_no_longer_observable","wave_moved_in","enter_wave_area"].includes(e.kind));
+        check(boundary?.kind === "leave_wave_area" && clear.kind === "camp_clear" &&
+          eq(clear.entity,last.entity) && eq(boundary.entity,last.entity) &&
+          ordered(boundary.end,clear.end) && ordered(clear.known,last.end));
       }
     }
   }
@@ -279,7 +325,7 @@ const DecisionRecords = (() => {
       (r.kind === "attack" && r.destination === null && target(r.target) &&
         point.units.some(u => same(u.target,r.target)) ||
        r.kind === "move" && r.target === null && pair(r.destination)));
-    events(o,o.positions,null);
+    events(o,o.positions,null,a.player.observer_team);
   }
 
   function links(rows,point) {
@@ -305,6 +351,34 @@ const DecisionRecords = (() => {
   }
 
   const life = r => r?.health > 0 ? "alive" : ["dying","dead"].includes(r?.status) ? r.status : "unknown";
+  function deathFacts(rows,seen,complete) {
+    // A missing entry contradicts a complete log only on a continuous life episode.
+    let conflict = false, living = null;
+    for (const r of rows) {
+      const state = life(r);
+      if (state === "alive") living = r;
+      else if (state === "unknown" || !eq(living?.entity,r.entity)) living = null;
+      if (state === "dead") {
+        if (complete && living && !seen.some(e => eq(e.entity,r.entity) &&
+            living.tick <= e.end.tick && e.end.tick <= r.tick)) conflict = true;
+        living = null;
+      }
+    }
+    const corroborated = seen.filter(e => {
+      const i = e.end.second-rows[0].second, prev = rows[i-1], now = rows[i];
+      // A body already observed dead cannot confirm a later event.
+      if (life(now) === "dead" && (now.tick < e.end.tick ||
+          life(prev) === "dead" && eq(prev.entity,e.entity))) return false;
+      const pair = rows.slice(i,i+2);
+      if (pair.length === 2 && pair.every(s => eq(s.entity,e.entity) && life(s) === "alive"))
+        conflict = true;
+      return pair.some(s => eq(s.entity,e.entity) && ["dying","dead"].includes(life(s)));
+    });
+    const status = conflict ? "conflict" : corroborated.length !== seen.length ? "uncorroborated" :
+      seen.length ? "confirmed" : complete ? "none_recorded" : "incomplete_log";
+    return {status,earliest:corroborated.sort((x,y) => x.end.tick-y.end.tick)[0]};
+  }
+
   // Each window has its own evidence cutoff. Never use the 30s result to fill a 6s gap.
   function windowRecord(w,h,body) {
     const rows = body.samples.slice(0,h+1), a = rows[0], last = rows.at(-1), end = rows[h];
@@ -343,16 +417,10 @@ const DecisionRecords = (() => {
       end.tick < e.known.tick && (e.kind === "death" ? w.death_log_complete : w.amounts[e.kind]?.complete)));
     const seen = valid.filter(e => e.kind === "death");
     const first = w.first_confirmed_death;
-    check(flag(w.death_log_complete) && (!w.death_log_complete || covered) &&
-      ["incomplete_log","none_recorded","uncorroborated","confirmed","conflict"].includes(w.death_evidence) &&
-      w.death_event_observed === (seen.length ? true :
-        w.death_log_complete && w.death_evidence !== "conflict" ? false : null));
-    const corroborated = seen.filter(e => {
-      const i = e.end.second-a.second, prev = rows[i-1];
-      if (life(prev) === "dead" && eq(prev.entity,e.entity) && life(rows[i]) === "dead") return false;
-      return rows.slice(i,i+2).some(s => eq(s.entity,e.entity) && ["dying","dead"].includes(life(s)));
-    });
-    const earliest = corroborated.sort((x,y) => x.end.tick-y.end.tick)[0];
+    check(flag(w.death_log_complete) && (!w.death_log_complete || covered));
+    const {status,earliest} = deathFacts(rows,seen,w.death_log_complete);
+    check(w.death_evidence === status && w.death_event_observed === (seen.length ? true :
+        w.death_log_complete && status !== "conflict" ? false : null));
     check(earliest ? exact(first,"second tick net_tick") && sameStamp(first,earliest.end) : first === null);
     if (earliest) {
       const observed = rows.find(s => [earliest.end.second,earliest.end.second+1].includes(s.second) &&
@@ -360,10 +428,7 @@ const DecisionRecords = (() => {
       const at = earliest.known.tick >= observed.tick ? earliest.known : observed;
       check(exact(w.first_confirmed_at,"second tick net_tick") && sameStamp(w.first_confirmed_at,at));
     } else check(w.first_confirmed_at === null);
-    if (w.death_evidence !== "conflict") {
-      check(w.death_evidence === (corroborated.length !== seen.length ? "uncorroborated" :
-        seen.length ? "confirmed" : w.death_log_complete ? "none_recorded" : "incomplete_log"));
-    }
+    // Keep unknown, partial and conflicting channels independent.
     const changed = new Set(rows.flatMap(r => r.entity ? [r.entity.join("-")] : [])).size > 1;
     const flags = [!end && w.end >= 900,!end && w.end < 900,frames < rows.length,rows.some(r => life(r) === "unknown"),
       located < rows.length,changed,rows.some(r => r.connection === "jump"),hits === null,
@@ -384,7 +449,7 @@ const DecisionRecords = (() => {
       body.unchosen_outcome === "unknown" && Array.isArray(body.windows) && body.windows.length === 4);
     track(body.samples,point.actor,prior);
     check(body.source_present || body.samples.length === 1 && !body.events.length && !body.links.length);
-    events(body,body.samples,prior);
+    events(body,body.samples,prior,point.actor.player.observer_team);
     [6,8,20,30].forEach((h,i) => windowRecord(body.windows[i],h,body));
     links(body.links,point);
   }

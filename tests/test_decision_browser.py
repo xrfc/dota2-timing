@@ -5,11 +5,13 @@ import os
 import shutil
 import subprocess
 from dataclasses import replace
+from itertools import product
 from pathlib import Path
 from threading import Thread
 
 import pytest
 from test_decision_service import request, ticket
+from test_decision_trace import point, signal
 from test_review_casebook import cli
 
 from dota_items.contracts.decision_trace import Activity, Results, Trace
@@ -72,6 +74,42 @@ def partial_sources():
     yield projections(Activity(trace), Results(trace))
 
 
+def evidence_cases():
+    """Use the same selected slot for a life/log matrix, including gaps after an event."""
+    selection = demo.schedule()[0]
+
+    def projection(frames, events=(), complete=frozenset()):
+        action = Activity(Trace(frames))
+        result = Results(Trace(frames, events, complete))
+        return rows(
+            DecisionBook((selection,), lambda _: frames[0], lambda _: action, lambda _: result)
+        )
+
+    states = ("located", "dying", "dead", "life_unknown")
+    later = ("located", "dying", "dead", "missing_frame")
+    for at, after, logged, full in product(states, later, (False, True), (False, True)):
+        frames = tuple(
+            point(i, start=selection.second, life=status)
+            for i, status in enumerate(["located"] * 6 + [at, after, "located"])
+        )
+        events = (signal(frames, 6, "death"),) if logged else ()
+        channels = frozenset({(6, "death"), (8, "death")}) if full else frozenset()
+        yield projection(frames, events, channels)
+
+    # Late receipt from a previous excursion must not certify the next return.
+    frames = tuple(
+        point(i, x, start=selection.second)
+        for i, x in enumerate((0, 400, 800, 1000, 1000, 700, 250, 600, 770, 350))
+    )
+    for known in (4, 8):
+        yield projection(frames, (signal(frames, 4, "camp_clear", site=9, known=known),))
+
+    dead = tuple(point(i, start=selection.second, life="dead") for i in range(9))
+    evidence = signal(dead, 0, "death")
+    late = replace(evidence.occurred, tick=evidence.occurred.tick + 1)
+    yield projection(dead, (replace(evidence, occurred=late, known=late),))
+
+
 def test_browser_projections_use_server_contract():
     node = shutil.which("node")
     port = os.environ.get("DECISION_TEST_CDP_PORT")
@@ -83,6 +121,7 @@ def test_browser_projections_use_server_contract():
         catalog=book.catalog(),
         examples=[rows(book, n) for n in range(1, len(demo.schedule()) + 1)],
         extras=list(partial_sources()),
+        evidence=list(evidence_cases()),
     )
     subprocess.run(
         [node, HERE / "decision_contract.cjs"],

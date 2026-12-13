@@ -19,9 +19,14 @@ function instrument() {
       await new Promise(resolve => {window.releaseLate=resolve;});
       window.delivered = true;
     }
-    if (mode.corrupt) {
+    if (mode.corrupt || mode.falseConflict) {
       const data = await response.json();
-      data.future_value = "unexpected-future-content";
+      if (mode.falseConflict) {
+        const w = data.windows[0];
+        w.death_event_observed = null;
+        w.death_evidence = "conflict";
+        w.missing.push("conflict");
+      } else data.future_value = "unexpected-future-content";
       return new Response(JSON.stringify(data),{headers:response.headers});
     }
     return response;
@@ -225,6 +230,21 @@ async function journey({send,run,until,paths,failures},width,height) {
   assert.doesNotMatch(await body(),/unexpected-future|42 金币/);
   await click("#retry");
   await blind(1);
+  await advance();
+  await actionOnly(1);
+  await run(()=>{window.inject={route:"/outcome",falseConflict:true};});
+  await advance();
+  await error();
+  assert.equal(await run(()=>document.querySelectorAll("#revealed article").length),1);
+  assert.equal(await run(()=>document.querySelectorAll(".window,.learning").length),0);
+  assert.doesNotMatch(await body(),/记录冲突|42 金币/);
+  await click("#retry");
+  await blind(1);
+  await advance();
+  await actionOnly(1);
+  await advance();
+  await ready(1,2);
+  assert.match(await body(),/42 金币/);
   await run(()=>{window.inject={route:"/observation",corrupt:true};});
   await clip(3);
   await error();

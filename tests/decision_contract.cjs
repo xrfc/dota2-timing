@@ -13,6 +13,36 @@ function verify([point,action,outcome],i) {
 }
 payload.examples.forEach(verify);
 for (const extra of payload.extras) verify(extra,0);
+// Recompute the death status from the sampled episode and independently observed log.
+// Change all dependent flags together so a validator checking only fields cannot pass.
+let rewrites = 0;
+for (const record of payload.evidence) {
+  verify(record,0);
+  for (const index of [0,1]) {
+    const copy = structuredClone(record), w = copy[2].windows[index];
+    const wasConflict = w.death_evidence === "conflict";
+    w.missing = w.missing.filter(k => !["uncorroborated","conflict","incomplete_log"].includes(k));
+    if (wasConflict) {
+      w.death_evidence = w.death_event_observed ?
+        w.first_confirmed_death ? "confirmed" : "uncorroborated" :
+        w.death_log_complete ? "none_recorded" : "incomplete_log";
+      if (w.death_event_observed !== true && w.death_log_complete) w.death_event_observed = false;
+    } else {
+      w.death_evidence = "conflict";
+      if (w.death_event_observed === false) w.death_event_observed = null;
+    }
+    if (["uncorroborated","conflict","incomplete_log"].includes(w.death_evidence)) w.missing.push(w.death_evidence);
+    assert.throws(()=>verify(copy,0),w.death_evidence);
+    rewrites++;
+  }
+}
+const stale = structuredClone(payload.evidence.find(([, ,o]) =>
+  o.events.some(e => e.kind === "camp_clear" && e.known.tick > e.end.tick)));
+const lastReturn = stale[2].episodes.findLast(p => p.phase === "back_to_wave");
+lastReturn.phase = "return_after_clear";
+lastReturn.evidence.unshift(stale[2].events.find(e => e.kind === "camp_clear").event_id);
+assert.throws(()=>verify(stale,0));
+console.log("Life and return evidence checked",payload.evidence.length,"cases,",rewrites,"window rewrites, one stale clear");
 // A different visible target is a legitimate choice. A recycled entity is not.
 const other = structuredClone(payload.examples[0]);
 other[1].order.target = other[0].wave[1];
@@ -45,6 +75,15 @@ const mutations = [
   [0,1,x=>x.positions[2].health=0],
   [0,1,x=>x.positions[2].displacement[1]++],
   [0,1,x=>x.events[0].kind="death"],
+  [0,1,x=>x.events.find(e=>e.kind==="attack_lane_creep").target.team=2],
+  [0,1,x=>x.events.find(e=>e.kind==="attack_lane_creep").target=null],
+  [0,1,x=>x.events.find(e=>e.kind==="enemy_visible").target.team=2],
+  [0,2,x=>x.events.find(e=>e.kind==="lane_gold").target=payload.examples[0][0].units[0].target],
+  [3,2,x=>x.events.find(e=>e.kind==="health_decreased").amount++],
+  [3,2,x=>x.events.find(e=>e.kind==="death").target=payload.examples[0][0].focus],
+  [3,2,x=>x.events=x.events.filter(e=>e.kind!=="respawn_observed")],
+  [3,2,x=>x.events.find(e=>e.kind==="dead_observed").kind="dying_observed"],
+  [3,2,x=>x.events.find(e=>e.kind==="damage_received").target.kind="lane"],
   [0,1,x=>x.events[0].amount=12],
   [0,1,x=>x.events[2].known.tick=1],
   [0,1,x=>x.episodes[0].phase="lane_credit"],

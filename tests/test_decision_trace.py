@@ -452,3 +452,72 @@ def test_trend_separates_player_and_wave_contributions_over_both_steps():
     assert event["known"]["second"] == event["end"]["second"] == 602
     assert event["change"] == {"player": 270, "reference": -40}
     assert sum(event["change"].values()) == 230
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "recorded",
+        "known_while_away",
+        "before_leaving",
+        "late",
+        "next_outing",
+        "gap",
+        "jump",
+        "serial",
+    ],
+)
+def test_clear_must_belong_to_the_same_observed_excursion(scenario):
+    positions = (0, 400, 800, 1000, 1000, 705, 460)
+    at, known = 4, 4
+    if scenario in ("next_outing", "gap", "jump", "serial"):
+        positions = (0, 400, 800, 1000, 1000, 700, 250, 600, 770, 350)
+        known = 8
+    elif scenario == "before_leaving":
+        at = 1
+    elif scenario == "known_while_away":
+        known = 5
+    elif scenario == "late":
+        known = 6
+    samples = list(path(*positions))
+    if scenario == "gap":
+        samples[5] = point(5, life="missing_frame")
+    elif scenario == "jump":
+        samples[5] = point(5, -800)
+    elif scenario == "serial":
+        for i in range(5, len(samples)):
+            samples[i] = point(i, positions[i], serial=8)
+    frames = tuple(samples)
+    clear = signal(frames, at, "camp_clear", site=9, known=known)
+    trace = Trace(frames, (clear,))
+    events = activity_events(trace) + outcome_events(trace)
+    events.sort(key=lambda event: (event["known"]["second"], event["known"]["tick"] or 0))
+    assert types(events).count("camp_clear") == 1
+    assert "return_to_wave" in types(events)
+    after = phases(events)
+    if scenario in ("recorded", "known_while_away"):
+        assert "return_after_clear" in after
+    else:
+        assert "return_after_clear" not in after
+        assert "back_to_wave" in after
+
+
+def test_dead_at_origin_cannot_corroborate_a_later_record_in_the_same_second():
+    frames = tuple(point(i, life="dead") for i in range(9))
+    entry = signal(frames, 0, "death")
+    late = replace(entry.occurred, tick=entry.occurred.tick + 1)
+    trace = Trace(frames, (replace(entry, occurred=late, known=late),))
+    result = window_summary(trace, 8)
+    assert result["death_event_observed"] is True
+    assert result["first_confirmed_death"] is result["first_confirmed_at"] is None
+    assert result["death_evidence"] == "uncorroborated"
+
+
+def test_no_frame_or_manager_cannot_certify_an_empty_unit_feed():
+    missing = point(0, life="missing_frame")
+    with pytest.raises(ValueError, match="frame"):
+        replace(missing, unit_feed=True)
+    actor = replace(missing.actor, status="missing_entity_manager", tick=101, net_tick=601)
+    assert not replace(missing, actor=actor).unit_feed
+    with pytest.raises(ValueError, match="frame"):
+        replace(missing, actor=actor, unit_feed=True)

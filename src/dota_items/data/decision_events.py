@@ -290,27 +290,42 @@ _PHASE = {
 def episodes(events):
     """Provide a traceable sequence, not one forced intent per decision."""
     result = []
-    clear = None
+    departure = clear = None
     for event in events:
         code = event["kind"]
-        if code == "camp_clear":
+        if code == "leave_wave_area":
+            departure, clear = event, None
+        elif (
+            code == "camp_clear"
+            and departure
+            and event["entity"] == departure["entity"]
+            and departure["end"]["tick"] < event["end"]["tick"]
+        ):
+            # A receipt from an older excursion may arrive during this one.
             clear = event
-        if code in (
+        elif code in (
             "entity_changed",
             "position_lost",
             "displacement_jump",
             "dead_observed",
             "death",
             "wave_no_longer_observable",
+            "wave_moved_in",
+            "enter_wave_area",
         ):
-            clear = None
+            departure = clear = None
         phase = _PHASE.get(code)
         if phase is None:
             continue
         refs = [event["event_id"]]
-        if code == "return_to_wave" and clear and clear["known"]["tick"] < event["end"]["tick"]:
-            phase = "return_after_clear"
-            refs.insert(0, clear["event_id"])
-            clear = None
+        if code == "return_to_wave":
+            if (
+                clear
+                and clear["entity"] == event["entity"]
+                and clear["known"]["tick"] < event["end"]["tick"]
+            ):
+                phase = "return_after_clear"
+                refs.insert(0, clear["event_id"])
+            departure = clear = None
         result.append(dict(phase=phase, evidence=refs, known=event["known"]))
     return result or [dict(phase="unknown", evidence=[], known=None)]
