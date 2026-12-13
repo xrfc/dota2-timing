@@ -1,5 +1,8 @@
-"""Synthetic pre-update observations only. No study root, actual player or saved frames."""
+"""Synthetic pre-update observations. Never access a real study or player."""
 
+import gzip
+import json
+from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from dataclasses import asdict, replace
 from itertools import pairwise
@@ -9,9 +12,14 @@ from test_review_study_projection import bind_clock, capture, hero
 
 from dota_items.contracts.review_study import experiment_spec
 from dota_items.contracts.transition_player import PlayerSample
-from dota_items.data.transition_player import compare, coverage
-from dota_items.storage import digest
+from dota_items.data.review_study_artifacts import reference
+from dota_items.data.transition_player import compare, coverage, slot_counts, summarize_counts
+from dota_items.storage import digest, json_bytes
+from dota_items.workflow import transition_coverage, transition_player
 from dota_items.workflow.transition_player import build_timeline
+
+# Pinned original protocol.json, independent of both JSON serializers used in the adapter.
+PROTOCOL = "b62236da29bab3ff19d6c35bd1d595ddd03bbd097de05eb73dceddbe1608015c"
 
 
 def inputs(end=930, *, extra_events=()):
@@ -37,7 +45,7 @@ def inputs(end=930, *, extra_events=()):
             patch="7.42a",
             build=6999,
             partition="development",
-            protocol_sha256=digest(experiment_spec()),
+            protocol_sha256=PROTOCOL,
             identity_check=dict(
                 scope="hero_identity_only", mechanics_admitted=False, players=players
             ),
@@ -263,6 +271,7 @@ def test_no_partial_return_on_corrupt_or_misaligned_stream(template, change):
         lambda d: d["manifest"].update(partition="evaluation"),
         lambda d: d["manifest"].update(partition="pilot"),
         lambda d: d["manifest"].update(protocol_sha256="f" * 64),
+        lambda d: d["manifest"].update(protocol_sha256=digest(experiment_spec())),
         lambda d: d["manifest"].update(compat_manifest_sha256="f" * 64),
         lambda d: d["manifest"].update(patch="7.42"),
         lambda d: d["manifest"].update(build=6993),
@@ -352,6 +361,19 @@ def test_counter_is_checked_across_missing_values_without_assigning_a_delta(temp
         build_timeline(**template, frames=rows, stop_exclusive=603)
 
 
+def test_resource_index_rebinding_does_not_authorize_joining_two_sources(template):
+    a = build_timeline(**template, frames=frames(601), stop_exclusive=601)[0]
+    changed = deepcopy(template)
+    changed["capture"]["roster"][0]["resource_index"] = 29
+    rows = list_frame_prefix(602)
+    for row in rows[600:]:
+        row["heroes"][0]["resource_index"] = 29
+    b = build_timeline(**changed, frames=rows, stop_exclusive=602)[1]
+    assert a.player.source_identity != b.player.source_identity
+    with pytest.raises(ValueError, match="same bound player"):
+        compare(a, b)
+
+
 def test_hidden_and_swapped_entities_cannot_bridge_across_a_missing_second(template):
     rows = list_frame_prefix(604)
     rows[601]["heroes"][0].update(visibility={"radiant": "hidden"})
@@ -385,3 +407,115 @@ def test_same_second_post_observation_events_cannot_change_the_bound_player_or_o
         data = inputs(extra_events=[dict(t=600, tick=18002, log_type=name) for name in order])
         assert data["capture"]["second_pass"] != template["capture"]["second_pass"]
         assert build_timeline(**data, frames=frames(601), stop_exclusive=601) == expected
+
+
+@pytest.fixture
+def archive(template, tmp_path, monkeypatch):
+    header, manifest = template["capture"], deepcopy(template["manifest"])
+    registry = tmp_path / "heroes.json"
+    registry.write_bytes(json_bytes(template["hero_registry"]))
+    path = tmp_path / "frames.gz"
+    with gzip.open(path, "wb") as out:
+        for row in list_frame_prefix(900):
+            t = row["t"]
+            if t < 600:
+                # A valid compact clock, followed by deliberately undecodable state.
+                prefix = {k: row[k] for k in ("t", "tick", "net_tick")}
+                out.write(json.dumps(prefix, separators=(",", ":")).encode()[:-1] + b",invalid\n")
+                continue
+            team = [actor(t, pid) for pid in range(10)]
+            if t in (600, 601):
+                team[0].update(life_state=2)
+            if t >= 601:
+                team[0] = actor(t, serial=2)
+                if t == 601:
+                    team[0].update(life_state=2)
+            if t == 658:
+                team[5].update(visibility={"dire": "hidden"}, x="private")
+            if t >= 660:
+                team[5] = actor(t, pid=5, serial=2)
+            team[1].update(counters="not requested", mana=False)
+            row.update(heroes=team[::-1], units=None)
+            out.write(json.dumps(row, separators=(",", ":")).encode() + b"\n")
+        out.write(b"invalid future state\n")
+    manifest.update(frames=reference(path), hero_identity_source=reference(registry))
+    monkeypatch.setattr(transition_player, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        transition_player, "registered_capture", lambda _: (tmp_path, manifest, header)
+    )
+    monkeypatch.setattr(transition_player, "development_bindings", lambda _: [{"match_id": 100}])
+    monkeypatch.setattr(transition_player, "ProcessPoolExecutor", ThreadPoolExecutor)
+    return path, registry, manifest
+
+
+def test_anonymous_audit_counts_per_side_and_never_looks_up_roles(archive, tmp_path, monkeypatch):
+    monkeypatch.setattr(transition_coverage.transition, "score", lambda *a, **k: pytest.fail())
+    report = transition_player.audit_player_slots()
+    assert report["matches"] == 1 and report["protocol_sha256"] == PROTOCOL
+    combined = report["all"]
+    assert (combined["player_seconds"], combined["adjacent_player_seconds"]) == (3000, 2990)
+    assert combined["statuses"] == dict(located=2997, dead=2, hidden=1)
+    assert combined["adjacent_pairs"] == dict(continuous=2985, gap=4, entity_changed=1)
+    assert combined["entity_pairs"] == dict(same=2986, unknown=2, serial_only_changed=2)
+    assert combined["located_run_samples"] == {"300": 8, "298": 1, "58": 1, "1": 1, "240": 1}
+    assert combined["gap_run_samples"] == {"2": 1, "1": 1}
+    assert combined["longest_located_run_samples"] == {"300": 8, "298": 1, "240": 1}
+    assert combined["statuses_by_minute"]["10"] == dict(located=597, dead=2, hidden=1)
+    assert combined["statuses_by_minute"]["11"] == dict(located=600)
+    assert report["by_side"]["radiant"]["statuses"] == dict(located=1498, dead=2)
+    assert report["by_side"]["dire"]["statuses"] == dict(located=1499, hidden=1)
+    payload = json_bytes(report)
+    for field in (b"match_id", b"hero_id", b"player_slot", b"npc_", b"position", b"account"):
+        assert field not in payload
+    saved = tmp_path / "docs/acceptance/carry-transition-players-001.json"
+    saved.parent.mkdir(parents=True)
+    saved.write_bytes(payload)
+    assert transition_player.verify_player_slots(report)["sha256"] == digest(report)
+    combined["gap_run_samples"]["1"] += 1
+    with pytest.raises(ValueError, match="differs"):
+        transition_player.verify_player_slots(report)
+
+
+@pytest.mark.parametrize("idx", (0, 1))
+def test_anonymous_input_hashes_are_mandatory(archive, idx):
+    archive[idx].write_bytes(b"changed")
+    with pytest.raises(ValueError, match="SHA-256"):
+        transition_player.audit_player_slots()
+
+
+def test_anonymous_audit_rejects_correctly_hashed_wrong_clocks(archive):
+    path, _, manifest = archive
+    with gzip.open(path, "wb") as out:
+        out.write(b'{"t":0,"tick":2,"net_tick":2985,"unused":null}\n')
+    manifest["frames"] = reference(path)
+    with pytest.raises(ValueError, match="clock"):
+        transition_player.audit_player_slots()
+
+
+def test_anonymous_audit_requires_all_original_bindings_before_dispatch(monkeypatch):
+    monkeypatch.setattr(transition_coverage.native, "load_development_sources", lambda: [])
+    with pytest.raises(ValueError, match="original development"):
+        transition_player.audit_player_slots()
+    for workers in (True, 0, 5):
+        with pytest.raises(ValueError, match="workers"):
+            transition_player.audit_player_slots(workers)
+
+
+def test_anonymous_duration_checks_include_slots_with_no_locations(template):
+    samples = build_timeline(**template, frames=list_frame_prefix(900))
+    rows = tuple(replace(s, position=None, status="position_unknown") for s in samples)
+    counts = slot_counts(rows)
+    report = summarize_counts(counts, expected_slots=1)
+    assert report["longest_located_run_samples"] == {"0": 1}
+    assert report["entity_pairs"] == {"same": 299}
+    assert report["gap_run_samples"] == {"300": 1}
+    for field, key in (
+        ("statuses", "match_id"),
+        ("adjacent_pairs", "gap"),
+        ("minute_10", "located"),
+        ("gap_run_samples", 5),
+    ):
+        changed = deepcopy(counts)
+        changed[field][key] += 1
+        with pytest.raises(ValueError, match="Inconsistent"):
+            summarize_counts(changed, expected_slots=1)

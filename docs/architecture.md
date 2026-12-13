@@ -32,7 +32,7 @@
 
 路线 B 的[过渡期覆盖核查](carry-transition.md)使用 `workflow.transition_coverage` 绑定开发采集与逐秒时钟，用 `data.carry_transition` 核查可见性和开局代理的可计算性。可选的 `data.carry_retention` 先按时间顺序固定短时沿用，再与后续首次双人判定核对。所有步骤均截止于第 899 秒，正式角色与模型不读取该诊断。
 
-[指定槽位观察](carry-transition.md#角色未知时还能追踪谁)单列为 `transition-player/1`。同名的 `contracts.transition_player` 定义身份和逐秒状态，`data.transition_player` 只取本人视角并检查相邻样本，`workflow.transition_player` 复用 `workflow.transition_coverage.transition_clock` 和 `aligned_frames` 校验两遍采集、完整时钟与实际读取的帧前缀。调用方负责全文件认证。仅有合成验证，未接入地图、实际行动、结局或模型。
+[指定槽位观察](carry-transition.md#角色未知时还能追踪谁)单列为 `transition-player/1`。`contracts.transition_player` 定义身份和逐秒状态，`data.transition_player` 只取本方可见的本人并检查相邻样本，`workflow.transition_player` 复用 `workflow.transition_coverage.transition_clock` 和 `aligned_frames` 校验两遍采集、完整时钟与实际读取的帧前缀。内存接口由调用方先认证来源。匿名核查入口复用 `development_bindings` 和 `registered_capture` 验证原开发组，核对英雄登记及帧文件摘要后按场一次读取十个槽位。仅返回 `carry-transition-players/1` 的覆盖与时长汇总。未接入角色、地图、实际行动、结局或模型。
 
 路线 B 的攻击时序地图将原生逐包观测、条件耗时计算和本地档案分发分别登记。前十分钟截止，原生证据使用固定回执。[输入输出契约](attack-arrival.md)
 
@@ -236,7 +236,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [evaluate_wave_ablation.py](../scripts/evaluate_wave_ablation.py) | 路线 B，交汇方向的六变量消融 | `workflow.wave_ablation_inputs` 核对冻结包，`modeling.awareness.wave_ablation` 逐组拟合并复算配对结果，`wave_ablation_sides` 核查阵营差异。[协议、结果和复验](wave-state-ablation.md) |
 | [diagnose_wave_geometry.py](../scripts/diagnose_wave_geometry.py) | 路线 B，兵线空间诊断 | `workflow.wave_geometry` 分开两个资料组。`modeling.awareness.wave_retreat_bounds` 计算公开配对计数界限，`data.wave_history` 核对历史预测及停算原因。揭晓后 `data.wave_tracks` 量取轨迹，`data.wave_membership` 按[增援身份与视角](wave-geometry.md#事前和事后看的是同一批兵吗)核对两次选兵。 |
 | [diagnose_carry_motion.py](../scripts/diagnose_carry_motion.py) | 路线 B，发射前运动覆盖 | `workflow.carry_motion_readiness` 只核对原件与版本。`workflow.carry_motion` 核对时钟并绑定同一批档案，`data.carry_launch_motion` 只看发射前两包，`data.carry_motion_scores` 最后按场配对。[口径与证据](carry-motion.md) |
-| [audit_transition_coverage.py](../scripts/audit_transition_coverage.py) | 路线 B，过渡期证据 | `workflow.transition_coverage` 核验 6999 原开发组时钟，`data.carry_transition` 计数可见性与角色缺口，`data.carry_front_coverage` 另列[安全路、本人距离和兵对距离](carry-transition.md#线上有兵离人还有多远)。 |
+| [audit_transition_coverage.py](../scripts/audit_transition_coverage.py) | 路线 B，过渡期证据 | `workflow.transition_coverage` 核验 6999 原开发组时钟，`data.carry_transition` 计数可见性与角色缺口，`data.carry_front_coverage` 另列[安全路、本人距离和兵对距离](carry-transition.md#线上有兵离人还有多远)。`--player-slots` 独立走 `workflow.transition_player`，按玩家秒核对[匿名连续性](carry-transition.md#原开发组的匿名槽位核查)。 |
 | [review_q18.py](../scripts/review_q18.py) | 路线 B 正式开发 | `preflight` 绑定开发输入并核对原乘积，`develop` 逐次扣费，`verify` 零拟合复验。[协议与结果](review-neutral-occurrence-plan.md) |
 | [review_q17.py](../scripts/review_q17.py) | 真实Q17开发对照 | `preflight`核实输入，`develop`经父授权及累计拟合账本执行；[协议、命令与输出](review-q17.md) |
 | [review_study_engineering.py](../scripts/review_study_engineering.py) | 新版本接口的构造状态／合成证据 | `protocol`查看精确描述，`self-check --destination <新目录>`验证工件、预测与展示修订；不接受真实研究输入、不提供训练／验收命令；[接口与验证](review-study-architecture.md) |

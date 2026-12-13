@@ -1,16 +1,21 @@
-"""Recompute visible opening-lane evidence between 10:00 and 14:59 for 140 development games."""
+"""Recompute lane evidence or anonymous slot coverage from 10:00 to 14:59 in development."""
 
 import argparse
 import sys
 
 from dota_items.storage import json_bytes
-from dota_items.workflow import transition_coverage
+from dota_items.workflow import transition_coverage, transition_player
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=1)
     diagnostics = parser.add_mutually_exclusive_group()
+    diagnostics.add_argument(
+        "--player-slots",
+        action="store_true",
+        help="Count anonymous slot coverage, gaps and entity continuity without inferring roles",
+    )
     diagnostics.add_argument(
         "--single-candidate",
         action="store_true",
@@ -31,15 +36,22 @@ def main():
     )
     args = parser.parse_args()
     try:
-        result = transition_coverage.coverage(
-            args.workers,
-            single_candidate=args.single_candidate,
-            retention=args.retention,
-            front_evidence=args.front_evidence,
-        )
-        if args.verify:
-            result = transition_coverage.verify(result)
-    except (ValueError, OSError) as exc:
+        if args.player_slots:
+            result = transition_player.audit_player_slots(args.workers)
+            if args.verify:
+                result = transition_player.verify_player_slots(result)
+        else:
+            result = transition_coverage.coverage(
+                args.workers,
+                single_candidate=args.single_candidate,
+                retention=args.retention,
+                front_evidence=args.front_evidence,
+            )
+            if args.verify:
+                result = transition_coverage.verify(result)
+    except (ValueError, OSError, EOFError, KeyError, TypeError) as exc:
+        if args.player_slots and not isinstance(exc, ValueError):
+            parser.error("Cannot read or validate the registered player coverage inputs")
         parser.error(str(exc))
     sys.stdout.buffer.write(json_bytes(result))
 

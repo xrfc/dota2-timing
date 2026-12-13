@@ -51,9 +51,14 @@ def transition_clock(capture, manifest):
     return list(takewhile(lambda sample: sample[1] < parser["post_game_tick"], selected))
 
 
-def _source(base, manifest):
+def registered_capture(binding):
+    """Open the pinned development preparation and its authenticated capture header."""
+    base, manifest = native._registered(binding)
     raw = read_source_bytes(verified_reference(manifest["capture"], base), max_bytes=256 * 1024**2)
-    capture = parse_source_json(raw)
+    return base, manifest, parse_source_json(raw)
+
+
+def _source(capture, manifest):
     selected = transition_clock(capture, manifest)
     roster = {row["hero"]: (row["team"], row["player_slot"]) for row in capture["roster"]}
     players = manifest["identity_check"]["players"]
@@ -137,8 +142,9 @@ def _project(frames, selected, roster):
 
 
 def _measure(binding, *, retention=False, front_evidence=False):
-    base, manifest = native._registered(binding)
-    selected, roster = _source(base, manifest)
+    base, manifest, capture = registered_capture(binding)
+    selected, roster = _source(capture, manifest)
+    del capture  # Do not retain the full clock and event buffers while decoding frames.
     path = verified_reference(manifest["frames"], base)
     return transition.score(
         binding["match_id"],
@@ -148,13 +154,10 @@ def _measure(binding, *, retention=False, front_evidence=False):
     )
 
 
-def coverage(workers=1, *, single_candidate=False, retention=False, front_evidence=False):
-    """Verify the original coverage in full before returning a candidate breakdown."""
+def development_bindings(workers):
+    """Allow only the complete original development cohort, before dispatching any work."""
     if type(workers) is not int or not 1 <= workers <= 4:
         raise ValueError("Expected one to four workers")
-    flags = (single_candidate, retention, front_evidence)
-    if any(type(flag) is not bool for flag in flags) or sum(flags) > 1:
-        raise ValueError("Choose only one transition diagnostic")
     sources = native.load_development_sources()
     if (
         len(sources) != 140
@@ -162,6 +165,15 @@ def coverage(workers=1, *, single_candidate=False, retention=False, front_eviden
         or any(r["partition"] != "development" or r["build"] != 6999 for r in sources)
     ):
         raise ValueError("Expected 140 original development bindings")
+    return sources
+
+
+def coverage(workers=1, *, single_candidate=False, retention=False, front_evidence=False):
+    """Verify the original coverage in full before returning a candidate breakdown."""
+    flags = (single_candidate, retention, front_evidence)
+    if any(type(flag) is not bool for flag in flags) or sum(flags) > 1:
+        raise ValueError("Choose only one transition diagnostic")
+    sources = development_bindings(workers)
     games = {}
     measure = partial(_measure, retention=retention, front_evidence=front_evidence)
     with ProcessPoolExecutor(max_workers=workers) as pool:

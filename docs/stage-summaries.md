@@ -1,6 +1,6 @@
 # 阶段总结索引与完整性
 
-12 月 13 日[角色未知时的指定槽位观察](carry-transition.md#角色未知时还能追踪谁)记录身份、实体、时钟、相邻变化与合成反例。真实连续性未测。[上一轮组合复审 #155](https://github.com/xrfc/dota2-timing/pull/155)
+12 月 13 日[角色未知时的指定槽位观察](carry-transition.md#角色未知时还能追踪谁)记录身份、实体、时钟、合成反例和原 140 场匿名复算。420000 个玩家秒中 378793 个可定位。没有用槽位推断经济角色或行动。[上一轮组合复审 #155](https://github.com/xrfc/dota2-timing/pull/155)
 
 12 月 13 日[一号位组合复审](carry-integration.md#本轮审查能验证到哪一步)登记适用范围、现有入口、工程验收和研究限制。[分方向配对 #154](https://github.com/xrfc/dota2-timing/pull/154)
 
