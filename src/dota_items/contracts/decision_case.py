@@ -1,6 +1,7 @@
 """Immutable decision and two independently supplied observations for the synthetic reader."""
 
 from dataclasses import asdict, dataclass, field
+from itertools import pairwise
 
 from .numeric import number
 from .review_study_versions import protocol_digest, require_digest
@@ -11,6 +12,27 @@ SCHEMA = "transition-decision/2"
 ORDER_SECONDS = 3
 Entity = tuple[int, int]
 Position = tuple[float, float]
+
+
+def require_consistent_clocks(records):
+    """Cross-check already typed anchors without inferring clock rates or filling gaps."""
+    # Independent facts can share a stamp. A received tick fixes both other
+    # clocks, but multiple received ticks can share a network tick or game second.
+    # A present PlayerSample marks the very first tick of that game second.
+    stamps, first_ticks = set(), set()
+    for record in records:
+        if record.tick is not None:
+            stamps.add((record.tick, record.second, record.net_tick))
+            if type(record) is PlayerSample:
+                first_ticks.add(record.tick)
+    for (tick, second, net), (later, game_time, network_time) in pairwise(sorted(stamps)):
+        if (
+            tick == later
+            or second > game_time
+            or net > network_time
+            or (second == game_time and later in first_ticks)
+        ):
+            raise ValueError("Conflicting native, game or network clocks")
 
 
 def _entity(value):
@@ -207,6 +229,7 @@ class DecisionPoint:
         previous_indices = [seen.target.entity[0] for seen in self.last_seen]
         if previous_indices != sorted(set(previous_indices)):
             raise ValueError("Duplicate or unordered last sightings")
+        require_consistent_clocks(self.last_seen)
 
     @property
     def case_id(self):

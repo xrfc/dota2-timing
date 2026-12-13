@@ -13,6 +13,32 @@ function verify([point,action,outcome],i) {
 }
 payload.examples.forEach(verify);
 for (const extra of payload.extras) verify(extra,0);
+
+// The order is six ticks into this second. Separate, locally valid sources
+// must agree even between two sampled frames. Network time may pause.
+function withinSecond(attack,credit) {
+  const copy = structuredClone(payload.examples[0]);
+  const [{actor},a,r] = copy;
+  const at = ([d,n]) => ({second:actor.second,tick:actor.tick+d,net_tick:actor.net_tick+n});
+  const hit = a.events.find(e => e.kind === "attack_lane_creep");
+  const gold = r.events.find(e => e.kind === "lane_gold");
+  hit.start = hit.end = hit.known = at(attack);
+  gold.start = gold.end = at(credit);
+  for (const stage of [a,r]) stage.episodes.find(e => e.phase === "lane_attack").known = hit.known;
+  return copy;
+}
+for (const pair of [[6,6],[9,6],[10,8]]) verify(withinSecond(pair,pair),0);
+for (const pair of [[6,7],[7,5],[5,7]]) {
+  const [p,a] = withinSecond(pair,[11,11]);
+  assert.throws(()=>validate(a,"action",items[0],p));
+}
+for (const pair of [[9,10],[10,8],[8,10]]) {
+  const [p,a,r] = withinSecond([9,9],pair);
+  validate(a,"action",items[0],p);
+  assert.throws(()=>validate(r,"outcome",items[0],p,a));
+}
+console.log("Joined clocks checked 3 shared/paused controls and rejected 6 conflicts");
+
 // Recompute the death status from the sampled episode and independently observed log.
 // Change all dependent flags together so a validator checking only fields cannot pass.
 let rewrites = 0;
@@ -69,6 +95,12 @@ const mutations = [
   [0,0,x=>x.candidate_actions[1].resource_entities.push([1,2])],
   [2,0,x=>x.last_seen[0].second=x.actor.second],
   [2,0,x=>x.last_seen[0].tick=x.actor.tick],
+  [2,0,x=>{
+    const extra = structuredClone(x.last_seen[0]);
+    extra.target.entity[0] = 900;
+    extra.net_tick++;
+    x.last_seen.push(extra);
+  }],
   [0,1,x=>x.order.tick=x.positions[0].tick],
   [0,1,x=>x.order.entity[1]++],
   [0,1,x=>x.order.target.entity[1]++],
@@ -98,6 +130,15 @@ const mutations = [
   [0,2,x=>x.samples[1].entity[1]++],
   [0,2,x=>x.windows.pop()],
   [0,2,x=>x.links.find(l=>!l.exact_tick).exact_tick=true],
+  [0,2,x=>Object.assign(x.links.at(-1),{tick:x.samples[0].tick+6,net_tick:x.samples[0].net_tick+8})],
+  [0,2,x=>Object.assign(x.links.at(-1),{tick:x.samples[2].tick,net_tick:x.samples[2].net_tick})],
+  [0,2,x=>Object.assign(x.links.at(-1),{tick:x.samples[0].tick-1,net_tick:x.samples[0].net_tick-1})],
+  [0,2,x=>Object.assign(x.links.at(-1),{second:x.samples[1].second,same_second:false,
+    tick:x.samples[1].tick-1,net_tick:x.samples[1].net_tick-1})],
+  [0,2,x=>{
+    const {second,tick,net_tick} = x.samples[0];
+    x.events[0].start = {second,tick,net_tick};
+  }],
   [0,2,x=>x.links.find(l=>!l.covers).covers=true],
   [0,2,x=>x.links[0].player.source_identity="a".repeat(64)],
   [0,2,x=>x.links.push(x.links[0])],

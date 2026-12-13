@@ -1,9 +1,16 @@
 """Bound, synthetic postdecision sources. No arbitrary text or inferred player intent."""
 
 from dataclasses import dataclass
-from itertools import pairwise
+from itertools import chain
 
-from .decision_case import DecisionPoint, Entity, EvidenceLink, RecordedOrder, Target
+from .decision_case import (
+    DecisionPoint,
+    Entity,
+    EvidenceLink,
+    RecordedOrder,
+    Target,
+    require_consistent_clocks,
+)
 from .numeric import number
 from .transition_player import START, STOP, PlayerKey, PlayerSample
 
@@ -170,7 +177,6 @@ class Trace:
         keys = [(s.known.tick, s.occurred.tick, s.ordinal) for s in self.signals]
         if keys != sorted(keys) or len({key[1:] for key in keys}) != len(keys):
             raise ValueError("Duplicate or unordered event log")
-        clocks = set()
         for signal in self.signals:
             moment = _verify_time(self.frames, signal.occurred)
             _verify_time(self.frames, signal.known)
@@ -184,15 +190,21 @@ class Trace:
                 and (first.camp is None or signal.camp_site != first.camp.site)
             ):
                 raise ValueError("Event does not match the observed actor, clock or visible target")
-            clocks.update((signal.known, signal.occurred))
             if any(
                 channel == signal.kind
                 and signal.occurred.tick <= self.frames[h].actor.tick < signal.known.tick
                 for h, channel in self.complete_channels
             ):
                 raise ValueError("An event was still unconfirmed at a claimed complete endpoint")
-        if any(not a.precedes(b) for a, b in pairwise(sorted(clocks, key=lambda m: m.tick))):
-            raise ValueError("Conflicting native and network event clocks")
+        require_consistent_clocks(self.clocks())
+
+    def clocks(self):
+        for point in self.frames:
+            yield point.actor
+            yield from point.last_seen
+        for signal in self.signals:
+            yield signal.occurred
+            yield signal.known
 
 
 @dataclass(frozen=True, slots=True)
@@ -222,6 +234,12 @@ class Activity:
                 and not any(u.target == self.order.target for u in at.units)
             ):
                 raise ValueError("No matching player or target at the order clock")
+            require_consistent_clocks(self.clocks())
+
+    def clocks(self):
+        yield from self.trace.clocks()
+        if self.order:
+            yield self.order
 
 
 @dataclass(frozen=True, slots=True)
@@ -237,6 +255,11 @@ class Results:
             or any(type(link) is not EvidenceLink for link in self.links)
         ):
             raise ValueError("Unexpected outcome source")
+        if self.links:
+            require_consistent_clocks(self.clocks())
+
+    def clocks(self):
+        return chain(self.trace.clocks(), self.links)
 
 
 @dataclass(frozen=True, slots=True)
@@ -261,3 +284,6 @@ class DecisionCase:
             ):
                 if left != right:
                     raise ValueError("Contradictory samples at the same clock")
+            # Neither reader sees the other source until outcome reveal. Matching
+            # sample boundaries alone cannot catch contradictory subsecond events.
+            require_consistent_clocks(chain(self.action.clocks(), self.results.clocks()))

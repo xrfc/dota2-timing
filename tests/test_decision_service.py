@@ -265,6 +265,106 @@ def test_wrong_order_target_actor_and_clock_fail_but_valid_payload_can_be_retrie
     assert b.reveal("action", payload)[0]["order"] is not None
 
 
+def _in_second(trace, offset, network, *, immediate=False):
+    a = trace.frames[0].actor
+    stamp = Moment(a.second, a.tick + offset, a.net_tick + network)
+    event = trace.signals[0]
+    event = replace(event, occurred=stamp, known=stamp if immediate else event.known)
+    return replace(trace, signals=(event,))
+
+
+def test_clock_check_only_combines_the_sources_revealed_so_far():
+    selection = demo.schedule()[0]
+    act, res = demo.activity(selection), demo.results(selection)
+    # The order is six ticks after the snapshot. Both new clocks fit this second alone.
+    first = replace(act, trace=_in_second(act.trace, 9, 9, immediate=True))
+    wrong = replace(res, trace=_in_second(res.trace, 9, 11))
+    correct = replace(res, trace=_in_second(res.trace, 9, 9))
+    assert outcome_view(DecisionCase(demo.observation(selection), None, wrong))["events"]
+    replies = iter((wrong, correct))
+    calls = []
+
+    def read(_):
+        calls.append("outcome")
+        return next(replies)
+
+    book = DecisionBook((selection,), demo.observation, lambda _: first, read)
+    req = request(book)
+    before, key = book.reveal("observation", req)
+    action, key = book.reveal("action", ticket(before, key, req))
+    assert calls == []
+    attempt = ticket(action, key, req)
+    with pytest.raises(ValueError, match="clock"):
+        book.reveal("outcome", attempt)
+    assert calls == ["outcome"]
+    result, expired = book.reveal("outcome", attempt)
+    assert expired is None and calls == ["outcome", "outcome"]
+    assert result["case_id"] == before["case_id"] == action["case_id"]
+    assert result["windows"][0]["amounts"]["lane_gold"]["value"] == 42
+
+
+@pytest.mark.parametrize("offset,network", [(6, 7), (7, 5), (5, 7)])
+def test_order_and_attack_cannot_disagree_inside_one_sample_interval(offset, network):
+    s = demo.schedule()[0]
+    act = demo.activity(s)
+    with pytest.raises(ValueError, match="clock"):
+        trace = _in_second(act.trace, offset, network, immediate=True)
+        DecisionCase(demo.observation(s), replace(act, trace=trace))
+
+
+@pytest.mark.parametrize("offset,network", [(9, 10), (10, 8), (8, 10)])
+def test_activity_and_results_share_one_native_and_network_clock(offset, network):
+    s = demo.schedule()[0]
+    act, res = demo.activity(s), demo.results(s)
+    act = replace(act, trace=_in_second(act.trace, 9, 9, immediate=True))
+    res = replace(res, trace=_in_second(res.trace, offset, network))
+    # Each source is independently valid. Their union would reverse a clock.
+    p = demo.observation(s)
+    DecisionCase(p, act)
+    DecisionCase(p, None, res)
+    with pytest.raises(ValueError, match="clock"):
+        DecisionCase(p, act, res)
+
+
+@pytest.mark.parametrize("offset,network", [(6, 6), (9, 6), (10, 8)])
+def test_shared_tick_and_paused_network_are_legal(offset, network):
+    s = demo.schedule()[0]
+    act, res = demo.activity(s), demo.results(s)
+    act = replace(act, trace=_in_second(act.trace, offset, network, immediate=True))
+    res = replace(res, trace=_in_second(res.trace, offset, network))
+    case = DecisionCase(demo.observation(s), act, res)
+    assert outcome_view(case)["windows"][0]["last_hit_delta"] == 1
+
+
+@pytest.mark.parametrize(
+    "second,offset,network",
+    [(0, 6, 8), (0, 12, 5), (0, 31, 31), (0, 60, 60), (0, -1, -1), (1, 29, 29)],
+)
+def test_module_anchors_must_fit_order_and_sampled_seconds(second, offset, network):
+    s = demo.schedule()[0]
+    act, res = demo.activity(s), demo.results(s)
+    point = demo.observation(s)
+    a = point.actor
+    bad = replace(
+        res.links[-1], second=a.second + second, tick=a.tick + offset, net_tick=a.net_tick + network
+    )
+    with pytest.raises(ValueError, match="clock"):
+        DecisionCase(point, act, replace(res, links=(bad,)))
+
+
+def test_separately_known_clock_must_agree_with_other_layers_too():
+    s = demo.schedule()[0]
+    act, res = demo.activity(s), demo.results(s)
+    a = act.trace.frames[0].actor
+    # Attack observed later in the same second. Only its confirmation conflicts.
+    trace = _in_second(act.trace, 8, 8, immediate=True)
+    later = Moment(a.second, a.tick + 14, a.net_tick + 12)
+    act = replace(act, trace=replace(trace, signals=(replace(trace.signals[0], known=later),)))
+    res = replace(res, trace=_in_second(res.trace, 14, 14))
+    with pytest.raises(ValueError, match="clock"):
+        DecisionCase(demo.observation(s), act, res)
+
+
 @pytest.fixture
 def service(monkeypatch):
     # The synthetic entry must never discover or serve a local casebook.
@@ -348,6 +448,24 @@ def test_http_bookmark_never_serves_an_observation_or_subsequent_stage(service):
     code, meta, data = service("/outcome", second)
     assert code == 200 and "X-Review-Ticket" not in meta and json.loads(data)["windows"]
     assert service("/outcome", second)[0] == 409
+
+
+@pytest.mark.parametrize("error", [BrokenPipeError, ConnectionResetError, OSError])
+def test_cancelled_navigation_only_ignores_disconnected_error_writes(monkeypatch, error):
+    def interrupted(_handler, code, *args):
+        assert code == 409
+        raise error("Synthetic response write")
+
+    monkeypatch.setattr(cli.BaseHTTPRequestHandler, "send_error", interrupted)
+    with cli.make_synthetic_server(0) as server:
+        handler = object.__new__(server.RequestHandlerClass)
+        handler.close_connection = False
+        if error is OSError:
+            with pytest.raises(OSError, match="response write"):
+                handler.send_error(409)
+        else:
+            handler.send_error(409)
+            assert handler.close_connection
 
 
 def test_transport_errors_cannot_reflect_answers_or_pull_a_later_record(service):

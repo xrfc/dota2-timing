@@ -13,6 +13,7 @@ from dota_items.contracts.decision_case import (
     RecordedOrder,
     Target,
     VisibleUnit,
+    require_consistent_clocks,
 )
 from dota_items.contracts.decision_trace import ACTION_SPAN, HORIZONS, DecisionCase, Trace
 from dota_items.contracts.numeric import number
@@ -251,13 +252,6 @@ def link_evidence(
             or link.reference in rows
         ):
             raise ValueError("Invalid or repeated cross-case link")
-        if (
-            (link.second < start and link.tick >= actor.tick)
-            or (link.second > start and link.tick <= actor.tick)
-            or (link.tick == actor.tick and link.net_tick != actor.net_tick)
-            or (link.tick - actor.tick) * (link.net_tick - actor.net_tick) < 0
-        ):
-            raise ValueError("Contradictory module clock")
         presence = point.focus is not None
         rows[link.reference] = {
             **asdict(link),
@@ -271,6 +265,7 @@ def link_evidence(
             "overlap_samples": max(0, min(end, link.end) - max(start, link.start) + 1),
             "covers": link.start <= start and end <= link.end,
         }
+    require_consistent_clocks((actor, *point.last_seen, *links))
     return sorted(rows.values(), key=lambda row: (row["tick"], row["module"], row["reference"]))
 
 

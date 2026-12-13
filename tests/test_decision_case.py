@@ -127,6 +127,10 @@ def test_last_known_position_is_not_a_current_enemy_or_a_future_fix(sight):
     assert seen.second == 620 and seen.target.entity == (200, 5)
     assert seen.position == next(u.position for u in previous.units if u.target == seen.target)
     assert all(u.target != seen.target for u in later.units)
+    other = replace(seen, target=replace(seen.target, entity=(201, 1)))
+    assert len(replace(later, last_seen=(seen, other)).last_seen) == 2
+    with pytest.raises(ValueError, match="clock"):
+        replace(later, last_seen=(seen, replace(other, net_tick=other.net_tick + 1)))
     with pytest.raises(ValueError, match="observer or clock"):
         point_from(selection, frame, history=(later,))
     with pytest.raises(ValueError, match="observer or clock"):
@@ -296,6 +300,11 @@ def test_two_waves_overlap_one_decision_without_forcing_one_parent(sight):
             link_evidence(p, (bad,))
     with pytest.raises(ValueError):
         link_evidence(p, (first, first))
+    # Both are individually later than the observation, but disagree at a shared tick.
+    conflict = replace(other, reference=digest("independent"), net_tick=other.net_tick + 1)
+    assert link_evidence(p, (conflict,))
+    with pytest.raises(ValueError, match="clock"):
+        link_evidence(p, (other, conflict))
 
 
 @pytest.mark.parametrize(

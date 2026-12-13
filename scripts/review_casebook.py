@@ -65,6 +65,16 @@ def _serve(port, files, entry, *, book=None):
         def log_message(self, *_):
             pass
 
+        def send_error(self, code, message=None, explain=None):
+            # A superseded observation may disconnect before its 409 is written.
+            # Keep source errors and all other write failures distinguishable.
+            try:
+                super().send_error(code, message, explain)
+            except (BrokenPipeError, ConnectionResetError):
+                if book is None:
+                    raise
+                self.close_connection = True
+
         def local(self):
             hosts = {f"{name}:{self.server.server_port}" for name in ("localhost", "127.0.0.1")}
             host = self.headers.get("Host")

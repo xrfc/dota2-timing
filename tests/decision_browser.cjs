@@ -19,13 +19,18 @@ function instrument() {
       await new Promise(resolve => {window.releaseLate=resolve;});
       window.delivered = true;
     }
-    if (mode.corrupt || mode.falseConflict) {
+    if (mode.corrupt || mode.falseConflict || mode.clockMismatch) {
       const data = await response.json();
       if (mode.falseConflict) {
         const w = data.windows[0];
         w.death_event_observed = null;
         w.death_evidence = "conflict";
         w.missing.push("conflict");
+      } else if (mode.clockMismatch) {
+        // Individually plausible in this second, yet contradicts the earlier order.
+        const link = data.links.find(l => !l.exact_tick);
+        link.tick = data.samples[0].tick + 6;
+        link.net_tick = data.samples[0].net_tick + 8;
       } else data.future_value = "unexpected-future-content";
       return new Response(JSON.stringify(data),{headers:response.headers});
     }
@@ -232,16 +237,19 @@ async function journey({send,run,until,paths,failures},width,height) {
   await blind(1);
   await advance();
   await actionOnly(1);
-  await run(()=>{window.inject={route:"/outcome",falseConflict:true};});
-  await advance();
-  await error();
-  assert.equal(await run(()=>document.querySelectorAll("#revealed article").length),1);
-  assert.equal(await run(()=>document.querySelectorAll(".window,.learning").length),0);
-  assert.doesNotMatch(await body(),/记录冲突|42 金币/);
-  await click("#retry");
-  await blind(1);
-  await advance();
-  await actionOnly(1);
+  for (const mode of ["falseConflict","clockMismatch"]) {
+    const prior = await run(()=>document.getElementById("revealed").innerHTML);
+    await run(mode=>{window.inject={route:"/outcome",[mode]:true};},mode);
+    await advance();
+    await error();
+    assert.equal(await run(()=>document.getElementById("revealed").innerHTML),prior);
+    assert.equal(await run(()=>document.querySelectorAll(".window,.learning").length),0);
+    assert.doesNotMatch(await body(),/记录冲突|42 金币/);
+    await click("#retry");
+    await blind(1);
+    await advance();
+    await actionOnly(1);
+  }
   await advance();
   await ready(1,2);
   assert.match(await body(),/42 金币/);

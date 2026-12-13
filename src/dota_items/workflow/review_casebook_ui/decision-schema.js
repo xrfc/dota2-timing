@@ -42,6 +42,26 @@ const DecisionRecords = (() => {
     if (!ok) throw new Error("Invalid decision record");
   }
 
+  // Compare only the layers already revealed. A single receive tick cannot
+  // belong to two different network ticks, even inside one sampled second.
+  function sharedClock(point,activity,result) {
+    const stamps = [point.actor,...point.last_seen];
+    const first = new Set([point.actor.tick]);
+    if (activity?.order) stamps.push(activity.order);
+    for (const layer of [activity,result]) {
+      if (!layer) continue;
+      for (const row of layer.positions ?? layer.samples) {
+        stamps.push(row);
+        first.add(row.tick);
+      }
+      for (const e of layer.events) stamps.push(e.start,e.end,e.known);
+    }
+    if (result) for (const link of result.links) stamps.push(link);
+    const sequence = stamps.filter(s => s.tick !== null).sort((a,b) => a.tick-b.tick);
+    check(sequence.every((s,i) => !i || sameStamp(sequence[i-1],s) ||
+      ordered(sequence[i-1],s) && (sequence[i-1].second !== s.second || !first.has(s.tick))));
+  }
+
   function catalog(data) {
     check(exact(data,"schema items") && data.schema === schema && list(data.items,(s,i) =>
       exact(s,"number selection_id match_id player_slot second team hero_id") && s.number === i+1 &&
@@ -282,7 +302,8 @@ const DecisionRecords = (() => {
         eq(e.entity,rows[e.end.second-rows[0].second].entity));
       const failure = failures[e.kind] || null, logged = e.source === "event_log";
       check(e.status === (failure ? "unknown" : "observed") && e.missing_reason === failure &&
-        (logged ? entity(e.entity) && count(e.ordinal) && ordered(rows[0],e.end) : e.ordinal === null) &&
+        (logged ? entity(e.entity) && count(e.ordinal) && ordered(rows[0],e.end) &&
+          sameStamp(e.start,e.end) && count(e.known.tick) : e.ordinal === null) &&
         (amounts.includes(e.kind) || e.kind === "health_decreased" ? scalar(e.amount) && e.amount > 0 : e.amount === null) &&
         (e.change === null || e.source === "wave" && exact(e.change,"player reference") &&
           Number.isFinite(e.change.player) && Number.isFinite(e.change.reference)));
@@ -440,10 +461,16 @@ const DecisionRecords = (() => {
   function validate(body,stage,item,point,prior) {
     check(body.schema === schema && body.stage === stage && body.number === item.number &&
       body.selection_id === item.selection_id && digest(body.case_id));
-    if (stage === "observation") return observation(body,item);
+    if (stage === "observation") {
+      observation(body,item);
+      return sharedClock(body);
+    }
     check(body.case_id === point.case_id && body.detector === "synthetic-contact/1" &&
       flag(body.source_present) && item.selection_id === point.selection_id);
-    if (stage === "action") return action(body,point);
+    if (stage === "action") {
+      action(body,point);
+      return sharedClock(point,body);
+    }
     check(stage === "outcome" && prior.stage === "action" && prior.case_id === body.case_id &&
       exact(body,base+"source_present detector unchosen_outcome windows samples events episodes links") &&
       body.unchosen_outcome === "unknown" && Array.isArray(body.windows) && body.windows.length === 4);
@@ -452,6 +479,7 @@ const DecisionRecords = (() => {
     events(body,body.samples,prior,point.actor.player.observer_team);
     [6,8,20,30].forEach((h,i) => windowRecord(body.windows[i],h,body));
     links(body.links,point);
+    sharedClock(point,prior,body);
   }
   return {catalog,validate,check,same,digest,lifeLabels};
 })();
