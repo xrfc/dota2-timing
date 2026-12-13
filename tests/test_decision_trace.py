@@ -180,6 +180,7 @@ def test_09_death_in_motion_and_later_respawn_are_not_displacement():
     assert summary["life_start"] == summary["life_end"] == "alive"
     assert summary["death_event_observed"] is True
     assert summary["first_confirmed_death"]["second"] == 602
+    assert summary["first_confirmed_at"]["second"] == 603
     assert summary["observation_complete"] and not summary["continuous_positions"]
     assert motion_step(frames[4].actor, frames[5].actor) == ("gap", None)
     assert window_summary(Trace(frames), 6)["death_event_observed"] is None
@@ -347,6 +348,8 @@ def test_separate_log_and_state_and_known_clock():
     fixed = frames[:7] + (point(7, life="dying"), point(8, life="dead"))
     assert window_summary(Trace(fixed, (incident,)), 6) == early
     assert window_summary(Trace(fixed, (incident,)), 8)["death_evidence"] == "confirmed"
+    assert window_summary(Trace(fixed, (incident,)), 8)["first_confirmed_at"]["second"] == 607
+    assert early["first_confirmed_at"] is None
 
 
 def test_loss_of_observer_and_reused_serial_are_independent():
@@ -413,3 +416,39 @@ def test_corrupt_events_must_not_be_used_even_as_a_partial_result():
         Results(Trace(frames, (event,)))
     with pytest.raises(ValueError):
         Trace(frames, complete_channels=frozenset({(8, "lane_gold")}))
+
+
+def test_complete_death_log_matches_the_episode_and_never_backfills_an_earlier_window():
+    frames = tuple(
+        point(i, life=state)
+        for i, state in enumerate(["located"] * 4 + ["dying"] * 3 + ["dead"] * 2)
+    )
+    recorded = signal(frames, 4, "death")
+    trace = Trace(frames, (recorded,), frozenset({(8, "death")}))
+    assert window_summary(trace, 8)["death_evidence"] == "confirmed"
+    assert window_summary(trace, 6)["life_end"] == "dying"
+    assert (
+        window_summary(Trace(frames, (), trace.complete_channels), 8)["death_evidence"]
+        == "conflict"
+    )
+    # A pre-existing state cannot confirm a second event or prove a missing log entry.
+    before = tuple(point(i, life="dying" if i == 0 else "dead") for i in range(9))
+    assert (
+        window_summary(Trace(before, (), trace.complete_channels), 8)["death_evidence"]
+        == "none_recorded"
+    )
+    duplicate = signal(before, 3, "death")
+    result = window_summary(Trace(before, (duplicate,), trace.complete_channels), 8)
+    assert result["death_event_observed"] is True
+    assert result["first_confirmed_death"] is None
+    assert result["death_evidence"] == "uncorroborated"
+
+
+def test_trend_separates_player_and_wave_contributions_over_both_steps():
+    frames = (point(0, 0, wave=0), point(1, 120, wave=20), point(2, 270, wave=40))
+    assert "move_away_from_wave" not in types(activity_events(Trace(frames[:2])))
+    event = next(e for e in activity_events(Trace(frames)) if e["kind"] == "move_away_from_wave")
+    assert event["start"]["second"] == 600
+    assert event["known"]["second"] == event["end"]["second"] == 602
+    assert event["change"] == {"player": 270, "reference": -40}
+    assert sum(event["change"].values()) == 230

@@ -306,6 +306,7 @@ def action_view(case: DecisionCase) -> dict:
     return {
         **view,
         "span": ACTION_SPAN,
+        "source_present": layer is not None,
         "detector": VERSION,
         "positions": _positions(trace, include_results=False),
         "events": events,
@@ -329,6 +330,7 @@ def outcome_view(case: DecisionCase) -> dict:
         stage="outcome",
         case_id=point.case_id,
         unchosen_outcome="unknown",
+        source_present=layer is not None,
         detector=VERSION,
         windows=[window_summary(trace, h) for h in HORIZONS],
         samples=_positions(trace, include_results=True),

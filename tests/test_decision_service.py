@@ -10,7 +10,15 @@ from threading import Thread
 import pytest
 from test_review_casebook import cli
 
-from dota_items.contracts.decision_trace import Activity, DecisionCase, Results, Trace
+from dota_items.contracts.decision_case import Target, VisibleUnit
+from dota_items.contracts.decision_trace import (
+    Activity,
+    DecisionCase,
+    Moment,
+    Results,
+    Signal,
+    Trace,
+)
 from dota_items.data.decision_case import action_view, before_view, outcome_view
 from dota_items.storage import json_bytes
 from dota_items.workflow import decision_demo as demo
@@ -36,7 +44,9 @@ def test_explicit_schedule_before_observation_and_no_eager_read_even_for_failed_
     ref = book.catalog()
     assert ref == DecisionBook(items[::-1], _forbidden, _forbidden, _forbidden).catalog()
     assert all(
-        set(row) == {"number", "second", "team", "hero_id", "selection_id"} for row in ref["items"]
+        set(row)
+        == {"number", "second", "team", "hero_id", "match_id", "player_slot", "selection_id"}
+        for row in ref["items"]
     )
     assert len({row["selection_id"] for row in ref["items"]}) == len(items)
     assert [row["second"] for row in ref["items"]] == sorted(s.second for s in items)
@@ -119,6 +129,10 @@ def test_omitted_motion_and_complete_results_or_the_reverse():
     p = demo.observation(selection)
     a, r = demo.activity(selection), demo.results(selection)
     assert action_view(DecisionCase(p))["order"] is None
+    assert action_view(DecisionCase(p))["source_present"] is False
+    assert action_view(DecisionCase(p, a))["source_present"] is True
+    assert outcome_view(DecisionCase(p, a, None))["source_present"] is False
+    assert outcome_view(DecisionCase(p, None, r))["source_present"] is True
     assert outcome_view(DecisionCase(p, None, r))["windows"][0]["last_hit_delta"] == 1
     assert outcome_view(DecisionCase(p, a, None))["windows"][0]["last_hit_delta"] is None
     with pytest.raises(ValueError):
@@ -374,3 +388,75 @@ def test_synthetic_cli_refuses_any_input_directory(monkeypatch, tmp_path):
     with pytest.raises(SystemExit) as exc:
         cli.main()
     assert exc.value.code == 2
+
+
+@pytest.mark.parametrize(
+    "edit", ["death", "windfall", "new_opponent", "jump", "turn", "early_end", "after_six"]
+)
+def test_valid_counterexamples_do_not_reselect_the_case_or_rewrite_before(edit):
+    """Change genuine postdecision source objects, including the first unknown endpoint."""
+    items = demo.schedule()
+    selected = items[2]
+    before = demo.observation(selected)
+    frames = demo.results(selected).trace.frames
+    changed = list(frames)
+    signals = ()
+    # A complete source and a changed/absent suffix use exactly the same scheduled identity.
+    if edit == "early_end":
+        changed = changed[:3]
+    elif edit == "new_opponent":
+        u = VisibleUnit(Target((200, 5), 3, "hero"), (40, -4300), 470)
+        changed[1] = replace(frames[1], units=(u,) + frames[1].units)
+    elif edit in ("jump", "turn"):
+        changed[3] = replace(
+            frames[3],
+            actor=replace(frames[3].actor, position=(3600 if edit == "jump" else 175, -4300)),
+        )
+    elif edit in ("death", "after_six"):
+        offset = 5 if edit == "death" else 7
+        for i in range(offset, len(frames)):
+            row = frames[i]
+            actor = replace(
+                row.actor, status="dead", health=None, mana=None, position=None, last_hits=None
+            )
+            changed[i] = replace(row, actor=actor, focus=None, readiness=None)
+        stamp = Moment.at(changed[offset].actor)
+        signals = (Signal(selected.player, before.actor.entity, stamp, stamp, 0, "death"),)
+    else:
+        for i in range(2, len(frames)):
+            row = frames[i]
+            changed[i] = replace(row, actor=replace(row.actor, last_hits=row.actor.last_hits + 2))
+        stamp = Moment.at(changed[2].actor)
+        signals = (
+            Signal(
+                selected.player,
+                before.actor.entity,
+                stamp,
+                stamp,
+                0,
+                "lane_gold",
+                before.focus,
+                100000,
+            ),
+        )
+
+    def read(sample_rows, log):
+        activity = Activity(Trace(tuple(sample_rows[:13])))
+        results = Results(Trace(tuple(sample_rows), log))
+        book = DecisionBook(items[::-1], demo.observation, lambda s: activity, lambda s: results)
+        req = request(book, n=3)
+        point, token = book.reveal("observation", req)
+        action, token = book.reveal("action", ticket(point, token, req))
+        result, _ = book.reveal("outcome", ticket(point, token, req))
+        return json_bytes(book.catalog()), json_bytes(point), action, result
+
+    original = read(frames, ())
+    altered = read(changed, signals)
+    assert original[:2] == altered[:2]
+    assert original[2:] != altered[2:]
+    if edit == "after_six":
+        assert original[3]["windows"][0] == altered[3]["windows"][0]
+        assert altered[3]["windows"][1]["death_event_observed"] is True
+    if edit == "windfall":
+        assert original[2] == altered[2]
+        assert altered[3]["windows"][0]["amounts"]["lane_gold"]["value"] == 100000

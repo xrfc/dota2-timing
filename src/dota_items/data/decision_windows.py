@@ -4,7 +4,7 @@ from dataclasses import asdict
 from itertools import pairwise
 from math import fsum, hypot
 
-from dota_items.contracts.decision_trace import AMOUNTS, HORIZONS, Trace
+from dota_items.contracts.decision_trace import AMOUNTS, HORIZONS, Moment, Trace
 from dota_items.contracts.transition_player import START, STOP, PlayerKey, PlayerSample
 
 from .transition_player import compare
@@ -79,32 +79,62 @@ def _last_hits(samples, end):
 def _death(samples, signals, complete):
     events = [s for s in signals if s.kind == "death"]
     seen = {s.second: s for s in samples}
-    transitions = [
-        right
-        for left, right in pairwise(samples)
-        if left.entity == right.entity
-        and life(left) in ("alive", "dying")
-        and life(right) == "dead"
-    ]
-    conflict = complete and any(
-        not any(
-            e.entity == s.entity and e.occurred.second in (s.second - 1, s.second) for e in events
-        )
-        for s in transitions
-    )
+    # A dying interval may span more than one sample. Match the same-entity episode,
+    # not just the last dying -> dead pair. If it began before the origin or in a gap
+    # we cannot require its event to appear in this window.
+    prior_alive = None
+    conflict = False
+    for sample in samples:
+        state = life(sample)
+        if state == "alive":
+            prior_alive = sample
+            continue
+        if state == "unknown" or (prior_alive and prior_alive.entity != sample.entity):
+            prior_alive = None
+        if state == "dead":
+            if (
+                complete
+                and prior_alive
+                and not any(
+                    e.entity == sample.entity and prior_alive.tick <= e.occurred.tick <= sample.tick
+                    for e in events
+                )
+            ):
+                conflict = True
+            prior_alive = None
     verified = []
     for e in events:
         t = e.occurred.second
         adjacent = [seen.get(t), seen.get(t + 1)]
+        prior = seen.get(t - 1)
+        if (
+            prior
+            and prior.entity == e.entity
+            and life(prior) == "dead"
+            and life(seen.get(t)) == "dead"
+        ):
+            # An already-dead entity remaining dead cannot corroborate another event.
+            continue
         if any(s and s.entity == e.entity and life(s) in ("dying", "dead") for s in adjacent):
             verified.append(e)
         elif all(s and s.entity == e.entity and life(s) == "alive" for s in adjacent):
             conflict = True
     first = min(verified, key=lambda e: e.occurred.tick, default=None)
+    confirmed_at = None
+    if first:
+        state = next(
+            s
+            for s in samples
+            if first.occurred.second <= s.second <= first.occurred.second + 1
+            and s.entity == first.entity
+            and life(s) in ("dying", "dead")
+        )
+        confirmed_at = max(first.known, Moment.at(state), key=lambda m: m.tick)
     observed = True if events else False if complete and not conflict else None
     return dict(
         death_event_observed=observed,
         first_confirmed_death=asdict(first.occurred) if first else None,
+        first_confirmed_at=asdict(confirmed_at) if confirmed_at else None,
         death_evidence="conflict"
         if conflict
         else "uncorroborated"

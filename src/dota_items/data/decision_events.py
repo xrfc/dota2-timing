@@ -93,12 +93,17 @@ class _Movement:
     previous_direction: str | None = None
     first: PlayerSample | None = None
     away: bool = False
+    first_change: dict | None = None
 
     def trend(self, journal, direction, a, b, source, change):
         if direction != self.previous_direction:
             self.first = a
             self.previous_direction = direction
+            self.first_change = change
         elif direction and self.first and b.second - self.first.second == 2:
+            if change is not None:
+                # Event start spans both adjacent steps. Attribute the full distance change.
+                change = {k: self.first_change[k] + value for k, value in change.items()}
             journal.add(direction, source, b, start=self.first, change=change)
             self.first = None
 

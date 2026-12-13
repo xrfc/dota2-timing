@@ -41,7 +41,13 @@ def make_synthetic_server(port, *, book=None):
         book = synthetic_book()
     files = {
         "/" + name: read_source_bytes(UI / name)
-        for name in ("decision.html", "decision.js", "decision.css")
+        for name in (
+            "decision.html",
+            "decision-schema.js",
+            "decision-panels.js",
+            "decision.js",
+            "decision.css",
+        )
     }
     files["/catalog.json"] = json_bytes(book.catalog())
     return _serve(port, files, "/decision.html", book=book)
@@ -87,24 +93,13 @@ def _serve(port, files, entry, *, book=None):
             if not self.local():
                 return self.send_error(403)
             route = urlsplit(self.path)
+            query = r"case=[a-f0-9]{64}" if book is not None else r"clip=[a-f0-9]{64}"
             if (
                 route.netloc
                 or route.scheme
                 or route.fragment
-                or (
-                    book is not None
-                    and self.path != route.path
-                    and not (route.path == "/" and re.fullmatch(r"case=[a-f0-9]{64}", route.query))
-                )
-                or (
-                    route.query
-                    and not (
-                        route.path == "/"
-                        and re.fullmatch(
-                            r"case=[a-f0-9]{64}" if book else r"clip=[a-f0-9]{64}", route.query
-                        )
-                    )
-                )
+                or (book is not None and "?" in self.path and not route.query)
+                or (route.query and not (route.path == "/" and re.fullmatch(query, route.query)))
             ):
                 return self.send_error(404)
             path = entry if route.path == "/" else route.path
@@ -167,7 +162,12 @@ def _serve(port, files, entry, *, book=None):
                 return self.send_error(409)
             except (ValueError, LookupError, TypeError, ArithmeticError, OSError):
                 return self.send_error(422)
-            self.send_bytes(data, MIME[".json"], ticket=ticket)
+            # A quick switch cancels the older tab request after its ticket may have rotated.
+            # Only the socket write may be abandoned. Producer failures remain visible above.
+            try:
+                self.send_bytes(data, MIME[".json"], ticket=ticket)
+            except (BrokenPipeError, ConnectionResetError):
+                self.close_connection = True
 
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 

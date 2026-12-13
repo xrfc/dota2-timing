@@ -85,6 +85,8 @@ class DecisionBook:
                 {
                     "number": n,
                     "selection_id": s.selection_id,
+                    "match_id": s.player.match_id,
+                    "player_slot": s.player.player_slot,
                     "second": s.second,
                     "team": s.player.observer_team,
                     "hero_id": s.player.hero_id,

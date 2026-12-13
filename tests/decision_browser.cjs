@@ -1,0 +1,251 @@
+"use strict";
+// A separate loopback browser profile and fresh tabs. Only the synthetic book is served.
+const assert = require("node:assert/strict");
+const {host,scenario,sleep} = require("./loopback_browser.cjs");
+const posts = ["/observation","/action","/outcome"];
+
+// Simulate late, failed and malformed responses. No changes to the production fetch path.
+function instrument() {
+  const real = window.fetch.bind(window);
+  window.calls = [];
+  window.fetch = async (route,options) => {
+    window.calls.push({route,fields:Object.keys(JSON.parse(options.body || "{}")).sort()});
+    const mode = window.inject;
+    if (!mode || route !== mode.route) return real(route,options);
+    window.inject = null;
+    if (mode.fail) throw new Error("Synthetic network error");
+    const response = await real(route,{...options,signal:undefined});
+    if (mode.slow) {
+      await new Promise(resolve => {window.releaseLate=resolve;});
+      window.delivered = true;
+    }
+    if (mode.corrupt) {
+      const data = await response.json();
+      data.future_value = "unexpected-future-content";
+      return new Response(JSON.stringify(data),{headers:response.headers});
+    }
+    return response;
+  };
+}
+
+async function journey({send,run,until,paths,failures},width,height) {
+  for (const name of ["Page","Network","Runtime"]) await send(name+".enable");
+  await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<600});
+  await send("Page.addScriptToEvaluateOnNewDocument",{source:"("+instrument+")()"});
+  const ready = async (number,n=0) => {
+    await until(([number,n])=>document.getElementById("scene")?.hidden === false &&
+      document.querySelector("#clips [aria-current=true]")?.value === String(number) &&
+      document.getElementById("advance")?.disabled === false &&
+      document.querySelectorAll("#revealed article").length === n,[number,n]);
+    assert.equal(await run(()=>document.documentElement.scrollWidth <= innerWidth),true);
+    assert.equal(await run(()=>document.querySelector(".steps [aria-current=step] b").textContent),String(n+1));
+    assert.equal(await run(()=>document.getElementById("fault").hidden),true);
+  };
+  const click = selector => run(s=>document.querySelector(s).click(),selector);
+  const clip = n => click("#clips button:nth-child("+n+")");
+  const advance = () => click("#advance");
+  const blind = async number => {
+    await ready(number);
+    assert(await run(()=>document.getElementById("answer").textContent==="" &&
+      document.querySelector("#options [aria-pressed=true]")===null &&
+      document.getElementById("revealed").childNodes.length===0 &&
+      document.querySelectorAll("#choice button").length===7 &&
+      !document.querySelector(".motion, .timeline, .window, .learning") &&
+      !document.body.textContent.includes("已跳过选择") &&
+      !document.body.textContent.includes("独立事件记录") &&
+      !document.body.textContent.includes("unexpected-future-content") &&
+      !document.querySelector("#evidence[open],#conditions[open]") &&
+      /^\?case=[a-f0-9]{64}$/.test(location.search)));
+  };
+  const error = async () => until(()=>document.getElementById("fault").hidden===false);
+  const actionOnly = async number => {
+    await ready(number,1);
+    assert(await run(()=>!document.querySelector(".window,.learning") &&
+      !document.getElementById("revealed").textContent.match(/死亡事件|死亡状态|濒死|金币|窗末|复活|伤害|正补/)));
+  };
+  const business = () => paths.filter(p=>posts.includes(p));
+  const body = () => run(()=>document.body.innerText);
+  const key = async key => {
+    for (const type of ["keyDown","keyUp"])
+      await send("Input.dispatchKeyEvent",{type,key,code:key,windowsVirtualKeyCode:key==="Enter"?13:39,
+        text:type==="keyDown"&&key==="Enter"?"\r":""});
+  };
+  await send("Page.navigate",{url:host+"/"});
+  await blind(1);
+  const initial = await run(()=>document.getElementById("scene").innerHTML);
+  const first = await run(()=>location.href);
+  await click("#evidence summary");
+  await click("#conditions summary");
+  assert(await run(()=>document.documentElement.scrollWidth <= innerWidth &&
+    document.querySelectorAll("#premises .premise").length===18));
+  await run(()=>document.querySelector("#options button").focus());
+  assert.equal(await run(()=>document.activeElement.textContent),"继续在线");
+  await key("Enter");
+  assert.equal(await run(()=>document.querySelector('#options [aria-pressed=true]')?.textContent),"继续在线");
+  assert.deepEqual(business(),["/observation"]);
+  await run(()=>{const btn=document.getElementById("advance");btn.click();btn.click()});
+  await actionOnly(1);
+  assert.match(await body(),/你的选择 · 继续在线/);
+  assert.deepEqual(business(),["/observation","/action"]);
+  await run(()=>document.querySelector(".motion input").focus());
+  await key("ArrowRight");
+  assert.equal(await run(()=>document.querySelector(".motion-stamp span").textContent),"10:21");
+  await advance();
+  await ready(1,2);
+  assert.deepEqual(business(),posts);
+  assert.match(await body(),/42 金币/);
+  assert.match(await body(),/10:22 收到记录/);
+  assert.equal(await run(()=>location.href),first);
+  assert.deepEqual(await run(()=>window.calls),[
+    {route:"/catalog.json",fields:[]},
+    {route:"/observation",fields:["number","revision","selection_id","tab"]},
+    ...posts.slice(1).map(route=>({route,fields:["case_id","number","revision","selection_id","tab","ticket"]}))
+  ]);
+  assert(await run(()=>localStorage.length===0 && sessionStorage.length===0 && document.cookie===""));
+  await run(()=>document.querySelectorAll("#revealed details").forEach(d=>{d.open=true;}));
+  assert(await run(()=>document.documentElement.scrollWidth <= innerWidth &&
+    [...document.querySelectorAll("#revealed tr")].filter(r=>r.innerText.includes("整波兵线")).length===2));
+  assert.match(await body(),/同秒不同 tick/);
+  await click("#reset");
+  await blind(1);
+  assert.equal(await run(()=>document.getElementById("scene").innerHTML),initial);
+
+  await clip(2);
+  await blind(2);
+  await click("#options button:nth-child(3)");
+  await click("#skip");
+  await actionOnly(2);
+  assert.match(await body(),/已跳过选择/);
+  await run(()=>{const el=document.querySelector(".motion input");el.value="3";el.dispatchEvent(new Event("input"));});
+  assert.match(await body(),/位置未知 · 不补轨迹/);
+  assert.equal(await run(()=>document.querySelectorAll(".active-position,.motion line,.motion polyline").length),0);
+  await advance();
+  await ready(2,2);
+  assert.match(await body(),/缺少独立结果来源/);
+  assert.equal(await run(()=>document.querySelectorAll(".window").length),4);
+  await advance();
+  await blind(3);
+  assert.match(await body(),/冷却不足 0.1 秒/);
+  assert.match(await body(),/距今 4 秒/);
+  assert.doesNotMatch(await run(()=>document.getElementById("markers").textContent),/敌方英雄/);
+  await click("#options button:nth-child(2)");
+  await advance();
+  await actionOnly(3);
+  assert.match(await body(),/进入营地范围/);
+  await advance();
+  await ready(3,2);
+  assert.match(await body(),/尚无攻击野怪或野怪收入的确认记录/);
+  const bookmark = await run(()=>location.href);
+  await clip(4);
+  await blind(4);
+  await advance();
+  await actionOnly(4);
+  await advance();
+  await ready(4,2);
+  assert.deepEqual(await run(()=>[...document.querySelectorAll(".window")].map(
+    node=>[...node.querySelectorAll("dd")].slice(0,2).map(x=>x.textContent))),[
+    ["濒死","未知"],["死亡","发生于 12:48"],["存活","发生于 12:48"],["存活","发生于 12:48"]
+  ]);
+  assert.equal(await run(()=>document.querySelectorAll(".window")[1].querySelectorAll("dd")[2].textContent),"12:49");
+  if (width < 570) {
+    const visible = () => run(()=>[...document.querySelectorAll(".window")].filter(x=>x.offsetHeight>0)
+      .map(x=>x.querySelector("h3").textContent));
+    assert.deepEqual(await visible(),["后 6 秒"]);
+    await click(".window-picker button:nth-child(3)");
+    assert.deepEqual(await visible(),["后 20 秒"]);
+    await click(".window-picker button:last-child");
+    assert.deepEqual(await visible(),["后 6 秒","后 8 秒","后 20 秒","后 30 秒"]);
+  }
+  await run(()=>history.back());
+  await blind(3);
+  assert.equal(await run(()=>location.href),bookmark);
+  await run(()=>history.forward());
+  await blind(4);
+  await clip(5);
+  await blind(5);
+  await advance();
+  await actionOnly(5);
+  assert.match(await body(),/尚不能归纳出明确行为/);
+  await advance();
+  await ready(5,2);
+  await advance();
+  await blind(1);
+  await send("Page.navigate",{url:bookmark});
+  await blind(3);
+  await advance();
+  await actionOnly(3);
+  await advance();
+  await ready(3,2);
+  await send("Page.reload");
+  await blind(3);
+  assert.deepEqual(await run(()=>window.calls.map(x=>x.route)),["/catalog.json","/observation"]);
+
+  // Ignore abort in the test double. Even a successful obsolete payload must be discarded.
+  for (const [n,route] of posts.entries()) {
+    await clip(1);
+    await blind(1);
+    for (let i=1;i<n;i++) { await advance(); await ready(1,i); }
+    await run(route=>{
+      window.delivered=false;
+      window.releaseLate=null;
+      window.inject={route,slow:true};
+    },route);
+    if (n===0) await clip(2);
+    else await advance();
+    await until(()=>!!window.releaseLate);
+    await run(()=>{for (const n of [2,4,2,5]) document.querySelectorAll("#clips button")[n-1].click();});
+    await blind(5);
+    await run(()=>window.releaseLate());
+    await until(()=>window.delivered);
+    await sleep(80);
+    await blind(5);
+    assert.equal(await run(()=>document.getElementById("time").textContent),"14:10");
+  }
+  await advance();
+  await actionOnly(5);
+  await advance();
+  await ready(5,2);
+  await run(()=>{window.inject={route:"/observation",fail:true};});
+  await clip(1);
+  await error();
+  assert(await run(()=>document.getElementById("scene").hidden && !document.querySelector("#revealed article") &&
+    !document.querySelector("#markers circle") && document.getElementById("answer").textContent===""));
+  await click("#retry");
+  await blind(1);
+  await run(()=>{window.inject={route:"/action",fail:true};});
+  await advance();
+  await error();
+  assert.equal(await run(()=>document.querySelectorAll("#revealed article").length),0);
+  await click("#retry");
+  await actionOnly(1);
+  await run(()=>{window.inject={route:"/outcome",corrupt:true};});
+  await advance();
+  await error();
+  assert.equal(await run(()=>document.querySelectorAll("#revealed article").length),1);
+  assert.doesNotMatch(await body(),/unexpected-future|42 金币/);
+  await click("#retry");
+  await blind(1);
+  await run(()=>{window.inject={route:"/observation",corrupt:true};});
+  await clip(3);
+  await error();
+  assert(await run(()=>document.getElementById("scene").hidden &&
+    !document.body.textContent.includes("unexpected-future-content")));
+  await click("#retry");
+  await blind(3);
+  await run(()=>{history.pushState(null,"",location.search+"&stage=outcome");dispatchEvent(new PopStateEvent("popstate"))});
+  await error();
+  assert(await run(()=>document.getElementById("scene").hidden));
+  await click("#retry");
+  await blind(1);
+  await advance();
+  await actionOnly(1);
+  await run(()=>dispatchEvent(new PageTransitionEvent("pagehide",{persisted:true})));
+  assert(await run(()=>document.getElementById("scene").hidden &&
+    !document.querySelector("#revealed article,#options button,.motion")));
+  assert.deepEqual(failures,[]);
+  console.log(width+"x"+height+" synthetic decision journeys passed");
+}
+
+(async()=>{
+  for (const [width,height] of [[1440,900],[390,844],[320,720]]) await scenario(journey,width,height,posts);
+})().catch(error=>{console.error(error);process.exitCode=1;});
