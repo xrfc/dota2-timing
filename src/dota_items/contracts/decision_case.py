@@ -6,10 +6,9 @@ from .numeric import number
 from .review_study_versions import protocol_digest, require_digest
 from .transition_player import PlayerKey, PlayerSample
 
-SCHEMA = "transition-decision/1"
+SCHEMA = "transition-decision/2"
 # Demonstration windows only. No change to the original route or outcome protocols.
 ORDER_SECONDS = 3
-END_OFFSET = 8
 Entity = tuple[int, int]
 Position = tuple[float, float]
 
@@ -38,9 +37,13 @@ class Target:
 
     def __post_init__(self):
         _entity(self.entity)
-        if type(self.team) is not int or self.team not in (2, 3):
+        if type(self.team) is not int or self.team not in (2, 3, 4):
             raise ValueError("Invalid unit team")
-        if type(self.kind) is not str or self.kind not in ("lane", "siege", "hero"):
+        if (
+            type(self.kind) is not str
+            or self.kind not in ("lane", "siege", "hero", "neutral")
+            or (self.kind == "neutral") != (self.team == 4)
+        ):
             raise ValueError("Invalid visible unit type")
 
 
@@ -57,14 +60,88 @@ class VisibleUnit:
 
 
 @dataclass(frozen=True, slots=True)
+class Camp:
+    """Registered synthetic area in world units, not proof of inventory or a path."""
+
+    site: int
+    center: Position
+    radius: float
+
+    def __post_init__(self):
+        _position(self.center)
+        if (
+            type(self.site) is not int
+            or self.site < 0
+            or not number(self.radius)
+            or self.radius <= 0
+        ):
+            raise ValueError("Invalid camp geometry")
+
+
+@dataclass(frozen=True, slots=True)
+class Readiness:
+    """Only an observed skill slot, equipment slots and current attack state. No effect inferred."""
+
+    equipped_slots: tuple[int, ...] | None = None
+    skill_slot: int | None = None
+    learned: bool | None = None
+    cooldown_s: float | None = None
+    mana_cost: float | None = None
+    attack_ready: bool | None = None
+
+    def __post_init__(self):
+        slots = self.equipped_slots
+        if slots is not None and not (
+            type(slots) is tuple
+            and all(type(s) is int and s >= 0 for s in slots)
+            and slots == tuple(sorted(set(slots)))
+        ):
+            raise ValueError("Invalid observed equipment slots")
+        if self.skill_slot is None:
+            if any(v is not None for v in (self.learned, self.cooldown_s, self.mana_cost)):
+                raise ValueError("Missing skill slot")
+        elif type(self.skill_slot) is not int or self.skill_slot < 0:
+            raise ValueError("Invalid skill slot")
+        if any(v is not None and type(v) is not bool for v in (self.learned, self.attack_ready)):
+            raise ValueError("Expected an explicit readiness flag")
+        if any(
+            v is not None and (not number(v) or v < 0) for v in (self.cooldown_s, self.mana_cost)
+        ):
+            raise ValueError("Invalid skill resource observation")
+
+
+@dataclass(frozen=True, slots=True)
+class LastSeen:
+    """A past visible hero position. Never presented as a current location."""
+
+    target: Target
+    position: Position
+    second: int
+    tick: int
+    net_tick: int
+
+    def __post_init__(self):
+        if type(self.target) is not Target or self.target.kind != "hero":
+            raise ValueError("Invalid historical hero")
+        _position(self.position)
+        if any(type(n) is not int or n < 0 for n in (self.second, self.tick, self.net_tick)):
+            raise ValueError("Invalid contact clock")
+
+
+@dataclass(frozen=True, slots=True)
 class DecisionPoint:
     """One tick-start snapshot. Its ID deliberately has no link to a future file or event."""
 
     actor: PlayerSample
     units: tuple[VisibleUnit, ...]
     focus: Target | None
+    wave: tuple[Target, ...] = ()
+    camp: Camp | None = None
+    readiness: Readiness | None = None
+    last_seen: tuple[LastSeen, ...] = ()
+    unit_feed: bool = True
     schema: str = field(default=SCHEMA, init=False)
-    decision_type: str = field(default="lane_contact", init=False)
+    decision_type: str = field(default="transition_snapshot", init=False)
 
     def __post_init__(self):
         if type(self.actor) is not PlayerSample or type(self.units) is not tuple:
@@ -88,9 +165,50 @@ class DecisionPoint:
             and any(u.target == self.focus for u in self.units)
         ):
             raise ValueError("Focus must be a current, visible enemy lane unit")
+        if type(self.unit_feed) is not bool or (
+            not self.unit_feed and any(u.target.kind != "hero" for u in self.units)
+        ):
+            raise ValueError("Unit evidence contradicts feed availability")
+        if self.camp is not None and type(self.camp) is not Camp:
+            raise ValueError("Invalid observation geometry")
+        if self.readiness is not None and (
+            type(self.readiness) is not Readiness or self.actor.health is None
+        ):
+            raise ValueError("Unknown player state cannot certify readiness")
+        if not (
+            type(self.wave) is tuple
+            and all(
+                type(t) is Target
+                and t.kind in ("lane", "siege")
+                and t.team != self.actor.player.observer_team
+                and any(u.target == t for u in self.units)
+                for t in self.wave
+            )
+            and self.wave == tuple(sorted(set(self.wave), key=lambda t: t.entity))
+        ):
+            raise ValueError("The registered wave must be made up of current enemy lane units")
+        if not (
+            type(self.last_seen) is tuple
+            and all(
+                type(seen) is LastSeen
+                and seen.target.team != self.actor.player.observer_team
+                and seen.second < self.actor.second
+                and self.actor.tick is not None
+                and seen.tick < self.actor.tick
+                and seen.net_tick <= self.actor.net_tick
+                and seen.target.entity[0] not in indices
+                and (self.actor.entity is None or seen.target.entity[0] != self.actor.entity[0])
+                for seen in self.last_seen
+            )
+        ):
+            raise ValueError("Historical contact conflicts with the current clock or entity")
+        previous_indices = [seen.target.entity[0] for seen in self.last_seen]
+        if previous_indices != sorted(set(previous_indices)):
+            raise ValueError("Duplicate or unordered last sightings")
 
     @property
     def case_id(self):
+        """Context digest. Source identity describes protocol and roster, never future bytes."""
         return protocol_digest(asdict(self))
 
 
@@ -126,15 +244,37 @@ class RecordedOrder:
 
 
 @dataclass(frozen=True, slots=True)
-class EndObservation:
-    """A single later sample. The unplayed alternative has no observation."""
+class EvidenceLink:
+    """One later module's native anchor and closed interval of recorded seconds."""
 
-    case_id: str
-    sample: PlayerSample
+    reference: str
+    module: str
+    player: PlayerKey
+    actor_entity: Entity
+    second: int
+    tick: int
+    net_tick: int
+    start: int
+    end: int
+    target: Target | None = None
+    members: tuple[Target, ...] = ()
 
     def __post_init__(self):
-        require_digest(self.case_id, "Outcome case")
-        if type(self.sample) is not PlayerSample:
-            raise ValueError("Expected an end-of-window observation")
-        if self.sample.entity is not None:
-            _entity(self.sample.entity)
+        require_digest(self.reference, "Linked observation")
+        _entity(self.actor_entity)
+        if not (
+            type(self.player) is PlayerKey
+            and self.module in ("whole_wave", "assessment", "last_hit", "arrival")
+            and all(
+                type(i) is int and i >= 0
+                for i in (self.second, self.tick, self.net_tick, self.start, self.end)
+            )
+            and self.start <= self.second <= self.end
+            and (self.target is None or type(self.target) is Target)
+            and type(self.members) is tuple
+            and all(type(u) is Target and u.kind in ("lane", "siege") for u in self.members)
+        ):
+            raise ValueError("Invalid module, identity or recorded interval")
+        indices = [u.entity[0] for u in self.members]
+        if indices != sorted(set(indices)):
+            raise ValueError("Ambiguous wave members")

@@ -4,17 +4,14 @@ import re
 import secrets
 from collections import OrderedDict
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from threading import Lock
 
-from dota_items.contracts.decision_case import (
-    SCHEMA,
-    DecisionPoint,
-    EndObservation,
-    RecordedOrder,
-)
+from dota_items.contracts.decision_case import SCHEMA, DecisionPoint
+from dota_items.contracts.decision_trace import Activity, DecisionCase, Results
+from dota_items.contracts.review_study_versions import protocol_digest
 from dota_items.contracts.transition_player import START, STOP, PlayerKey
-from dota_items.data.decision_case import before_view, order_view, outcome_view
+from dota_items.data.decision_case import action_view, before_view, outcome_view
 
 
 class OutOfSequence(ValueError):
@@ -36,15 +33,19 @@ class Selection:
         ):
             raise ValueError("Invalid observation selection")
 
+    @property
+    def selection_id(self):
+        return protocol_digest([SCHEMA, asdict(self)])
+
 
 @dataclass(frozen=True, slots=True)
 class _View:
     revision: int
     number: int
-    point: DecisionPoint
+    point: DecisionPoint | None
     next_stage: str
     ticket: str
-    order: RecordedOrder | None = None
+    action: Activity | None = None
 
 
 class DecisionBook:
@@ -54,10 +55,14 @@ class DecisionBook:
         self,
         selections: tuple[Selection, ...],
         observe: Callable[[Selection], DecisionPoint],
-        read_order: Callable[[Selection], RecordedOrder | None],
-        read_end: Callable[[Selection], EndObservation | None],
+        read_action: Callable[[Selection], Activity | None],
+        read_results: Callable[[Selection], Results | None],
     ):
-        if not selections or any(type(s) is not Selection for s in selections):
+        if (
+            type(selections) is not tuple
+            or not selections
+            or any(type(s) is not Selection for s in selections)
+        ):
             raise ValueError("Expected an explicit predecision schedule")
 
         def key(s):
@@ -67,8 +72,8 @@ class DecisionBook:
             raise ValueError("Ambiguous scheduled player and time")
         self._schedule = tuple(sorted(selections, key=key))
         self._observe = observe
-        self._read_order = read_order
-        self._read_end = read_end
+        self._read_action = read_action
+        self._read_results = read_results
         self._views = OrderedDict()
         self._lock = Lock()
 
@@ -79,6 +84,7 @@ class DecisionBook:
             "items": [
                 {
                     "number": n,
+                    "selection_id": s.selection_id,
                     "second": s.second,
                     "team": s.player.observer_team,
                     "hero_id": s.player.hero_id,
@@ -87,8 +93,14 @@ class DecisionBook:
             ],
         }
 
+    def _remember(self, tab, view):
+        self._views[tab] = view
+        self._views.move_to_end(tab)
+        if len(self._views) > 64:
+            self._views.popitem(last=False)
+
     def reveal(self, stage: str, request: dict) -> tuple[dict, str | None]:
-        fields = {"tab", "revision", "number"}
+        fields = {"tab", "revision", "number", "selection_id"}
         if stage in ("action", "outcome"):
             fields.update(("case_id", "ticket"))
         elif stage != "observation":
@@ -106,12 +118,16 @@ class DecisionBook:
         ):
             raise ValueError("Invalid tab or selection")
         selection = self._schedule[number - 1]
+        if request["selection_id"] != selection.selection_id:
+            raise OutOfSequence("Stale catalog")
         with self._lock:
             current = self._views.get(tab)
             if stage == "observation":
                 if current is not None and revision <= current.revision:
                     raise OutOfSequence("Stale navigation")
-                self._views.pop(tab, None)
+                # A failed navigation invalidates the last ticket too. Keep a revision
+                # tombstone so a delayed earlier request cannot resurrect that case.
+                self._remember(tab, _View(revision, number, None, "invalid", ""))
                 point = self._observe(selection)
                 if not (
                     type(point) is DecisionPoint
@@ -124,6 +140,7 @@ class DecisionBook:
             else:
                 if not (
                     current is not None
+                    and current.point is not None
                     and current.next_stage == stage
                     and (current.revision, current.number) == (revision, number)
                     and request["case_id"] == current.point.case_id
@@ -133,17 +150,20 @@ class DecisionBook:
                 ):
                     raise OutOfSequence("Wrong observation or reveal stage")
                 if stage == "action":
-                    order = self._read_order(selection)
-                    body = order_view(current.point, order)
+                    action = self._read_action(selection)
+                    body = action_view(DecisionCase(current.point, action))
                     next_view = _View(
-                        revision, number, current.point, "outcome", secrets.token_hex(32), order
+                        revision, number, current.point, "outcome", secrets.token_hex(32), action
                     )
                 else:
-                    body = outcome_view(current.point, current.order, self._read_end(selection))
+                    body = outcome_view(
+                        DecisionCase(current.point, current.action, self._read_results(selection))
+                    )
                     next_view = _View(revision, number, current.point, "done", "")
             # Rotate the ticket only after validation. A rejected payload can be retried.
-            self._views[tab] = next_view
-            self._views.move_to_end(tab)
-            if len(self._views) > 64:
-                self._views.popitem(last=False)
-            return {**body, "number": number}, next_view.ticket or None
+            self._remember(tab, next_view)
+            return {
+                **body,
+                "number": number,
+                "selection_id": selection.selection_id,
+            }, next_view.ticket or None

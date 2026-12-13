@@ -91,10 +91,19 @@ def _serve(port, files, entry, *, book=None):
                 route.netloc
                 or route.scheme
                 or route.fragment
-                or (book is not None and self.path != route.path)
+                or (
+                    book is not None
+                    and self.path != route.path
+                    and not (route.path == "/" and re.fullmatch(r"case=[a-f0-9]{64}", route.query))
+                )
                 or (
                     route.query
-                    and not (route.path == "/" and re.fullmatch(r"clip=[a-f0-9]{64}", route.query))
+                    and not (
+                        route.path == "/"
+                        and re.fullmatch(
+                            r"case=[a-f0-9]{64}" if book else r"clip=[a-f0-9]{64}", route.query
+                        )
+                    )
                 )
             ):
                 return self.send_error(404)
