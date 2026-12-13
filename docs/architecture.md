@@ -32,6 +32,8 @@
 
 路线 B 的[过渡期覆盖核查](carry-transition.md)使用 `workflow.transition_coverage` 绑定开发采集与逐秒时钟，用 `data.carry_transition` 核查可见性和开局代理的可计算性。可选的 `data.carry_retention` 先按时间顺序固定短时沿用，再与后续首次双人判定核对。所有步骤均截止于第 899 秒，正式角色与模型不读取该诊断。
 
+[指定槽位观察](carry-transition.md#角色未知时还能追踪谁)单列为 `transition-player/1`。同名的 `contracts.transition_player` 定义身份和逐秒状态，`data.transition_player` 只取本人视角并检查相邻样本，`workflow.transition_player` 复用 `workflow.transition_coverage.transition_clock` 和 `aligned_frames` 校验两遍采集、完整时钟与实际读取的帧前缀。调用方负责全文件认证。仅有合成验证，未接入地图、实际行动、结局或模型。
+
 路线 B 的攻击时序地图将原生逐包观测、条件耗时计算和本地档案分发分别登记。前十分钟截止，原生证据使用固定回执。[输入输出契约](attack-arrival.md)
 
 一号位接线后的出刀复盘属路线 B。读取器绑定原生录像与己方视野，数据模块逐秒比较残血、伤害和几何距离，工作流按冻结回执分发当秒证据和录像核验。[契约与复验](last-hit-window.md)
@@ -107,7 +109,8 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 211 / 3 | 140 |
+| `awareness` | 路线B 意识决策 | 214 / 3 | 140 |
+<!-- /track-table -->
 
 依赖规则：
 

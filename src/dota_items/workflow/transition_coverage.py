@@ -16,9 +16,8 @@ from dota_items.workflow import whole_wave_inputs as native
 from dota_items.workflow.review_study_processing import _frames
 
 
-def _source(base, manifest):
-    raw = read_source_bytes(verified_reference(manifest["capture"], base), max_bytes=256 * 1024**2)
-    capture = parse_source_json(raw)
+def transition_clock(capture, manifest):
+    """Verify both passes and the full inventory, then exclude post-game callbacks."""
     parser, clock = capture["parser_evidence"], capture["clock"]
     decoder = validate_decoder_evidence(capture.get("decoder_evidence"))
     repeated = validate_decoder_evidence(capture.get("second_pass_decoder_evidence"))
@@ -49,6 +48,13 @@ def _source(base, manifest):
         and capture["last_observed_second"] == selected[-1][0]
     ):
         raise ValueError("Capture inventory differs from its native clock")
+    return list(takewhile(lambda sample: sample[1] < parser["post_game_tick"], selected))
+
+
+def _source(base, manifest):
+    raw = read_source_bytes(verified_reference(manifest["capture"], base), max_bytes=256 * 1024**2)
+    capture = parse_source_json(raw)
+    selected = transition_clock(capture, manifest)
     roster = {row["hero"]: (row["team"], row["player_slot"]) for row in capture["roster"]}
     players = manifest["identity_check"]["players"]
     if not (
@@ -66,8 +72,7 @@ def _source(base, manifest):
         )
     ):
         raise ValueError("Unregistered native roster")
-    # The capture clock may include post-game callbacks. Do not count them as play.
-    return list(takewhile(lambda sample: sample[1] < parser["post_game_tick"], selected)), roster
+    return selected, roster
 
 
 def _check_life_state(rows, *, heroes):
@@ -89,16 +94,26 @@ def _check_life_state(rows, *, heroes):
             raise ValueError("Ambiguous zero life state in observed transition frame")
 
 
-def _project(frames, selected, roster):
-    """Only parse the necessary frame prefix. Full-file hashes remain mandatory."""
-    prefix = list(takewhile(lambda r: r[0] < transition.STOP, selected))
-    views = {2: [], 3: []}
-    sightings = {2: {}, 3: {}}
-    last_hits = {}
+def aligned_frames(frames, selected, *, stop_exclusive):
+    """Read only the clock-bound prefix. Callers authenticate entire archives separately."""
+    if type(stop_exclusive) is not int or not transition.START < stop_exclusive <= transition.STOP:
+        raise ValueError("Expected a transition prefix within [600, 900)")
+    prefix = list(takewhile(lambda r: r[0] < stop_exclusive, selected))
     for point, frame in zip(prefix, islice(frames, len(prefix)), strict=True):
+        if not isinstance(frame, dict):
+            raise ValueError("Expected a native frame record")
         sample = [frame.get(k) for k in ("t", "tick", "net_tick")]
         if not all(type(v) is int for v in sample) or list(point) != sample:
             raise ValueError("Different native frame clock")
+        yield frame
+
+
+def _project(frames, selected, roster):
+    """Only parse the necessary frame prefix. Full-file hashes remain mandatory."""
+    views = {2: [], 3: []}
+    sightings = {2: {}, 3: {}}
+    last_hits = {}
+    for frame in aligned_frames(frames, selected, stop_exclusive=transition.STOP):
         if frame["t"] < transition.HISTORY_START or frame["status"] == "missing_entity_manager":
             continue
         if frame["status"] != "observed":
