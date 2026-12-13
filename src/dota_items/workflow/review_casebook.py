@@ -21,7 +21,7 @@ from dota_items.workflow.review_player_server import player_view
 
 UI = Path(__file__).with_name("review_casebook_ui")
 PUBLICATION_SHA256 = "b232f5401c56075e46ce1a159a831c995fe4ffa9624a1018da377a5bf2250489"
-VIEWER_SHA256 = "16b5ac0c4c095f3a1ed481c42be8b9468223b37d628c87d9681a3219dd16ee09"
+VIEWER_SHA256 = "bf93541c63053366a19bdb63f32705fbf613d4c7e56f519ad222d153027d66b0"
 LEGACY_SCHEMA = "carry-development-casebook/1"
 SCHEMA = "carry-development-casebook/2"
 ASSETS = {
@@ -158,6 +158,12 @@ def read_book(directory, *, publication_sha256=None):
         if sha(data) != fingerprints[name]:
             raise ValueError("复盘册文件内容与冻结摘要不符")
         files["/" + name] = data
+    if receipt["schema"] == SCHEMA:
+        # Only v2 carries the joint window/missingness contract. Verify all
+        # source bytes first so a malformed record cannot mask a broken pin.
+        for name, data in files.items():
+            if name.startswith("/outcome/"):
+                review_route_coverage.validate_outcome(parse_source_json(data))
     return files, receipt["coverage"]
 
 
@@ -175,6 +181,11 @@ def read_viewer(directory):
     return {
         **files,
         "/viewer.html": entry.replace(old, new),
+        # The original start is a retrospectively complete example. Send only
+        # the original match, second and hero ordering to the current interface.
+        "/viewer-catalog.json": encoded(
+            {"matches": parse_source_json(files["/catalog.json"])["matches"]}
+        ),
         "/viewer.js": script,
     }
 
@@ -251,6 +262,7 @@ def _publish(root):
         for clip in clips:
             ident = clip["clip_id"]
             action, outcome = outcomes[ident]
+            review_route_coverage.validate_outcome(outcome)
             frame = maps[ident]
             case = case_view(clip, frame, labels, terrain["bounds"])
             add(f"case/{ident}.json", encoded(case))

@@ -57,7 +57,9 @@ def synthetic(tmp_path, monkeypatch):
                 observations.append(
                     dict(
                         task=f"{task}_{seconds}",
-                        value=0 if gap is None else None,
+                        value=int(seconds == 30 and n == 2 and task == "risk_death")
+                        if gap is None
+                        else None,
                         missing_reason=gap,
                     )
                 )
@@ -77,6 +79,12 @@ def synthetic(tmp_path, monkeypatch):
             "hero_label": key["hero"],
             "clip_id": clip["clip_id"],
             "decision_key": {"hero": key["hero"], "t": key["t"]},
+            "reasons": [],
+            "headline": "合成案例",
+            "conditions": [],
+            "conditional_plans": {"plans": []},
+            "model_readings": [],
+            "map_missing_reason": "合成记录没有地图",
         }
 
     report = {"clips": rows}
@@ -109,7 +117,7 @@ def test_view_adds_only_runtime_assets_and_preserves_reproduction(synthetic, mon
     assert summary["cases_per_match_second"] == {"1": 3, "2": 1}
     assert "synthetic-hero" not in json.dumps(summary)
     view = book.read_viewer(folder)
-    assert view.keys() - files.keys() == {"/viewer.html", "/viewer.js"}
+    assert view.keys() - files.keys() == {"/viewer.html", "/viewer.js", "/viewer-catalog.json"}
     assert all(view[name] == data for name, data in files.items())
     assert view["/viewer.js"] == (book.UI / "viewer.js").read_bytes()
     assert view["/viewer.html"].replace(b"/viewer.js", b"/casebook.js") == files["/index.html"]
@@ -210,3 +218,54 @@ def test_unknown_html_is_rejected_even_for_a_synthetic_pin(synthetic, monkeypatc
     monkeypatch.setattr(book, "PUBLICATION_SHA256", book.sha(receipt.read_bytes()))
     with pytest.raises(ValueError, match="入口"):
         book.read_viewer(folder)
+
+
+def test_corrected_catalog_cannot_signal_which_clip_has_a_complete_outcome(synthetic, monkeypatch):
+    original, _ = book.read_book(synthetic)
+    prepared = book.read_viewer(synthetic)["/viewer-catalog.json"]
+    catalog = json.loads(original["/catalog.json"])
+    assert json.loads(prepared) == {"matches": catalog["matches"]}
+    catalog["start"] = catalog["matches"][-1]["clips"][-1]["clip_id"]
+    _repin(synthetic, "catalog.json", catalog, monkeypatch)
+    assert book.read_viewer(synthetic)["/viewer-catalog.json"] == prepared
+    assert book.read_book(synthetic)[0]["/catalog.json"] != original["/catalog.json"]
+
+
+def _repin(directory, name, body, monkeypatch):
+    # Test-only snapshot with coherent bytes, to reach semantic validation after hashing.
+    receipt_path = directory / "receipt.json"
+    receipt = json.loads(receipt_path.read_bytes())
+    content = book.encoded(body)
+    (directory / "public" / name).write_bytes(content)
+    receipt["public_files"][name] = book.sha(content)
+    receipt_path.write_bytes(book.encoded(receipt))
+    monkeypatch.setattr(book, "PUBLICATION_SHA256", book.sha(receipt_path.read_bytes()))
+
+
+@pytest.mark.parametrize("short", [1, "event_state_conflict"])
+def test_a_valid_digest_cannot_admit_a_contradictory_prefix(synthetic, monkeypatch, short):
+    files, _ = book.read_book(synthetic)
+    name = "outcome/" + json.loads(files["/catalog.json"])["start"] + ".json"
+    outcome = json.loads(files["/" + name])
+    row = next(row for row in outcome["observations"] if row["task"] == "risk_death_20")
+    row.update(value=1 if short == 1 else None, missing_reason=None if short == 1 else short)
+    _repin(synthetic, name, outcome, monkeypatch)
+    for reader in (book.read_book, book.audit_coverage, book.read_viewer, book.prepare_book):
+        with pytest.raises(ValueError, match="Cumulative"):
+            reader(synthetic)
+
+
+def test_malformed_raw_values_never_get_published(synthetic, monkeypatch):
+    original = book.read_match_evidence
+
+    def broken(*args):
+        records = original(*args)
+        first = next(iter(records.values()))[1]["observations"]
+        next(row for row in first if row["task"] == "risk_death_20")["value"] = 1
+        return records
+
+    monkeypatch.setattr(book, "read_match_evidence", broken)
+    target = synthetic.parent / "never-published"
+    with pytest.raises(ValueError, match="Cumulative"):
+        book.prepare_book(target)
+    assert not target.exists()

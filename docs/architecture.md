@@ -24,7 +24,7 @@
 
 路线 B 的 `modeling.awareness.wave_metric_audit` 复核原职业赛交汇分档、纠错对数及描述性门槛。`workflow.wave_geometry.metrics` 先认证原公开报告。[核验范围](wave-state-ablation.md#公开汇总可以复核哪些指标)
 
-路线 B 的 `workflow.review_casebook.audit_coverage` 用原发布摘要限定离线复盘册。纯函数 `data.review_route_coverage.summarize` 关联目录、场景、走法与后果，核验共同分母后只输出[缺证汇总](review-q17.md#路线和后果分别缺了什么)。
+路线 B 的 `workflow.review_casebook.audit_coverage` 用原发布摘要限定离线复盘册。纯函数 `data.review_route_coverage.summarize` 关联目录、场景、走法与后果，核验共同分母后只输出[缺证汇总](review-q17.md#路线和后果分别缺了什么)。 `data.review_route_coverage.observation_windows` 保留各档原值，`validate_outcome` 限定 v2 发布契约。原件摘要验证完成后再核对记录。`read_viewer` 附加的[界面目录](review-q17.md#跨窗口原值与首页选择)只取原比赛与片段顺序。
 
 路线 B 的 `data.carry_competition` 只使用已认证的公开开发汇总，核对[配对数量并限定两窗交叉数](carry-motion.md#从发射到伤害哪些记录能配上)。`workflow.carry_motion.pairing` 绑定 004 至 006 的发布摘要，不加载逐场资料。
 

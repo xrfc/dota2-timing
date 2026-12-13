@@ -48,6 +48,8 @@
 
 12 月 13 日[原 140 场接线漏报](wave-geometry.md#本人会不会接到下一波)登记核对方法、适用范围与局限。[中期选例提示 #137](https://github.com/xrfc/dota2-timing/pull/137)
 
+12 月 13 日[两档死亡证据与事前目录](review-q17.md#跨窗口原值与首页选择)涵盖真实协议的合成反例、公开分母和退回原版入口。下述示例选择保留为历史记录。
+
 12 月 13 日[中期示例和收入归属](review-q17.md#同一示例的提示和未知走法的实收)登记核对方法、适用范围与局限。[原件路径核验 #136](https://github.com/xrfc/dota2-timing/pull/136)
 
 12 月 13 日[补刀原件复核](carry-motion.md#预检和直接复算认哪些原件)登记核对方法、适用范围与局限。[整波补刀区间 #135](https://github.com/xrfc/dota2-timing/pull/135)
