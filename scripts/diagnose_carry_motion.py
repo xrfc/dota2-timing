@@ -1,4 +1,4 @@
-"""Inspect public coverage, check for originals, or reproduce development motion."""
+"""Check launch evidence or run the separate synthetic-credit example without archives."""
 
 import argparse
 import sys
@@ -10,9 +10,15 @@ from dota_items.workflow import carry_motion
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("public", "pairing", "endpoints", "preflight", "development")
+        "mode",
+        choices=("public", "pairing", "endpoints", "preflight", "development", "synthetic-credit"),
     )
     args = parser.parse_args()
+    if args.mode == "synthetic-credit":
+        from dota_items.workflow.attack_credit import examples
+
+        sys.stdout.buffer.write(json_bytes(examples()))
+        return
     try:
         if args.mode == "preflight":
             from dota_items.workflow.carry_motion_readiness import preflight
