@@ -122,7 +122,9 @@ def test_corrupt_channels_clocks_and_counters_are_not_zero_observations(change):
         lambda c: c["roster"][0].update(player_slot=False),
     ],
 )
-def test_rebound_metadata_must_still_match_both_passes_and_full_clock(tmp_path, change):
+def test_rebound_metadata_must_still_match_both_passes_and_full_clock(
+    tmp_path, change, monkeypatch
+):
     from test_review_study_projection import bind_clock, capture
 
     from dota_items.data.review_study_artifacts import reference
@@ -144,8 +146,9 @@ def test_rebound_metadata_must_still_match_both_passes_and_full_clock(tmp_path, 
     path = tmp_path / "capture.json"
     path.write_bytes(json_bytes(source))
     manifest["capture"] = reference(path)
+    monkeypatch.setattr(audit.native, "_registered", lambda _: (tmp_path, manifest))
     with pytest.raises(ValueError):
-        audit._source(tmp_path, manifest)
+        audit._measure({"match_id": 100})
 
 
 def test_no_read_for_partial_or_out_of_scope_inputs(monkeypatch):

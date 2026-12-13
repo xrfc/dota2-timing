@@ -30,7 +30,7 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 
 [audit_transition_coverage.py](audit_transition_coverage.py) 只读核对原 140 场开发组第 600 至 899 秒的逐秒覆盖，使用 `--workers 4 --verify` 与脱敏汇总逐字节比较。[来源和说明](../docs/carry-transition.md)
 
-同一入口另有三个互斥选项。用 `--single-candidate` 看同路队友，`--retention` 核对短时沿用，`--front-evidence` 区分[有兵可见、兵靠近本人和兵对过远](../docs/carry-transition.md#线上有兵离人还有多远)。
+同一入口另有四个互斥选项。用 `--single-candidate` 看同路队友，`--retention` 核对短时沿用，`--front-evidence` 区分[有兵可见、兵靠近本人和兵对过远](../docs/carry-transition.md#线上有兵离人还有多远)。用 `--player-slots --workers 4 --verify` 单列[匿名槽位覆盖与连续时长](../docs/carry-transition.md#原开发组的匿名槽位核查)，不推角色或输出个人记录。该选项需要原开发组的采集头、逐帧文件和身份登记，不能用公开表代替。
 
 [review_carry_maps.py](review_carry_maps.py) 的 `audit` 在原发布资料间核对八秒判断、整波、出刀与到达证据。`audit-counters` 另查增量区间，分开报告端点、推定和缺证。只打印脱敏汇总，有已核字段冲突时返回失败。[范围](../docs/carry-case-links.md)
 

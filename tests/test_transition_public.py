@@ -68,6 +68,59 @@ def additive(total, parts):
     assert dict(counts) == expected
 
 
+def test_anonymous_player_coverage_denominators_runs_and_sources():
+    raw = read_source_bytes(ACCEPTANCE / "carry-transition-players-001.json")
+    assert (
+        sha256(raw).hexdigest()
+        == "80fb9ce7cd573648e8314fa09bdf70e516663f9b8061773c6e182d3b48298d0a"
+    )
+    d = parse_source_json(raw)
+    assert d.pop("schema") == "carry-transition-players/1"
+    assert d.pop("observation_schema") == "transition-player/1"
+    assert d.pop("source_sha256") == load()["coverage"]["source_sha256"]
+    assert (
+        d.pop("protocol_sha256")
+        == "b62236da29bab3ff19d6c35bd1d595ddd03bbd097de05eb73dceddbe1608015c"
+    )
+    assert d.pop("development_only") is True and d.pop("role_inference") is False
+    assert d.pop("real_fits") == 0 and d.pop("matches") == 140
+    assert (d.pop("patch"), d.pop("build"), d.pop("start"), d.pop("stop_exclusive")) == (
+        "7.42a",
+        6999,
+        600,
+        900,
+    )
+    assert d.keys() == {"all", "by_side"} and d["by_side"].keys() == {"radiant", "dire"}
+    total = d["all"]
+    assert total["statuses"] == dict(located=378793, dying=3629, dead=37578)
+    assert total["longest_located_run_samples"]["300"] == 428
+    assert total["adjacent_pairs"] == dict(continuous=376094, gap=42506)
+    # Duration histograms can have different supports on the two sides.
+    side_sum = sum((Counter(dict(cells(s))) for s in d["by_side"].values()), Counter())
+    assert dict(side_sum) == dict(cells(total))
+    for part in (total, *d["by_side"].values()):
+        slots = 1400 if part is total else 700
+        assert part["match_slots"] == slots
+        assert part["player_seconds"] == 300 * slots == sum(part["statuses"].values())
+        assert (
+            part["adjacent_player_seconds"] == 299 * slots == sum(part["adjacent_pairs"].values())
+        )
+        assert part["entity_pairs"] == {"same": 299 * slots}
+        assert tuple(part["statuses_by_minute"]) == MINUTES
+        minutes = part["statuses_by_minute"].values()
+        assert all(sum(m.values()) == 60 * slots for m in minutes)
+        assert sum(map(Counter, minutes), Counter()) == part["statuses"]
+        runs = part["located_run_samples"]
+        gaps = part["gap_run_samples"]
+        assert all(1 <= int(k) <= 300 for k in runs.keys() | gaps.keys())
+        located = part["statuses"]["located"]
+        assert sum(int(k) * v for k, v in runs.items()) == located
+        assert sum(int(k) * v for k, v in gaps.items()) == 300 * slots - located
+        assert located - sum(runs.values()) == part["adjacent_pairs"]["continuous"]
+        longest = part["longest_located_run_samples"]
+        assert sum(longest.values()) == slots and all(v <= runs[k] for k, v in longest.items())
+
+
 def check_retention(base, candidates, retention):
     for side in SIDES:
         observed = base[side]
