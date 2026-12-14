@@ -5,6 +5,9 @@
   const {el,time}=DecisionPanels;
   const {check,digest,catalog}=DecisionRecords;
   const {button,block}=CenterPanels;
+  const continuous=location.pathname==="/continuous/";
+  const root=continuous ? "/continuous/" : "/";
+  document.querySelector('.practice-mode a[href="'+root+'"]').setAttribute("aria-current","page");
   const tab=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
   const sections={
     highlights:["本场重点","M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"],
@@ -59,9 +62,11 @@
     $("session").hidden=$("overview").hidden=$("scene").hidden=$("fault").hidden=$("reset").hidden=true;
     $("retry").onclick=null;
     $("notice").hidden=true;
+    $("decision-map").hidden=false;
+    $("journey").hidden=$("selection-origin").hidden=true;
     for (const id of ["overview","progress","step-content","revealed","markers","facts","question","trace","context",
       "uncertain","premises","map-description","readiness","gear","view","hero","time","hp","mana","hits",
-      "fault-text","hint","step-name","moments","go-step","history","sighting","notice"]) $(id).replaceChildren();
+      "fault-text","hint","step-name","moments","go-step","history","sighting","notice","journey","selection-origin"]) $(id).replaceChildren();
     $("show-history").hidden=true;
     CenterPanels.showHistory(false);
     $("conditions").open=$("evidence").open=false;
@@ -112,14 +117,15 @@
       }
     }
     $("go-step").textContent=(n===0 ? $("question").textContent : steps[n])+" ↓";
+    CenterTimeline.show(s,n);
     if (move) focus(!n && matchMedia("(max-width:815px)").matches ? $("map-card") : $("guide"));
   }
 
   async function request(url,method,data,controller) {
     const options={method,cache:"no-store",redirect:"error",signal:AbortSignal.any([
-      controller.signal,AbortSignal.timeout(10000)])};
+      controller.signal,AbortSignal.timeout(continuous ? 30000 : 10000)])};
     if (data) Object.assign(options,{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-    return fetch(url,options);
+    return fetch(root+url.slice(1),options);
   }
   async function readJSON(response) {
     // A payload checksum catches truncated or mismatched bytes. Selection,
@@ -151,6 +157,8 @@
       const ticket=res.headers.get("X-Review-Ticket");
       check(stage==="outcome" ? ticket===null : digest(ticket));
       CenterRecords.layer(data,stage,item,s.point,s.action,library.guide);
+      if (s.origin?.evidence)
+        check(CenterTrips.equal(data,s.origin.evidence[["observation","action","outcome"].indexOf(stage)]));
       s.ticket=ticket;
       if (start) {
         s.point=data;
@@ -166,7 +174,7 @@
       if (start || restart) {
         clear();
         fail(start ? "此刻的观察未能核实。" : "回复与本局证据不符，未展示新内容。",
-          ()=>visit(item,"transition",false),start ? "重试" : "重新盲看");
+          ()=>visit(item,"transition",false,s.origin),start ? "重试" : "重新盲看");
       } else {
         showStep(s.step,false);
         fail("本机请求未完成，已保留当前步骤。",()=>loadStage(stage));
@@ -187,6 +195,7 @@
     $("fault").hidden=true;
     const trigger=$("sift");
     trigger.disabled=true;
+    trigger.textContent="正在核对本场记录…";
     try {
       const res=await request("/highlights","POST",body,controller);
       check(res.ok);
@@ -195,7 +204,8 @@
       const checked=CenterRecords.highlights(selection,items,s.item,summary,library.guide);
       const area=el("div");
       CenterPanels.highlights(area,checked,summary,id=>{
-        if (s===state) visit(items.find(i=>i.selection_id===id),"transition");
+        if (s===state) visit(items.find(i=>i.selection_id===id),"transition",true,{
+          from:summary?"summary":"highlights",evidence:checked.clips.find(c=>c.selection_id===id).evidence});
       });
       $("overview").replaceChildren(area);
       focus($("practice"));
@@ -204,6 +214,7 @@
     } finally {
       if (s===state) {
         trigger.disabled=false;
+        trigger.textContent=summary?"展开赛后总结":"按赛后证据筛重点";
         pending=null;
       }
     }
@@ -232,12 +243,13 @@
     CenterPanels.archives(panel,library.archives);
   }
 
-  function visit(item,section="transition",push=true) {
+  function visit(item,section="transition",push=true,origin=null) {
+    if (!origin && section==="transition" && state?.item===item) origin=state.origin;
     clear();
-    const url="/?case="+item.selection_id+(section==="transition" ? "" : "#"+section);
-    if (push && location.search+location.hash!==url.slice(1)) history.pushState(null,"",url);
+    const url=root+"?case="+item.selection_id+(origin ? "#post-"+origin.from : section==="transition" ? "" : "#"+section);
+    if (push && location.search+location.hash!==url.slice(root.length)) history.pushState(null,"",url);
     else history.replaceState(null,"",url);
-    state={item,section,choice:null,reason:"",clearing:null,returning:null,seen:0,step:0};
+    state={item,section,origin,choice:null,reason:"",clearing:null,returning:null,seen:0,step:0};
     $("match").value=item.match_id;
     for (const b of $("sections").children) {
       if (b.value===section) {
@@ -252,27 +264,37 @@
     if (section!=="transition") return overview(section);
     $("notice").hidden=$("session").hidden=$("reset").hidden=false;
     $("notice").textContent="正在读取当时的局面…";
+    if (origin) {
+      $("selection-origin").hidden=false;
+      $("selection-origin").textContent=(origin.from==="summary"?"来自本场总结":"来自本场重点")+
+        " · 此片段已用赛后信息选取。可以重新练习，不能用于盲测。";
+    }
     const moments=group(item);
-    $("moments").replaceChildren(...moments.map(i=>{
+    if (continuous) CenterTimeline.navigate(item,moments,i=>visit(i));
+    else {
+      $("moments").replaceChildren(...moments.map(i=>{
       const b=button(time(i.second),()=>visit(i),"moment");
       b.value=i.selection_id;
       if (item===i) b.setAttribute("aria-current","true");
       return b;
     }));
-    centerActive($("moments").querySelector("[aria-current]"));
+      centerActive($("moments").querySelector("[aria-current]"));
+    }
     loadStage("observation");
   }
 
   function restore() {
     if (!items.length) return;
     const item=location.search ? items.find(i=>location.search==="?case="+i.selection_id) : items[0];
-    const section=location.hash.slice(1) || "transition";
+    const hash=location.hash.slice(1);
+    const origin=["post-summary","post-highlights"].includes(hash) ? {from:hash.slice(5)} : null;
+    const section=origin ? "transition" : hash || "transition";
     if (!item || !Object.hasOwn(sections,section)) {
       clear();
       fail("此书签未对应当前的合成案例。",()=>visit(items[0],"transition",false),"回到第一个时刻");
       return;
     }
-    visit(item,section,false);
+    visit(item,section,false,origin);
   }
 
   async function start() {
@@ -293,6 +315,7 @@
       const matches=[...new Set(items.map(i=>i.match_id))];
       $("match").replaceChildren(...matches.map(id=>{
         const first=items.find(i=>i.match_id===id);
+        if (continuous) check(group(first).length===300 && group(first).every((r,i)=>r.second===600+i));
         check(group(first).length===items.filter(i=>i.match_id===id).length &&
           new Set(group(first).map(i=>i.second)).size===group(first).length &&
           group(first).every(i=>i.hero_id===first.hero_id && i.team===first.team));
@@ -325,6 +348,7 @@
   $("show-history").addEventListener("click",()=>CenterPanels.showHistory(
     $("show-history").getAttribute("aria-pressed")!=="true"));
   for (const id of ["sections","moments","progress"]) $(id).addEventListener("keydown",event=>{
+    if (id==="moments" && continuous) return;
     const buttons=[...$(id).querySelectorAll("button:enabled")];
     const i=buttons.indexOf(event.target);
     if (i<0 || event.altKey || event.ctrlKey || event.metaKey) return;

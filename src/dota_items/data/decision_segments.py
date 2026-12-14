@@ -12,6 +12,7 @@ class Segment:
     first: int
     last: int
     aim: int
+    promotable: bool = True
 
     def __post_init__(self):
         if (
@@ -20,6 +21,7 @@ class Segment:
             or type(self.subject) is not tuple
             or any(type(x) is not int for x in (self.first, self.last, self.aim))
             or self.last < self.first
+            or type(self.promotable) is not bool
         ):
             raise ValueError("Invalid behaviour span")
 
@@ -44,6 +46,10 @@ def _advance(kind, setting, rows, context):
             runs[-1][1] = b["second"]
             runs[-1][2] += delta
     begin, end, _ = max(runs, key=lambda r: r[2])
+    if direction < 0:
+        # A newly visible threat during a retreat is useful context. Only a
+        # change of motion, not another second still pulling away, reopens it.
+        context = ()
     return Segment(
         "withdraw" if direction < 0 else "advance", (setting.tower, *context), begin, end, begin
     )
@@ -52,14 +58,22 @@ def _advance(kind, setting, rows, context):
 def _trip(kind, facts, events):
     for t in facts["trips"]:
         if kind == "clear_and_catch" and t["catch"] or kind == "late_wave" and t["overlap"]:
-            return events[t["depart"]]
+            return events[t["depart"]], True
         if kind == "movement":
             for v in t["visits"]:
                 if not v["approach"] and not any(
                     events[k]["kind"] == "attack_neutral" for k in v["events"]
                 ):
-                    return events[t["depart"] or v["enter"]]
-    return None
+                    # An open window ending at entry is not enough to promote
+                    # a missing attack to a standalone teaching example.
+                    closed = bool(
+                        v["exit"]
+                        or any(
+                            events[k]["kind"] in ("camp_empty", "camp_clear") for k in v["events"]
+                        )
+                    )
+                    return events[t["depart"] or v["enter"]], closed
+    return None, True
 
 
 def _seconds(event):
@@ -123,9 +137,11 @@ def segment(point, setting, action, outcome, facts, kind, target, incident):
             key=_seconds,
         )
     family = kind
+    promotable = True
     if kind in ("movement", "late_wave", "clear_and_catch", "no_replacement"):
         events = {e["event_id"]: e for e in (*action["events"], *outcome["events"])}
-        incident = incident if kind == "no_replacement" else _trip(kind, facts, events)
+        if kind != "no_replacement":
+            incident, promotable = _trip(kind, facts, events)
         if incident:
             family = "departure" if incident["kind"] == "leave_wave_area" else "entry"
         else:
@@ -135,7 +151,10 @@ def segment(point, setting, action, outcome, facts, kind, target, incident):
         return Segment("relocation", (), t, t, t - 1)
     t = _seconds(incident)
     key = (incident["kind"], incident["end"]["tick"], incident.get("site"))
-    return Segment(family, key, t, t, t - 1)
+    uninterrupted = all(
+        r["connection"] == "continuous" for r in action["positions"][1 : t - now + 1]
+    )
+    return Segment(family, key, t, t, t - 1, promotable and uninterrupted)
 
 
 def representatives(candidates, priority):
@@ -147,6 +166,8 @@ def representatives(candidates, priority):
     grouped = {}
     for c in candidates:
         s = c.segment
+        if not s.promotable:
+            continue
         grouped.setdefault((c.actor, s.family, s.subject), []).append(c)
     for items in grouped.values():
         pending = []
@@ -164,5 +185,11 @@ def representatives(candidates, priority):
 
 def _represent(items, priority):
     aim = min(c.segment.aim for c in items)
+    # Name the more specific change (loss of nearby support) on the card
+    # when both descriptions refer to the very same forward run.
+    if items[0].segment.family == "advance" and any(
+        c.kind == "support" and c.second == aim for c in items
+    ):
+        return min((c for c in items if c.kind == "support" and c.second == aim), key=priority)
     # Prefer the more informative question, then the nearest supported anchor.
     return min(items, key=lambda c: (priority(c)[0], abs(c.second - aim), priority(c)))

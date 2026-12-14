@@ -69,12 +69,17 @@ def _maps_module():
 
 def make_center_server(port, *, with_local=False, book=None):
     """Serve a fixed practice catalog. Optionally mount existing verified publications."""
+    from dota_items.workflow import decision_stream
+
     book = book if book is not None else PracticeBook()
+    continuous = PracticeBook(decision_stream)
     names = (
         "center.html",
         "center.js",
         "center-schema.js",
         "center-trips.js",
+        "center-timeline.js",
+        "center-timeline.css",
         "center-panels.js",
         "center.css",
         "decision-schema.js",
@@ -123,12 +128,17 @@ def make_center_server(port, *, with_local=False, book=None):
             files.update(attach)
             library["viewer"] = "ready"
     files["/library.json"] = json_bytes(dict(archives=library, guide=guide(), topics=book.topics()))
+    files["/continuous/catalog.json"] = json_bytes(continuous.catalog())
+    files["/continuous/library.json"] = json_bytes(
+        dict(archives=library, guide=guide(), topics=continuous.topics())
+    )
     return _serve(
         port,
         files,
         "/center.html",
         book=book,
         retrospective=book.retrospective,
+        continuous=continuous,
         maps_handler=maps_handler,
     )
 
@@ -140,7 +150,11 @@ def _fields(pairs):
     return fields
 
 
-def _serve(port, files, entry, *, book=None, retrospective=None, maps_handler=None):
+def _serve(
+    port, files, entry, *, book=None, retrospective=None, maps_handler=None, continuous=None
+):
+    indexes = ("/", "/continuous/") if continuous is not None else ("/",)
+
     class Handler(maps_handler or BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -163,7 +177,7 @@ def _serve(port, files, entry, *, book=None, retrospective=None, maps_handler=No
             except ValueError:
                 return False
             navigation = (
-                route.path == "/"
+                route.path in indexes
                 and self.headers.get("Sec-Fetch-Mode") == "navigate"
                 and self.headers.get("Sec-Fetch-Dest") == "document"
             )
@@ -208,11 +222,11 @@ def _serve(port, files, entry, *, book=None, retrospective=None, maps_handler=No
                 or (
                     route.query
                     and not viewer
-                    and not (route.path == "/" and re.fullmatch(query, route.query))
+                    and not (route.path in indexes and re.fullmatch(query, route.query))
                 )
             ):
                 return self.send_error(404)
-            path = entry if route.path == "/" else route.path
+            path = entry if route.path in indexes else route.path
             if viewer:
                 path = "/viewer.html"
             if path not in files:
@@ -253,8 +267,11 @@ def _serve(port, files, entry, *, book=None, retrospective=None, maps_handler=No
                 return self.send_error(501)
             if not self.local() or self.headers.get("Origin") is None:
                 return self.send_error(403)
-            review = self.path == "/highlights" and retrospective is not None
-            if not review and self.path not in ("/observation", "/action", "/outcome"):
+            timeline = continuous is not None and self.path.startswith("/continuous/")
+            active = continuous if timeline else book
+            path = self.path.removeprefix("/continuous") if timeline else self.path
+            review = path == "/highlights" and retrospective is not None
+            if not review and path not in ("/observation", "/action", "/outcome"):
                 return self.send_error(404)
             lengths = self.headers.get_all("Content-Length", [])
             if (
@@ -275,9 +292,9 @@ def _serve(port, files, entry, *, book=None, retrospective=None, maps_handler=No
                 return self.send_error(400)
             try:
                 body, ticket = (
-                    (retrospective(request), None)
+                    ((continuous.retrospective if timeline else retrospective)(request), None)
                     if review
-                    else book.reveal(self.path[1:], request)
+                    else active.reveal(path[1:], request)
                 )
                 data = json_bytes(body)
             except OutOfSequence:

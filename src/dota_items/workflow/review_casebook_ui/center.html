@@ -7,11 +7,13 @@
   <title>Dota 2 复盘中心</title>
   <link rel="stylesheet" href="/decision.css">
   <link rel="stylesheet" href="/center.css">
+  <link rel="stylesheet" href="/center-timeline.css">
   <script src="/decision-income.js" defer></script>
   <script src="/decision-schema.js" defer></script>
   <script src="/decision-panels.js" defer></script>
   <script src="/center-trips.js" defer></script>
   <script src="/center-schema.js" defer></script>
+  <script src="/center-timeline.js" defer></script>
   <script src="/center-panels.js" defer></script>
   <script src="/center.js" defer></script>
 </head>
@@ -30,6 +32,9 @@
   </header>
   <div class="shell layout">
     <aside>
+      <nav class="practice-mode" aria-label="练习模式">
+        <a href="/">单点练习</a><a href="/continuous/">连续五分钟</a>
+      </nav>
       <label for="match">选择比赛</label>
       <select id="match" disabled></select>
       <nav id="sections" aria-label="本场复盘"></nav>
@@ -48,11 +53,14 @@
       <div id="fault" role="alert" hidden><span id="fault-text"></span><button id="retry" type="button">重试</button></div>
       <div id="overview" hidden></div>
       <section id="session" aria-label="分步练习" hidden>
+        <p id="selection-origin" class="origin-note" hidden></p>
         <nav id="moments" aria-label="按时间选择决策时刻"></nav>
         <div id="scene" hidden>
           <nav id="progress" aria-label="复盘步骤"></nav>
           <div class="workspace">
             <section class="map-card" id="map-card" tabindex="-1" aria-label="当时局面">
+              <div id="journey" hidden></div>
+              <div id="decision-map">
               <div class="idrow">
                 <div><span id="view"></span><h2 id="hero"></h2></div>
                 <div class="clock"><time id="time"></time><small>决策时刻</small></div>
@@ -105,6 +113,7 @@
               <p class="note scope">本方可见的局部示意，地形仅作装饰。玩家当时是否注意到这些信息未知。</p>
               <details id="conditions"><summary>留线和转野的前提</summary><div id="premises"></div></details>
               <details id="evidence"><summary>逐个单位、来源与时钟</summary><dl id="trace"></dl></details>
+              </div>
             </section>
             <section class="coach" id="guide" tabindex="-1" aria-label="当前步骤">
               <div class="coach-head"><div id="step-name" class="kicker"></div>

@@ -34,6 +34,25 @@ def _record_time(row):
     return Stamp(row.at.tick, row.elapsed, row.ordinal)
 
 
+def _contested_credits(actor, records):
+    """Retain rival, well-formed claims. Neither can settle a contested award."""
+    slots = {actor.player.player_slot: actor.entity}
+    heroes = {actor.entity: actor.player.player_slot}
+    claims = {}
+    for r in records:
+        if r.kind != "credit":
+            continue
+        candidates = claims.setdefault(r.target, set())
+        if (
+            slots.setdefault(r.slot, r.hero.entity) != r.hero.entity
+            or heroes.setdefault(r.hero.entity, r.slot) != r.slot
+            or r.hero.entity in candidates
+        ):
+            raise ValueError("Duplicate or inconsistent claim identity")
+        candidates.add(r.hero.entity)
+    return {t for t, owners in claims.items() if len(owners) > 1}
+
+
 def _references(records):
     """IDs are global within the outcome. Attack sequences have a separate source namespace."""
     rows = {r.id: r for r in records}
@@ -95,11 +114,13 @@ def _balances(actor, records, intervals):
     return checks
 
 
-def _target(result, direct_hits, credits, payments, disputed, checks):
+def _target(result, direct_hits, credits, payments, disputed, checks, contested):
     death = result["death"]["id"]
     credit = credits.get(death)
     pay = payments.get(credit.id) if credit else None
-    if credit is None:
+    if death in contested:
+        status = "ambiguous_credit"
+    elif credit is None:
         status = "missing_credit"
     elif not result["credited_to_player"]:
         status = "other_player"
@@ -159,6 +180,7 @@ def neutral_income(case: DecisionCase):
     strikes = tuple(_strike(origin, s) for s in signals if s.attack is not None)
     records = sorted(case.results.neutral_records, key=_record_time)
     payments, disputed = _references(records)
+    conflict = _contested_credits(actor, records)
     checks = _balances(actor, records, case.results.neutral_intervals)
     damage, deaths, credits = [], [], []
     binding = origin.binding
@@ -173,12 +195,13 @@ def neutral_income(case: DecisionCase):
             )
         elif row.kind == "death":
             deaths.append(Death(binding, row.id, target, at, row.parent))
-        else:
+        elif row.target not in conflict:
             credits.append(Credit(binding, row.parent, target, _unit(row.hero), row.slot, at))
     review_rows = review(
         origin, strikes=strikes, damage=tuple(damage), deaths=tuple(deaths), credits=tuple(credits)
     )
-    by_death = {r.parent: r for r in records if r.kind == "credit"}
+    by_death = {r.parent: r for r in records if r.kind == "credit" and r.target not in conflict}
+    contested = {r.id for r in records if r.kind == "death" and r.target in conflict}
     # The damage log can name the lethal hit even when the independent credit
     # is absent. The legacy L6 gate still applies to any per-shot earnings.
     direct_hits = {
@@ -187,7 +210,7 @@ def neutral_income(case: DecisionCase):
         for hit in attack["damage_ids"]
     }
     targets = [
-        _target(t, direct_hits, by_death, payments, disputed, checks)
+        _target(t, direct_hits, by_death, payments, disputed, checks, contested)
         for t in review_rows["targets"]
     ]
     return {

@@ -25,7 +25,7 @@ const DecisionPanels = (() => {
     skill_resources:"技能",attack_ready:"普攻",uncontested:"竞争",safe:"安全",continuation:"后续"
   };
   const sources = {actor:"本人状态",geometry:"区域几何",units:"本方观察",readiness:"当前状态",
-    life:"生命采样",event_log:"独立事件记录",camp:"营地范围",wave:"原兵群中心"};
+    life:"生命采样",event_log:"独立事件记录",camp:"营地范围",wave:"原兵群中心",lane:"登记线区"};
 
   function el(tag,text,cls) {
     const node = document.createElement(tag);
@@ -74,11 +74,21 @@ const DecisionPanels = (() => {
     }
     get("map-description").textContent = "本人居中，北向上。只标当时能定位的单位与登记营地范围。";
     const project = p => [340+(p[0]-origin[0])*.24,180-(p[1]-origin[1])*.24];
-    if (point.camp) {
-      const [cx,cy] = project(point.camp.center);
-      svg("circle",{cx,cy,r:point.camp.radius*.24,fill:"#dab982","fill-opacity":.08,stroke:"#dec08c",
+    const area=point.practice?.timeline;
+    if (area?.lane) {
+      const [cx,cy]=project(area.lane);
+      svg("circle",{cx,cy,r:120,fill:"#4686a9","fill-opacity":.09,stroke:"#82b8cc",
+        "stroke-width":1.6,"stroke-dasharray":"7 7"});
+      if (cx>=45 && cx<=635 && cy<250)
+        svg("text",{x:cx,y:cy+100,class:"lane-name"},"线区");
+    }
+    for (const camp of [point.camp,...(area?.camps??[])].filter(Boolean)) {
+      const [cx,cy] = project(camp.center);
+      svg("circle",{cx,cy,r:camp.radius*.24,fill:"#dab982","fill-opacity":.08,stroke:"#dec08c",
         "stroke-width":2,"stroke-dasharray":"5 5"});
-      svg("text",{x:cx,y:cy>180 ? cy-point.camp.radius*.24-15 : cy+point.camp.radius*.24+24,class:"camp-name"},"营地");
+      if (!area || cx>=0 && cx<=680 && cy>0 && cy<360)
+        svg("text",{x:Math.min(635,Math.max(45,cx)),y:cy>180 ? cy-camp.radius*.24-15 : cy+camp.radius*.24+24,
+          class:"camp-name"},area?"营地 "+camp.site:"营地");
     }
     for (const u of point.units) {
       const [x,y] = project(u.position);
@@ -95,12 +105,14 @@ const DecisionPanels = (() => {
         }
         if (same(point.focus,u.target)) {
           svg("circle",{cx:x,cy:y,r:17,fill:"none",stroke:"#f3c276","stroke-width":3});
-          const offset = x>340 ? -36 : -60;
-          svg("text",{x:x+(x>340 ? 26 : -26),y:y+(y+offset>20 ? offset : 48),class:"unit-focus"},"标记小兵");
+          const side=x>340?1:-1,near=Math.hypot(x-340,y-180)<70;
+          if (near) svg("path",{d:"M"+x+" "+y+"l"+(60*side)+" -37",stroke:"#efc877","stroke-width":1.5});
+          const offset = near?-49:x>340 ? -36 : -60;
+          svg("text",{x:x+side*(near?83:26),y:y+(y+offset>20 ? offset : 48),class:"unit-focus"},"标记小兵");
         }
       }
     }
-    svg("circle",{cx:340,cy:180,r:23,fill:"#102c2c",stroke:"#85efcf","stroke-width":2});
+    svg("circle",{cx:340,cy:180,r:23,fill:"#102c2c","fill-opacity":.48,stroke:"#85efcf","stroke-width":2});
     svg("path",{d:"M340 166l13 14 -13 14 -13 -14z",fill:"#8bedcb"});
     svg("text",{x:340,y:108},"本人");
   }
@@ -257,6 +269,11 @@ const DecisionPanels = (() => {
     return_after_clear:"清野后回线",unknown:"尚不能归纳出明确行为"
   };
   const breaks = {initial:"起点",continuous:"相邻可比",gap:"位置缺口",jump:"坐标跳变",entity_changed:"实体更换"};
+  const fixedLabels={approach_wave:"接近线区",move_away_from_wave:"远离线区",leave_wave_area:"离开线区",
+    enter_wave_area:"进入线区",return_to_wave:"返回线区"};
+  const eventName=e=>e.source==="lane" ? fixedLabels[e.kind] : eventNames[e.kind];
+  const phaseName=(e,rows)=>rows.some(r=>r.source==="lane") ?
+    ({left_wave:"离开线区",back_to_wave:"回到线区"}[e.phase]??phaseNames[e.phase]) : phaseNames[e.phase];
   const interval = (a,b) => a === b ? time(a) : time(a)+" – "+time(b);
   function trace(rows,results) {
     const title = results ? "逐秒状态与位置" : "逐秒位置与位移";
@@ -288,15 +305,17 @@ const DecisionPanels = (() => {
       const row = el("li"), info = el("div");
       const marked = same(e.target,point.focus) ? " · 标记小兵" : "";
       const amount = e.amount === null ? "" : " · "+e.amount+(e.kind.endsWith("_gold") ? " 金币" : " 点");
-      const name = e.attack ? attackName(shots,e)+" → "+targetName(point,e.target) : eventNames[e.kind];
+      const name = e.attack ? attackName(shots,e)+" → "+targetName(point,e.target) : eventName(e);
       info.append(el("strong",name+marked+amount+(count > 1 ? " · "+count+" 只" : "")));
       const delayed = e.end.tick !== e.known.tick;
-      info.append(el("span",sources[e.source]+(delayed ? " · "+time(e.known.second)+" 收到记录" :
+      info.append(el("span",sources[e.source]+(e.received ? " · "+time(e.received.second)+" 接收" : "")+
+        (delayed ? " · "+time(e.known.second)+" 最早可确认" :
         e.status === "unknown" ? " · 证据中断" : ""),"event-source"));
       if (e.change) {
         const delta = n => n === 0 ? "0" : (n > 0 ? "+" : "−")+
           (Math.abs(n)<0.1 ? "不足 0.1" : String(Number(Math.abs(n).toFixed(1))));
-        info.append(el("p","与兵群中心的直线距离变化 · 本人移动 "+delta(e.change.player)+
+        info.append(el("p",e.source==="lane" ? "与固定线区中心距离变化 "+delta(e.change.player)+" 单位" :
+          "与兵群中心的直线距离变化 · 本人移动 "+delta(e.change.player)+
           "，兵群移动 "+delta(e.change.reference)+"（世界单位）","note"));
       }
       row.append(el("span",interval(e.start.second,e.end.second),"event-time"),info);
@@ -306,9 +325,9 @@ const DecisionPanels = (() => {
   }
   function eventProof(events,detector) {
     return details("核对事件时钟与实体 · "+detector,table(
-      ["事件","本人索引 / 序列","关联单位","起止 tick","可确认 tick","记录序号","事件标识"],
-      events.map(e => [eventNames[e.kind],idText(e.entity),e.target ? idText(e.target.entity) : "—",
-        (e.start.tick ?? "未知")+" – "+(e.end.tick ?? "未知"),e.known.tick,e.ordinal ?? "—",e.event_id])));
+      ["事件","本人索引 / 序列","关联单位","起止 tick","接收 tick","可确认 tick","记录序号","事件标识"],
+      events.map(e => [eventName(e),idText(e.entity),e.target ? idText(e.target.entity) : "—",
+        (e.start.tick ?? "未知")+" – "+(e.end.tick ?? "未知"),e.received?.tick??"未知",e.known.tick,e.ordinal ?? "—",e.event_id])));
   }
 
   // Separate from the fixed observation map. Only sampled positions are drawn.
@@ -379,7 +398,7 @@ const DecisionPanels = (() => {
   function action(o,point) {
     const article = el("article"), {order,positions:rows} = o, a = point.actor;
     const duration = rows.at(-1).second-a.second;
-    article.append(el("h2","实际操作"),el("p",o.episodes.map(e => phaseNames[e.phase]).filter((text,i,all)=>!i || all[i-1]!==text).join(" → "),"phases"));
+    article.append(el("h2","实际操作"),el("p",o.episodes.map(e => phaseName(e,o.events)).filter((text,i,all)=>!i || all[i-1]!==text).join(" → "),"phases"));
     let text;
     if (!o.source_present) text = "缺少操作来源，只保留决策时的观察。";
     else if (!order) text = "前三秒内没有可核对的指令记录。玩家是否操作仍未知。";
@@ -402,7 +421,8 @@ const DecisionPanels = (() => {
     }
     if (o.events.length) {
       article.append(timeline(o.events,point),el("p",
-        "按可核对的先后排列。同一时刻的事实没有因果先后。演示用 500 个世界单位界定兵群附近，连续趋势需三个采样点。","note"));
+        "按可核对的先后排列。同一时刻的事实没有因果先后。演示用 500 个世界单位界定"+
+          (point.practice?.timeline?.lane?"固定线区":"兵群附近")+"，连续趋势需三个采样点。","note"));
     }
     article.append(trace(rows,false));
     if (o.events.length) article.append(eventProof(o.events,o.detector));
@@ -465,6 +485,7 @@ const DecisionPanels = (() => {
       missing_credit:"缺少这只野怪的击杀归属记录。", other_player:"击杀归属其他玩家。",
       missing_payment:"未找到直接引用这次击杀归属的收款记录。",
       ambiguous_payment:"同一只野怪有多笔收款指向不同归属。保留伤害、击杀与分类账，无法确认逐只金额。",
+      ambiguous_credit:"同一只野怪有互相矛盾的归属记录。保留伤害和致死记录，击杀归属与逐只金额待核。",
       missing_interval:"缺少收款时段的分类账。", packet_mismatch:"逐笔收款和同刻分类记录不符。",
       missing_counter:"缺少累计金币读数。", counter_mismatch:"分类金币合计和累计增量不同。"
     };
@@ -477,7 +498,7 @@ const DecisionPanels = (() => {
       const item = el("li",undefined,shot && t.gold !== null ? "confirmed" : "partial");
       const label = el("div",undefined,"victim-head");
       label.append(el("b",targetName(point,death.target)),el("span",time(death.at.second)+" 死亡"));
-      const money = t.balance === "missing_credit" ? "击杀归属待核" :
+      const money = ["missing_credit","ambiguous_credit"].includes(t.balance) ? "击杀归属待核" :
         t.balance === "other_player" ? "击杀归属"+who(credit.hero) :
         t.gold === null ? "本人实收待核" : "实收 "+t.gold+" 金";
       const finalHit=shot ? attackName(shots,shot) : !hit ? "致死来源待核" :
@@ -681,13 +702,13 @@ const DecisionPanels = (() => {
     const cutoff = (src,rows)=>!src.source_present || last(rows) == null ? "缺少记录" : "采样至 "+time(last(rows));
     panel.append(el("p","操作"+cutoff(prior,prior.positions)+" · 结果"+cutoff(o,o.samples),"note"));
     if (!o.source_present) return panel;
-    const sequence = o.episodes.map(e=>phaseNames[e.phase]).filter((v,i,all)=>!i || all[i-1]!==v);
+    const sequence = o.episodes.map(e=>phaseName(e,prior.events)).filter((v,i,all)=>!i || all[i-1]!==v);
     if (o.episodes.some(p=>p.phase !== "unknown"))
       panel.append(el("p",sequence.join(" → "),"phases"));
     for (const p of o.episodes.filter(p=>p.phase==="return_after_clear")) {
       const clear = o.events.find(e=>e.event_id===p.evidence[0]);
       panel.append(el("p",time(clear.known.second)+" 有独立清营记录，"+time(p.known.second)+
-        " 回到原兵群附近。接线收益和沿途安全需分别核对。"));
+        (prior.events.some(e=>e.source==="lane")?" 回到线区。":" 回到原兵群附近。")+"接线收益和沿途安全需分别核对。"));
     }
     const attack = prior.events.find(e=>e.kind==="attack_neutral");
     if (attack) {
@@ -730,5 +751,5 @@ const DecisionPanels = (() => {
     if (o.links.length) article.append(linkTable(o.links));
     return article;
   }
-  return {el,time,showPoint,motion,action,outcome};
+  return {el,time,showPoint,motion,action,outcome,eventName};
 })();

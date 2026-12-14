@@ -9,7 +9,7 @@ const CenterPanels = (() => {
       "下一次走上前补刀时，假如技能还在冷却，哪一步要停下来等队友？"],
     costly_hit:["补刀与承伤","同一短窗里既有这只兵的收入，又有承伤。不能断定伤害全部由这刀引起。",
       "下一只残血兵出现时，能否等它再走近一点，少在对手面前停留？"],
-    clear_and_catch:["清野后接上下一波","有独立清营记录，回到原兵群附近后，另有下一批兵的收入。两类资源都能核实。",
+    clear_and_catch:["清野后接上下一波","同一趟有对同目标的出手和实收，另有独立清营记录。返线后接到下一批兵，无法据此断定由本人清掉整营。",
       "下次进营前，先倒推最晚回程时间。清完还剩几秒可以接下一波？"],
     withdraw:["拉开距离后未见承伤","与敌塔的距离增加，前 8 秒记录完整，未见承伤或死亡。无法比较继续站在原地的后果。",
       "下一次前压前，先找出能撤到的第一个位置。到那里需要多久？"],
@@ -21,7 +21,7 @@ const CenterPanels = (() => {
       "过河或走到塔前时，最近两名消失的敌人可能从哪条路接近？"],
     support:["辅助离开后继续前压","已记录辅助离开，随后仍向塔前移动。其他队友能否接应未知。",
       "辅助离线后，下一只兵还值得走到原来的位置补吗？"],
-    no_replacement:["离开后没接上收入","离开原兵群后，完整的 20 秒窗内两类补兵收入都为零。其他收益及留线后果未知。",
+    no_replacement:["离线与收入空档","从决策时刻算起的 20 秒内，玩家曾离开线区，线兵和野怪收入都为零。其他收益及留线后果未知。",
       "离线前，下一处有资源的证据有多新？如果空营，你的第二个去处是什么？"],
     low_creep:["残血兵与正补","当时看见低血量兵。8 秒内正补和线兵金币都没有增加，能否打到还要看攻击和距离。",
       "普攻转好时，这只兵还在攻击范围内吗？对方来得及反补吗？"],
@@ -125,6 +125,15 @@ const CenterPanels = (() => {
     const eta=v=>v===null ? "未知" : "约 "+v+" 秒";
     $("context").replaceChildren(line("接应",support),line("营地",stock),line("下波估计",eta(s.next_wave_eta)+
       "　·　刷新估计 "+eta(s.refresh_eta)));
+    if (o.practice.timeline?.lane) {
+      $("context").append(line("位置参照","离开或返回按固定线区半径 500 单位计。估时指营地 "+o.camp.site+"。"));
+      for (const c of o.practice.timeline.camps) {
+        const count=o.units.filter(u=>u.target.kind==="neutral" &&
+          Math.hypot(u.position[0]-c.center[0],u.position[1]-c.center[1])<=c.radius).length;
+        $("trace").append(el("dt","营地 "+c.site),el("dd","中心（"+c.center.join("，")+"），半径 "+c.radius));
+        if (count) $("context").append(line("营地 "+c.site,"可见 "+count+" 只，清理和抵达时间待核"));
+      }
+    }
     if (s.objective_eta!==null) $("context").append(line("目标窗口","演练预估还有 "+s.objective_eta+" 秒"));
     const note=s.flank ? "可能的侧翼入口在（"+s.flank.join("，")+"），敌人是否经过未知。" :
       "侧翼来路未确认。";
@@ -142,7 +151,7 @@ const CenterPanels = (() => {
         "练习指定技能槽 "+s.escape_slot+" 为防身手段。资源就绪不保证一定能用或能脱身。"),
       el("p","下波与刷新来自合成时间估计，无法保证届时一定有资源。"));
     $("context").append(d);
-    $("uncertain").textContent=s.support_departed!==null ?
+    $("uncertain").textContent=s.support_departed!==null && a.second-s.support_departed<=12 ?
       "辅助刚离开。再向前走一步时，身后还有谁能赶到？" :
       o.last_seen.length>=2 ? "先找可能的侧翼来路，再比较清野时间与下一波兵。" : $("uncertain").textContent;
   }
@@ -212,15 +221,30 @@ const CenterPanels = (() => {
     const options=el("div",undefined,"action-grid"), detail=el("div");
     const setChoice=option=>{
       state.choice=option;
-      for (const b of options.children) b.setAttribute("aria-pressed",String(b.value===option?.code));
+      for (const b of options.querySelectorAll("button")) b.setAttribute("aria-pressed",String(b.value===option?.code));
       detail.replaceChildren(...(option ? [optionCard(option)] : []));
       if (["enter","clear"].includes(option?.code)) detail.append(timingPractice(state,option));
       $("next").disabled=!option;
     };
-    for (const option of state.point.practice.options) {
-      const b=button(option.label,()=>setChoice(option),"action-option");
-      b.value=option.code;
-      options.append(b);
+    for (const [label,codes] of [
+      ["兵线处理",["last_hit","hold","push"]],
+      ["发育转移",["enter","clear","return","rotate"]],
+      ["生存撤退",["retreat","base"]],
+      ["对抗支援",["trade","cover","assist"]],
+      ["地图目标",["objective"]]
+    ]) {
+      const group=el("div",undefined,"choice-set");
+      group.setAttribute("role","group");
+      group.setAttribute("aria-label",label);
+      const buttons=el("div");
+      group.append(el("span",label),buttons);
+      for (const code of codes) {
+        const option=state.point.practice.options.find(o=>o.code===code);
+        const b=button(option.label,()=>setChoice(option),"action-option");
+        b.value=option.code;
+        buttons.append(b);
+      }
+      options.append(group);
     }
     const box=el("textarea"),label=el("label","你的理由（选填）");
     box.id="reason";
@@ -255,13 +279,13 @@ const CenterPanels = (() => {
     }[choice.code];
     const evidence={
       attack_lane_creep:"攻击线兵，补到与否要看收入和目标记录",
-      leave_wave_area:"离开原兵群附近，目的地和意图还要核对",
+      leave_wave_area:"离开"+(marked?.source==="lane"?"固定线区":"原兵群附近")+"，目的地和意图还要核对",
       wave_moved_out:"兵群主动远离，不能据此推断玩家放弃兵线",
       attack_hero:"攻击敌方英雄，换血和掩护都可能出现这种操作",
       cast:"有施法记录，技能目标与用途未知",
       enter_camp_area:"进入营地范围，不能据此证明清野",
       attack_neutral:"有野怪攻击记录，伤害和入账仍需独立核对",
-      return_to_wave:"回到原兵群附近，还需核对后来出现的兵"
+      return_to_wave:"回到"+(marked?.source==="lane"?"固定线区":"原兵群附近")+"，还需核对后来出现的兵"
     };
     return marked ? time(marked.end.second)+" "+evidence[marked.kind]+"。" :
       "这段操作里没有足够证据核对「"+choice.label+"」，不能由此断定玩家没有尝试。";
@@ -282,7 +306,7 @@ const CenterPanels = (() => {
         panel.append(el("p","队友与本人距离缩短，支援意图和能否赶到未知。","note"));
       if (a.events.some(e=>e.kind==="approach_camp") && !a.events.some(e=>e.kind==="enter_camp_area"))
         panel.append(el("p","只观察到和营地的距离缩短。没有进营证据，打野意图未知。","note"));
-      panel.append(motion(a.positions));
+      if (!state.point.practice.timeline) panel.append(motion(a.positions));
     } else panel.append(el("p","操作来源缺失，不能从结果反推操作。","uncertain"));
     node.querySelector("h2").textContent="操作时间线与来源";
     $("revealed").append(node);
@@ -291,8 +315,23 @@ const CenterPanels = (() => {
   function money(v) {
     return v.value===null ? "未知" : (v.complete ? "" : "至少 ")+v.value+" 金";
   }
+  function timingWitnesses(state) {
+    const f=state.outcome.practice.facts;
+    const events=new Map([...state.action.events,...state.outcome.events].map(r=>[r.event_id,r]));
+    const trip=f.trips.find(t=>t.visits.length);
+    const visit=trip?.visits[0],back=events.get(trip?.stop);
+    const clear=visit?.events.map(k=>events.get(k)).find(e=>e.kind==="camp_clear");
+    return {
+      entered:events.get(visit?.enter)?.end.second,
+      confirmed:clear?.known.second,
+      returned:clear && trip.visits.length===1 && back?.kind==="return_to_wave" &&
+        clear.known.tick<back.end.tick ? back.end.second : null,
+      multiple:f.trips.reduce((n,t)=>n+t.visits.length,0)>1
+    };
+  }
   function result(panel,state) {
     const o=state.outcome, f=o.practice.facts;
+    const timing=timingWitnesses(state);
     const node=outcome(o,state.point,state.action,state.choice?.label,false);
     panel.append(el("h2","随后发生了什么？"),node.querySelector(".joined-sequence"));
     node.querySelector("h2").textContent="逐窗核对结果与实收";
@@ -316,7 +355,7 @@ const CenterPanels = (() => {
       if (f.camp_entered!==null || f.attack_observed!==null) {
         if (f.neutral_damage===null && f.attack_observed!==null)
           panel.append(line("命中证据","有出手记录，缺少逐只伤害证据"));
-        panel.append(line("撤离条件",(f.clear_confirmed===null ? "是否清空未知" : time(f.clear_confirmed)+" 确认清营")+
+        panel.append(line("撤离条件",(timing.multiple?"分趟查看清营记录":timing.confirmed==null ? "是否清空未知" : time(timing.confirmed)+" 确认清营")+
           "，能否安全撤出未知"));
       }
       if (f.tower) panel.append(line("距敌塔","起点约 "+f.tower.start+" → 最接近时约 "+
@@ -324,8 +363,8 @@ const CenterPanels = (() => {
       if (f.next_wave) panel.append(line("后续兵群",time(f.next_wave.first)+" 可见，"+
         (f.next_wave.credited ? "有这批兵的实收" : f.next_wave.close===false ?
           "观察期间本人未靠近" : "能否补到未核实")));
-      if (f.next_wave && f.clear_confirmed!==null) {
-        const delta=f.next_wave.first-f.clear_confirmed;
+      if (f.next_wave && !timing.multiple && timing.confirmed!=null && f.next_wave.close!==null) {
+        const delta=f.next_wave.first-timing.confirmed;
         panel.append(line("对照时刻",delta ? "清营记录比后续兵群首次可见"+
           (delta>0 ? "早 " : "晚 ")+Math.abs(delta)+" 秒" : "清营记录和后续兵群同秒出现"));
       }
@@ -356,12 +395,13 @@ const CenterPanels = (() => {
   function compareTiming(state) {
     const {point,choice,clearing,returning}=state;
     const f=state.outcome.practice.facts, eta=point.practice.situation.next_wave_eta;
+    const timing=timingWitnesses(state);
     const walk=choice.walk_seconds, clear=walk+clearing;
     const note=block("你当时的估时","清野 "+clearing+" 秒，回程 "+returning+" 秒。"+
       balance(eta,walk,clearing,returning));
     // Separate offsets from the same origin. Never subtract records across
     // episodes or impute a return from a later sighting or receipt.
-    if (f.camp_entered===null && f.clear_confirmed===null && !f.next_wave) {
+    if (timing.entered==null && timing.confirmed==null && !f.next_wave) {
       note.append(el("p","没有相应的时刻可供比较。","note"));
       return note;
     }
@@ -371,9 +411,9 @@ const CenterPanels = (() => {
     for (const title of ["观察点","当时估计","事后记录"]) head.append(el("th",title));
     const body=table.createTBody();
     for (const [name,estimate,at] of [
-      ["进入营地",walk,f.camp_entered],
-      ["确认清营",clear,f.clear_confirmed],
-      ["清后回线",clear+returning,f.return_after_clear],
+      ["进入营地",walk,timing.entered],
+      ["确认清营",clear,timing.confirmed],
+      ["清后回线",clear+returning,timing.returned],
       ["后续兵群",eta,f.next_wave?.first]
     ]) {
       const row=body.insertRow(), header=el("th",name);
@@ -381,7 +421,9 @@ const CenterPanels = (() => {
       row.append(header,el("td",Number.isFinite(estimate) ? estimate.toFixed(1) : "超出范围"),
         el("td",at==null ? "未确认" : String(at-point.actor.second)));
     }
-    note.append(table,el("p","回线按清营后重新靠近原兵群记，后续兵群按首次看见记。采样和回执都可能晚于实际发生。","note"));
+    note.append(table,el("p",(timing.multiple?"多次进营，只对照第一次。":"")+
+      "回线按清营确认后返回"+(point.practice.timeline?.lane?"登记线区":"原兵群附近")+
+      "记。后续兵群另按首次看见记，采样和回执都可能晚于实际发生。","note"));
     return note;
   }
   function revision(panel,state) {
@@ -433,6 +475,7 @@ const CenterPanels = (() => {
   function summaryLines(f) {
     const box=el("div",undefined,"clip-results");
     const hurt=f.damage_6, recorded=[];
+    box.append(el("p","从 "+time(f.start)+" 起 · 6 秒至 "+time(f.start+6)+" · 20 秒至 "+time(f.start+20),"note"));
     if (hurt.value!==null) recorded.push("6 秒承伤 "+(hurt.complete ? "" : "至少 ")+hurt.value+" 点");
     if (f.death!==null) recorded.push(time(f.death)+" 死亡");
     if (recorded.length) box.append(el("p",recorded.join(" · ")));
@@ -444,8 +487,8 @@ const CenterPanels = (() => {
   }
   function highlights(panel,data,summary,select) {
     const status=el("div",undefined,"sift-count");
-    status.append(el("strong",data.clips.length+" 个重点"),el("span","预排 "+data.scheduled+" 个时刻 · 合并 "+
-      data.merged+" 条同段提示 · "+data.eligible+" 个候选片段"));
+    status.append(el("strong",data.clips.length+" 个重点"),el("span","预排 "+data.scheduled+" 个时刻 · "+
+      (data.merged+data.eligible)+" 条提示 · 去重和核证后 "+data.eligible+" 个候选片段"));
     panel.append(status,el("p","按赛后证据筛选，仅用于回看。"+
       (summary ? "以下会提到实际结果。" : "此处只列时刻，打开后仍然从当时局面开始。"),"note"));
     if (!data.clips.length) panel.append(el("p","本场没有证据足够的片段，请回到时间线逐段查看。","uncertain"));

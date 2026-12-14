@@ -283,16 +283,24 @@ def _quota(unique):
 
 def shortlist(player, candidates):
     """Rank independent behaviour segments. Preserve v1 for unannotated external cues."""
-    _groups(player, candidates)
+    originals = _groups(player, candidates)
     if all(c.segment is None for c in candidates):
         return legacy_shortlist(player, candidates)
     if any(c.segment is None for c in candidates):
         raise ValueError("Incompatible cue sources")
     ranked = sorted(representatives(candidates, _key), key=_key)
     unique = []
+    evidence = {g[0].case_id: {c.episode for c in g if c.episode} for g in originals}
     for c in ranked:
         if any(
-            c.case_id == a.case_id or c.actor == a.actor and c.episode and c.episode == a.episode
+            c.case_id == a.case_id
+            or c.actor == a.actor
+            and c.episode
+            and (
+                c.episode == a.episode
+                or c.episode in evidence[a.case_id]
+                and abs(a.segment.first - c.segment.first) <= 6
+            )
             for a in unique
         ):
             continue

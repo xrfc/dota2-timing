@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from hashlib import sha256
@@ -363,3 +364,85 @@ assert "dota_items.sources.gem_replay" not in sys.modules
         timeout=20,
     )
     assert not list(tmp_path.iterdir())
+
+
+def test_continuous_practice_is_independent_and_never_serves_reference_or_answers(center):
+    fetch, short = center
+    root = "/continuous/"
+    menu, _ = checked(fetch(root + "catalog.json"))
+    assert len(menu["items"]) == 900
+    assert checked(fetch(root + "library.json"))[0]["archives"] == dict(
+        maps="disabled", viewer="disabled"
+    )
+    first = next(i for i in menu["items"] if (i["match_id"], i["second"]) == (301, 613))
+    assert fetch(root + "?case=" + first["selection_id"])[2] == fetch("/")[2]
+    for endpoint in (
+        "../catalog.json",
+        "?case=bad",
+        "?clip=" + "f" * 64,
+        "reference.json",
+        "summary",
+        "continuous-audit",
+        "outcome",
+    ):
+        assert fetch(root + endpoint)[0] == 404
+    criteria = dict(
+        tab="e" * 32, revision=1, number=first["number"], selection_id=first["selection_id"]
+    )
+    assert fetch("/observation", criteria)[0] == 422
+    assert fetch("/observation", dict(criteria, number=1))[0] == 409
+    assert fetch(root + "observation", request(short))[0] == 409
+    point, token = checked(fetch(root + "observation", criteria))
+    assert point["practice"]["timeline"]["lane"] == [0, -4300]
+    assert "trips" not in point["practice"]
+    auth = ticket(point, token, criteria)
+    assert fetch(root + "outcome", auth)[0] == 409
+    assert fetch(root + "action", dict(auth, choice="enter"))[0] == 422
+    assert fetch("/action", dict(auth, number=1))[0] == 409
+    motion, token = checked(fetch(root + "action", auth))
+    assert motion["span"] == 30 and all(
+        "amount" not in e or e["amount"] is None for e in motion["events"]
+    )
+    result, _ = checked(fetch(root + "outcome", ticket(point, token, criteria)))
+    trip = result["practice"]["facts"]["trips"][0]
+    assert len(trip["catch"]) == 7
+    summary, _ = checked(
+        fetch(
+            root + "highlights",
+            dict(selection_id=point["selection_id"], purpose="post_game_summary"),
+        )
+    )
+    assert (summary["scheduled"], len(summary["clips"])) == (300, 5)
+    clip = next(c for c in summary["clips"] if c["second"] == 613)
+    assert clip["evidence"] == [point, motion, result]
+    assert (
+        fetch("/highlights", dict(selection_id=point["selection_id"], purpose="post_game_summary"))[
+            0
+        ]
+        == 409
+    )
+    assert "reference" not in summary and not short._views
+
+
+def test_continuous_browser_when_enabled(monkeypatch):
+    # The per-second protocol tests run even without Chromium.
+    isolate(monkeypatch)
+    port = os.environ.get("DECISION_TEST_CDP_PORT")
+    if port:
+        server = cli.make_center_server(0)
+        with running_service(server):
+            subprocess.run(
+                [
+                    "node",
+                    Path(__file__).with_name("decision_continuous_browser.cjs"),
+                    str(server.server_port),
+                    port,
+                ],
+                check=True,
+                timeout=240,
+            )
+    elif shutil.which("node"):
+        subprocess.run(
+            ["node", "--check", Path(__file__).with_name("decision_continuous_browser.cjs")],
+            check=True,
+        )

@@ -142,16 +142,31 @@ def review_facts(case: DecisionCase, situation: Situation, action, outcome):
         for e in income.get("records", [])
         if e["kind"] == "damage" and tuple(e["hero"]["entity"]) == a.entity
     ]
+    sealed_credits = {r["credit_id"] for r in income.get("targets", ())}
     rivals = [
         e
         for e in income.get("records", [])
-        if e["kind"] in ("credit", "damage") and tuple(e["hero"]["entity"]) != a.entity
+        if (e["kind"] == "damage" or e["id"] in sealed_credits)
+        and tuple(e["hero"]["entity"]) != a.entity
     ]
     attacks = [e for e in events if e["kind"] == "attack_neutral"]
     observed_damage = [e for e in after if e["kind"] == "neutral_damage"]
     rivals.extend(e for e in after if e["kind"] == "competing_damage")
     shots = list(competing_shots(attacks, rivals, action, outcome))
     contested = {tuple(e["target"]["entity"]) for e in shots}
+    # Full sampled unit witnesses are post-game only. In continuous mode the
+    # consumer can independently bind a site and a participating hero at each tick.
+    observed = {}
+    if case.results and case.results.trace.lane_center is not None:
+        observed["observations"] = [
+            dict(
+                second=p.actor.second,
+                units=[asdict(u) for u in p.units],
+                wave=[asdict(t) for t in p.wave],
+                unit_feed=p.unit_feed,
+            )
+            for p in frames
+        ]
     # No attack, money, inventory or path is imputed from a near position.
     return dict(
         case_id=p.case_id,
@@ -180,4 +195,5 @@ def review_facts(case: DecisionCase, situation: Situation, action, outcome):
             None,
         ),
         exit_safe=None,
+        **observed,
     )

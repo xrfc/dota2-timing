@@ -120,8 +120,11 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
         }
       } else if (r.kind === "credit") {
         check(r.parent !== null);
-        add(credits,r.parent,r);
-        add(claim,key(r.target),r);
+        const owners=claim.get(key(r.target))??new Set();
+        check(!owners.has(key(r.hero)));
+        owners.add(key(r.hero));
+        claim.set(key(r.target),owners);
+        credits.set(r.parent,r);
       } else if (r.kind === "payment") {
         check(same(r.hero,owner));
         if (r.parent !== null) {
@@ -158,7 +161,7 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
         if (s) check(same(s.target,r.target) && earlier(s,r));
         continue;
       }
-      if (r.kind === "credit" && end) check(r.parent === end.id);
+      if (r.kind === "credit" && end && claim.get(key(r.target)).size===1) check(r.parent === end.id);
       if (r.parent !== null) {
         const prior = parents.get(r.parent);
         check(!prior || prior.kind === r.kind && same(prior.target,r.target));
@@ -172,10 +175,11 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
     }
     check(proof.targets.length === deaths.size);
     [...deaths.values()].forEach((d,i)=>{
-      const t = proof.targets[i], hit = rows.get(d.parent), credit = credits.get(d.id);
+      const ambiguous=claim.get(key(d.target))?.size>1;
+      const t = proof.targets[i], hit = rows.get(d.parent), credit = ambiguous?null:credits.get(d.id);
       const mine = credit && same(credit.hero,owner), pay = credit && payments.get(credit.id);
       const lethal = hit && same(hit.hero,owner) && shots.has(hit.parent) ? hit.parent : null;
-      const reason = !credit ? "missing_credit" : !mine ? "other_player" : !pay ? "missing_payment" :
+      const reason = ambiguous ? "ambiguous_credit" : !credit ? "missing_credit" : !mine ? "other_player" : !pay ? "missing_payment" :
         perVictim.get(key(d.target))>1 ? "ambiguous_payment" : balance(pay);
       check(exact(t,summaryFields) && t.death_id === d.id && t.lethal_sequence === lethal &&
         t.credited_sequence === (mine ? lethal : null) &&

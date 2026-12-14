@@ -273,12 +273,15 @@ class Trace:
                 u.target == signal.contributor for u in moment.units
             ):
                 raise ValueError("Missing competitor in the bound observation")
-            if signal.kind == "camp_empty" and any(
-                u.target.kind == "neutral"
-                and c.site == signal.camp_site
-                and dist(u.position, c.center) <= c.radius
-                for c in self.camps
-                for u in moment.units
+            if signal.kind == "camp_empty" and (
+                not moment.unit_feed
+                or any(
+                    u.target.kind == "neutral"
+                    and c.site == signal.camp_site
+                    and dist(u.position, c.center) <= c.radius
+                    for c in self.camps
+                    for u in moment.units
+                )
             ):
                 raise ValueError("Observed stock conflicts with empty camp")
             if (

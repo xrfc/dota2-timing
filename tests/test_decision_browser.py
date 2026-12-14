@@ -10,7 +10,7 @@ from pathlib import Path
 from threading import Thread
 
 import pytest
-from test_decision_income import conflicting_payment, contested_results
+from test_decision_income import conflicting_credit, conflicting_payment, contested_results
 from test_decision_service import request, ticket
 from test_decision_trace import point, signal
 from test_review_casebook import cli
@@ -215,6 +215,8 @@ def income_cases():
         yield view(result=contested)
     for delta in (0, 1, 2):
         yield view(result=conflicting_payment(delta))
+    for parent in (13, 997):
+        yield view(result=conflicting_credit(parent=parent))
     for kind in ("damage", "death", "credit", "payment"):
         yield view(
             result=replace(outcome, neutral_records=tuple(r for r in original if r.kind != kind))

@@ -547,3 +547,31 @@ def test_orphan_payment_to_the_same_target_prevents_any_per_victim_amount(delta)
 def test_independent_incarnation_is_not_a_second_claim_on_this_victim():
     separate = conflicting_payment(target=replace(A, entity=(A.entity[0], A.entity[1] + 1)))
     assert proof(results=separate)["targets"] == proof()["targets"]
+
+
+def conflicting_credit(*, parent=13, claimant=OTHER, slot=1):
+    extra = replace(RECORDS[3], id=538, ordinal=1, parent=parent, hero=claimant, slot=slot)
+    return changed((*RECORDS, extra))
+
+
+@pytest.mark.parametrize("parent", [13, 997])
+def test_mutually_exclusive_owners_leave_the_lethal_hit_but_no_credited_shot(parent):
+    result = conflicting_credit(parent=parent)
+    rows = proof(results=result)
+    assert rows["targets"][0] == dict(
+        death_id=13,
+        lethal_sequence=2,
+        credit_id=None,
+        credited_sequence=None,
+        payment_id=None,
+        gold=None,
+        balance="ambiguous_credit",
+    )
+    assert rows["targets"][1]["gold"] == 18
+    assert len(rows["records"]) == len(RECORDS) + 1
+    assert rows == proof(results=changed(reversed(result.neutral_records)))
+    assert all(w["confirmed_gold"] == 18 and w["linked_gold"] is None for w in rows["windows"])
+    with pytest.raises(ValueError):
+        proof(results=conflicting_credit(slot=0))
+    with pytest.raises(ValueError):
+        proof(results=conflicting_credit(parent=17))

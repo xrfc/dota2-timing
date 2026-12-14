@@ -129,13 +129,15 @@ const CenterRecords = (() => {
     const f=info.facts;
     check(exact(info,"schema case_id facts cues unknown") &&
       list(info.cues,k=>known(kinds,k)) && distinct(info.cues) &&
-      Array.isArray(info.unknown) && exact(f,"case_id wave_contacts next_wave trips fountain_after_death other_area tower competition contest_shots neutral_damage camp_entered attack_observed clear_confirmed return_after_clear exit_safe") &&
+      Array.isArray(info.unknown) && exact(f,"case_id wave_contacts next_wave trips fountain_after_death other_area tower competition contest_shots neutral_damage camp_entered attack_observed clear_confirmed return_after_clear exit_safe"+
+        (point.practice.timeline?.lane && body.source_present?" observations":"")) &&
       f.case_id===point.case_id && f.exit_safe===null);
     const event = kind=>action.events.find(e=>e.kind===kind)?.end.second ?? null;
     check(f.camp_entered===event("enter_camp_area") && f.attack_observed===event("attack_neutral") &&
       f.clear_confirmed===(body.events.find(e=>e.kind==="camp_clear")?.known.second ?? null) &&
       f.return_after_clear===(body.episodes.find(e=>e.phase==="return_after_clear")?.known.second ?? null));
     waves(body,point,f);
+    if (Object.hasOwn(f,"observations")) trips.observations(f,point,action,body);
     const home=point.actor.player.observer_team===2 ? [-6750,-6450] : [6750,6450];
     const respawn=body.samples.find(r=>r.position && eq(r.entity,point.actor.entity) &&
       distance(r.position,home)<=200 && body.events.some(e=>e.kind==="respawn_observed" && e.end.second===r.second));

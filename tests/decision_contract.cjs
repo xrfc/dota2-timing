@@ -31,7 +31,9 @@ verify(doubleClaim,duel);
 const bill = payload.examples[duel][2].attack_income;
 const disputed=payload.income.filter(([, ,o])=>o.attack_income?.targets[0]?.balance==="ambiguous_payment");
 assert.equal(disputed.length,3);
-for(const v of disputed) {
+const rivals=payload.income.filter(([, ,o])=>o.attack_income?.targets[0]?.balance==="ambiguous_credit");
+assert.equal(rivals.length,2);
+for(const v of [...disputed,...rivals]) {
   const p=structuredClone(v);
   assert.deepEqual(p[2].attack_income.targets.map(r=>r.gold),[null,18]);
   p[2].attack_income.targets[0]=structuredClone(bill.targets[0]);
