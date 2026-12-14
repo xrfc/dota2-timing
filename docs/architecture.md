@@ -26,7 +26,7 @@
 
 路线 B 的 `modeling.awareness.wave_metric_audit` 复核原职业赛交汇分档、纠错对数及描述性门槛。`workflow.wave_geometry.metrics` 先认证原公开报告。[核验范围](wave-state-ablation.md#公开汇总可以复核哪些指标)
 
-路线 B 的 `workflow.review_casebook.audit_coverage` 用原发布摘要限定离线复盘册。纯函数 `data.review_route_coverage.summarize` 关联目录、场景、走法与后果，核验共同分母后只输出[缺证汇总](review-q17.md#路线和后果分别缺了什么)。
+路线 B 的 `workflow.review_casebook.audit_coverage` 用原发布摘要限定离线复盘册。纯函数 `data.review_route_coverage.summarize` 关联目录、场景、走法与后果，核验共同分母后只输出[缺证汇总](review-q17.md#路线和后果分别缺了什么)。 `data.review_route_coverage.observation_windows` 保留各档原值，`validate_outcome` 限定 v2 发布契约。原件摘要验证完成后再核对记录。`read_viewer` 附加的[界面目录](review-q17.md#跨窗口原值与首页选择)只取原比赛与片段顺序。
 
 路线 B 的 `data.carry_competition` 只使用已认证的公开开发汇总，核对[配对数量并限定两窗交叉数](carry-motion.md#从发射到伤害哪些记录能配上)。`workflow.carry_motion.pairing` 绑定 004 至 006 的发布摘要，不加载逐场资料。
 
@@ -35,6 +35,8 @@
 路线 B 的[过渡期覆盖核查](carry-transition.md)使用 `workflow.transition_coverage` 绑定开发采集与逐秒时钟，用 `data.carry_transition` 核查可见性和开局代理的可计算性。可选的 `data.carry_retention` 先按时间顺序固定短时沿用，再与后续首次双人判定核对。所有步骤均截止于第 899 秒，正式角色与模型不读取该诊断。
 
 [指定槽位观察](carry-transition.md#角色未知时还能追踪谁)单列为 `transition-player/1`。`contracts.transition_player` 定义身份和逐秒状态，`data.transition_player` 只取本方可见的本人并检查相邻样本，`workflow.transition_player` 复用 `workflow.transition_coverage.transition_clock` 和 `aligned_frames` 校验两遍采集、完整时钟与实际读取的帧前缀。内存接口由调用方先认证来源。匿名核查入口复用 `development_bindings` 和 `registered_capture` 验证原开发组，核对英雄登记及帧文件摘要后按场一次读取十个槽位。仅返回 `carry-transition-players/1` 的覆盖与时长汇总。未接入角色、地图、实际行动、结局或模型。
+
+路线 B 的[合成决策案例](carry-transition.md#事前身份与揭晓边界)单独使用 `transition-decision/2`。在 `contracts.decision_case` 固定事前身份、观察、目标与几何，`contracts.decision_trace` 把同一时钟下的操作和结果作为两个可选输入。每次揭晓用 `require_consistent_clocks` 复核当前已提供的时间记录，不能为检查后一层预读资料。`data.decision_case` 投影本方观察及一对多关联，调用 `data.decision_conditions` 核对逐项条件、`data.decision_events` 识别可观察变化、`data.decision_windows` 分窗统计。`workflow.decision_case` 按访问阶段调用独立读取函数，`workflow.decision_demo` 提供固定合成场景。`scripts/review_casebook.py synthetic` 仅发布明确列出的 `decision*` 资源与事前目录。浏览器独立检查阶段、实体、时钟、证据和窗口。`decision-schema.js` 以当前已揭晓的起点和位置复核可见接触、位移、进出营地及行为摘要，`decision-panels.js` 解释各项条件和观察期限。未接入旧复盘包、模型或正式观察生产者。
 
 路线 B 的攻击时序地图将原生逐包观测、条件耗时计算和本地档案分发分别登记。前十分钟截止，原生证据使用固定回执。[输入输出契约](attack-arrival.md)
 
@@ -111,7 +113,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 216 / 3 | 140 |
+| `awareness` | 路线B 意识决策 | 224 / 3 | 140 |
 <!-- /track-table -->
 
 依赖规则：
@@ -186,6 +188,8 @@ API与专项验收依次见[绑定](patch-asset-binding.md)、[行动资产](pat
 B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某一时刻的决策，只能用该玩家当时能获取的信息，包括视野、信息年龄和查看成本；全知字段和未来事件只能作为标签，不能作为输入。
 
 ## 5. 迁移策略：为什么不搬文件
+
+路线 B 的 `workflow.carry_map_views.presentation` 先校验登记的原脚本与回执，再按脚本名加载具有当前摘要的展示文件。早期站位图使用 `lane.js`，其余四图使用 `app.js`。每次服务请求仍校验磁盘原件。新[展示适配](lane-decision-assessment.md#第二轮核查与兼容展示)不更改原 `lane_assessment_inputs` 或 `lane_decision_assessment` 的生产身份。 出刀和时序两页还登记原版与新版 HTML 的摘要。时序图与 `workflow.arrival_blind.feedback_view` 使用[相同的时间边界](attack-arrival.md#生命记录终点能证明什么)，合成对照检查显示差异。六例投影用 `has_current_position` 标明能否定位当前可见敌人，不能从露头间隔反推。
 
 冻结产物的指纹记录了源码路径，例如：
 

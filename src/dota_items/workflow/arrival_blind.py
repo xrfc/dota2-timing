@@ -3,6 +3,7 @@
 import hashlib
 import itertools
 import json
+import math
 import sqlite3
 from contextlib import closing
 from datetime import UTC, datetime
@@ -35,16 +36,28 @@ def project(before, frame, target, names):
     def hero(unit):
         return {**position(unit), "name": names.get(unit["id"], unit["id"])}
 
+    def located(unit):
+        return all(type(unit.get(k)) in (int, float) and math.isfinite(unit[k]) for k in ("x", "y"))
+
     contacts = []
     for unit in frame["enemies"]:
         label = names.get(unit["id"], unit["id"])
         last = unit.get("last")
-        if unit["status"] == "visible":
-            contacts.append({"name": label, "age": 0, **position(unit)})
-        elif last and 0 <= last["t"] <= frame["t"]:
-            contacts.append({"name": label, "age": frame["t"] - last["t"], **position(last)})
+        if unit["status"] == "visible" and located(unit):
+            contacts.append(
+                {"name": label, "has_current_position": True, "age": 0, **position(unit)}
+            )
+        elif last and type(last.get("t")) is int and 0 <= last["t"] <= frame["t"] and located(last):
+            contacts.append(
+                {
+                    "name": label,
+                    "has_current_position": False,
+                    "age": frame["t"] - last["t"],
+                    **position(last),
+                }
+            )
         else:
-            contacts.append({"name": label, "age": None})
+            contacts.append({"name": label, "has_current_position": False, "age": None})
     return {
         "second": frame["t"],
         "team": before["team"],
@@ -98,6 +111,45 @@ def select(rows):
     raise ValueError("原档案无法选出覆盖三类时序的六场独立对局，请核对来源。")
 
 
+def feedback_view(event):
+    """Adapt the pinned book for post-answer display without changing the selected stratum."""
+    arrival = event["components"]["arrival"]
+    life = event["components"]["death"]
+    observed = life["status"] == "observed" and life["hi"] is not None
+    label = "末次存活至生命记录终点" if observed else "只有末次存活采样"
+    bounds = (
+        "区间从末次存活采样到首次见到零血、濒死或死亡。旧记录无法区分这三种情况，实际死亡时刻与致死单位未知。"
+        if observed
+        else "只核实到末次存活采样，此后去向不明。目标消失或录像截止都不能证明死亡。"
+    )
+    headline = "暂时无法判定"
+    if event["verdict"] == "conditional_before":
+        headline = "假设到达早于末次存活采样"
+        reason = "录像中目标到最晚出手时仍在参考射程内。不能据此确认命中或正补。"
+    elif event["verdict"] == "conditional_late":
+        headline = "假设到达晚于生命记录终点"
+        reason = "这里只比较到达时间，无法判定是否漏补。"
+    elif arrival["hi"] is None:
+        reason = arrival["detail"]
+    elif arrival["hi"] < life["lo"]:
+        reason = "到达估计虽早于末次存活采样，但无法确认目标到出手时仍在参考射程内。"
+    else:
+        reason = "到达估计和生命采样区间重叠。" if observed else "只有末次存活采样，无法排定先后。"
+    # The first three registered assumptions concern the attack, the fourth the old endpoint.
+    return {
+        "headline": headline,
+        "detail": reason + bounds,
+        "assumptions": [
+            *event["assumptions"][:3],
+            "对照录像中的存活与掉血记录。改操作可能改变其他单位的行动。",
+        ],
+        "timeline": [
+            dict(row, label=label, detail=bounds) if row["kind"] == "death" else row
+            for row in event["timeline"]
+        ],
+    }
+
+
 def load_release(path):
     expected = json.loads(ACCEPTANCE.read_bytes())["local_book_sha256"]["published"]
     release, digest = receipt(Path(path), RELEASE, expected)
@@ -124,9 +176,7 @@ def load_release(path):
                     "mode": mode,
                     "match": case["match"],
                     "scene": project(before, frame, target, catalog["hero_names"]),
-                    "replay": {
-                        k: event[k] for k in ("headline", "detail", "assumptions", "timeline")
-                    },
+                    "replay": feedback_view(event),
                 }
             )
     return digest, select(rows)

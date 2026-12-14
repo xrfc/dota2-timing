@@ -279,6 +279,10 @@ test("hidden enemy observations use their last observed point and never a future
   await flush();
   assert.equal(vm.runInContext('contact({status:"hidden",x:999,y:999,last:{x:30,y:31,t:8}},10).p.x', context), 30);
   assert.equal(vm.runInContext('contact({status:"hidden",x:999,y:999,last:{x:30,y:31,t:11}},10)', context), null);
+  assert.equal(vm.runInContext('contact({status:"hidden",x:999,y:999,last:{x:30,y:31,t:10}},10).live', context), false);
+  for(const t of [-1,1.5,true,null]) {
+    assert.equal(context.contact({status:"hidden",last:{x:30,y:31,t}},10),null);
+  }
 });
 test("a melee attack has no projectile flight; time of an unavailable event remains distinct", async () => {
   const {
@@ -287,6 +291,9 @@ test("a melee attack has no projectile flight; time of an unavailable event rema
   await flush();
   const result = vm.runInContext('["flight","unseen"].map(k=>timing(k==="flight"?{duration_s:0}:{lo:null,hi:null}))', context);
   assert.deepEqual(Array.from(result), ["耗时 0 秒", "时间未知"]);
+  assert.equal(context.timing({lo:0.0001,hi:0.0001}),"此后不足 0.001 秒");
+  assert.equal(context.timing({lo:-0.0001,hi:-0.0001}),"此前不足 0.001 秒");
+  assert.deepEqual(Array.from(vm.runInContext("[0,0.04,null].map(units)",context)),["0","不足 1","未知"]);
 });
 test("event controls and component shortcuts preserve the explicit evidence category", async () => {
   const records = fixture();
@@ -403,17 +410,79 @@ for (const integrated of [false, true]) {
       const result = draw(e.steps.children.at(-1).children[0]);
       assert.equal(e["event-count"].text, "3 / 4");
       if (known) {
-        assert.equal(result.labels[0], "首次确认死亡");
+        assert.equal(result.labels[0], "生命记录终点");
         assert.match(e["death-time"].text, /0\.18 至 \+0\.24/);
-        assert.match(e["map-event"].text, /采样区间/);
+        assert.match(e["map-event"].text, /零血、濒死或死亡/);
+        assert.match(e["event-detail"].text,/末次存活.*无法区分/);
+        assert.match(e.steps.text,/生命记录.*零血、濒死或死亡/);
       } else {
         assert.equal(result.segments, 0);
         assert.doesNotMatch(result.labels.join(" "), /死亡/);
         assert.match(e["death-time"].text, /≥ \+0\.18/);
-        assert.match(e["map-event"].text, /未确认死亡/);
+        assert.match(e["map-event"].text, /只有末次存活/);
       }
       assert.equal(draw(e.events.children[3].children[0]).segments, 0);
       assert.doesNotMatch(e["map-event"].text, /青色标记/);
+    }
+  });
+
+  test(mode + " only compares conditional arrival with the sampled life bounds",async()=>{
+    for(const [verdict,lo,hi,reason] of [
+      ["conditional_before",0.5,0.55,/早于末次存活/],
+      ["conditional_late",0.04,0.11,/晚于生命记录终点/],
+      ["unknown",0.14,0.22,/区间重叠/],
+      ["unknown",0.18,null,/只有末次存活/],
+      ["unknown",0.5,0.55,/射程/]
+    ]){
+      const records=fixture(), row=records["/after/second.json"].opportunities[1];
+      row.verdict=verdict;
+      row.held_in_range_until_release=verdict==="conditional_before";
+      row.headline="按所列条件，这一刀赶不上录像中的死亡";
+      row.detail="已核实这只兵死亡。";
+      row.assumptions=["攻速","转身","弹速","旧版死亡假设"];
+      row.components.arrival=row.timeline[1];
+      row.components.death={kind:"death",status:hi===null?"unknown":"observed",
+        label:"这只兵的死亡区间",detail:"已确认死亡",lo,hi,tick:242};
+      row.timeline[2]={...row.components.death,label:"任意旧文字"};
+      records["/summary.json"].verdict_counts={conditional_before:1,conditional_late:1,unknown:2};
+      const original=JSON.stringify(records);
+      const {e}=boot(records, "arrival/?case=second#second=38&target=right", integrated);
+      await flush();
+      assert.equal(e.clip.hidden,false);
+      e.steps.children.at(-1).children[0].click();
+      assert.equal(e["event-count"].text,"3 / 3");
+      e.numbers.open=true;
+      await e.numbers.ontoggle();
+      assert.match(e.verdict.text+" "+e.reason.text,reason);
+      assert.match(e.assumptions.text,/攻速.*转身.*弹速.*改操作/);
+      assert.match(e.totals.text,/早于末次存活.*1 个兵秒.*晚于生命记录终点.*1 个兵秒.*2 个兵秒/);
+      const shown=["verdict","reason","assumptions","death-label","events","event-detail",
+        "map-event","steps","totals"].map(id=>e[id].text).join(" ");
+      assert.doesNotMatch(shown,/兵死前|已核实这只兵死亡|赶不上录像中的死亡|确认死亡|死亡时间|死亡区间|旧版死亡假设|任意旧文字/);
+      assert.equal(JSON.stringify(records),original);
+    }
+  });
+
+  test(mode + " unresolved arrival preserves the exact reason and refuses conflicting endpoints",async()=>{
+    for(const bad of [null,"mismatch","no upper bound","too early","wrong category"]){
+      const records=fixture(), row=records["/after/second.json"].opportunities[1];
+      row.components.arrival=row.timeline[1]={kind:"arrival",status:"unknown",lo:null,hi:null,
+        label:"到达未知",detail:"可能仍在抬手"};
+      row.detail="已核实这只兵死亡";
+      row.components.death={kind:"death",status:"observed",lo:0.18,hi:0.19,tick:401};
+      row.timeline[2]={...row.components.death};
+      if(bad==="mismatch")row.timeline[2].tick++;
+      if(bad==="no upper bound")row.components.death.hi=row.timeline[2].hi=null;
+      if(bad==="too early")row.components.death.lo=row.timeline[2].lo=-0.1;
+      if(bad==="wrong category")row.verdict="conditional_late";
+      const {e}=boot(records,"arrival/?case=second#second=38&target=right",integrated);
+      await flush();
+      assert.equal(e.clip.hidden,!!bad);
+      if(bad)assert.match(e.notice.text,/生命记录/);
+      else {
+        assert.match(e.reason.text,/可能仍在抬手/);
+        assert.doesNotMatch(e.reason.text,/已核实这只兵死亡/);
+      }
     }
   });
 }
@@ -627,14 +696,19 @@ test("blind review keeps private evidence out of prediction and qualifies feedba
   const content=fs.readFileSync(path.resolve(__dirname,"../scripts/arrival_blind.html"),"utf8");
   const body=content.split("<script>")[1].split("</script>")[0];
   const nodes={}, noop=()=>{};
-  const canvas=new Proxy({},{get:()=>noop});
+  const styles=[];
+  const canvas=new Proxy({},{get:(_,key)=>key==="stroke" || key==="fill"?()=>styles.push(key):noop});
   const getElementById=id=>nodes[id]??={
     reset:noop, getContext:()=>canvas,
     replaceChildren(...rows){this.rows=rows;}
   };
   const document={getElementById,createElement:()=>({})};
   const scene={team:2,second:86,actor:{name:"甲",x:4,y:8},target:{x:8,y:8},
-    creeps:[],contacts:[],allies:[]};
+    creeps:[],contacts:[
+      {name:"乙",has_current_position:true,age:0,x:11,y:12},
+      {name:"丙",has_current_position:false,age:0,x:21,y:22},
+      {name:"丁",age:null}
+    ],allies:[]};
   const view={step:"answer",scene,position:0,total:6};
   const calls=[];
   const fetch=async path=>{calls.push(path);return {ok:true,json:async()=>view};};
@@ -643,6 +717,11 @@ test("blind review keeps private evidence out of prediction and qualifies feedba
   await flush();
   assert.equal(nodes.evidence.hidden,true);
   assert.equal(nodes.events?.rows,undefined);
+  assert.match(nodes.contacts.textContent,/乙（当前可见）.*丙（本秒最后露头，当前位置未知）.*丁（位置未知）/);
+  assert.deepEqual(styles,["fill","stroke","fill","stroke"]);
+  assert.deepEqual([{duration_s:0},{lo:0,hi:0},{lo:0.0001,hi:0.0001},{lo:0.04},{hi:0.12},
+    {lo:-1,hi:0},{}].map(ctx.replayTime),
+    ["耗时 0 秒","0 秒","此后不足 0.001 秒","≥ 0.04 秒","≤ 0.12 秒","-1 至 0 秒","时间未知"]);
   const command={kind:"command",status:"observed",label:"本人下令攻击这只兵",lo:0,hi:0};
   const shot={kind:"projectile",status:"observed",label:"追踪弹道终止",lo:0.1,hi:0.1};
   ctx.display({...view,step:"feedback",answer:{action:"a",reason:"b",change:"c"},
@@ -661,3 +740,51 @@ test("blind review keeps private evidence out of prediction and qualifies feedba
   assert.doesNotMatch(labels.join(""),/下令攻击这只兵|追踪弹道终止/);
   assert.deepEqual(calls,["/state"]);
 });
+
+for(const integrated of [false,true]) {
+  const base=integrated?"arrival/":"";
+  test("arrival changes case before the pair arrives and preserves it after read failure "+integrated, async()=>{
+    const records=fixture();
+    const {e,location}=boot(records,base+"?case=first#second=37&target=left",integrated);
+    await flush();
+    let fail;
+    records["/after/second.json"]=new Promise((_,bad)=>{fail=bad;});
+    e.next.click();
+    assert.equal(location.search,"?case=second");
+    assert.equal(location.hash,"");
+    assert(e.clip.hidden && e.parent.hidden);
+    assert.equal(e.anchor.children.length,0);
+    assert.equal(e.steps.children.length,0);
+    assert(e["back-event"].disabled && e["next-event"].disabled);
+    fail(Error("测试中断"));
+    await flush();
+    assert.match(e.notice.textContent,/测试中断/);
+    assert.equal(e.moment.value,"second");
+    const reload=boot(fixture(),base+location.search+location.hash,integrated);
+    await flush();
+    assert(!reload.e.clip.hidden);
+    assert.equal(reload.e.moment.value,"second");
+  });
+
+  test("duplicate cases and a newer target while reading, arrival "+integrated,async()=>{
+    const records=fixture();
+    const {e,calls,handlers,location}=boot(records,base+"?case=first&case=second",integrated);
+    await flush();
+    assert(e.clip.hidden);
+    assert(!calls.some(path=>path.includes("before/")));
+    location.search="?case=first";
+    handlers.popstate();
+    await flush();
+    const key="/before/second.json",original=records[key];
+    let done;
+    records[key]=new Promise(resolve=>{done=()=>resolve(original);});
+    e.next.click();
+    location.hash="second=38&target=right";
+    handlers.hashchange();
+    done();
+    await flush();
+    assert.equal(e.moment.value,"second");
+    assert.equal(e.anchor.value,"38/right");
+    assert(!e.clip.hidden);
+  });
+}

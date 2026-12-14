@@ -38,6 +38,18 @@ function singlePair(t) {
     actions:[action],goals:[{...action,status:"missed"}]};
   const observations={...context,start:t,end:t+8,start_tick:t*30,end_tick:(t+8)*30,
     last_hits:0,last_hit_increases:[],casts:[],damage:[],target_state:{t:t+8,status:"visible_alive",hp:30}};
+  if (t===90) {
+    context.actor_state.abilities=[{name:"learned",level:1,hidden:false,cd:.04,mana_cost:50}];
+    observations.actor_state={hero:actor.id,hp:0,alive:false};
+    observations.last_hits=null;
+    observations.last_hit_increases=[{from_t:t+1,to_t:t+2,from_tick:(t+1)*30,to_tick:(t+2)*30,increase:1}];
+    Object.assign(review.checks[0],{observed:true,verdict:"supported"});
+    Object.assign(review.focus,{status:"met",action_status:"observed"});
+    review.goals[0].status="met";
+    action.status="observed";
+    review.checks.push({key:"self_alive",label:"窗末本人存活",expected:true,observed:false,
+      verdict:"contradicted",text:"窗末可见生命状态为死亡。"});
+  }
   return [{id:key,case:clip,context,assessment},{id:key,review,observations}];
 }
 
@@ -71,9 +83,13 @@ function arrivalPair(row, frame) {
     const anchor={kind:"anchor",status:"observed",lo:0,hi:0,label:"决策这一刻",point:position};
     const arrival={kind:"arrival",status:"conditional",lo:0.12,hi:0.18,label:"条件试算",
       detail:"合成到达区间。",point:{x:target.x,y:target.y}};
-    const death={kind:"death",status:"unknown",lo:0.18,hi:null,label:"死亡时刻未知"};
-    return {case_id:row.id,t:frame.t,target:target.id,verdict:"unknown",headline:"暂时无法判定",
-      detail:"合成示例",components:{arrival,death},timeline:[anchor,arrival,death]};
+    const seen=target.id==="18-1";
+    const death=seen ? {kind:"death",status:"observed",lo:0.04,hi:0.1,
+      label:"这只兵的死亡区间",detail:"已核实这只兵死亡。",point:arrival.point,tick:610} :
+      {kind:"death",status:"unknown",lo:0.18,hi:null,label:"死亡时刻未知"};
+    return {case_id:row.id,t:frame.t,target:target.id,verdict:seen?"conditional_late":"unknown",
+      headline:seen?"赶不上录像中的死亡":"暂时无法判定",detail:death.detail,
+      components:{arrival,death},timeline:seen?[anchor,death,arrival]:[anchor,arrival,death]};
   });
   return [{...row,seconds:[frame],fingerprint},{...row,before_sha256:fingerprint,opportunities}];
 }
@@ -93,7 +109,7 @@ function fixtures() {
   };
   routes["/arrival/catalog.json"].opening={id:id(30),second:60,target:uid(60)};
   routes["/window/summary.json"].screening={anchors:2,arrived:2,counted:2,zero:2,positive:0};
-  Object.assign(routes["/arrival/summary.json"],{opportunities:4,verdict_counts:{unknown:4}});
+  Object.assign(routes["/arrival/summary.json"],{opportunities:4,verdict_counts:{conditional_late:1,unknown:3}});
   routes["/wave/outcome-index.json"]={cases:[{id:id(30),keys:["hold"]},{id:id(60),keys:["hold","pull"]}]};
   routes["/single/example"]={case:id(60)};
   const same={case:id(60),second:60,relation:"same_anchor"};

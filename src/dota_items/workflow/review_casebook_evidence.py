@@ -4,6 +4,7 @@ import hashlib
 import re
 
 from dota_items.contracts.review_study import LIMITS, PATCH, TASK_NAMES, partition_for
+from dota_items.data.review_route_coverage import validate_outcome
 from dota_items.data.review_study_artifacts import verified_reference
 from dota_items.data.review_study_conclusions import clip_id
 from dota_items.data.source_io import parse_source_json, read_source_bytes
@@ -149,5 +150,6 @@ def read_match_evidence(binding, clips, manifest):
             domain, kind, horizon = row["task"].split("_")
             window = observed[domain][horizon]
             row["missing_reason"] = (window[kind] if domain == "income" else window)["reason"]
+        validate_outcome(outcome)
         result[key] = action, outcome
     return result

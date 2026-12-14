@@ -4,10 +4,14 @@
 
 const byId = id => document.getElementById(id);
 const actions = {stay_lane: "留在线上", move_to_jungle: "离线转野"};
+const movementEvidence = {
+  stay_lane: ["留在原兵线前沿附近", "七个位置中至少四次靠近决策时的兵线前沿，第六秒仍靠近。没有据此确认补刀或清线。"],
+  move_to_jungle: ["远离原前沿并靠近营地方向", "按当时的兵线前沿和营地坐标，最早第 3 秒可满足条件。判定后的轨迹可能不全。尚未确认进入营地、攻击或清掉野怪。"],
+};
 const actionGaps = {
   ambiguous_geometry: "从决策时刻到第六秒的七个位置均有记录，但走法未满足留线或转野的判定条件。",
   jump_before_commitment: "判定走法前，英雄相邻两秒的位置相距超过 700 游戏单位，跳变原因未知。",
-  interrupted_before_commitment: "判定走法前，至少一秒缺少可用的存活英雄位置。英雄可能已经阵亡，也可能缺少单位或坐标记录。",
+  interrupted_before_commitment: "判定走法前，至少一秒缺少可用的存活英雄位置。可能处于濒死或死亡状态，也可能缺少单位或坐标记录。",
 };
 const observationGaps = {
   truncated: "录像未覆盖完整观察窗",
@@ -101,7 +105,7 @@ function configureNavigation(catalog, wanted) {
       if (c.clip_id === wanted) current = {match, c};
     }
   }
-  if (!current) throw new ViewerError("片段链接与本册的比赛清单不符，可点页首标题打开首页示例。");
+  if (!current) throw new ViewerError("片段链接与本册的比赛清单不符，可点页首标题回到清单第一段。");
   const {match, c} = current;
   matchSelect.value = String(match.match);
   for (const entry of match.clips) {
@@ -231,20 +235,12 @@ function measures(rows, horizon) {
     const row = rows.find(item => item.task === type + "_" + horizon);
     if (!row) throw new ViewerError("实况观察项目与时间窗不符。");
     if (row.value === null) {
-      if (row.missing_reason !== "truncated" &&
-          !(type === "risk_death" && row.missing_reason === "event_state_conflict")) {
-        throw new ViewerError("实况记录未能核对缺失原因。");
-      }
       const resolved = horizon === 20 && row.missing_reason === "event_state_conflict" &&
         rows.some(r => r.task === "risk_death_30" && r.value === 1);
       measure(group, label, "未知", resolved
         ? "20 秒内的死亡事件缺少状态印证。延长到 30 秒后可确认发生过死亡。"
         : observationGaps[row.missing_reason]);
     } else {
-      if (row.missing_reason !== null || !Number.isFinite(row.value) || row.value < 0 ||
-          (type === "risk_death" && row.value !== 0 && row.value !== 1)) {
-        throw new ViewerError("实况数值与记录状态不符。");
-      }
       const text = type === "risk_death" ? (row.value === 1 ? "死亡" : "未死亡")
         : gold.format(row.value) + " 金";
       measure(group, label, text);
@@ -254,19 +250,34 @@ function measures(rows, horizon) {
 }
 
 function checkWindows(rows) {
-  if (!Array.isArray(rows) || rows.length !== 6 || new Set(rows.map(row => row.task)).size !== 6) {
+  const horizons = [20, 30];
+  const tasks = new Set(horizons.flatMap(h =>
+    ["income_creep_", "income_neutral_", "risk_death_"].map(domain => domain + h)));
+  if (!Array.isArray(rows) || rows.length !== tasks.size) {
     throw new ViewerError("实况观察记录重复或不完整。");
   }
-  // This publication records a truncated horizon for all three tasks together.
-  // A death-state conflict can coexist with both income observations.
-  const cuts = [20, 30].map(seconds =>
-    rows.filter(row => typeof row.task === "string" && row.task.endsWith("_" + seconds) &&
-      row.missing_reason === "truncated").length);
+  for (const row of rows) {
+    if (!row || Object.keys(row).length !== 3 || !tasks.delete(row.task) ||
+        !Object.hasOwn(row, "value") || !Object.hasOwn(row, "missing_reason")) {
+      throw new ViewerError("实况观察记录重复或不完整。");
+    }
+    const risk = row.task.startsWith("risk_death_");
+    if (row.value === null) {
+      if (row.missing_reason !== "truncated" && !(risk && row.missing_reason === "event_state_conflict")) {
+        throw new ViewerError("实况记录未能核对缺失原因。");
+      }
+    } else if (row.missing_reason !== null || !Number.isFinite(row.value) || row.value < 0 ||
+               (risk && row.value !== 0 && row.value !== 1)) {
+      throw new ViewerError("实况数值与记录状态不符。");
+    }
+  }
+  // Each duration uses a common cut for the three tasks in this publication.
+  const cuts = horizons.map(seconds =>
+    rows.filter(row => row.task.endsWith("_" + seconds) && row.missing_reason === "truncated").length);
   if (cuts.some(n => n !== 0 && n !== 3) || (cuts[0] && !cuts[1])) {
     throw new ViewerError("两段实况的观察时长无法核对。");
   }
-  const death = seconds => rows.find(row => row.task === "risk_death_" + seconds)?.value;
-  // An observed zero requires a complete prefix with no death event or transition.
+  const death = seconds => rows.find(row => row.task === "risk_death_" + seconds).value;
   if (death(30) === 0 && death(20) !== 0) {
     throw new ViewerError("两个时段的死亡记录不一致。");
   }
@@ -302,11 +313,10 @@ async function reveal(kind) {
         throw new ViewerError("录像的走法记录无法识别。");
       }
       actionIdentity = {input:record.input_sha256, protocol:record.protocol_sha256, unknown};
-      const route = unknown ? "走法未知" : actions[record.action];
-      const why = unknown
-        ? actionGaps[record.missing_reason]
-        : "根据决策后六秒的移动轨迹识别。";
-      actual.replaceChildren(el("strong", "随后六秒 · " + route), el("p", why));
+      const [route, why] = unknown
+        ? ["走法未知", actionGaps[record.missing_reason]]
+        : movementEvidence[record.action];
+      actual.replaceChildren(el("strong", "决策后六秒内 · " + route), el("p", why));
       if (unknown) actual.append(el("p", "走法和后续记录分开核对。走法未知时，实收与生死仍可能有记录。", "note"));
       byId("outcome-button").hidden = false;
     } else {
@@ -338,10 +348,11 @@ async function reveal(kind) {
 }
 
 async function start(ticket) {
-  const catalog = await getJSON("/catalog.json");
+  const catalog = await getJSON("/viewer-catalog.json");
   if (ticket !== navigation) return;
-  const selected = new URLSearchParams(location.search).get("clip");
-  const id = selected || catalog.start;
+  const links = new URLSearchParams(location.search).getAll("clip");
+  if (links.length > 1) throw new ViewerError("每次只能打开一个片段。");
+  const id = links[0] ?? catalog.matches[0].clips[0].clip_id;
   const {match, c} = configureNavigation(catalog, id);
   const decision = await getJSON("/case/" + encodeURIComponent(id) + ".json");
   if (ticket !== navigation) return;
@@ -351,7 +362,7 @@ async function start(ticket) {
     throw new ViewerError("比赛清单与片段身份不符。");
   }
   showEvidence(clip);
-  if (id === catalog.start) byId("situation").textContent += " 本段是事后选取的首页示例，仅供开发复盘。";
+  byId("situation").textContent += " 这是训练用开发比赛，按比赛、时间和英雄排序。";
   if (clip.decision_map) {
     const overlay = window.casebookLaneContext(clip);
     await window.renderDecisionMap(clip, overlay);

@@ -1,6 +1,10 @@
 # 阶段总结索引与完整性
 
+12 月 13 日[从同一时刻分步复盘](carry-transition.md#从同一时刻分步复盘)记录五个独立合成片段、行为证据、窗口分母与浏览器验收，含死亡日志冲突、迟到回执和同一秒内不同来源时钟矛盾的反例。追加[行动证据检查](carry-transition.md#合成验收与恢复)，覆盖起点可见实体、进营地边界、操作与收入记录长短不同等情形。[#156](https://github.com/xrfc/dota2-timing/pull/156) 已合并，保留原分支。实际行为口径和学习效果尚未验证。
+
 12 月 13 日[角色未知时的指定槽位观察](carry-transition.md#角色未知时还能追踪谁)记录身份、实体、时钟、合成反例和原 140 场匿名复算。420000 个玩家秒中 378793 个可定位。没有用槽位推断经济角色或行动。[上一轮组合复审 #155](https://github.com/xrfc/dota2-timing/pull/155)
+
+12 月 13 日[原地图的窗末状态、正补和冷却](lane-decision-assessment.md#第二轮核查与兼容展示)、[目标兵生命记录终点](attack-arrival.md#生命记录终点能证明什么)与[四图书签](carry-integration.md#四图切换和刷新)记录第二轮核查、合成回归、真实浏览器验证与历史兼容范围。
 
 12 月 13 日[一号位组合复审](carry-integration.md#本轮审查能验证到哪一步)登记适用范围、现有入口、工程验收和研究限制。[分方向配对 #154](https://github.com/xrfc/dota2-timing/pull/154)
 
@@ -22,7 +26,7 @@
 
 12 月 13 日[四图合成回归](carry-integration.md#没有本机档案时怎样检查跨图浏览)登记核对方法、适用范围与局限。[八秒计数 #148](https://github.com/xrfc/dota2-timing/pull/148)
 
-12 月 13 日[八秒窗末计数与伤害证据](lane-decision-assessment.md#窗末死亡与未检出的伤害)登记核对方法、适用范围与局限。[交汇方向取整 #147](https://github.com/xrfc/dota2-timing/pull/147)
+12 月 13 日[八秒窗末计数与伤害证据](lane-decision-assessment.md#窗末未存活与未检出的伤害)登记核对方法、适用范围与局限。[交汇方向取整 #147](https://github.com/xrfc/dota2-timing/pull/147)
 
 12 月 13 日[交汇方向与约数](whole-wave-review.md#为什么显示约-425-仍然前推)登记核对方法、适用范围与局限。[增援进度门槛 #146](https://github.com/xrfc/dota2-timing/pull/146)
 
@@ -47,6 +51,8 @@
 12 月 13 日[接线距离的取整](whole-wave-review.md#预计接线的-950-和实况的-650)登记核对方法、适用范围与局限。[接线漏报核对 #138](https://github.com/xrfc/dota2-timing/pull/138)
 
 12 月 13 日[原 140 场接线漏报](wave-geometry.md#本人会不会接到下一波)登记核对方法、适用范围与局限。[中期选例提示 #137](https://github.com/xrfc/dota2-timing/pull/137)
+
+12 月 13 日[两档死亡证据与事前目录](review-q17.md#跨窗口原值与首页选择)涵盖真实协议的合成反例、公开分母和退回原版入口。下述示例选择保留为历史记录。
 
 12 月 13 日[中期示例和收入归属](review-q17.md#同一示例的提示和未知走法的实收)登记核对方法、适用范围与局限。[原件路径核验 #136](https://github.com/xrfc/dota2-timing/pull/136)
 

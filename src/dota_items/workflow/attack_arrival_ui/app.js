@@ -25,9 +25,9 @@ const proofClass = {
   unknown: "unknown"
 };
 const verdictNames = {
-  conditional_before: "有条件赶在兵死前",
-  conditional_late: "按条件赶不上",
-  unknown: "时序证据不足"
+  conditional_before: "假设到达早于末次存活采样",
+  conditional_late: "假设到达晚于生命记录终点",
+  unknown: "暂时无法判定"
 };
 const kindNames = {
   previous_attack: "上一次普攻",
@@ -37,7 +37,7 @@ const kindNames = {
   projectile: "弹道",
   other_attack: "其他控制者出伤提示",
   hp: "血量变动",
-  death: "死亡时间",
+  death: "目标兵生命记录",
   command: "操作指令",
   own_damage: "本人控制者出伤提示",
   last_hits: "本人正补计数",
@@ -56,7 +56,7 @@ let active = 0,
   world = false;
 const name = id => catalog.hero_names?.[id] || id;
 const creepName = unit => creeps[unit.kind] || "线兵";
-const units = n => finite(n) ? String(Math.round(n)) : "未知";
+const units = n => !finite(n) ? "未知" : n>0 && n<0.5 ? "不足 1" : String(Math.round(n));
 function make(tag, text) {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -82,6 +82,7 @@ async function read(path) {
 function rel(t) {
   if (!finite(t)) return "时间未知";
   if (t === 0) return "0";
+  if (Math.abs(t)<0.001) return t<0 ? "此前不足 0.001" : "此后不足 0.001";
   return (t < 0 ? "−" : "+") + Math.abs(t).toFixed(3).replace(/\.?0+$/, "");
 }
 function timing(e) {
@@ -116,7 +117,58 @@ function commandUnit(e) {
   if (!unit || unit === "来源未知单位") return null;
   return unit === "本人" ? "本例英雄" : unit;
 }
+// In the registered book "death" also includes zero HP and the dying state.
+// The published point contains only coordinates. Never reconstruct a cause from its label.
+function lifeRecord(e) {
+  if (e.status === "observed" && finite(e.hi)) return {
+    ...e, label:"末次存活至生命记录终点",
+    detail:"区间从末次存活采样到首次见到零血、濒死或死亡。旧记录无法区分这三种情况，实际死亡时刻与致死单位未知。"
+  };
+  return {...e, label:"只有末次存活采样", detail:"只核实到末次存活采样，此后去向不明。目标消失或录像截止都不能证明死亡。"};
+}
+function sameStep(a,b) {
+  return a.kind === b.kind && a.status === b.status && a.tick === b.tick &&
+    a.lo === b.lo && a.hi === b.hi;
+}
+function checkLife(analysis) {
+  const {arrival,death} = analysis.components || {};
+  const points = analysis.timeline.filter(e => e.kind === "death");
+  if (points.length > 1 || points.some(e => !finite(e.lo) || e.lo < 0 ||
+    !(e.status === "observed" && finite(e.hi) || e.status === "unknown" && e.hi == null)) ||
+    death && (!points.length || !sameStep(points[0],death)))
+    throw Error("目标兵的生命记录与时间线不一致");
+  const estimates = analysis.timeline.filter(e => e.kind === "arrival");
+  const timed = arrival?.status === "conditional" && finite(arrival.lo) && finite(arrival.hi) &&
+    arrival.lo >= 0 && arrival.lo <= arrival.hi;
+  if (arrival && (estimates.length !== 1 || !sameStep(estimates[0],arrival) ||
+      !(timed || arrival.status === "unknown" && arrival.lo == null && arrival.hi == null)))
+    throw Error("到达时间与生命记录的对照不完整");
+  if (analysis.verdict === "unknown") return;
+  if (!death || !timed || (analysis.verdict === "conditional_before" ?
+    !(arrival.hi < death.lo && analysis.held_in_range_until_release === true) :
+    !(finite(death.hi) && arrival.lo > death.hi)))
+    throw Error("条件比较与目标兵生命记录不一致");
+}
+function comparison(analysis) {
+  const {arrival,death} = analysis.components || {};
+  const bounds = death ? lifeRecord(death).detail : "缺少同一只兵的生命记录。";
+  if (analysis.verdict === "conditional_before")
+    return "录像中目标到最晚出手时仍在参考射程内。不能据此确认命中或正补。" + bounds;
+  if (analysis.verdict === "conditional_late") return "这里只比较到达时间，无法判定是否漏补。" + bounds;
+  if (!finite(arrival?.hi)) return (arrival?.detail || "无法确定到达时间。") + bounds;
+  if (finite(death?.lo) && arrival.hi < death.lo)
+    return "到达估计虽早于末次存活采样，但无法确认目标到出手时仍在参考射程内。" + bounds;
+  return (finite(death?.hi) ? "到达估计和生命采样区间重叠。" :
+    death ? "只有末次存活采样，无法排定先后。" : "") + bounds;
+}
+function timingAssumptions(analysis) {
+  // The first three registered assumptions describe the attack, the fourth the old endpoint.
+  const assumptions = (analysis.assumptions || []).slice(0,3);
+  if (assumptions.length) assumptions.push("对照录像中的存活与掉血记录。改操作可能改变其他单位的行动。");
+  return assumptions;
+}
 function eventForDisplay(e) {
+  if (e?.kind === "death") return lifeRecord(e);
   if (e?.kind === "projectile" && e.label === "追踪弹道终止" && e.status === "observed") {
     return {...e, label:"同编号弹道销毁消息",
       detail:"记录只保留涉及本人或这只兵的发射。无法确认对应哪次发射，销毁原因和是否造成伤害未知。"};
@@ -136,7 +188,7 @@ function eventForDisplay(e) {
 function mapEvent(e) {
   if (!e) return null;
   if (e.kind === "death" && (e.status !== "observed" || !finite(e.hi)))
-    return {note: "未确认死亡，不能把最后存活位置当作死亡地点。"};
+    return {note: "只有末次存活采样，不能把当时位置标成终点。"};
   if (e.status === "unknown" || e.kind === "command" && e.status !== "observed") return {note: "证据不足，不显示实况标记。"};
   let marker = kindNames[e.kind] || "事件";
   let note = "青色标记为相关单位的参考位置。";
@@ -162,8 +214,9 @@ function mapEvent(e) {
     // A controller hint identifies the victim but supplies no attacking entity.
     return {point:e.point, marker, note:"提示关联到控制者，施伤单位和方式未知。"};
   } else if (e.kind === "death") {
-    marker = "首次确认死亡";
-    note = "标记为首次确认死亡时的兵位，死亡时刻只能核对到采样区间。";
+    if (!placed(e.point)) return {note:"缺少终点采样坐标。"};
+    return {kind:e.kind, point:e.point, marker:"生命记录终点",
+      note:"标记为首次记录到零血、濒死或死亡时的兵位，具体状态未知。"};
   }
   return {...e, marker, note:placed(e.point) || placed(e.origin) ? note : "缺少可定位的事件坐标。"};
 }
@@ -172,7 +225,7 @@ function contact(enemy, t) {
     p: enemy,
     live: true
   };
-  if (placed(enemy.last) && finite(enemy.last.t) && enemy.last.t <= t) return {
+  if (placed(enemy.last) && Number.isInteger(enemy.last.t) && enemy.last.t >= 0 && enemy.last.t <= t) return {
     p: enemy.last,
     live: false,
     age: t - enemy.last.t
@@ -346,7 +399,7 @@ function draw() {
   if (frame.ally) label(frame.ally, name(frame.ally.id), green);
   for (const e of frame.enemies) {
     const s = contact(e, frame.t);
-    if (s) label(s.p, name(e.id) + (s.live ? "" : " · " + s.age + " 秒前"), red);
+    if (s) label(s.p, name(e.id) + (s.live ? "" : s.age === 0 ? " · 本秒最后露头" : " · " + s.age + " 秒前"), red);
   }
 }
 function validatePair(row, scene, replay) {
@@ -363,7 +416,8 @@ function validatePair(row, scene, replay) {
   }
   if (!keys.size || keys.size !== replay.opportunities.length || !Array.isArray(row.targets) || row.targets.length !== keys.size || new Set(row.targets.map(([t, id]) => anchorKey(t, id))).size !== keys.size || row.targets.some(([t, id]) => !keys.has(anchorKey(t, id)))) throw Error("时序目标清单与目录不一致");
   for (const opp of replay.opportunities) {
-    if (opp.case_id !== row.id || !keys.delete(anchorKey(opp.t, opp.target)) || !verdictNames[opp.verdict] || !Array.isArray(opp.timeline) || !opp.timeline.every(e => Object.hasOwn(proof, e.status) && (e.lo == null || finite(e.lo)) && (e.hi == null || finite(e.hi)) && (!finite(e.lo) || !finite(e.hi) || e.lo <= e.hi))) throw Error("时序事件未绑定到当前决策秒和目标");
+    if (opp.case_id !== row.id || !keys.delete(anchorKey(opp.t, opp.target)) || !Object.hasOwn(verdictNames, opp.verdict) || !Array.isArray(opp.timeline) || !opp.timeline.every(e => Object.hasOwn(proof, e.status) && (e.lo == null || finite(e.lo)) && (e.hi == null || finite(e.hi)) && (!finite(e.lo) || !finite(e.hi) || e.lo <= e.hi))) throw Error("时序事件未绑定到当前决策秒和目标");
+    checkLife(opp);
   }
 }
 function updateURL() {
@@ -434,9 +488,10 @@ function jumpToStep(i, button) {
   area.scrollIntoView({block:"center"});
 }
 function displaySteps(analysis) {
-  const fields = [["previous_attack", "上次普攻"], ["ready", "再次可出手"], ["turn", "转身"], ["windup", "抬手"], ["flight", "飞行"], ["arrival", "本刀到达"], ["death", "死亡时间"]];
+  const fields = [["previous_attack", "上次普攻"], ["ready", "再次可出手"], ["turn", "转身"], ["windup", "抬手"], ["flight", "飞行"], ["arrival", "本刀到达"], ["death", "生命记录"]];
   const steps = fields.map(([key, label]) => {
-    const e = analysis.components?.[key];
+    const raw = analysis.components?.[key];
+    const e = key === "death" && raw ? lifeRecord(raw) : raw;
     const row = make("div", "");
     row.className = "step";
     const text = make("div", "");
@@ -444,10 +499,12 @@ function displaySteps(analysis) {
       const tag = make("span", (proof[e.status] || "证据不足") + " · " + (finite(e.lo) || finite(e.hi) || e.duration_s === 0 ? timing(e) : e.label));
       tag.className = "proof " + (proofClass[e.status] || "unknown");
       text.append(tag);
-      if (finite(e.duration_s) && e.duration_s > 0) text.append(make("small", "用时约 " + Number(e.duration_s.toFixed(3)) + " 秒"));
+      if (finite(e.duration_s) && e.duration_s > 0) text.append(make("small",
+        e.duration_s < 0.001 ? "用时不足 0.001 秒" : "用时约 " + Number(e.duration_s.toFixed(3)) + " 秒"));
       if (e.detail) text.append(make("p", e.detail));
     } else text.append(make("span", "缺少可核对的记录"));
-    const i = e ? analysis.timeline.findIndex(item => item.kind === e.kind && item.label === e.label && item.status === e.status && item.lo === e.lo && item.hi === e.hi) : -1;
+    const i = e ? analysis.timeline.findIndex(item => sameStep(item,e) &&
+      (key === "death" || item.label === e.label)) : -1;
     const keyButton = i >= 0 ? make("button", label) : make("b", label);
     if (i >= 0) {
       keyButton.setAttribute("aria-label", "在地图上查看" + label);
@@ -470,14 +527,14 @@ function selectAnchor(key) {
   el("map-heading").textContent = clock(frame.t) + " 决策秒站位";
   el("heading").textContent = name(before.actor) + " · " + clock(frame.t);
   el("case-meta").textContent = sides[before.team] + " · 比赛 " + before.match;
-  el("reference").textContent = clock(frame.t) + " 为 0 秒，同一采样间隔内先后可能未知";
-  el("verdict").textContent = analysis.headline || verdictNames[analysis.verdict];
-  el("reason").textContent = analysis.detail || "";
+  el("reference").textContent = clock(frame.t) + " 为 0 秒，显示到毫秒。先后按取整前的区间比较，同一采样间隔内可能无法分辨。";
+  el("verdict").textContent = verdictNames[analysis.verdict];
+  el("reason").textContent = comparison(analysis);
   const death = analysis.components?.death;
   el("arrival-time").textContent = timing(analysis.components?.arrival);
   el("death-time").textContent = timing(death);
-  el("death-label").textContent = finite(death?.hi) ? "同一只兵的死亡窗口" : "同一只兵的死亡时间界限";
-  const assumptions = analysis.assumptions || [];
+  el("death-label").textContent = finite(death?.hi) ? "末次存活至生命记录终点" : "已知存活时间下限";
+  const assumptions = timingAssumptions(analysis);
   el("assumptions").replaceChildren(...assumptions.map(text => make("li", text)));
   el("conditions").hidden = !assumptions.length;
   el("conditions").open = false;
@@ -486,12 +543,27 @@ function selectAnchor(key) {
   displayTimeline(analysis);
   updateURL();
 }
-async function openCase(index, bookmark) {
-  const request = ++token;
-  active = index;
-  before = after = selected = null;
+function clearSelection() {
+  selected = before = after = null;
+  eventIndex = -1;
+  window.carryMaps?.cancelSelection?.();
+  for (const id of ["anchor","map-heading","heading","case-meta","reference","verdict","reason",
+                    "arrival-time","death-time","death-label","assumptions","facts","steps",
+                    "events","event-detail","event-count","map-event"]) el(id).replaceChildren();
+  el("back-event").disabled = el("next-event").disabled = true;
+  el("conditions").open = false;
+  const map = el("map");
+  map.getContext("2d")?.clearRect(0,0,map.width,map.height);
   el("clip").hidden = true;
   el("parent").hidden = true;
+  el("parent").removeAttribute?.("href");
+}
+
+async function openCase(index, bookmark) {
+  if (index < 0 || index >= catalog.cases.length) return;
+  const request = ++token;
+  active = index;
+  clearSelection();
   notice("正在读取这一段…");
   const row = catalog.cases[index];
   el("match").value = String(row.match);
@@ -502,6 +574,11 @@ async function openCase(index, bookmark) {
   el("next").disabled = index === catalog.cases.length - 1;
   el("page").textContent = index + 1 + " / " + catalog.cases.length;
   try {
+    if (bookmark === undefined) {
+      if (window.carryMaps) window.carryMaps.selectCase(row.id);
+      else window.history.replaceState(null, "", new URL("?case="+encodeURIComponent(row.id), window.location.href));
+      handledAddress = window.location.href;
+    }
     const [scene, replay] = await Promise.all(["before", "after"].map(group => read("/" + group + "/" + encodeURIComponent(row.id) + ".json")));
     if (request !== token) return;
     validatePair(row, scene, replay);
@@ -516,9 +593,7 @@ async function openCase(index, bookmark) {
     selectAnchor(wanted);
   } catch (error) {
     if (request !== token) return;
-    before = after = selected = null;
-    el("clip").hidden = true;
-    el("parent").hidden = true;
+    clearSelection();
     notice("无法打开这段录像 · " + error.message);
   }
 }
@@ -535,12 +610,12 @@ function locationCase() {
     !/^(0|[1-9]\d*)$/.test(seconds[0]));
   const missing = linked && !badMark && idx >= 0 && !catalog.cases[idx].targets?.some(
     ([t, target]) => String(t) === seconds[0] && String(target) === targets[0]);
-  if (idx < 0 || badMark || missing) {
+  const ambiguous = url.searchParams.getAll("case").length > 1;
+  if (idx < 0 || ambiguous || badMark || missing) {
     ++token;
-    selected = before = after = null;
-    el("clip").hidden = true;
-    el("parent").hidden = true;
-    notice(badMark ? "时序链接需要唯一的采样秒和目标兵。" :
+    clearSelection();
+    el("moment").value = "";
+    notice(ambiguous ? "时序链接只能指定一个案例。" : badMark ? "时序链接需要唯一的采样秒和目标兵。" :
       missing ? "链接指定的决策秒与兵未收入本段。" : "链接中的窗口未收入本机目录");
     return;
   }

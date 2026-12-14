@@ -29,7 +29,7 @@ def test_launcher_checks_the_script_used_by_each_map_and_the_revised_entry():
         r'(?m)^if "%~2"=="(\w+)" set "(expected_script|expected_html|review_script)=([^"]+)"$',
         script,
     )
-    assert len(options) == 7
+    assert len(options) == 8
     assert 'set "review_script=app.js"' in script and 'set "expected_html="' in script
     assert "if not defined expected_script exit /b 1" in script
     for _, name, _ in rows:
@@ -48,11 +48,12 @@ def test_launcher_checks_the_script_used_by_each_map_and_the_revised_entry():
         assert (
             checks["expected_script"] == hashlib.sha256((folder / entry).read_bytes()).hexdigest()
         )
-        if name == "swing":
+        if name in ("swing", "arrival"):
             assert (
                 checks["expected_html"] == VIEWS[name].html[1] == hashlib.sha256(html).hexdigest()
             )
             assert checks["expected_html"] != VIEWS[name].html[0]
+            assert "死亡窗口".encode() not in html
         else:
             assert "expected_html" not in checks
 

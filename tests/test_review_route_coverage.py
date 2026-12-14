@@ -3,7 +3,9 @@
 import json
 import runpy
 import sys
+from collections import Counter
 from dataclasses import asdict
+from itertools import product
 from pathlib import Path
 
 import pytest
@@ -11,6 +13,7 @@ import pytest
 from dota_items.contracts.review_conclusion import ACTION_SCHEMA, OUTCOME_SCHEMA, ReviewDecision
 from dota_items.contracts.review_study import CaseKey
 from dota_items.data import review_route_coverage as audit
+from dota_items.data import review_study_projection as projection
 from dota_items.data.review_study_conclusions import clip_id
 from dota_items.data.review_study_projection import movement
 from dota_items.workflow import review_casebook as book
@@ -70,6 +73,8 @@ def pair():
         record(early="event_state_conflict"),
         record("second", "ambiguous_geometry", late="truncated"),
     ]
+    # This positive fixture keeps both the short conflict and the longer observed death.
+    records[0][-1]["observations"][0]["value"] = 1
     coverage = dict(
         matches=1,
         clips=2,
@@ -301,3 +306,177 @@ def test_frozen_route_reasons_are_not_synonyms_for_missing_frames(mode):
     assert movement(
         [(0, 0), (300, 0), (600, 0), (900, 0), None, None, None], (0, 0), [(1300, 0)]
     ) == ("move_to_jungle", "committed_departure")
+
+
+MATRIX = json.loads((ROOT / "tests/fixtures/review_death_windows.json").read_bytes())
+
+
+def _synthetic_rows(short, long):
+    rows = record()[-1]["observations"]
+    for row in rows:
+        status = short if row["task"].endswith("_20") else long
+        if status == audit.TRUNCATED or row["task"].startswith("risk_"):
+            row.update(
+                value=status if type(status) is int else None,
+                missing_reason=status if type(status) is str else None,
+            )
+    return rows
+
+
+def test_matrix_covers_decisions_for_all_pairs():
+    domain = (0, 1, audit.CONFLICT, audit.TRUNCATED)
+    assert MATRIX["horizons"] == [20, 30]
+    assert MATRIX["columns"] == ["short", "long", "accepted"]
+    assert len(MATRIX["cases"]) == 16
+    assert {(a, b) for a, b, _ in MATRIX["cases"]} == set(product(domain, repeat=2))
+    assert sum(row[2] for row in MATRIX["cases"]) == 11
+
+
+@pytest.mark.parametrize(("short", "long", "accepted"), MATRIX["cases"])
+def test_validate_before_aggregation_and_never_repair_prefix(short, long, accepted, monkeypatch):
+    rows = _synthetic_rows(short, long)
+    original = json.dumps(rows)
+    sample = record()
+    sample[-1]["observations"] = rows
+    if accepted:
+        assert audit.observation_windows(rows) == (short, long)
+        assert audit.observation_windows(rows[::-1]) == (short, long)
+        _, (_, *states) = audit._record(*sample)
+        assert states == [audit.AVAILABLE if type(x) is int else x for x in (short, long)]
+    else:
+        monkeypatch.setattr(audit, "_section", lambda _: pytest.fail("counted before validation"))
+        with pytest.raises(ValueError, match="truncated|Cumulative"):
+            audit.summarize([sample], {})
+    assert json.dumps(rows) == original
+
+
+@pytest.mark.parametrize(("short", "long"), [(a, b) for a, b, ok in MATRIX["cases"] if ok])
+def test_every_accepted_pair_has_a_witness_under_the_original_projection(short, long):
+    hero, t = "synthetic", 900
+    events, states = [], {}
+
+    def death(offset, state_offset):
+        events.append(
+            dict(
+                log_type="DEATH",
+                target_name=hero,
+                t=t + offset,
+                target_is_hero_present=True,
+                target_is_hero=True,
+                target_is_illusion_present=True,
+                target_is_illusion=False,
+            )
+        )
+        if state_offset is not None:
+            states[state_offset] = 1
+            states[state_offset + 1] = 2  # Subsequently respawns.
+
+    if short == 1:
+        death(4, 4)
+    elif short == audit.CONFLICT:
+        death(20, 21 if long == 1 else None)
+    if short == 0 and long == 1:
+        death(24, 24)
+    if long == audit.CONFLICT and short != audit.CONFLICT:
+        death(30, None)
+    duration = 19 if short == audit.TRUNCATED else 25 if long == audit.TRUNCATED else 30
+    frames = {
+        t + offset: {"heroes_by_name": {hero: {"life_state": states.get(offset, 0), "health": 300}}}
+        for offset in range(duration + 1)
+    }
+    for h, expected in zip(MATRIX["horizons"], (short, long), strict=True):
+        result = projection._death(frames, events, hero, t, h, t + duration)
+        assert (result["reason"] or result["target"]) == expected
+
+
+def test_another_horizon_must_obey_the_same_prefix_rule():
+    rows = _synthetic_rows(0, 1)
+    extension = [dict(r, task=r["task"][:-2] + "40") for r in rows if r["task"].endswith("_30")]
+    assert audit.observation_windows(rows + extension, horizons=(20, 30, 40)) == (0, 1, 1)
+    extension[0]["value"] = 0
+    with pytest.raises(ValueError, match="Cumulative"):
+        audit.observation_windows(rows + extension, horizons=(20, 30, 40))
+    for invalid in ((), (30, 20), (20, 20), (20, True), (0, 30), (20.0, 30)):
+        with pytest.raises(ValueError, match="horizons"):
+            audit.observation_windows(rows, horizons=invalid)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        None,
+        {},
+        {"task": []},
+        {"value": True},
+        {"value": 0.5},
+        {"value": "0"},
+        {"value": 10**500},
+        {"value": float("nan")},
+        {"status": "available"},
+        {"missing_reason": []},
+        {"value": None, "missing_reason": None},
+    ],
+)
+def test_invalid_observation_shape_or_type_fails_closed(bad):
+    rows = _synthetic_rows(0, 1)
+    if bad:
+        rows[0].update(bad)
+    else:
+        rows[0] = bad
+    with pytest.raises(ValueError):
+        audit.observation_windows(rows)
+
+
+def test_early_geometric_commitment_does_not_require_a_complete_six_second_tail():
+    # Reference points stay fixed. Moving away from one and toward the other
+    # says nothing about a neutral attack, a clear, or a cause of the movement.
+    path = [(x, 0) for x in (100, 350, 600, 900)]
+    for tail in ([None] * 3, [(4000, 0)] * 3, path[2::-1]):
+        assert movement(path + tail, (0, 0), [(1700, 0)]) == (
+            "move_to_jungle",
+            "committed_departure",
+        )
+    assert movement(path[:3] + [None] * 4, (0, 0), [(1700, 0)]) == (
+        "unknown",
+        "interrupted_before_commitment",
+    )
+
+
+def test_public_four_way_table_collapses_to_exact_registered_coverage():
+    # This is a regression on the published table, not a replay of 2,074 private cases.
+    text = (ROOT / "docs/review-q17.md").read_text()
+    table = text.split("| 20 秒判断 | 30 秒未死亡 |", 1)[1].split("\n\n", 1)[0]
+    lines = table.splitlines()[2:]
+    assert len(lines) == 4
+    labels = ("未死亡", "死亡", "事件与状态冲突", "截断")
+    domain = (0, 1, audit.CONFLICT, audit.TRUNCATED)
+    counts = Counter()
+    for label, short, line in zip(labels, domain, lines, strict=True):
+        name, *values = (v.strip() for v in line.strip("|").split("|"))
+        assert name == label
+        for long, number in zip(domain, map(int, values), strict=True):
+            assert number >= 0
+            if number:
+                a, b = audit._observations(_synthetic_rows(short, long))
+                counts[f"{a}_to_{b}"] += number
+    original = public("carry-route-coverage-001")["availability_20_to_30"]
+    assert counts == {k: v["cases"] for k, v in original.items()}
+    assert sum(counts.values()) == 2074
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("window_seconds", [False, 30]),
+        ("window_seconds", [0, 30.0]),
+        ("window_seconds", [1, 31]),
+        ("schema", "experimental"),
+        ("unchosen_outcomes", "known"),
+        ("observations", None),
+    ],
+)
+def test_semantic_window_check_requires_the_v2_contract(field, value):
+    outcome = record()[-1]
+    outcome[field] = value
+    with pytest.raises(ValueError):
+        audit.validate_outcome(outcome)

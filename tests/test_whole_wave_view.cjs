@@ -901,3 +901,31 @@ for (const integrated of [false,true]) {
     });
   }
 }
+
+test("an ambiguous wave hides the previous result without a filter or result lookup",async()=>{
+  const {e,traverse,calls,location}=boot("wave/?case=wave-1",true);
+  await flush();
+  await e.reveal.click();
+  await flush();
+  const n=calls.length;
+  await traverse(new URL("?case=wave-2&case=wave-1",location));
+  assert(e.clip.hidden && e.results.hidden);
+  assert.equal(calls.length,n);
+  await traverse(new URL("?case=wave-1",location));
+  assert(!e.clip.hidden && e.results.hidden);
+});
+
+test("a pending filter restoration cannot replace a new blind selection",async()=>{
+  const {e,traverse,calls,location,records}=boot("wave/?case=wave-2&waveSecond=88&revealed=1&waveFilter=all",true);
+  const index=records["/outcome-index.json"];
+  let finish;
+  records["/outcome-index.json"]=new Promise(resolve=>{finish=()=>resolve(index);});
+  await flush();
+  assert(calls.some(path=>path.endsWith("outcome-index.json")));
+  await traverse(new URL("?case=wave-1",location));
+  finish();
+  await flush();
+  assert.equal(e.moment.value,"wave-1");
+  assert(!e.clip.hidden && e.results.hidden && e.filters.hidden);
+  assert(!calls.some(path=>path.includes("after/")));
+});

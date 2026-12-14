@@ -1,0 +1,22 @@
+{
+  "horizons": [20, 30],
+  "columns": ["short", "long", "accepted"],
+  "cases": [
+    [0, 0, true],
+    [0, 1, true],
+    [0, "event_state_conflict", true],
+    [0, "truncated", true],
+    [1, 0, false],
+    [1, 1, true],
+    [1, "event_state_conflict", true],
+    [1, "truncated", true],
+    ["event_state_conflict", 0, false],
+    ["event_state_conflict", 1, true],
+    ["event_state_conflict", "event_state_conflict", true],
+    ["event_state_conflict", "truncated", true],
+    ["truncated", 0, false],
+    ["truncated", 1, false],
+    ["truncated", "event_state_conflict", false],
+    ["truncated", "truncated", true]
+  ]
+}
