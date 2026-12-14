@@ -1,0 +1,76 @@
+{
+  "schema": "continuous-reference/1",
+  "fields": [
+    "id",
+    "earliest",
+    "prefer",
+    "latest",
+    "theme",
+    "role",
+    "primary"
+  ],
+  "tolerance": "closed_decision_intervals",
+  "coverage": "developer_examples_only",
+  "matches": {
+    "301": [
+      ["bank", 609, 613, 616, "route", "positive", ["clear_and_catch"]],
+      ["alone", 641, 645, 647, "information", "risk", ["tower", "support"]],
+      ["hit", 646, 648, 651, "fight", "risk", ["survival", "costly_hit"]],
+      ["leave", 651, 652, 654, "distance", "positive", ["withdraw"]],
+      ["overstay", 670, 673, 675, "route", "risk", ["late_wave"]],
+      ["empty", 703, 705, 709, "route", "question", ["movement", "no_replacement"]],
+      ["share", 733, 737, 740, "contest", "question", ["contest"]],
+      ["invade", 744, 746, 749, "contest", "risk", ["contest", "changed"]],
+      ["turn", 758, 762, 766, "distance", "question", ["movement"]],
+      ["second_visit", 798, 801, 806, "route", "question", ["movement", "no_replacement"]],
+      ["wait", 818, 822, 830, "pace", "question", ["movement"]]
+    ],
+    "302": [
+      ["low", 600, 602, 607, "lane", "question", ["low_creep"]],
+      ["advance", 640, 643, 644, "distance", "risk", ["tower"]],
+      ["no_help", 645, 646, 648, "information", "risk", ["support", "tower"]],
+      ["break", 648, 649, 652, "distance", "positive", ["withdraw"]],
+      ["fresh", 670, 675, 678, "information", "risk", ["changed"]],
+      ["lethal", 704, 707, 710, "fight", "risk", ["survival"]],
+      ["recovery", 848, 852, 855, "route", "positive", ["clear_and_catch"]]
+    ],
+    "303": []
+  },
+  "negative_fields": [
+    "start",
+    "end",
+    "forbidden"
+  ],
+  "insufficient": {
+    "301": [
+      [700,707, "clear_and_catch"],
+      [775,806, "clear_and_catch"],
+      [825,838, "no_replacement"],
+      [840,869, "clear_and_catch"],
+      [881,899, "no_replacement"]
+    ],
+    "302": [
+      [676,679, "withdraw"],
+      [690,710, "clear_and_catch"],
+      [780,805, "clear_and_catch"],
+      [892,899, "withdraw"]
+    ],
+    "303": [
+      [881,899, "no_replacement"]
+    ]
+  },
+  "break_fields": [
+    "first",
+    "last"
+  ],
+  "breaks": {
+    "301": [
+      [861,863]
+    ],
+    "302": [
+      [710,734],
+      [800,803]
+    ],
+    "303": []
+  }
+}
