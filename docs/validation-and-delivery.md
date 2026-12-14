@@ -493,3 +493,29 @@ PR目标：[现有PR #7](https://github.com/xrfc/dota2-timing/pull/7)，`feat/pu
 - 分开列原始提示数、触发秒数、方法合并后数量和独立参照数。占位按同一可匹配参照或同一直接源事件重复计，多出的位置除以实显数。另报重复事件数除以可辨认的已展示事件数。无身份且区间外的误报仍算误报，不能假定它们一定重复。30 秒窗裁到末秒，报所有同场展示对的交并比均值。相邻但不同的问题也会重叠。
 - 证据完整沿用原 20 秒窗，对全时刻及展示时刻分别计算。另查每一项禁止肯定的窗口及每个有中断前后样本的跨界窗口，分别统计错误肯定和跨界拼接窗口数。检查原始证据及各方法所选子集。重叠窗口的安全检查不是独立比赛。分母为零记未知，按场列值，合计只加可加分子和分母，不能把平稳局记成满分。
 - 这些是观测、选择与防误连的工程检查。时间窗和场景出自同一开发者，样本很小。不能据此选择真实模型、估计改走另一条路的收益或宣称玩家有所进步。
+
+## 连续决策的工程复验
+
+2026 年 12 月 14 日。上述协议与参照固定在 `27b3f8b`，首版评分与代码在 `73ac4c5`，后续用同一套参照修正。两轮均保留。[比较表、误报与漏报](carry-transition.md#四种筛选方法怎样比较)列出每个指标的分母和适用范围。两场各五条、一场无候选，只能说明受控场景下的选择行为。没有独立盲评。
+
+```bash
+PYTHONPATH=src .venv/bin/python -m pytest -q -s tests/test_decision_journeys.py tests/test_decision_stream.py tests/test_decision_metrics.py tests/test_decision_income.py tests/test_decision_pilot.py tests/test_attack_arrival_v2.py
+PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center-audit
+PYTHONPATH=src .venv/bin/python scripts/review_casebook.py continuous-audit
+PYTHONPATH=src .venv/bin/python scripts/review_casebook.py feasibility-empty
+PYTHONPATH=src .venv/bin/python scripts/review_casebook.py feasibility-synthetic
+PYTHONPATH=src .venv/bin/python scripts/verify_carry_public.py
+PYTHONPATH=src .venv/bin/python scripts/verify_carry_public.py --metrics
+PYTHONPATH=src .venv/bin/python scripts/verify_carry_public.py --resources
+PYTHONPATH=src .venv/bin/python scripts/check.py --scope all
+```
+
+| 检查 | 结果与局限 |
+|---|---|
+| 决策秒、时间线与收入 | 已在逐秒投影逐条核对 900 个重叠窗口，Node 拒绝 2802 次异常改写。双行程、同营重入、相邻营地、后续兵群更换、两笔冲突、未知接收时刻和死亡延迟均有反例。前后端独立检验行程和统计，不能反证原始来源一定完整 |
+| 实际交互 | 专用 Chrome 158 联合服务测试 120 项通过。连续版 1440×960、1280×900 使用键盘，768×1024、390×844、320×740 模拟触控。五档分别核对 41、13、13、41、13 个独立请求。换例、估时、按行程和事件定位、六步揭晓、重试、总结、回退、来源标记、缺证和无候选均覆盖。另测原中心和七例。核对桌面及窄屏截图，未验证实体手机 |
+| 复算 | 原 [13 例](acceptance/decision-center-synthetic-001.json)、[连续练习](acceptance/decision-continuous-synthetic-002.json)与[合成覆盖](acceptance/decision-feasibility-synthetic-001.json)逐字节相符。空数据的场表为空且比率未知。三份公开命令输出分别与开发前相同。未用任何逐例真实档案做新验证 |
+| 恢复与回归 | 连续入口依赖服务和静态资源同版本。部署不齐应重开整套服务，短练习仍可独立使用。没有迁移历史产物。单条 Gem 调用需提供原始消息，整包失败必须更换独立读取器。普通全量检查不启动 Chrome |
+| 整库验收 | 串行执行最后一条命令。前后用 `git ls-files --cached --others --exclude-standard -z` 枚举输入，按路径和内容 SHA-256 比对，包括未跟踪源码、当前 HEAD 与工作区状态。记录在同一提交的 PR 与本地验收回执中。若有漂移或检查失败，修复后从头复验，不复用部分成功 |
+
+实际浏览器复验须在独立配置的本机 Chrome 开启仅回环的调试端口。设置 `DECISION_TEST_CDP_PORT` 和可选的本地 `DECISION_TEST_SCREENSHOTS` 后执行 `PYTHONPATH=src .venv/bin/python -m pytest -q -s tests/test_decision_center.py tests/test_decision_center_service.py tests/test_decision_browser.py tests/test_casebook_viewer.py tests/test_decision_service.py`。截图仅存本机忽略目录，不发布浏览器配置或玩家资料。最早一次联合验证因旧断言把 10:22 的确认当成接收而失败。已在原七例和连续版区分缺接收时钟与已确认，另测不得误写为接收，再整体重跑。

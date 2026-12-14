@@ -1,6 +1,6 @@
 # Dota 2 离线分析与机器学习实践
 
-**[一号位复盘中心](docs/carry-integration.md#打开一号位复盘中心)** 可以直接练习 10:00 到 14:59 的离线、清野和回线。先在地图上判断，再揭晓操作和实收。两场共 13 个合成时刻，另可主动查看本场重点和总结。不需要录像，不记录作答。当前未提供个人录像导入或实时辅助。
+**[一号位复盘中心](docs/carry-integration.md#打开一号位复盘中心)** 支持三场连续五分钟练习，也保留两场 13 个单点练习。先判断，再看操作、时间线和实收。可主动查看本场重点和总结。全部为合成场景，不需要录像，不记录作答。当前未提供个人录像导入或实时辅助。
 
 在本工作站可双击 [Windows 启动器](scripts/open_review_center.cmd)。在仓库根目录也可运行
 
@@ -8,7 +8,7 @@
 PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 ```
 
-打开 [本机复盘中心](http://127.0.0.1:18773/)，选 201 场的 11:55 和 13:05，各估一次清野和回程需要多久。[只有源码时的启动办法](docs/carry-integration.md#打开一号位复盘中心) · [两次练习如何核对](docs/carry-transition.md#两场过渡期练习) · [合成筛选结果](docs/carry-transition.md#合成筛选验收) · [模型能判断什么](docs/review-742a-study.md#短序列能否随局势改变路线排序)
+打开[连续五分钟](http://127.0.0.1:18773/continuous/)，选择 301 场，拖到 10:13 后点“定位”，自己估清野和回程时间。再从 13:10 看同一营地的两次进出。也可回到[单点练习](http://127.0.0.1:18773/)比较 201 场的 11:55 和 13:05。[操作与恢复](docs/carry-integration.md#连续五分钟练习) · [片段筛选对照](docs/carry-transition.md#四种筛选方法怎样比较) · [真实验证准备](docs/carry-transition.md#三场证据覆盖演练) · [模型能判断什么](docs/review-742a-study.md#短序列能否随局势改变路线排序)
 
 **[本机复盘先选哪个入口](docs/carry-integration.md#本机复盘先选哪个入口)**　开局可从四图示例看同一只兵，中期用分步复盘册。只有公开仓库时，可直接[复核交汇指标](docs/wave-state-ablation.md#公开汇总可以复核哪些指标)。
 
