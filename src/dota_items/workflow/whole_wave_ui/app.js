@@ -390,15 +390,21 @@ function goodFrames(list,start,end) {
     frame.t>=start && frame.t<=end && (!i || frame.t>list[i-1].t) &&
     ["creeps","heroes","neutrals"].every(k=>Array.isArray(frame[k])));
 }
+function clearResults() {
+  el("results").hidden=true;
+  for (const key of ["window","wave-change","meeting","access","after-action","evidence",
+                     "pull-steps","after-text","checks"]) el(key).replaceChildren();
+}
 async function openCase(i, restore=null) {
   if (i<0 || i>=entries.length) return;
   const own=++generation;
+  window.carryMaps?.cancelSelection?.();
   if (!filtered && el("filter-button").disabled) {
     ++browseGeneration;
     el("filter-button").disabled=false;
   }
   index=i; before=null; after=null; frames=[]; fullMap=false;
-  selectLists(); el("clip").hidden=true; el("results").hidden=true;
+  selectLists(); el("clip").hidden=true; clearResults();
   el("map-info").open=false;
   for (const id of ["at-meeting","at-pull","at-access"]) el(id).hidden=true;
   el("world").setAttribute("aria-pressed","false"); el("local").setAttribute("aria-pressed","true");
@@ -551,7 +557,7 @@ function filterCases() {
   }
   if (entries.length) return openCase(0);
   ++generation;before=null;after=null;frames=[];
-  el("clip").hidden=true;el("results").hidden=true;el("match").replaceChildren();el("moment").replaceChildren();
+  el("clip").hidden=true;clearResults();el("match").replaceChildren();el("moment").replaceChildren();
   el("prev").disabled=true;el("next").disabled=true;el("page").textContent="0 / 0";
   history.replaceState(null,"",window.carryMaps ? location.pathname : "/");notice("该类实况在本批没有记录。");
 }
@@ -568,10 +574,20 @@ function returnBlind() {
 function followCase() {
   // Hash-only scrolling keeps the current wave. A different history entry
   // selects from the full catalog without carrying over a reveal or filter.
-  const id=new URL(location.href).searchParams.get("case");
-  if (id===(entries[index]?.id ?? null)) return;
+  const query=new URL(location.href).searchParams, id=query.get("case");
   const i=id===null?0:catalog.cases.findIndex(c=>c.id===id);
-  if (i>=0) return openBlind(i);
+  if (i<0 || query.getAll("case").length>1) {
+    ++generation; ++browseGeneration;
+    before=after=null; frames=[]; index=-1;
+    window.carryMaps?.cancelSelection?.();
+    el("moment").value="";
+    el("clip").hidden=el("summary").hidden=true;
+    clearResults();
+    el("filter-button").disabled=false;
+    notice("链接中的波次重复或没有登记到当前复盘册。");
+    return;
+  }
+  if (id!==entries[index]?.id) return openBlind(i);
 }
 async function beginFilter() {
   const token=++browseGeneration, own=generation;
@@ -584,7 +600,7 @@ async function beginFilter() {
   } catch (err) { if (token===browseGeneration && own===generation) notice(err.message); }
   finally { if (token===browseGeneration) el("filter-button").disabled=false; }
 }
-async function restoreWave(id) {
+async function restoreWave(id, own) {
   const saved=window.carryMaps?.restored(id);
   const keys=["revealed","waveSecond","world","waveFilter"];
   if (!saved || !keys.some(key=>saved.has(key))) return null;
@@ -598,6 +614,7 @@ async function restoreWave(id) {
   if (category!==null) {
     // Only an explicit return from a revealed, filtered wave authorizes this index read.
     const data=await read("/outcome-index.json"), key=category==="all"?"":category;
+    if (own!==generation) return null;
     const selected=matching(data,key);
     if (!selected.some(row=>row.id===id)) throw Error("当前波次不属于链接中的实况类别。");
     showFilters(data,key);
@@ -647,17 +664,22 @@ async function start() {
     [catalog,terrain]=await Promise.all([read("/catalog.json"),read("/terrain.json"),backdrop.decode()]);
     if (!catalog.cases?.length || !terrain.north_up || !terrain.bounds) throw Error("本机缺少可显示的整波地图。");
     entries=catalog.cases;el("terrain-note").textContent=terrain.caption;
-    const id=new URL(location.href).searchParams.get("case");
-    let restore=null,warning="";
-    if (id!==null && entries.some(row=>row.id===id)) {
-      try { restore=await restoreWave(id); }
-      catch (err) { warning=err.message+" 已保留当前波次，可重新选择筛选条件或手动核验。"; }
-    }
-    el("workspace").hidden=false;
-    const i=id===null?0:entries.findIndex(row=>row.id===id);
-    if (i<0) throw Error("这个波次没有登记到当前复盘册。");
     window.addEventListener("popstate",followCase);
     window.addEventListener("hashchange",followCase);
+    el("workspace").hidden=false;
+    const query=new URL(location.href).searchParams, id=query.get("case");
+    if (query.getAll("case").length>1 || (id!==null && !entries.some(row=>row.id===id)))
+      return followCase();
+    const own=generation;
+    let restore=null,warning="";
+    if (id!==null) {
+      index=entries.findIndex(row=>row.id===id);
+      try { restore=await restoreWave(id,own); }
+      catch (err) { warning=err.message+" 已保留当前波次，可重新选择筛选条件或手动核验。"; }
+    }
+    if (own!==generation) return;
+    const i=id===null?0:entries.findIndex(row=>row.id===id);
+    if (i<0) throw Error("这个波次没有登记到当前复盘册。");
     await openCase(i,restore);
     if (warning && before?.id===id) notice(warning);
   } catch (err) { notice(err.message); }

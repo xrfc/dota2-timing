@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from dota_items.contracts.review_conclusion import OUTCOME_SCHEMA
 from dota_items.workflow import review_casebook as book
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,19 @@ def sample_book(directory):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         data = book.encoded(catalog) if name == "catalog.json" else name.encode()
+        if name.startswith("outcome/"):
+            data = book.encoded(
+                {
+                    "schema": OUTCOME_SCHEMA,
+                    "window_seconds": [0, 30],
+                    "unchosen_outcomes": "unknown",
+                    "observations": [
+                        dict(task=f"{domain}_{seconds}", value=0, missing_reason=None)
+                        for seconds in (20, 30)
+                        for domain in ("income_creep", "income_neutral", "risk_death")
+                    ],
+                }
+            )
         path.write_bytes(data)
         hashes[name] = book.sha(data)
     (directory / "sources.json").write_bytes(b"{}")

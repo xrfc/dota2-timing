@@ -10,7 +10,12 @@ from pathlib import Path
 import pytest
 
 from dota_items.storage import json_bytes
-from dota_items.workflow import attack_arrival_book, last_hit_book
+from dota_items.workflow import (
+    attack_arrival_book,
+    lane_assessment_book,
+    lane_trade_book,
+    last_hit_book,
+)
 from dota_items.workflow.carry_map_views import VIEWS, presentation
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +36,10 @@ def test_view_is_bound_to_the_same_ui_as_integrated_maps():
     maps = module("review_carry_maps")
     assert VIEWS["whole"].receipt == last_hit_book.PARENT_SHA
     assert VIEWS["swing"].receipt == attack_arrival_book.PARENT_SHA
+    trade = VIEWS["trade"]
+    assert trade.receipt == lane_assessment_book.ORIGINAL_RECEIPT
+    assert trade.folder == lane_trade_book.UI
+    assert digest((trade.folder / trade.script).read_bytes()) == trade.current
     for key, layer in [("swing", "window"), ("whole", "wave"), ("arrival", "arrival")]:
         spec = VIEWS[key]
         book, pin = maps.RELEASES[layer]
@@ -55,14 +64,23 @@ def test_view_is_bound_to_the_same_ui_as_integrated_maps():
         ("single", "review_whole_wave"),
         ("single", "review_last_hit_window"),
         ("single", "review_attack_arrival"),
+        ("trade", "assess_lane_decisions"),
+        ("trade", "review_lane_trade"),
+        ("trade", "review_whole_wave"),
+        ("trade", "review_last_hit_window"),
+        ("trade", "review_attack_arrival"),
     ],
 )
 def test_map_bookmarks_and_original_bytes_survive_refresh(tmp_path, monkeypatch, name, stem):
     cli = module(stem)
+    source = VIEWS[name]
+    script = source.script
+    route = "case" if name == "trade" else "before"
+    sample = route + "/1-2-40.json"
     original = {
-        "app.js": b"published",
+        script: b"published",
         "index.html": b"published html",
-        "before/1-2-40.json": b"{}",
+        sample: b"{}",
     }
     files = {k: digest(v) for k, v in original.items()}
     for path, content in original.items():
@@ -71,26 +89,32 @@ def test_map_bookmarks_and_original_bytes_survive_refresh(tmp_path, monkeypatch,
         f.write_bytes(content)
     receipt = tmp_path / "receipt.json"
     receipt.write_bytes(json_bytes({"files": files}))
-    source = VIEWS[name]
     pin = replace(
         source,
-        original=files["app.js"],
+        original=files[script],
         receipt=digest(receipt.read_bytes()),
         html=(files["index.html"], source.html[1]) if source.html else None,
     )
     monkeypatch.setitem(VIEWS, name, pin)
     alias = "last-hit" if name == "single" and stem == "review_whole_wave" else name
     if alias in getattr(cli, "ARCHIVED_MAPS", {}):
-        if name == "single":
+        if name in ("single", "trade"):
             assert cli.ARCHIVED_MAPS[alias][1] == source.receipt
-        monkeypatch.setitem(cli.ARCHIVED_MAPS, alias, (tmp_path, pin.receipt, "before", 18778))
+        monkeypatch.setitem(cli.ARCHIVED_MAPS, alias, (tmp_path, pin.receipt, route, 18778))
+    elif name == "trade" and stem == "assess_lane_decisions":
+        monkeypatch.setattr(cli, "source_book", lambda *args: (files, {}))
     else:
         monkeypatch.setattr(cli, "verify", lambda *args: (files, {}))
     args = [tmp_path, None] + ([None] if stem == "review_attack_arrival" else []) + [0]
-    if stem != "assess_lane_decisions":
+    kwargs = {}
+    if stem == "review_lane_trade":
+        args = [tmp_path, 0]
+    elif stem == "assess_lane_decisions":
+        kwargs = {"original": name == "trade"}
+    else:
         args.append(alias)
     for old in (True, False):
-        with cli.make_server(*args, original_view=old) as srv:
+        with cli.make_server(*args, original_view=old, **kwargs) as srv:
             worker = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.02})
             worker.start()
 
@@ -109,11 +133,11 @@ def test_map_bookmarks_and_original_bytes_survive_refresh(tmp_path, monkeypatch,
                     if not old and pin.html
                     else original["index.html"]
                 )
-                js = original["app.js"] if old else (pin.folder / "app.js").read_bytes()
+                js = original[script] if old else (pin.folder / script).read_bytes()
                 assert get("/") == get("/?case=1-2-40") == (200, html)
-                assert get("/app.js") == (200, js)
-                assert get("/before/1-2-40.json") == (200, b"{}")
-                for path in ("app.js", "index.html"):
+                assert get("/" + script) == (200, js)
+                assert get("/" + sample) == (200, b"{}")
+                for path in (script, "index.html"):
                     f = tmp_path / "public" / path
                     assert f.read_bytes() == original[path]
                     f.write_bytes(b"changed")

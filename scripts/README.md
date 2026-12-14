@@ -2,7 +2,7 @@
 
 在原 140 场档案上运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `directions --verify`，[核对方向配对与保持比例](../docs/wave-geometry.md#传播在哪些方向多答对了)。
 
-用 [diagnose_carry_motion.py](diagnose_carry_motion.py) 的 `endpoints` 查看[伤害计分和正补死亡包的重合](../docs/carry-motion.md#伤害计分里有多少发也配上了正补死亡包)，只需六份公开汇总。
+用 [diagnose_carry_motion.py](diagnose_carry_motion.py) 的 `endpoints` 查看[伤害计分和正补死亡包的重合](../docs/carry-motion.md#伤害计分里有多少发也配上了正补死亡包)，只需六份公开汇总。 另用 `synthetic-credit` 演示[近战、多人攻击与实体换代](../docs/carry-motion.md#哪一发拿到了这只兵)，不读档案。
 
 运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `windows --verify` 核对[接线判断在缺证和完整窗口中的表现](../docs/wave-geometry.md#静态距离能筛出较容易漏线的片段吗)。
 
@@ -27,6 +27,8 @@
 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `metrics --verify` 只读原 30 场公开汇总，核对[交汇方向、按场校准和配对比较](../docs/wave-state-ablation.md#公开汇总可以复核哪些指标)。
 
 Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机五层复盘地图。`--check` 检查服务并按需启动，不打开浏览器。[端口和界面版本核对](../docs/carry-integration.md#启动器如何识别旧地图)
+
+[review_casebook.py](review_casebook.py) 的 `synthetic --port 18771` 打开[过渡期合成练习](../docs/carry-transition.md#从同一时刻分步复盘)。使用 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py synthetic --port 18771`，只监听本机。没有复盘包也可运行，不接受 `--directory`，不保存答案。Ctrl+C 退出。
 
 [audit_transition_coverage.py](audit_transition_coverage.py) 只读核对原 140 场开发组第 600 至 899 秒的逐秒覆盖，使用 `--workers 4 --verify` 与脱敏汇总逐字节比较。[来源和说明](../docs/carry-transition.md)
 
@@ -64,7 +66,7 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 
 一号位复盘的整波、出刀、攻击时序、盲看与证据核查命令见[本地运行说明](../docs/attack-arrival.md#跨地图复盘与六例盲看)。
 
-`review_attack_arrival.py` 提供出刀时序冻结、原录像读取、发布、复验与本机地图入口。[命令与数据前提](../docs/attack-arrival.md)
+`review_attack_arrival.py` 提供出刀时序冻结、原录像读取、发布、复验与本机地图入口。[命令与数据前提](../docs/attack-arrival.md)。地图和 `review_arrival_blind.py` 六例反馈按[生命记录终点](../docs/attack-arrival.md#生命记录终点能证明什么)解释旧区间，六例仍按事后分类选例。
 
 [review_last_hit_window.py](review_last_hit_window.py) 和 [review_attack_arrival.py](review_attack_arrival.py) 的 `serve` 分别显示[采样区间与事件位置](../docs/carry-integration.md#采样区间和事件位置)。对照旧版时给相应入口添加 `--original-view`。从时序脚本打开上层整波和出刀地图时同样适用。
 
@@ -74,9 +76,9 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 
 [assess_lane_decisions.py](assess_lane_decisions.py) 分别冻结当秒判断、核对八秒录像，提供地图与全批汇总。用 `serve` 查看修订说明，`serve --original-view` 回放原评分页面，`serve-original` 打开站位原图。[命令和必需的本地资料](../docs/lane-decision-assessment.md#新旧页面对照)
 
-[review_lane_trade.py](review_lane_trade.py) 预制、核验和打开原开发录像前十分钟的对线地图。默认端口 18772。[选例和证据](../docs/lane-trade-review.md)
+[review_lane_trade.py](review_lane_trade.py) 预制、核验和打开原开发录像前十分钟的对线地图。默认端口 18772。[选例和证据](../docs/lane-trade-review.md) `serve` 默认说明旧版未存活标志合并了濒死和死亡。本站位图的 `serve`、上面的 `serve-original` 和其他三个地图命令的 `serve --map trade` 均可加 `--original-view` 查看原文。
 
-[review_casebook.py](review_casebook.py) 用已登记的本地开发报告预制、核验或打开 140 场地图复盘册。日常使用 [view --port 18770](../docs/review-q17.md#先看当时再分两步揭晓) 分开看走法与后果，`serve` 原样打开归档。`audit-coverage` 只读原 book-v2，核对[六秒走法与两档后果](../docs/review-q17.md#路线和后果分别缺了什么)。[运行与恢复](../docs/review-q17.md#全部开发比赛的地图复盘册)
+[review_casebook.py](review_casebook.py) 用已登记的本地开发报告预制、核验或打开 140 场地图复盘册。日常使用 [view --port 18770](../docs/review-q17.md#先看当时再分两步揭晓) 按目录顺序分开看移动关系与后果，`serve` 原样打开历史示例及归档。`audit-coverage` 只读原 book-v2，核对[六秒走法与两档后果](../docs/review-q17.md#路线和后果分别缺了什么)。[运行与恢复](../docs/review-q17.md#全部开发比赛的地图复盘册)
 
 [review_player_readthrough.py](review_player_readthrough.py) 从已保存的 140 场开发报告准备本地八例，主持单例试读并核对本地评分。[命令与主持说明](../docs/review-q17.md#八例玩家试读主持说明) · [地图版入口与证据](../docs/review-q17.md#八例决策秒地图)
 

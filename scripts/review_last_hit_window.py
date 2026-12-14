@@ -141,7 +141,7 @@ def main():
     )
     args = parser.parse_args()
     if args.original_view and (
-        args.command != "serve" or args.map not in ("whole", "swing", "arrival", "single")
+        args.command != "serve" or args.map not in ("whole", "swing", "arrival", "single", "trade")
     ):
         parser.error("--original-view applies only to serving a map with display corrections")
     if args.workers < 1:

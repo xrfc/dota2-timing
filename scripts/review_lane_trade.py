@@ -6,14 +6,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from dota_items.workflow.carry_map_views import presentation
 from dota_items.workflow.lane_trade_book import ROOT, prepare, verified_file, verify
 
 DEFAULT = ROOT / "reports/lane-trade-20261210/published"
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png"}
 
 
-def make_server(directory, port):
+def make_server(directory, port, *, original_view=False):
     files, _ = verify(directory)
+    display = presentation("trade", directory, files, original=original_view)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -57,6 +59,7 @@ def make_server(directory, port):
                 return self.send_error(404)
             try:
                 payload = verified_file(directory, files, name)
+                payload = display.get(name, payload)
             except (ValueError, OSError):
                 return self.send_error(409)
             self.send_response(200)
@@ -89,9 +92,12 @@ def main():
     parser.add_argument("--directory", type=Path, default=DEFAULT)
     parser.add_argument("--port", type=int, default=18772)
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--original-view", action="store_true", help="回放冻结时的旧文案")
     args = parser.parse_args()
+    if args.original_view and args.command != "serve":
+        parser.error("--original-view applies only to serving the map")
     if args.command == "serve":
-        with make_server(args.directory, args.port) as http:
+        with make_server(args.directory, args.port, original_view=args.original_view) as http:
             print(f"http://127.0.0.1:{http.server_port}/", flush=True)
             try:
                 http.serve_forever()

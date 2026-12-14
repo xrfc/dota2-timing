@@ -43,7 +43,7 @@ async function page({
   const identity = {clip_id:id,decision_key:{...decision_key,match:1},build:6999,patch:"7.42a",
     protocol_sha256:"d".repeat(64),input_sha256:"e".repeat(64)};
   const responses = {
-    "catalog.json": {matches:[{match:1,clips}],start},
+    "viewer-catalog.json": {matches:[{match:1,clips}],start},
     case:{...c,match:1,decision_key,reasons:[],conditions:[],model_readings:[],headline:"举例",
       decision_map:{t:c.t,points:[]},conditional_plans:{plans:[{action:"stay_lane",prerequisites:[]}] }},
     action:{...identity,schema:"review-study-after-action/1",window_seconds:[0,6],
@@ -67,7 +67,7 @@ async function page({
     fetch:async route=>{
       const layer = route.split("/")[1];
       calls.push(layer);
-      if (layer!=="catalog.json") assert.equal(route,"/"+layer+"/"+id+".json");
+      if (layer!=="viewer-catalog.json") assert.equal(route,"/"+layer+"/"+id+".json");
       return {ok:true,json:async()=>{
         if (waitFor && layer==="case") await waitFor;
         if (malformed===layer) throw new SyntaxError("非法响应，包含不应展示的片段");
@@ -140,7 +140,7 @@ test("visible enemies with unknown life stay in the summary but not the live map
     ["visible","alive",0],["visible","unknown",5],["visible","unknown",3],
     ["hidden","unknown",10],["visible","dead",7]
   ]});
-  assert.deepEqual(calls,["catalog.json","case","terrain.json"]);
+  assert.deepEqual(calls,["viewer-catalog.json","case","terrain.json"]);
   assert.match(e["pressure-read"].text,/定位 1 名存活敌人，1 人未露头，1 人已确认阵亡，另有 2 人可见，生死未知。/);
   assert.match(e["pressure-read"].text,/已靠近敌方上路一塔/);
   assert.equal(e["enemy-contacts"].text.match(/可见，生死未知/g).length,2);
@@ -177,20 +177,20 @@ test("five hidden enemies keep the original exposure warning",async()=>{
   assert.equal(e["pressure-read"].parentElement.dataset.pressure,"exposed");
 });
 
-test("homepage identifies retrospective selection without revealing the example",async()=>{
-  const {e,calls}=await page({homepage:true});
-  assert.match(e.situation.text,/事后选取/);
+test("homepage uses the first ordered clip without reading a retrospective example",async()=>{
+  const {e,calls}=await page({homepage:true, start:next});
+  assert.doesNotMatch(e.situation.text,/事后选取/);
   assert.match(e.estimates.text,/未逐场留出/);
-  assert.deepEqual(calls,["catalog.json","case"]);
+  assert.deepEqual(calls,["viewer-catalog.json","case"]);
   await e["action-button"].click();
   await e["outcome-button"].click();
   assert.match(e.outcome.text,/从决策秒起算.*不能相加/);
 });
 
-test("the example notice follows its clip through paging and bookmarks",async()=>{
+test("a retrospective start cannot mark a clip on paging, bookmark or reload",async()=>{
   const example = {id:next, start:next, reason:null};
-  const home = await page({...example, homepage:true});
-  assert.match(home.e.situation.text,/事后选取/);
+  const home = await page(example);
+  assert.doesNotMatch(home.e.situation.text,/事后选取/);
   await home.e["action-button"].click();
   let finish;
   const outcome = home.responses.outcome;
@@ -206,17 +206,17 @@ test("the example notice follows its clip through paging and bookmarks",async()=
   finish(outcome);
   await pending;
   assert.equal(home.e.action.children.length+home.e.outcome.children.length,0);
-  assert.match(bookmarked.e.situation.text,/事后选取/);
+  assert.doesNotMatch(bookmarked.e.situation.text,/事后选取/);
   assert.equal(bookmarked.e.action.children.length+bookmarked.e.outcome.children.length,0);
-  for (const p of [other,bookmarked]) assert.deepEqual(p.calls,["catalog.json","case"]);
+  for (const p of [other,bookmarked]) assert.deepEqual(p.calls,["viewer-catalog.json","case"]);
 });
 
-test("an unknown bookmark points back to the example, not the first catalog entry",async()=>{
+test("an unknown bookmark points to the first catalog entry",async()=>{
   const {e,calls} = await page({start:next, requested:"c".repeat(64)});
-  assert.deepEqual(calls,["catalog.json"]);
+  assert.deepEqual(calls,["viewer-catalog.json"]);
   assert(e.case.hidden && !e.status.hidden);
-  assert.match(e.status.text,/首页示例/);
-  assert.doesNotMatch(e.status.text,/第一段/);
+  assert.match(e.status.text,/清单第一段/);
+  assert.doesNotMatch(e.status.text,/首页示例/);
 });
 
 for (const failure of ["interrupted","exception"]) {
@@ -280,15 +280,15 @@ for (const [reason,label] of [
     const {e,calls}=await page({reason});
     assert.equal(e["outcome-button"].hidden,true);
     await e["outcome-button"].click();
-    assert.deepEqual(calls,["catalog.json","case"]);
+    assert.deepEqual(calls,["viewer-catalog.json","case"]);
     assert.equal(e.action.children.length+e.outcome.children.length,0);
     await e["action-button"].click();
-    assert.deepEqual(calls,["catalog.json","case","action"]);
+    assert.deepEqual(calls,["viewer-catalog.json","case","action"]);
     assert.match(e.action.text,/走法未知/);
     assert.match(e.action.text,label);
     assert.equal(e.outcome.children.length,0);
     await e["outcome-button"].click();
-    assert.deepEqual(calls,["catalog.json","case","action","outcome"]);
+    assert.deepEqual(calls,["viewer-catalog.json","case","action","outcome"]);
     assert.match(e.outcome.text,/30 金.*野怪实收.*0 金.*未死亡/);
     assert.match(e.outcome.text,/20 金.*野怪实收.*0 金.*未死亡/);
   });
@@ -366,7 +366,7 @@ test("navigation opens a fresh page independent of late predecessor responses",a
   const b=await page({id:next});
   done(record); await pending;
   assert.equal(b.e.action.children.length+b.e.outcome.children.length,0);
-  assert.deepEqual(b.calls,["catalog.json","case"]);
+  assert.deepEqual(b.calls,["viewer-catalog.json","case"]);
 });
 
 for(const layer of ["action","outcome"]){
@@ -455,7 +455,7 @@ test("browser history restoration resets stage and invalidates the old response"
   assert.equal(e["outcome-button"].hidden,true);
   assert.equal(e["action-button"].hidden,false);
   await e["action-button"].click();
-  assert.deepEqual(calls,["catalog.json","case","action","outcome","action"]);
+  assert.deepEqual(calls,["viewer-catalog.json","case","action","outcome","action"]);
 });
 
 for (const [what,mutate] of [
@@ -474,7 +474,7 @@ for (const [what,mutate] of [
     await e["outcome-button"].click();
     assert.equal(e["reveal-error"].hidden,false);
     assert.equal(e.action.children.length+e.outcome.children.length,0);
-    assert.deepEqual(calls,["catalog.json","case","action"]);
+    assert.deepEqual(calls,["viewer-catalog.json","case","action"]);
     responses.action=original;
     await e["action-button"].click();
     assert.match(e.action.text,/分开核对/);
@@ -490,11 +490,11 @@ test("unknown route hint does not predict availability",async()=>{
   ]){
     const {e,calls}=await page({twenty,thirty});
     await e["action-button"].click();
-    assert.deepEqual(calls,["catalog.json","case","action"]);
+    assert.deepEqual(calls,["viewer-catalog.json","case","action"]);
     assert.match(e.action.text,/实收与生死仍可能有记录/);
     notes.push(e.action.text);
     await e["outcome-button"].click();
-    assert.deepEqual(calls,["catalog.json","case","action","outcome"]);
+    assert.deepEqual(calls,["viewer-catalog.json","case","action","outcome"]);
     assert.match(e.outcome.text,/无法把收入归到留线或转野/);
     assert.doesNotMatch(e.action.text,/下一步/);
     assert.doesNotMatch(e.outcome.text,/另一种走法/);
@@ -509,7 +509,7 @@ for (const route of ["stay_lane","move_to_jungle"]) {
     const {e,calls,responses}=await page({reason:null});
     responses.action.action=route;
     await e["action-button"].click();
-    assert.deepEqual(calls,["catalog.json","case","action"]);
+    assert.deepEqual(calls,["viewer-catalog.json","case","action"]);
     assert.doesNotMatch(e.action.text,/走法未知/);
     await e["outcome-button"].click();
     assert.match(e.outcome.text,/实收与生死来自这一次录像。另一种走法会发生什么，仍然未知。/);
@@ -563,7 +563,7 @@ for (const [what, mutate] of [
     mutate(responses.outcome);
     await e["action-button"].click();
     await e["outcome-button"].click();
-    assert.match(e.action.text,/留在线上/);
+    assert.match(e.action.text,/留在原兵线前沿附近/);
     assert.equal(e.outcome.children.length,0);
     assert.equal(e["reveal-error"].hidden,false);
     assert.equal(e["outcome-button"].disabled,false);
@@ -571,7 +571,7 @@ for (const [what, mutate] of [
     await e["outcome-button"].click();
     assert.equal(e["reveal-error"].hidden,true);
     assert.match(e.outcome.text,/野怪实收/);
-    assert.deepEqual(calls,["catalog.json","case","action","outcome","outcome"]);
+    assert.deepEqual(calls,["viewer-catalog.json","case","action","outcome","outcome"]);
   });
 }
 
@@ -586,7 +586,7 @@ test("an array cannot stand in for a route or reason", async () => {
   assert.equal(e.action.children.length,0);
   responses.action.action = "move_to_jungle";
   await e["action-button"].click();
-  assert.match(e.action.text,/离线转野/);
+  assert.match(e.action.text,/远离原前沿.*第 3 秒.*尚未确认进入营地/);
 });
 
 test("deaths are cumulative over the window even if the hero returns",async()=>{
@@ -601,4 +601,59 @@ test("deaths are cumulative over the window even if the hero returns",async()=>{
     assert.equal(e.outcome.children[2].children[1].children[2].children[1].text,twenty?"死亡":"未死亡");
     assert.equal(e.outcome.children[2].open,false);
   }
+});
+
+const matrix = JSON.parse(readFileSync(path.join(__dirname, "fixtures/review_death_windows.json"), "utf8"));
+for (const [short, long, accepted] of matrix.cases) {
+  test("same prefix decision as Python for " + short + " → " + long, async () => {
+    const {e, responses, calls} = await page({reason:null});
+    const observations = matrix.horizons.flatMap((seconds, i) => {
+      const state = [short, long][i];
+      const rows = fields(seconds, typeof state === "number" ? "available" : state);
+      if (typeof state === "number") rows[2].value = state;
+      return rows;
+    }).reverse();
+    responses.outcome.observations = observations;
+    const original = structuredClone(observations);
+    await e["action-button"].click();
+    assert.deepEqual(calls, ["viewer-catalog.json", "case", "action"]);
+    await e["outcome-button"].click();
+    assert.deepEqual(observations, original);
+    assert.equal(e["reveal-error"].hidden, accepted);
+    if (!accepted) {
+      assert.equal(e.outcome.children.length, 0);
+      assert.equal(e["outcome-button"].disabled, false);
+      return;
+    }
+    const [thirty, twenty] = [e.outcome.children[1], e.outcome.children[2].children[1]];
+    for (const [group, state] of [[twenty, short], [thirty, long]]) {
+      const expected = state === 0 ? "未死亡" : state === 1 ? "死亡" : "未知";
+      assert.equal(group.children[2].children[1].text, expected);
+      if (state === "truncated") assert.doesNotMatch(group.text, /金|未死亡/);
+    }
+  });
+}
+
+test("ambiguous bookmarks stop before any clip or reveal request",async()=>{
+  const {e,calls}=await page({requested:first+"&clip="+next});
+  assert.deepEqual(calls, ["viewer-catalog.json"]);
+  assert(e.case.hidden && !e.status.hidden);
+  assert.match(e.status.text,/只能打开一个片段/);
+});
+
+test("reject malformed observation rows before showing any numbers",async()=>{
+  const {e,responses}=await page({reason:null});
+  const rows=responses.outcome.observations;
+  const good=structuredClone(rows[0]);
+  await e["action-button"].click();
+  for (const bad of [null, [], {}, {...good, extra:1}, {...good, task:[good.task]},
+    {...good, value:false}, {...good, missing_reason:"truncated"}, {...good, value:null, missing_reason:"event_state_conflict"}]){
+    rows[0]=bad;
+    await e["outcome-button"].click();
+    assert.equal(e.outcome.children.length,0);
+    assert.equal(e["reveal-error"].hidden,false);
+  }
+  rows[0]=good;
+  await e["outcome-button"].click();
+  assert.equal(e["reveal-error"].hidden,true);
 });

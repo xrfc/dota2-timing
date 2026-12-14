@@ -35,12 +35,13 @@ def sample(tmp_path, monkeypatch):
     for task in case["labels"]:
         if not task.startswith("risk"):
             case["labels"][task] = None
-    income = case["observed"]["income"]["30"]
-    income["neutral"].update(counter=0, event=0)
-    income["creep"].update(counter=None, event=None, reason="truncated", difference=None)
+    for window in case["observed"]["income"].values():
+        window["neutral"].update(counter=0, event=0)
     risk = case["observed"]["risk"]["20"]
-    risk.update(target=None, reason="event_state_conflict")
+    risk.update(target=None, reason="event_state_conflict", death_seconds=[920])
+    case["observed"]["risk"]["30"].update(target=1, death_seconds=[920])
     case["labels"]["risk_death_20"] = None
+    case["labels"]["risk_death_30"] = 1
 
     path = tmp_path / "prepared" / str(mid) / "generation" / "projection.json"
     binding = {
@@ -69,11 +70,11 @@ def test_keeps_actual_zero_and_known_income_with_an_unknown_route(sample):
     assert outcome["unchosen_outcomes"] == "unknown"
     rows = {row["task"]: (row["value"], row["missing_reason"]) for row in outcome["observations"]}
     assert rows == {
-        "income_creep_30": (None, "truncated"),
+        "income_creep_30": (120, None),
         "income_neutral_30": (0, None),
-        "risk_death_30": (0, None),
+        "risk_death_30": (1, None),
         "income_creep_20": (120, None),
-        "income_neutral_20": (120, None),
+        "income_neutral_20": (0, None),
         "risk_death_20": (None, "event_state_conflict"),
     }
 

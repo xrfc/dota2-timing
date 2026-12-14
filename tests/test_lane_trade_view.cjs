@@ -42,6 +42,15 @@ function boot() {
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const content = node => [node.textContent, ...node.children.map(content)].join(" ");
 
+test("legacy creep evidence cannot distinguish dying from a confirmed death", async () => {
+  const {elements:e,payloads}=boot();
+  payloads["reveal/wave1.json"].target_state={status:"dead",t:43,hp:null};
+  await flush();
+  await e.lock.click();
+  assert.match(content(e.observed),/未存活.*合并了濒死与死亡.*归属仍待核实/);
+  assert.doesNotMatch(content(e.observed),/确认死亡/);
+});
+
 test("frames, navigation and oral judgement keep post-decision data behind the lock", async () => {
   const {elements:e,calls} = boot(); await flush();
   assert.deepEqual(calls, ["catalog.json","terrain.json","case/wave1.json"]);

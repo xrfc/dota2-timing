@@ -48,7 +48,7 @@ def bundle(synthetic_app, monkeypatch):
             a.records[root / "receipt.json"] = raw
             current = replace(current, receipt=routes.digest(raw))
             monkeypatch.setitem(maps.RELEASES, layer, (module, current.receipt))
-            if view == "swing":
+            if view in ("swing", "arrival"):
                 a.records[folder / "index.html"] = html = b"<html>current</html>"
                 current = replace(current, html=(files["index.html"], routes.digest(html)))
         monkeypatch.setitem(maps.VIEWS, view, current)
@@ -120,7 +120,8 @@ def test_verify_four_reads_all_assets_and_only_prints_counts(bundle, monkeypatch
         assert root / "receipt.json" in reads
         assert {root / "public" / name for name in files} <= reads
         assert maps.VIEWS[VIEWS[layer]].folder / "app.js" in reads
-    assert maps.VIEWS["swing"].folder / "index.html" in reads
+    for view in ("swing", "arrival"):
+        assert maps.VIEWS[view].folder / "index.html" in reads
     assert {maps.NAV.with_name(name) for name in ASSETS} <= reads
     assert bundle.audit_file in reads
 
@@ -133,10 +134,10 @@ def test_each_receipt_and_archived_asset_is_verified(bundle, monkeypatch, capsys
     rejected(monkeypatch, capsys)
 
 
-@pytest.mark.parametrize("name", [*VIEWS.values(), "swing-html"])
+@pytest.mark.parametrize("name", [*VIEWS.values(), "swing-html", "arrival-html"])
 def test_registered_replacement_must_match(bundle, monkeypatch, capsys, name):
     view = maps.VIEWS[name.removesuffix("-html")]
-    asset = "index.html" if name == "swing-html" else "app.js"
+    asset = "index.html" if name.endswith("-html") else "app.js"
     bundle.records[view.folder / asset] += b" "
     rejected(monkeypatch, capsys)
 

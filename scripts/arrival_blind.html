@@ -31,7 +31,7 @@ ul{padding-left:1.4em}summary{cursor:pointer}.sub{color:#b3c4bb} [hidden]{displa
 <script>
 "use strict";
 const el = id => document.getElementById(id);
-const fmt = x => Number.isFinite(x) ? String(Math.round(x)) : "未知";
+const fmt = x => !Number.isFinite(x) ? "未知" : x>0 && x<0.5 ? "不足 1" : String(Math.round(x));
 const names = {melee:"近战兵",ranged:"远程兵",flagbearer:"旗帜兵",siege:"攻城车"};
 let current;
 function draw(s) {
@@ -49,7 +49,7 @@ function draw(s) {
   }
   for(const p of s.creeps)symbol(p,3,p.team===s.team?"#8cbe90":"#dc8f82");
   for(const p of s.allies)symbol(p,6,"#abdba3");
-  for(const p of s.contacts)symbol(p,7,"#ff988a",p.age!==0);
+  for(const p of s.contacts)symbol(p,7,"#ff988a",p.has_current_position!==true);
   symbol(s.actor,7,"#ffe39c");symbol(s.target,10,"#ffe39c",true);
   for(const [p,t] of [[s.actor,"本人"],[s.target,"目标兵"]]) {
     const [x,y]=point(p);g.fillStyle="#fff4ce";g.font="16px system-ui";g.fillText(t,x+12,y-8);
@@ -63,6 +63,19 @@ function replayLabel(x) {
   const unit=/^(.+)下令攻击这只兵$/.exec(x.label)?.[1];
   const who=!unit||unit==="来源未知单位"?"未知":unit==="本人"?"为本例英雄":"为"+unit;
   return "对该兵的攻击指令，受令单位"+who+"。下令人未知，不能确认出手或命中";
+}
+function replayTime(x) {
+  const seconds=n=>n!==0 && Math.abs(n)<0.001 ? (n<0?"此前不足 0.001":"此后不足 0.001") : String(Number(n.toFixed(3)));
+  const lo=Number.isFinite(x.lo), hi=Number.isFinite(x.hi);
+  if(!lo && !hi)return x.duration_s===0?"耗时 0 秒":"时间未知";
+  if(!lo)return "≤ "+seconds(x.hi)+" 秒";
+  if(!hi)return "≥ "+seconds(x.lo)+" 秒";
+  return seconds(x.lo)+(x.lo===x.hi?"":" 至 "+seconds(x.hi))+" 秒";
+}
+function sighting(p) {
+  if(p.has_current_position===true)return "当前可见";
+  if(p.age===0)return "本秒最后露头，当前位置未知";
+  return p.age==null?"位置未知":p.age+" 秒前";
 }
 function list(id, values) {
   el(id).replaceChildren(...values.map(text=>{const li=document.createElement("li");li.textContent=text;return li;}));
@@ -78,7 +91,7 @@ function display(v) {
     Math.floor(s.second/60)+":"+String(s.second%60).padStart(2,"0");
   el("facts").textContent=(names[t.kind]||"线兵")+"　生命 "+fmt(t.hp)+" / "+fmt(t.max_hp)+
     "　距离 "+fmt(t.distance)+"　参考射程 "+fmt(t.range)+"　参考单击伤害 "+fmt(t.damage_low)+"–"+fmt(t.damage_high);
-  el("contacts").textContent="对手露头："+(s.contacts.map(p=>p.name+"（"+(p.age===0?"当前可见":p.age==null?"未知":p.age+" 秒前")+"）").join("、")||"没有记录");
+  el("contacts").textContent="对手露头："+(s.contacts.map(p=>p.name+"（"+sighting(p)+"）").join("、")||"没有记录");
   draw(s);el("form").reset();el("answers").disabled=el("answers").hidden=reveal;
   el("feedback").disabled=el("feedback").hidden=!reveal;el("evidence").hidden=!reveal;
   el("submit").textContent=reveal?"保存复盘反馈":"保存判断";
@@ -86,10 +99,8 @@ function display(v) {
     el("original").textContent="先前作答："+[v.answer.action,v.answer.reason,v.answer.change].join(" ／ ");
     el("verdict").textContent=v.replay.headline+"。"+v.replay.detail;
     list("conditions",v.replay.assumptions);
-    list("events",v.replay.timeline.map(x=>{
-      const seconds=n=>Number.isFinite(n)?Number(n.toFixed(3))+" 秒":"未知";
-      return seconds(x.lo)+" 至 "+seconds(x.hi)+" · "+({observed:"录像记录",conditional:"条件估算",unknown:"证据不足"}[x.status]||"")+" · "+replayLabel(x);
-    }));
+    list("events",v.replay.timeline.map(x=>replayTime(x)+" · "+
+      ({observed:"录像记录",conditional:"条件估算",unknown:"证据不足"}[x.status]||"")+" · "+replayLabel(x)));
   }
   window.scrollTo(0,0);
 }
