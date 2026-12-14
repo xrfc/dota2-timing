@@ -58,7 +58,10 @@ const DecisionRecords = (() => {
         stamps.push(row);
         first.add(row.tick);
       }
-      for (const e of layer.events) stamps.push(e.start,e.end,e.known);
+      for (const e of layer.events) {
+        stamps.push(e.start,e.end,e.known);
+        if (e.received) stamps.push(e.received);
+      }
     }
     if (result) for (const link of result.links) stamps.push(link);
     if (result?.attack_income) for (const row of result.attack_income.records) stamps.push(row.at);
@@ -190,10 +193,10 @@ const DecisionRecords = (() => {
     candidates(o);
   }
 
-  function track(rows,a,prior) {
+  function track(rows,a,prior,span=12) {
     const result = !!prior;
     const keys = fields+" connection displacement"+(result ? values : "");
-    check(Array.isArray(rows) && rows.length && rows.length <= (result ? 31 : 13));
+    check(Array.isArray(rows) && rows.length && rows.length <= (result ? 31 : span+1));
     let prevClock = null, counter = null;
     rows.forEach((r,i) => {
       check(exact(r,keys) && r.second === a.second+i && r.second < 900 && clock(r) &&
@@ -225,13 +228,14 @@ const DecisionRecords = (() => {
     actor:["position_available","position_lost","entity_changed","displacement_jump","stationary"],
     wave:["approach_wave","move_away_from_wave","leave_wave_area","enter_wave_area","return_to_wave",
       "wave_moved_out","wave_moved_in","wave_no_longer_observable"],
+    lane:["approach_wave","move_away_from_wave","leave_wave_area","enter_wave_area","return_to_wave"],
     camp:["approach_camp","enter_camp_area","leave_camp_area"],
     units:["enemy_visible","enemy_visibility_lost","enemy_approaching","ally_approaching","neutral_observed"],
-    event_log:["attack_lane_creep","attack_hero","attack_neutral","cast"]
+    event_log:["attack_lane_creep","attack_hero","attack_neutral","attack_cancelled","cast"]
   };
   const resultSources = {
     life:["dying_observed","dead_observed","health_decreased","respawn_observed"],
-    event_log:[...amounts,"death","camp_clear"]
+    event_log:[...amounts,"death","camp_clear","camp_empty","neutral_damage","competing_damage"]
   };
   const phases = {
     lane_attack:"attack_lane_creep", left_wave:"leave_wave_area", toward_camp:"approach_camp",
@@ -256,10 +260,35 @@ const DecisionRecords = (() => {
       direction*(e.kind.startsWith("wave_moved_") ? d.reference : d.player) > 0);
   }
 
+  function fixedLane(events,rows,lane) {
+    const actual=events.filter(e=>e.source==="lane");
+    if (!lane) return check(!actual.length);
+    const radius=r=>Math.hypot(r.position[0]-lane[0],r.position[1]-lane[1]);
+    let away=false,streak=0,sign=0;
+    function requireStep(k,a,b) {
+      const index=actual.findIndex(e=>e.kind===k && sameStamp(e.start,a) && sameStamp(e.end,b));
+      check(index>=0);
+      const e=actual.splice(index,1)[0];
+      check(e.change?.reference===0 && Math.abs(e.change.player-(radius(b)-radius(a)))<1e-7);
+    }
+    for (let i=1;i<rows.length;i++) {
+      const a=rows[i-1],b=rows[i];
+      if (b.connection!=="continuous") {away=false;streak=sign=0;continue;}
+      const before=radius(a),now=radius(b),direction=Math.sign(now-before);
+      streak=sign===direction ? streak+1 : 1;
+      sign=direction;
+      if (streak===2 && sign) requireStep(sign>0 ? "move_away_from_wave" : "approach_wave",rows[i-2],b);
+      if (before<=500 && now>500) {requireStep("leave_wave_area",a,b);away=true;}
+      if (before>500 && now<=500) {requireStep(away?"return_to_wave":"enter_wave_area",a,b);away=false;}
+    }
+    check(!actual.length);
+  }
+
   // Recheck facts derivable from the already revealed point and actor samples.
   // No result records or later unit positions are required for these checks.
   function sampledActivity(o,point) {
     const {positions:rows,events} = o, {camp,actor} = point;
+    fixedLane(events,rows,point.practice?.timeline?.lane);
     const contacts = new Map(point.units.filter(u => u.target.kind === "neutral" ||
       u.target.kind === "hero" && u.target.team !== actor.player.observer_team)
       .map(u => [u.target.entity[0],u.target]));
@@ -269,12 +298,14 @@ const DecisionRecords = (() => {
       check(sameStamp(e.known,e.end) && sameStamp(e.start,rows[e.start.second-actor.second]) &&
         sameStamp(e.end,rows[e.end.second-actor.second]) && (e.status === "unknown" || e.end.tick !== null));
       if (e.source === "actor" || e.source === "camp") {
-        const key = [e.kind,e.start.second,e.end.second].join("/");
+        const key = [e.kind,e.start.second,e.end.second,e.site].join("/");
         check(!motion.has(key));
         motion.add(key);
       } else if (e.source === "wave") {
-        check(point.wave.length);
+        check(point.wave.length && !point.practice?.timeline?.lane);
         waveMovement(e,rows,e.end.second-actor.second);
+      } else if (e.source==="lane") {
+        check(point.practice?.timeline?.lane);
       } else {
         const index = e.target.entity[0], previous = seen.get(index);
         const span = e.end.second-e.start.second;
@@ -298,10 +329,11 @@ const DecisionRecords = (() => {
       }
     }
     check(!contacts.size);
-    const expect = (kind,start,end=start) => check(motion.delete([kind,start.second,end.second].join("/")));
+    const expect = (kind,start,end=start,site) => check(motion.delete([kind,start.second,end.second,site].join("/")));
     if (actor.position) expect("position_available",actor);
-    let bound = actor.entity ? actor : null, stationary = 0, approaching = 0;
-    const distance = r => Math.hypot(r.position[0]-camp.center[0],r.position[1]-camp.center[1]);
+    let bound = actor.entity ? actor : null, stationary = 0;
+    const camps = [camp,...(point.practice?.timeline?.camps??[])].filter(Boolean);
+    const approaching = new Map();
     for (let i=1;i<rows.length;i++) {
       const a = rows[i-1], b = rows[i];
       if (b.entity) {
@@ -309,7 +341,8 @@ const DecisionRecords = (() => {
         bound = b;
       }
       if (b.connection !== "continuous") {
-        stationary = approaching = 0;
+        stationary = 0;
+        approaching.clear();
         if (b.connection === "jump") expect("displacement_jump",a,b);
         if (a.position && !b.position) expect("position_lost",a,b);
         if (!a.position && b.position) expect("position_available",b);
@@ -317,12 +350,15 @@ const DecisionRecords = (() => {
       }
       stationary = eq(a.position,b.position) ? stationary+1 : 0;
       if (stationary === 2) expect("stationary",rows[i-2],b);
-      if (!camp) continue;
-      const from = distance(a), to = distance(b);
-      approaching = to < from ? approaching+1 : 0;
-      if (approaching === 2) expect("approach_camp",rows[i-2],b);
-      if (from > camp.radius && to <= camp.radius) expect("enter_camp_area",a,b);
-      if (from <= camp.radius && to > camp.radius) expect("leave_camp_area",a,b);
+      for (const c of camps) {
+        const distance = r => Math.hypot(r.position[0]-c.center[0],r.position[1]-c.center[1]);
+        const from=distance(a), to=distance(b);
+        const streak=to<from ? (approaching.get(c.site)??0)+1 : 0;
+        approaching.set(c.site,streak);
+        if (streak===2) expect("approach_camp",rows[i-2],b,c.site);
+        if (from>c.radius && to<=c.radius) expect("enter_camp_area",a,b,c.site);
+        if (from<=c.radius && to>c.radius) expect("leave_camp_area",a,b,c.site);
+      }
     }
     check(!motion.size);
   }
@@ -341,6 +377,8 @@ const DecisionRecords = (() => {
     switch (e.kind) {
       case "attack_lane_creep": case "lane_gold":
         return t && ["lane","siege"].includes(t.kind) && t.team === 5-team;
+      case "attack_cancelled": return t && t.team!==team;
+      case "neutral_damage": case "competing_damage":
       case "neutral_observed": case "attack_neutral": case "neutral_gold":
         return t?.kind === "neutral";
       case "enemy_visible": case "enemy_visibility_lost": case "enemy_approaching":
@@ -388,23 +426,34 @@ const DecisionRecords = (() => {
     const stamp = t => exact(t,"second tick net_tick") && fits(t,rows);
     o.events.forEach((e,i) => {
       const hasAttack = Object.hasOwn(e,"attack");
+      const received=Object.hasOwn(e,"received"), site=Object.hasOwn(e,"site");
+      const rival=e.kind==="competing_damage", logged=e.source==="event_log";
+      const required=e.source==="camp" || ["camp_empty","camp_clear"].includes(e.kind);
       check((!hasAttack || !prior) &&
         exact(e,"event_id kind source entity target start end known status missing_reason amount change ordinal"+
-          (hasAttack ? " attack" : "")) &&
+          (hasAttack ? " attack" : "")+(received ? " received" : "")+
+          (site ? " site" : "")+(rival ? " contributor" : "")) &&
         digest(e.event_id) && !lookup.has(e.event_id) && typeof e.source === "string" &&
         Object.hasOwn(sources,e.source) && sources[e.source].includes(e.kind) &&
         (e.target === null || target(e.target)) && checkEventTarget(e,point.actor.player.observer_team) &&
         stamp(e.start) && stamp(e.end) && stamp(e.known) &&
         before(e.start,e.end) && before(e.end,e.known) && (!i || before(o.events[i-1].known,e.known)) &&
         eq(e.entity,rows[e.end.second-rows[0].second].entity));
-      const failure = failures[e.kind] || null, logged = e.source === "event_log";
+      check((!required || site) && (!site || (required || logged && e.target?.kind==="neutral") &&
+        [point.camp,...(point.practice?.timeline?.camps??[])].some(c=>c && c.site===e.site)) &&
+        (!received || logged && stamp(e.received) && count(e.received.tick) &&
+          before(e.end,e.received) && before(e.received,e.known)) &&
+        (!rival || target(e.contributor) && e.contributor.kind==="hero" &&
+          ![e.entity[0],e.target.entity[0]].includes(e.contributor.entity[0])));
+      const failure = failures[e.kind] || null;
       if (logged && e.target && e.end.second === point.actor.second)
         check(point.units.some(u => same(e.target,u.target)));
       check(e.status === (failure ? "unknown" : "observed") && e.missing_reason === failure &&
         (logged ? entity(e.entity) && count(e.ordinal) && ordered(rows[0],e.end) &&
           sameStamp(e.start,e.end) && count(e.known.tick) : e.ordinal === null) &&
-        (amounts.includes(e.kind) || e.kind === "health_decreased" ? scalar(e.amount) && e.amount > 0 : e.amount === null) &&
-        (e.change === null || e.source === "wave" && exact(e.change,"player reference") &&
+        (amounts.includes(e.kind) || ["health_decreased","neutral_damage","competing_damage"].includes(e.kind)
+          ? scalar(e.amount) && e.amount > 0 && (!e.kind.endsWith("_gold") || count(e.amount)) : e.amount === null) &&
+        (e.change === null || ["lane","wave"].includes(e.source) && exact(e.change,"player reference") &&
           Number.isFinite(e.change.player) && Number.isFinite(e.change.reference)));
       lookup.set(e.event_id,e);
     });
@@ -446,8 +495,9 @@ const DecisionRecords = (() => {
   function action(o,point) {
     const a = point.actor, r = o.order;
     check(exact(o,base+"source_present order_status order start_second order_stop_exclusive span detector positions events episodes") &&
-      o.span === 12 && o.start_second === a.second && o.order_stop_exclusive === a.second+3);
-    track(o.positions,a,null);
+      o.span === (point.practice?.timeline?.span??12) && [12,30].includes(o.span) &&
+      o.start_second === a.second && o.order_stop_exclusive === a.second+3);
+    track(o.positions,a,null,o.span);
     check(o.source_present || o.positions.length === 1 && r === null);
     if (r === null) check(o.order_status === "missing");
     else check(o.order_status === "recorded" && exact(r,"entity second tick net_tick kind target destination") &&
@@ -637,7 +687,11 @@ const DecisionRecords = (() => {
     [6,8,20,30].forEach((h,i) => windowRecord(body.windows[i],h,body));
     links(body.links,point);
     if (separate) neutralEvidence(body,point.actor);
-    if (attributed) income.result(point,prior,body);
+    if (attributed) {
+      income.result(point,prior,body);
+      check(!body.attack_income.records.length ||
+        !body.events.some(e=>["neutral_damage","competing_damage"].includes(e.kind)));
+    }
     sharedClock(point,prior,body);
   }
   return {catalog,validate,check,same,digest,lifeLabels,exact,pair,count,entity,target,eq,list,missing};

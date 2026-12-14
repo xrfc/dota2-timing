@@ -29,6 +29,15 @@ assert.throws(()=>verify(doubleClaim,duel), /Invalid decision record/);
 receipts[1].slot = 2;
 verify(doubleClaim,duel);
 const bill = payload.examples[duel][2].attack_income;
+const disputed=payload.income.filter(([, ,o])=>o.attack_income?.targets[0]?.balance==="ambiguous_payment");
+assert.equal(disputed.length,3);
+for(const v of disputed) {
+  const p=structuredClone(v);
+  assert.deepEqual(p[2].attack_income.targets.map(r=>r.gold),[null,18]);
+  p[2].attack_income.targets[0]=structuredClone(bill.targets[0]);
+  p[2].attack_income.windows=structuredClone(bill.windows);
+  assert.throws(()=>verify(p,duel),/Invalid decision record/);
+}
 assert.deepEqual(bill.targets.map(t=>[t.lethal_sequence,t.credited_sequence,t.gold]),[[2,2,26],[null,null,18]]);
 assert.deepEqual(bill.windows.map(w=>[w.confirmed_gold,w.linked_gold]),Array(4).fill([44,26]));
 assert.deepEqual(payload.income.at(-1)[2].attack_income.windows.slice(0,2).map(w=>w.confirmed_gold),[26,44]);

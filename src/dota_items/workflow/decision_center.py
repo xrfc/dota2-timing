@@ -4,7 +4,7 @@ from pathlib import Path
 
 from dota_items.contracts.decision_context import CENTER
 from dota_items.contracts.decision_trace import DecisionCase
-from dota_items.data.decision_case import action_view, outcome_view
+from dota_items.data.decision_case import action_view, before_view, outcome_view
 from dota_items.data.decision_highlights import (
     POLICY,
     cues,
@@ -14,6 +14,7 @@ from dota_items.data.decision_highlights import (
 )
 from dota_items.data.decision_options import options
 from dota_items.data.decision_review import review_facts
+from dota_items.data.decision_trips import unconfirmed_entry
 
 from . import decision_practice as practice
 from .decision_case import DecisionBook, OutOfSequence
@@ -21,9 +22,8 @@ from .decision_case import DecisionBook, OutOfSequence
 UI = Path(__file__).with_name("review_casebook_ui")
 
 
-def _review(case, outcome):
+def _review(case, outcome, setting):
     point = case.point
-    setting = practice.situation(point)
     action = action_view(DecisionCase(point, case.action))
     facts = review_facts(case, setting, action, outcome)
     signals = cues(point, setting, action, outcome, facts)
@@ -35,7 +35,7 @@ def _review(case, outcome):
     else:
         for key in outcome["windows"][-1]["missing"]:
             unknown.append(key)
-    if facts["camp_entered"] is not None and not facts["attack_observed"]:
+    if unconfirmed_entry(facts["trips"], action["events"]):
         unknown.append("unconfirmed_attack")
     if facts["attack_observed"] is not None and facts["neutral_damage"] is None:
         unknown.append("no_neutral_damage")
@@ -59,6 +59,16 @@ def _figures(facts, outcome):
         None,
     )
     paid = outcome.get("attack_income", {}).get("windows", ())
+    clear_refs = [
+        t[key][index]
+        for key, index in (("catch", 4), ("overlap", 2))
+        for t in facts["trips"]
+        if t[key]
+    ]
+    # When the window spans multiple visits, do not print an unrelated first clear.
+    relevant = next(
+        (e for e in outcome["events"] if clear_refs and e["event_id"] == clear_refs[0]), None
+    )
     return dict(
         start=short["start"],
         damage_6=short["amounts"]["damage_received"],
@@ -66,27 +76,29 @@ def _figures(facts, outcome):
         neutral_20=middle["amounts"]["neutral_gold"],
         verified_20=next((w["confirmed_gold"] for w in paid if w["span"] == 20), None),
         death=death,
-        cleared=facts["clear_confirmed"],
+        cleared=relevant["known"]["second"] if relevant else None,
         wave=facts["next_wave"]["first"] if facts["next_wave"] else None,
     )
 
 
 class PracticeBook(DecisionBook):
-    def __init__(self):
-        super().__init__(
-            practice.schedule(), practice.observation, practice.activity, practice.results
-        )
+    def __init__(self, source=practice):
+        super().__init__(source.schedule(), source.observation, source.activity, source.results)
+        self._source = source
 
     def topics(self):
-        return practice.topics()
+        return self._source.topics()
 
     def _present(self, case, body):
         if body["stage"] == "action":
             return body
+        setting = self._source.situation(case.point)
         if body["stage"] == "observation":
-            extra = options(case.point, practice.situation(case.point))
+            extra = options(case.point, setting)
+            if hasattr(self._source, "timeline"):
+                extra["timeline"] = self._source.timeline(case.point)
         else:
-            facts, signals, unknown = _review(case, body)
+            facts, signals, unknown = _review(case, body, setting)
             extra = dict(facts=facts, cues=[c.kind for c in signals], unknown=unknown)
         return {**body, "practice": dict(schema=CENTER, case_id=case.point.case_id, **extra)}
 
@@ -100,8 +112,21 @@ class PracticeBook(DecisionBook):
                 raise ValueError("Mismatched scheduled case")
             case = DecisionCase(point, self._read_action(s), self._read_results(s))
             outcome = outcome_view(case)
-            facts, signals, unknown = _review(case, outcome)
-            yield s, point.case_id, signals, tuple(unknown), facts, outcome
+            facts, signals, unknown = _review(case, outcome, self._source.situation(point))
+            yield s, case, signals, tuple(unknown), facts, outcome
+
+    def _witnesses(self, selection, case):
+        """The summary must reproduce the three actual projections without issuing tickets."""
+        before = DecisionCase(case.point)
+        motion = DecisionCase(case.point, case.action)
+        binding = dict(
+            number=self._schedule.index(selection) + 1, selection_id=selection.selection_id
+        )
+        return [
+            {**self._present(before, before_view(case.point)), **binding},
+            {**action_view(motion), **binding},
+            {**self._present(case, outcome_view(case)), **binding},
+        ]
 
     def retrospective(self, request):
         if (
@@ -117,20 +142,23 @@ class PracticeBook(DecisionBook):
             raise OutOfSequence("Unknown practice selection")
         index, summaries = {}, {}
         candidates = []
-        for s, case_id, signals, _, facts, outcome in self._clips(selected.player):
+        for s, case, signals, _, facts, outcome in self._clips(selected.player):
+            case_id = case.point.case_id
             candidates.extend(signals)
             index[case_id] = s.selection_id
             if request["purpose"] == "post_game_summary":
-                summaries[case_id] = _figures(facts, outcome)
+                summaries[case_id] = (s, case, _figures(facts, outcome))
         picks, eligible = shortlist(selected.player, tuple(candidates))
 
         def clip(cue):
             row = dict(selection_id=index[cue.case_id], second=cue.second)
             if request["purpose"] == "post_game_summary":
+                s, case, figures = summaries[cue.case_id]
                 row.update(
                     kind=cue.kind,
                     category=cue.category,
-                    figures=summaries[cue.case_id],
+                    figures=figures,
+                    evidence=self._witnesses(s, case),
                     also=[
                         other.kind
                         for other in candidates

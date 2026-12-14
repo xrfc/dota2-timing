@@ -13,7 +13,7 @@ function verify([p,a,o],index) {
   rules.layer(o,"outcome",s,p,a,guide);
 }
 input.examples.forEach(verify);
-input.after.forEach((r,i)=>rules.highlights(r,items,items[Math.floor(i/2)],i%2===1));
+input.after.forEach((r,i)=>rules.highlights(r,items,items[Math.floor(i/2)],i%2===1,guide));
 
 let rejected=0;
 function expectReject(check) {
@@ -30,6 +30,27 @@ function invalid(t,change) {
 for (const {index,layers,forbidden} of input.alternatives) {
   verify(layers,index);
   layers[2].practice.cues.push(forbidden);
+  expectReject(()=>verify(layers,index));
+}
+for (const {index,layers} of input.trips) {
+  verify(layers,index);
+  const facts=layers[2].practice.facts;
+  assert(!layers[2].practice.cues.includes("clear_and_catch"));
+  const entries=facts.trips.flatMap(t=>t.visits);
+  assert.equal(entries.length,2);
+  assert(!facts.trips.at(-1).catch.length);
+  for(const fake of [
+    (t,v)=>v[1].events.unshift(...v[0].events),
+    (t,v)=>v[1].enter=v[0].enter,
+    (t,v)=>t.at(-1).catch=[v[0].enter,...v[0].events,...v[1].events,t.at(-1).stop],
+    (t,v)=>v[0].site=777
+  ]) {
+    const bad=structuredClone(layers);
+    const t=bad[2].practice.facts.trips;
+    fake(t,t.flatMap(row=>row.visits));
+    expectReject(()=>verify(bad,index));
+  }
+  layers[2].practice.cues.push("clear_and_catch");
   expectReject(()=>verify(layers,index));
 }
 // Compare every presence/absence bit to the Python result. One missing
@@ -136,10 +157,30 @@ for(const change of [
   expectReject(()=>rules.highlights(copy,items,items[0],false));
 }
 const summary=structuredClone(input.after[1]);
+const retreat=input.after[3];
+assert.equal(retreat.clips[0].kind,"withdraw");
+for(const change of [
+  c=>c.figures.death=c.second+5,
+  c=>c.figures.damage_6.value=10,
+  c=>c.evidence[2].windows[1].amounts.damage_received.value=13,
+  c=>c.evidence[2].windows[1].first_confirmed_death={second:c.second+5,tick:1,net_tick:2},
+  c=>c.evidence=summary.clips[0].evidence
+]) {
+  const bad=structuredClone(retreat);
+  change(bad.clips[0]);
+  expectReject(()=>rules.highlights(bad,items,items[1],true,guide));
+}
 for (const edit of [
   rows=>delete rows[0].figures,
   rows=>rows[0].figures=rows[1].figures,
   rows=>rows[0].figures.damage_6.value=299,
+  rows=>rows[0].figures.damage_6.value=337,
+  rows=>rows[0].figures.lane_20.value=0,
+  rows=>rows[2].figures.neutral_20.value=0,
+  rows=>rows[2].figures.lane_20.value=0,
+  rows=>rows[2].evidence[2].practice.facts.trips[0].catch.reverse(),
+  rows=>rows[2].evidence[2].practice.facts.return_after_clear=rows[2].second+1,
+  rows=>delete rows[2].evidence,
   rows=>rows[1].figures.death=920,
   rows=>rows[2].figures.wave=719,
   rows=>rows[2].figures.cleared=null,
@@ -153,14 +194,14 @@ for (const edit of [
 ]) {
   const bad=structuredClone(summary);
   edit(bad.clips);
-  expectReject(()=>rules.highlights(bad,items,items[0],true));
+  expectReject(()=>rules.highlights(bad,items,items[0],true,guide));
 }
 summary.clips[0].category="positive";
-expectReject(()=>rules.highlights(summary,items,items[0],true));
+expectReject(()=>rules.highlights(summary,items,items[0],true,guide));
 for (const also of [["survival"],["future"],["support","support"],"result"]) {
   const bad=structuredClone(input.after[1]);
   bad.clips[0].also=also;
-  expectReject(()=>rules.highlights(bad,items,items[0],true));
+  expectReject(()=>rules.highlights(bad,items,items[0],true,guide));
 }
 expectReject(()=>rules.highlights(input.after[1],items,items[0],false));
 console.log("Center practice projections:",input.examples.length,"cases,",input.after.length,

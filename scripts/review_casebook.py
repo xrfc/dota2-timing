@@ -74,6 +74,7 @@ def make_center_server(port, *, with_local=False, book=None):
         "center.html",
         "center.js",
         "center-schema.js",
+        "center-trips.js",
         "center-panels.js",
         "center.css",
         "decision-schema.js",
@@ -306,6 +307,7 @@ def main():
             "synthetic",
             "center",
             "center-audit",
+            "continuous-audit",
         ],
     )
     parser.add_argument("--directory", type=Path)
@@ -317,10 +319,18 @@ def main():
     args = parser.parse_args()
     if args.command != "center" and (args.with_local or args.open_windows):
         parser.error("启动和挂接选项只适用于 center。")
-    if args.command in ("synthetic", "center", "center-audit") and args.directory is not None:
+    if (
+        args.command in ("synthetic", "center", "center-audit", "continuous-audit")
+        and args.directory is not None
+    ):
         parser.error("合成示例不接受复盘目录。")
     if args.command == "center-audit":
         sys.stdout.buffer.write(json_bytes(practice_audit()))
+        return
+    if args.command == "continuous-audit":
+        from dota_items.workflow.decision_audit import continuous_audit
+
+        sys.stdout.buffer.write(json_bytes(continuous_audit()))
         return
     if args.directory is None:
         args.directory = DEFAULT

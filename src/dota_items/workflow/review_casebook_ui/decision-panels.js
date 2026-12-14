@@ -246,7 +246,9 @@ const DecisionPanels = (() => {
     attack_neutral:"攻击中立单位",cast:"有施法记录",dying_observed:"观察到濒死状态",dead_observed:"观察到死亡状态",
     respawn_observed:"同实体由死亡恢复存活",health_decreased:"观察到生命值下降",death:"记录到死亡事件",
     lane_gold:"线兵收入",neutral_gold:"野怪收入",damage_dealt:"对敌方英雄造成伤害",
-    damage_received:"受到敌方英雄伤害",camp_clear:"独立记录确认清野"
+    damage_received:"受到敌方英雄伤害",camp_clear:"独立记录确认清野",camp_empty:"看到营地为空",
+    neutral_damage:"本人对野怪造成伤害",competing_damage:"其他英雄对野怪造成伤害",
+    attack_cancelled:"出手被打断"
   };
   const phaseNames = {
     lane_attack:"攻击线兵", left_wave:"离开兵群", toward_camp:"靠近营地", inside_camp:"进入营地",
@@ -462,6 +464,7 @@ const DecisionPanels = (() => {
     const reasons = {
       missing_credit:"缺少这只野怪的击杀归属记录。", other_player:"击杀归属其他玩家。",
       missing_payment:"未找到直接引用这次击杀归属的收款记录。",
+      ambiguous_payment:"同一只野怪有多笔收款指向不同归属。保留伤害、击杀与分类账，无法确认逐只金额。",
       missing_interval:"缺少收款时段的分类账。", packet_mismatch:"逐笔收款和同刻分类记录不符。",
       missing_counter:"缺少累计金币读数。", counter_mismatch:"分类金币合计和累计增量不同。"
     };

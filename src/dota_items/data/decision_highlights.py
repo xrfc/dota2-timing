@@ -8,6 +8,9 @@ from dota_items.contracts.decision_trace import HORIZONS
 from dota_items.contracts.review_study_versions import protocol_digest, require_digest
 from dota_items.contracts.transition_player import START, STOP, PlayerKey
 
+from .decision_segments import Segment, representatives, segment
+from .decision_trips import unconfirmed_entry
+
 # Policy and all thresholds are confined to QA examples. The score is not shown as a probability.
 POLICY = "synthetic-highlights/1"
 _RULES = {
@@ -35,6 +38,7 @@ class Cue:
     kind: str
     target: Target | None
     episode: str | None
+    segment: Segment | None = None
 
     def __post_init__(self):
         require_digest(self.case_id, "Highlighted decision")
@@ -49,6 +53,8 @@ class Cue:
             or self.actor[1] >= 2**18
             or type(self.kind) is not str
             or self.kind not in _RULES
+            or self.segment is not None
+            and type(self.segment) is not Segment
             or self.target is not None
             and (type(self.target) is not Target or self.target.entity[0] == self.actor[0])
         ):
@@ -89,7 +95,7 @@ def cues(point, setting, action, result, facts):
     ):
         raise ValueError("Mismatched cue sources")
     a = point.actor
-    if not a.entity:
+    if not a.entity or not a.position:
         return ()
     activity = action["events"]
     events = result["events"]
@@ -107,15 +113,20 @@ def cues(point, setting, action, result, facts):
                 kind,
                 target,
                 _episode(a.player, event) if event else None,
+                segment(point, setting, action, result, facts, kind, target, event),
             )
         )
 
-    damage = short["amounts"]["damage_received"]["value"]
+    damage = short["amounts"]["damage_received"]["value"] if short["continuous_positions"] else None
     death = next(
         (
             w["first_confirmed_death"]
             for w in result["windows"]
             if w["death_evidence"] == "confirmed"
+            and all(
+                r["connection"] == "continuous"
+                for r in result["samples"][1 : w["first_confirmed_death"]["second"] - a.second]
+            )
         ),
         None,
     )
@@ -148,6 +159,7 @@ def cues(point, setting, action, result, facts):
         )
         if (
             focus.health <= 100
+            and eight["continuous_positions"]
             and eight["last_hit_delta"] == 0
             and eight["amounts"]["lane_gold"] == dict(value=0, complete=True)
         ):
@@ -182,67 +194,24 @@ def cues(point, setting, action, result, facts):
     if (
         departed
         and departed["end"]["second"] < middle["end"]
-        and middle["observation_complete"]
-        and "entity_changed" not in middle["missing"]
+        and middle["continuous_positions"]
         and all(
             middle["amounts"][k] == dict(value=0, complete=True)
             for k in ("lane_gold", "neutral_gold")
         )
     ):
         add("no_replacement", event=departed)
-    wave, clear = facts["next_wave"], facts["clear_confirmed"]
-    if wave and clear is not None:
-        cleared = next(e for e in events if e["kind"] == "camp_clear")
-        # A receipt can arrive during the passage although the clear was
-        # earlier. Require the event and confirmation inside the observed run.
-        if (
-            wave["close"] is False
-            and wave["first"] <= cleared["end"]["second"] <= clear <= wave["last"]
-            and wave["last"] <= middle["end"]
-            and middle["continuous_positions"]
-            and wave["observations"] >= 2
-            and cleared["known"]["tick"] <= result["samples"][wave["last"] - a.second]["tick"]
-            and middle["amounts"]["lane_gold"] == dict(value=0, complete=True)
-        ):
-            add("late_wave", event=cleared)
-        # A class receipt from before this visit or from after the return
-        # cannot establish that both resources were obtained on this trip.
-        returned = next((e for e in result["episodes"] if e["phase"] == "return_after_clear"), None)
-        entry = next((e for e in activity if e["kind"] == "enter_camp_area"), None)
-        if (
-            returned
-            and returned["evidence"][0] == cleared["event_id"]
-            and entry
-            and returned["known"]["second"] <= wave["first"]
-            and wave["close"] is True
-            and wave["credited"]
-            and any(
-                e["kind"] == "neutral_gold"
-                and entry["end"]["tick"] <= e["end"]["tick"] <= cleared["end"]["tick"]
-                and e["known"]["tick"] <= returned["known"]["tick"]
-                and e["entity"] == a.entity
-                and any(
-                    shot["kind"] == "attack_neutral"
-                    and shot["entity"] == a.entity
-                    and shot["target"] == e["target"]
-                    and entry["end"]["tick"] <= shot["end"]["tick"] <= e["end"]["tick"]
-                    for shot in activity
-                )
-                for e in events
-            )
-        ):
-            add("clear_and_catch", event=cleared)
+    by_id = {e["event_id"]: e for e in events}
+    for kind, key, index in (("clear_and_catch", "catch", 4), ("late_wave", "overlap", 2)):
+        proof = next((trip[key] for trip in facts["trips"] if trip[key]), None)
+        if proof:
+            add(kind, event=by_id[proof[index]])
     if facts["competition"]:
-        shot = next(
-            e
-            for e in activity
-            if e["kind"] == "attack_neutral"
-            and list(e["target"]["entity"]) == facts["competition"][0]
-        )
+        shot = next(e for e in activity if e["event_id"] == facts["contest_shots"][0])
         add("contest", Target(**shot["target"]), event=shot)
     if (
         any(e["kind"] == "wave_moved_out" for e in activity)
-        or (facts["camp_entered"] is not None and facts["attack_observed"] is None)
+        or unconfirmed_entry(facts["trips"], activity)
         or facts["other_area"] is not None
     ):
         add("movement")
@@ -276,12 +245,7 @@ def _same_event(a, b):
     )
 
 
-def shortlist(player, candidates):
-    """Keep one clip per decision, direct event or short same-target sequence.
-
-    Use the best anchor, never a chain of adjacent rows that could span minutes.
-    Reserve a positive review in the first three if the evidence permits.
-    """
+def _groups(player, candidates):
     if type(player) is not PlayerKey or type(candidates) is not tuple:
         raise ValueError("Expected one player's immutable candidate list")
     bindings, times, by_case = {}, {}, {}
@@ -294,14 +258,22 @@ def shortlist(player, candidates):
         ):
             raise ValueError("Mixed player or conflicting decision identity")
         by_case.setdefault(c.case_id, []).append(c)
+    return [sorted(group, key=_key) for group in by_case.values()]
+
+
+def legacy_shortlist(player, candidates):
+    """Version 1 comparison. Group only by case, direct event or short same target."""
+    groups = _groups(player, candidates)
     # Keep every original target and episode on the selected anchor, including
     # lower-priority signals. Do not transitively join events via a discarded clip.
     anchors = []
-    groups = [sorted(group, key=_key) for group in by_case.values()]
     for group in sorted(groups, key=lambda group: _key(group[0])):
         if not any(_same_event(c, o) for prior in anchors for o in prior for c in group):
             anchors.append(group)
-    unique = [group[0] for group in anchors]
+    return _quota([group[0] for group in anchors])
+
+
+def _quota(unique):
     good = next((c for c in unique if c.category == "positive"), None)
     if good and good not in unique[:3]:
         unique.remove(good)
@@ -309,8 +281,51 @@ def shortlist(player, candidates):
     return tuple(unique[:5]), len(unique)
 
 
+def shortlist(player, candidates):
+    """Rank independent behaviour segments. Preserve v1 for unannotated external cues."""
+    _groups(player, candidates)
+    if all(c.segment is None for c in candidates):
+        return legacy_shortlist(player, candidates)
+    if any(c.segment is None for c in candidates):
+        raise ValueError("Incompatible cue sources")
+    ranked = sorted(representatives(candidates, _key), key=_key)
+    unique = []
+    for c in ranked:
+        if any(
+            c.case_id == a.case_id or c.actor == a.actor and c.episode and c.episode == a.episode
+            for a in unique
+        ):
+            continue
+        unique.append(c)
+    return _quota(unique)
+
+
 def _fraction(n, d):
     return dict(n=n, d=d, rate=n / d if d else None)
+
+
+def comparison_methods(player, candidates):
+    """Same trigger table, observation range and five display slots for each method."""
+    by_second = sorted((g[0] for g in _groups(player, candidates)), key=_key)
+    remaining = by_second.copy()
+    uniform = []
+    width = (STOP - START) // 5
+    for center in range(START + width // 2, STOP, width):
+        if not remaining:
+            break
+        pick = min(remaining, key=lambda c: (abs(c.second - center), c.second))
+        remaining.remove(pick)
+        uniform.append(pick)
+    apart = []
+    for c in by_second:
+        if all(abs(other.second - c.second) >= 12 for other in apart):
+            apart.append(c)
+    return dict(
+        uniform=(tuple(uniform), len(by_second)),
+        cooldown=_quota(apart),
+        legacy=legacy_shortlist(player, candidates),
+        continuous=shortlist(player, candidates),
+    )
 
 
 def sufficiently_observed(outcome):

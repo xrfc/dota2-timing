@@ -82,11 +82,25 @@ def _resolve(event, name, manager, changed):
     return reference, None
 
 
-def entity_event(manager, target_id, event, *, changed_indices=()):
+def _conflict(message, number, name, size):
+    # GameEvent drops both the wire ID and the optional name. Check the
+    # original protobuf before calling Gem's ID-only dispatcher.
+    if field(message, "eventid") != number:
+        return "event_id_conflict"
+    if field(message, "event_name") not in (None, name):
+        return "event_name_conflict"
+    if len(message.keys) > size:
+        return "unregistered_key"
+    return None
+
+
+def entity_event(manager, target_id, event, *, changed_indices=(), raw_event=None):
     """Read one actual GameEvent. Pass every index created, removed or re-entered this packet.
 
     Unmatched events contain only a reason. The target and source identities on a
     match describe active entities at reception. PlayerID is a separate native hint.
+    A callback alone cannot certify the discarded wire header. Supply the original
+    message for that check or use packet_reader, which always checks it.
     """
     _require_version()
     _require_target(target_id)
@@ -102,6 +116,14 @@ def entity_event(manager, target_id, event, *, changed_indices=()):
     kind = event.schema.name
     if kind not in EVENTS:
         raise ValueError("Unregistered arrival event")
+    if raw_event is not None:
+        from gem.proto.gameevents_pb2 import CMsgSource1LegacyGameEvent
+
+        if type(raw_event) is not CMsgSource1LegacyGameEvent:
+            raise ValueError("Expected a raw legacy event")
+        reason = _conflict(raw_event, event.schema.event_id, kind, len(event.schema.fields))
+        if reason or event._keys != list(raw_event.keys):
+            return dict(kind=kind, unmatched=reason or "event_payload_conflict")
     victim = "EntKilled" if kind == "last_hit" else "entindex_killed"
     target, reason = _resolve(event, victim, manager, changed_indices)
     if reason or target != target_id:
@@ -133,7 +155,8 @@ def packet_reader(clock, target_id, entity_manager):
     """
     _require_version()
     _require_target(target_id)
-    from gem.parser import ReplayParser, _read_inner_messages
+    from gem.parser import _SVC_PACKET_ENTITIES, ReplayParser, _read_inner_messages
+    from gem.proto.netmessages_pb2 import CSVCMsg_PacketEntities
     from gem.state.entities import EntityOp
 
     mapping, _ = validate_clock(clock)
@@ -170,7 +193,21 @@ def packet_reader(clock, target_id, entity_manager):
             if not positions:
                 raise ValueError("Unregistered inner message")
             self._dispatch.append(positions.popleft())
-            return super()._dispatch_inner(type_id, payload)
+            if type_id != _SVC_PACKET_ENTITIES:
+                return super()._dispatch_inner(type_id, payload)
+            # Gem silently skips the second non-delta update, even when that
+            # packet would remove our target. No later slot is trustworthy.
+            update = CSVCMsg_PacketEntities.FromString(payload)
+            em = self.entity_manager
+            if em.class_id_size <= 0 or (not update.legacy_is_delta and em._full_packets):
+                raise ValueError("Gem would skip an entity update")
+            if update.updated_entries < 0 or update.updated_entries > 1 << 14:
+                raise ValueError("Invalid entity update count")
+            before = len(self._updates)
+            super()._dispatch_inner(type_id, payload)
+            if len(self._updates) - before != update.updated_entries:
+                raise ValueError("Incomplete entity update dispatch")
+            return None
 
         def _position(self):
             return dict(wire_index=self._dispatch[-1], dispatch_index=len(self._dispatch) - 1)
@@ -189,6 +226,7 @@ def packet_reader(clock, target_id, entity_manager):
                 definition = (field(spec, "name"), names)
                 if (
                     number is None
+                    or number < 0
                     or not definition[0]
                     or any(not name or code is None for name, code in names)
                     or len({name for name, _ in names}) != len(names)
@@ -203,6 +241,20 @@ def packet_reader(clock, target_id, entity_manager):
             if number not in self._definitions:
                 self._unknown.append(
                     dict(**self._position(), server_tick=self._server_tick, event_id=number)
+                )
+                return
+            name, fields = self._definitions[number]
+            conflict = _conflict(message, number, name, len(fields))
+            if conflict:
+                self._unknown.append(
+                    dict(
+                        **self._position(),
+                        server_tick=self._server_tick,
+                        event_id=number,
+                        reason=conflict,
+                        declared=name,
+                        explicit=field(message, "event_name"),
+                    )
                 )
                 return
             return super()._on_game_event(message)

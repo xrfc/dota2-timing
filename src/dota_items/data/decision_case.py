@@ -302,7 +302,7 @@ def action_view(case: DecisionCase) -> dict:
     events = activity_events(trace)
     return {
         **view,
-        "span": ACTION_SPAN,
+        "span": layer.span if layer else ACTION_SPAN,
         "source_present": layer is not None,
         "detector": VERSION,
         "positions": _positions(trace, include_results=False),

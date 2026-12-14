@@ -502,3 +502,48 @@ def test_failed_final_proof_cannot_spend_ticket_or_replace_action():
         book.reveal("outcome", req)
     result, t = book.reveal("outcome", req)
     assert t is None and result["attack_income"] == proof()
+
+
+def conflicting_payment(delta=1, *, target=A):
+    original = RECORDS[4]
+    at = replace(
+        original.at,
+        second=original.at.second + (delta >= 2),
+        tick=original.at.tick + delta,
+        net_tick=original.at.net_tick + delta,
+    )
+    extra = replace(
+        original,
+        id=640,
+        parent=650,
+        target=target,
+        at=at,
+        elapsed=original.elapsed + delta,
+        ordinal=1,
+    )
+    return changed((*RECORDS, extra))
+
+
+@pytest.mark.parametrize("delta", [0, 1, 2])
+def test_orphan_payment_to_the_same_target_prevents_any_per_victim_amount(delta):
+    conflict = conflicting_payment(delta)
+    actual = proof(results=conflict)
+    assert len(actual["records"]) == len(RECORDS) + 1
+    a, b = actual["targets"]
+    assert a == dict(
+        credited_sequence=2,
+        lethal_sequence=2,
+        credit_id=14,
+        death_id=13,
+        payment_id=None,
+        gold=None,
+        balance="ambiguous_payment",
+    )
+    assert b["gold"] == 18 and b["balance"] == "matched"
+    assert all(w["confirmed_gold"] == 18 and w["linked_gold"] is None for w in actual["windows"])
+    assert proof(results=changed(reversed(conflict.neutral_records))) == actual
+
+
+def test_independent_incarnation_is_not_a_second_claim_on_this_victim():
+    separate = conflicting_payment(target=replace(A, entity=(A.entity[0], A.entity[1] + 1)))
+    assert proof(results=separate)["targets"] == proof()["targets"]

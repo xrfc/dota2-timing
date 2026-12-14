@@ -4,6 +4,7 @@
 // No result metadata or answer field is permitted on an earlier projection.
 const CenterRecords = (() => {
   const records = typeof module !== "undefined" ? require("./decision-schema.js") : DecisionRecords;
+  const trips=typeof module!=="undefined" ? require("./center-trips.js") : CenterTrips;
   const {check,exact,count,eq,entity,list,pair,target,same:recordsSame} = records;
   const kinds = {
     survival:"risk",costly_hit:"result",clear_and_catch:"positive",withdraw:"positive",
@@ -40,7 +41,14 @@ const CenterRecords = (() => {
   }
   function situation(body,info,guide) {
     const {actor,readiness:r,units,camp}=body, s=info.situation;
-    check(exact(info,"schema case_id situation options") &&
+    if (Object.hasOwn(info,"timeline")) {
+      const t=info.timeline;
+      check(exact(t,"span camps lane") && t.span===30 && (t.lane===null || pair(t.lane)) && camp &&
+        list(t.camps,(c,i)=>exact(c,"site center radius") && count(c.site) && pair(c.center) &&
+          Number.isFinite(c.radius) && c.radius>0 && [camp,...t.camps.slice(0,i)].every(prev=>
+            c.site!==prev.site && distance(c.center,prev.center)>c.radius+prev.radius)));
+    }
+    check(exact(info,"schema case_id situation options"+(info.timeline ? " timeline" : "")) &&
       exact(s,"case_id recorded_second role tower retreat flank speed next_wave_eta refresh_eta camp_seen support_departed objective_eta escape_slot items") &&
       s.case_id===body.case_id && s.recorded_second===actor.second &&
       ["assigned_carry","no_assignment","disputed_assignment"].includes(s.role) &&
@@ -99,7 +107,7 @@ const CenterRecords = (() => {
     check(f.other_area===(other?.second ?? null));
     const ids=new Set(), passages=[];
     for (const s of seen) {
-      if (!s.units.some(u=>distance(a.position,u.position)<=500)) continue;
+      if (!s.units.some(u=>distance(point.practice.timeline?.lane??a.position,u.position)<=500)) continue;
       const keys=s.units.map(u=>u.target.entity.join("/"));
       if (ids.size && !keys.some(k=>ids.has(k))) break;
       keys.forEach(k=>ids.add(k));
@@ -121,7 +129,7 @@ const CenterRecords = (() => {
     const f=info.facts;
     check(exact(info,"schema case_id facts cues unknown") &&
       list(info.cues,k=>known(kinds,k)) && distinct(info.cues) &&
-      Array.isArray(info.unknown) && exact(f,"case_id wave_contacts next_wave fountain_after_death other_area tower competition neutral_damage camp_entered attack_observed clear_confirmed return_after_clear exit_safe") &&
+      Array.isArray(info.unknown) && exact(f,"case_id wave_contacts next_wave trips fountain_after_death other_area tower competition contest_shots neutral_damage camp_entered attack_observed clear_confirmed return_after_clear exit_safe") &&
       f.case_id===point.case_id && f.exit_safe===null);
     const event = kind=>action.events.find(e=>e.kind===kind)?.end.second ?? null;
     check(f.camp_entered===event("enter_camp_area") && f.attack_observed===event("attack_neutral") &&
@@ -134,11 +142,12 @@ const CenterRecords = (() => {
     check(f.fountain_after_death===(respawn?.second ?? null));
     const records=body.attack_income?.records ?? [];
     const damage=records.filter(r=>r.kind==="damage" && eq(r.hero.entity,point.actor.entity))
+      .concat(body.events.filter(e=>e.kind==="neutral_damage"))
       .reduce((sum,r)=>sum+r.amount,0);
     check(f.neutral_damage===(damage || null));
-    const competition=new Set(records.filter(r=>["credit","damage"].includes(r.kind) &&
-      !eq(r.hero.entity,point.actor.entity) && action.events.some(e=>e.kind==="attack_neutral" &&
-       eq(e.target.entity,r.target.entity))).map(r=>r.target.entity.join("/")));
+    const shots=trips.competition(records,point,action,body);
+    check(trips.equal(f.contest_shots,shots.map(e=>e.event_id)));
+    const competition=new Set(shots.map(e=>e.target.entity.join("/")));
     check(list(f.competition,t=>entity(t) && competition.delete(t.join("/"))) && !competition.size);
     const tower=point.practice.situation.tower, path=[];
     for (const r of action.positions.slice(0,5)) {
@@ -152,7 +161,9 @@ const CenterRecords = (() => {
       }));
     const missing=action.source_present ? [] : ["no_activity"];
     missing.push(...(body.source_present ? body.windows.at(-1).missing : ["no_outcome"]));
-    if (f.camp_entered!==null && f.attack_observed===null) missing.push("unconfirmed_attack");
+    trips.validate(f,point,action,body);
+    if (f.trips.some(t=>t.visits.some(v=>!v.approach.length && !action.events.some(e=>e.kind==="attack_neutral" &&
+      v.events.includes(e.event_id))))) missing.push("unconfirmed_attack");
     if (f.attack_observed!==null && f.neutral_damage===null) missing.push("no_neutral_damage");
     if (body.attack_income?.targets.some(t=>t.credited_sequence===null && t.gold!==null)) missing.push("unlinked_shot");
     check(missing.length===info.unknown.length && missing.every((k,i)=>info.unknown[i]===k));
@@ -160,43 +171,34 @@ const CenterRecords = (() => {
     // exactly the explanations warranted by its evidence, including cutoffs.
     const [short,eight,middle]=body.windows;
     const zero=(w,k)=>w.amounts[k].complete && w.amounts[k].value===0;
-    const s=point.practice.situation, wave=f.next_wave;
+    const s=point.practice.situation;
     const focus=point.units.find(u=>recordsSame(u.target,point.focus));
-    const observed=point.actor.second, hurt=short.amounts.damage_received.value;
+    const observed=point.actor.second, hurt=short.continuous_positions && short.amounts.damage_received.value;
     const edge=body.samples[short.span]?.tick;
     const forward=f.tower && f.tower.closest<=850 && f.tower.start-f.tower.closest>=150;
     const left=event("leave_wave_area");
-    const clear=body.events.find(e=>e.kind==="camp_clear");
-    const returned=body.episodes.find(e=>e.phase==="return_after_clear");
-    const entered=action.events.find(e=>e.kind==="enter_camp_area");
     const warrants={
-      survival:()=>body.windows.some(w=>w.death_evidence==="confirmed") || hurt>=300,
+      survival:()=>body.windows.some(w=>w.death_evidence==="confirmed" &&
+        body.samples.slice(1,w.first_confirmed_death.second-observed).every(r=>r.connection==="continuous")) || hurt>=300,
       costly_hit:()=>focus && hurt>=200 && body.events.some(e=>e.kind==="lane_gold" &&
         recordsSame(e.target,point.focus) && (e.known.second<short.end ||
         e.known.second===short.end && edge!=null && e.known.tick<=edge)),
-      clear_and_catch:()=>wave?.close && wave.credited && entered && returned && clear &&
-        returned.evidence[0]===clear.event_id && returned.known.second<=wave.first &&
-        body.events.some(e=>e.kind==="neutral_gold" && eq(e.entity,point.actor.entity) &&
-          entered.end.tick<=e.end.tick && e.end.tick<=clear.end.tick && e.known.tick<=returned.known.tick &&
-          action.events.some(shot=>shot.kind==="attack_neutral" && eq(shot.entity,point.actor.entity) &&
-            recordsSame(shot.target,e.target) && entered.end.tick<=shot.end.tick && shot.end.tick<=e.end.tick)),
+      clear_and_catch:()=>f.trips.some(trip=>trip.catch.length),
       withdraw:()=>f.tower && f.tower.start<=850 && f.tower.end-f.tower.start>=500 && eight.continuous_positions &&
         eight.death_evidence==="none_recorded" && zero(eight,"damage_received"),
       contest:()=>f.competition.length,
-      late_wave:()=>wave?.close===false && wave.observations>=2 && clear && clear.end.second>=wave.first &&
-        f.clear_confirmed<=wave.last && wave.last<=middle.end && middle.continuous_positions &&
-        clear.known.tick<=body.samples[wave.last-observed].tick && zero(middle,"lane_gold"),
+      late_wave:()=>f.trips.some(trip=>trip.overlap.length),
       tower:()=>forward && point.last_seen.filter(u=>observed-u.second>=10).length>=2,
       support:()=>forward && s.support_departed!==null && observed-s.support_departed<=12 &&
         !point.units.some(u=>u.target.kind==="hero" && u.target.team===point.actor.player.observer_team),
-      no_replacement:()=>left!==null && left<middle.end && middle.observation_complete &&
-        !middle.missing.includes("entity_changed") && zero(middle,"lane_gold") && zero(middle,"neutral_gold"),
-      low_creep:()=>focus?.health<=100 && eight.last_hit_delta===0 && zero(eight,"lane_gold"),
+      no_replacement:()=>left!==null && left<middle.end && middle.continuous_positions &&
+        zero(middle,"lane_gold") && zero(middle,"neutral_gold"),
+      low_creep:()=>focus?.health<=100 && eight.continuous_positions && eight.last_hit_delta===0 && zero(eight,"lane_gold"),
       changed:()=>point.wave.length && s.camp_seen===point.actor.second &&
         action.events.some(e=>e.kind==="enemy_visible" && e.end.second>point.actor.second),
       movement:()=>missing.includes("unconfirmed_attack") || f.other_area!==null || event("wave_moved_out")!==null
     };
-    check(Object.keys(kinds).every(k=>info.cues.includes(k)===Boolean(point.actor.entity && warrants[k]())));
+    check(Object.keys(kinds).every(k=>info.cues.includes(k)===Boolean(point.actor.position && warrants[k]())));
   }
 
   function layer(data,stage,item,point,action,guide) {
@@ -212,38 +214,38 @@ const CenterRecords = (() => {
     return data;
   }
 
-  function summaryFacts(clip) {
-    const f=clip.figures, start=clip.second;
-    const stamp=t=>t===null || count(t) && start<=t && t<900 && t<=start+30;
-    const amount=(a,gold)=>exact(a,"value complete") && typeof a.complete==="boolean" &&
-      (a.value===null ? !a.complete : (gold ? count(a.value) : Number.isFinite(a.value)) &&
-        (a.complete ? a.value>=0 : a.value>0));
-    check(exact(f,"start damage_6 lane_20 neutral_20 verified_20 death cleared wave") &&
-      f.start===start && [f.death,f.cleared,f.wave].every(stamp) &&
-      amount(f.damage_6,false) && amount(f.lane_20,true) && amount(f.neutral_20,true) &&
-      (!f.damage_6.complete || start+6<900) &&
-      (!(f.lane_20.complete || f.neutral_20.complete) || start+20<900) &&
-      (f.verified_20===null || count(f.verified_20) && f.verified_20>0 && f.neutral_20.value===null));
-    const signals=[clip.kind,...clip.also];
-    if (signals.includes("survival")) check(f.death!==null || f.damage_6.value>=300);
-    if (signals.includes("costly_hit")) check(f.damage_6.value>=200);
-    if (signals.includes("no_replacement")) check(f.lane_20.value===0 && f.neutral_20.value===0);
-    if (signals.includes("clear_and_catch")) check(f.cleared!==null && f.wave!==null && f.cleared<=f.wave);
-    if (signals.includes("late_wave")) check(f.wave!==null && f.cleared!==null &&
-      f.wave<=f.cleared && f.cleared<=start+20 && f.lane_20.value===0);
+  function summaryFacts(clip,item,guide) {
+    check(Array.isArray(clip.evidence) && clip.evidence.length===3);
+    const [p,a,o]=clip.evidence;
+    layer(p,"observation",item,null,null,guide);
+    layer(a,"action",item,p,null,guide);
+    layer(o,"outcome",item,p,a,guide);
+    const {facts:f,cues}=o.practice, [short,,mid]=o.windows;
+    const ref=f.trips.find(t=>t.catch.length)?.catch[4] ?? f.trips.find(t=>t.overlap.length)?.overlap[2];
+    const expected={
+      start:short.start, damage_6:short.amounts.damage_received,
+      lane_20:mid.amounts.lane_gold,neutral_20:mid.amounts.neutral_gold,
+      verified_20:o.attack_income?.windows.find(w=>w.span===20)?.confirmed_gold??null,
+      death:o.windows.find(w=>w.death_evidence==="confirmed")?.first_confirmed_death.second??null,
+      cleared:o.events.find(e=>e.event_id===ref)?.known.second??null,
+      wave:f.next_wave?.first??null
+    };
+    check(trips.equal(expected,clip.figures) && cues.includes(clip.kind) &&
+      trips.equal(clip.also,cues.filter(k=>k!==clip.kind)));
     return true;
   }
-  function highlights(data,items,item,summary) {
+  function highlights(data,items,item,summary,guide) {
     const group=items.filter(x=>x.match_id===item.match_id && x.player_slot===item.player_slot);
     check(exact(data,"schema purpose selection_id match_id scheduled eligible merged clips") &&
       data.schema==="synthetic-highlights/1" && data.selection_id===item.selection_id &&
       data.purpose===(summary ? "post_game_summary" : "post_game_highlights") &&
       data.match_id===item.match_id && data.scheduled===group.length && count(data.merged) &&
       count(data.eligible) && data.eligible<=group.length && list(data.clips,c=>
-        exact(c,summary ? "selection_id second kind category also figures" : "selection_id second") &&
+        exact(c,summary ? "selection_id second kind category also figures evidence" : "selection_id second") &&
         group.some(x=>x.selection_id===c.selection_id && x.second===c.second) &&
         (!summary || known(kinds,c.kind) && c.category===kinds[c.kind] &&
-          list(c.also,k=>known(kinds,k) && k!==c.kind) && distinct(c.also) && summaryFacts(c))) &&
+          list(c.also,k=>known(kinds,k) && k!==c.kind) && distinct(c.also) &&
+          summaryFacts(c,group.find(x=>x.selection_id===c.selection_id),guide))) &&
       data.clips.length===Math.min(5,data.eligible) && distinct(data.clips.map(c=>c.selection_id)));
     return data;
   }

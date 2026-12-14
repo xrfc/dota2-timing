@@ -7,6 +7,7 @@ from dota_items.contracts.decision_context import Situation
 from dota_items.contracts.decision_trace import DecisionCase
 
 from .decision_events import WAVE_RADIUS
+from .decision_trips import competing_shots, excursions
 
 # Registered only for the invented practice map. A circle does not imply path access.
 _FOUNTAINS = {2: (-6750, -6450), 3: (6750, 6450)}
@@ -26,7 +27,7 @@ def _contacts(point, frames):
     ]
 
 
-def _cohort(point, sightings, outcome):
+def _cohort(point, sightings, outcome, lane_center):
     """The next observed, separately registered wave near the start of the lane.
 
     Use simultaneous observations, never the predicted ETA. A broken or partial
@@ -36,7 +37,9 @@ def _cohort(point, sightings, outcome):
     contacts = []
     for row in sightings:
         members = row["units"]
-        if not any(dist(u["position"], point.actor.position) <= WAVE_RADIUS for u in members):
+        if not any(
+            dist(u["position"], lane_center or point.actor.position) <= WAVE_RADIUS for u in members
+        ):
             continue
         seen = {u["target"]["entity"] for u in members}
         if targets and seen.isdisjoint(targets):
@@ -119,7 +122,9 @@ def review_facts(case: DecisionCase, situation: Situation, action, outcome):
     after = outcome["events"]
     sightings = _contacts(p, frames)
     home, other = _relocations(p, sightings, outcome)
-    new_wave = _cohort(p, sightings, outcome)
+    new_wave = _cohort(
+        p, sightings, outcome, case.results.trace.lane_center if case.results else None
+    )
     steps = []
     for row in action["positions"]:
         if row["connection"] not in ("initial", "continuous") or not row["position"]:
@@ -143,19 +148,22 @@ def review_facts(case: DecisionCase, situation: Situation, action, outcome):
         if e["kind"] in ("credit", "damage") and tuple(e["hero"]["entity"]) != a.entity
     ]
     attacks = [e for e in events if e["kind"] == "attack_neutral"]
-    contested = {tuple(e["target"]["entity"]) for e in rivals}.intersection(
-        tuple(e["target"]["entity"]) for e in attacks
-    )
+    observed_damage = [e for e in after if e["kind"] == "neutral_damage"]
+    rivals.extend(e for e in after if e["kind"] == "competing_damage")
+    shots = list(competing_shots(attacks, rivals, action, outcome))
+    contested = {tuple(e["target"]["entity"]) for e in shots}
     # No attack, money, inventory or path is imputed from a near position.
     return dict(
         case_id=p.case_id,
         wave_contacts=sightings,
         next_wave=new_wave,
+        trips=excursions(p, action, outcome, new_wave, sightings),
         fountain_after_death=home,
         other_area=other,
         tower=tower_change,
         competition=[list(t) for t in sorted(contested)],
-        neutral_damage=sum(e["amount"] for e in mine) if mine else None,
+        contest_shots=[e["event_id"] for e in shots],
+        neutral_damage=sum(e["amount"] for e in mine + observed_damage) or None,
         camp_entered=next(
             (e["end"]["second"] for e in events if e["kind"] == "enter_camp_area"), None
         ),

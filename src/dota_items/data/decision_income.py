@@ -60,7 +60,11 @@ def _references(records):
             ):
                 raise ValueError("Duplicate payment or inconsistent recipient")
             payments[row.parent] = row
-    return payments
+    # An absent credit can still be named by a payment. Collect claims over
+    # the whole target lifetime, including orphans at *other* receive ticks.
+    counts = Counter(r.target for r in payments.values())
+    disputed = {target for target, n in counts.items() if n > 1}
+    return payments, disputed
 
 
 def _balances(actor, records, intervals):
@@ -91,7 +95,7 @@ def _balances(actor, records, intervals):
     return checks
 
 
-def _target(result, direct_hits, credits, payments, checks):
+def _target(result, direct_hits, credits, payments, disputed, checks):
     death = result["death"]["id"]
     credit = credits.get(death)
     pay = payments.get(credit.id) if credit else None
@@ -101,6 +105,9 @@ def _target(result, direct_hits, credits, payments, checks):
         status = "other_player"
     elif not pay:
         status = "missing_payment"
+    elif pay.target in disputed:
+        status = "ambiguous_payment"
+        pay = None
     else:
         status = checks.get(pay.at, "missing_interval")
     return {
@@ -151,7 +158,7 @@ def neutral_income(case: DecisionCase):
     signals = case.action.trace.signals if case.action else ()
     strikes = tuple(_strike(origin, s) for s in signals if s.attack is not None)
     records = sorted(case.results.neutral_records, key=_record_time)
-    payments = _references(records)
+    payments, disputed = _references(records)
     checks = _balances(actor, records, case.results.neutral_intervals)
     damage, deaths, credits = [], [], []
     binding = origin.binding
@@ -179,7 +186,10 @@ def neutral_income(case: DecisionCase):
         for attack in review_rows["attacks"]
         for hit in attack["damage_ids"]
     }
-    targets = [_target(t, direct_hits, by_death, payments, checks) for t in review_rows["targets"]]
+    targets = [
+        _target(t, direct_hits, by_death, payments, disputed, checks)
+        for t in review_rows["targets"]
+    ]
     return {
         "schema": SCHEMA,
         "records": [asdict(r) for r in records],

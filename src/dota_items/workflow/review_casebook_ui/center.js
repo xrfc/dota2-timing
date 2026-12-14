@@ -192,7 +192,7 @@
       check(res.ok);
       const selection=await readJSON(res);
       if (state!==s) return;
-      const checked=CenterRecords.highlights(selection,items,s.item,summary);
+      const checked=CenterRecords.highlights(selection,items,s.item,summary,library.guide);
       const area=el("div");
       CenterPanels.highlights(area,checked,summary,id=>{
         if (s===state) visit(items.find(i=>i.selection_id===id),"transition");

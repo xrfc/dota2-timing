@@ -76,6 +76,7 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
     const recipients = new Map(), parents = new Map(), attacks = new Map();
     const rows = new Map(), deaths = new Map(), lethal = new Set(), last = new Map();
     const credits = new Map(), claim = new Map(), payments = new Map();
+    const perVictim = new Map();
     function register(t) {
       check(target(t) && (!units.has(key(t)) || same(units.get(key(t)),t)));
       units.set(key(t),t);
@@ -123,7 +124,11 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
         add(claim,key(r.target),r);
       } else if (r.kind === "payment") {
         check(same(r.hero,owner));
-        if (r.parent !== null) add(payments,r.parent,r);
+        if (r.parent !== null) {
+          add(payments,r.parent,r);
+          const victim=key(r.target);
+          perVictim.set(victim,1+(perVictim.get(victim)??0));
+        }
       }
     });
     const shots = releases(point,action,proof.records);
@@ -171,10 +176,11 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
       const mine = credit && same(credit.hero,owner), pay = credit && payments.get(credit.id);
       const lethal = hit && same(hit.hero,owner) && shots.has(hit.parent) ? hit.parent : null;
       const reason = !credit ? "missing_credit" : !mine ? "other_player" : !pay ? "missing_payment" :
-        balance(pay);
+        perVictim.get(key(d.target))>1 ? "ambiguous_payment" : balance(pay);
       check(exact(t,summaryFields) && t.death_id === d.id && t.lethal_sequence === lethal &&
         t.credited_sequence === (mine ? lethal : null) &&
-        t.credit_id === (credit?.id ?? null) && t.payment_id === (pay?.id ?? null) &&
+        t.credit_id === (credit?.id ?? null) &&
+        t.payment_id === (reason==="ambiguous_payment" ? null : pay?.id ?? null) &&
         t.balance === reason && t.gold === (reason === "matched" ? pay.amount : null));
     });
 

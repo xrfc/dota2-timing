@@ -363,3 +363,91 @@ def test_stable_event_dispatched_after_a_later_definition_keeps_both_orders():
         reader.read_packet(31, bytearray(packet(tick(3015))))
     with pytest.raises(ValueError, match="Discard"):
         reader.read_packet(31, packet(tick(3015)))
+
+
+@pytest.mark.parametrize("explicit", ["entity_killed", "", "Entity_Hurt", "last_hit"])
+def test_explicit_event_cannot_disagree_with_dispatch_id(explicit):
+    bad = message()
+    bad.event_name = explicit
+    actual = callback(bad, event_schema())
+    # Gem doesn't retain the raw header, so this callback actually happened.
+    assert actual.get_float("damage") == (32, None)
+    assert (
+        adapter.entity_event(scene(), "6-7", actual, raw_event=bad)["unmatched"]
+        == "event_name_conflict"
+    )
+    good = message(damage=0)
+    good.event_name = "entity_hurt"
+    row = adapter.packet_reader(seal(), "6-7", scene()).read_packet(
+        1, packet((207, bad), tick(), (205, event_schema()), (207, good))
+    )
+    assert [e["value"] for e in row["events"]] == [0]
+    assert row["unresolved_definitions"] == [
+        dict(
+            wire_index=0,
+            dispatch_index=2,
+            server_tick=None,
+            event_id=1,
+            declared="entity_hurt",
+            explicit=explicit,
+            reason="event_name_conflict",
+        )
+    ]
+    assert row["dispatch_order"] == [1, 2, 0, 3]
+
+
+def test_missing_or_different_id_and_disagreeing_callback_are_not_certified():
+    raw = message()
+    event = callback(raw, event_schema())
+    for change, reason in (
+        ("id", "event_id_conflict"),
+        ("credit", "event_payload_conflict"),
+        ("key", "unregistered_key"),
+        ("missing", "event_id_conflict"),
+    ):
+        bad = message()
+        if change == "id":
+            bad.eventid = 2
+        if change == "credit":
+            bad.keys[-1].val_float = 72
+        if change == "key":
+            bad.keys.add(type=2, val_float=3)
+        if change == "missing":
+            bad.ClearField("eventid")
+        assert adapter.entity_event(scene(), "6-7", event, raw_event=bad)["unmatched"] == reason
+    with pytest.raises(ValueError, match="raw legacy"):
+        adapter.entity_event(scene(), "6-7", event, raw_event=object())
+
+
+@pytest.mark.parametrize("same_packet", [True, False])
+def test_gem_suppresses_a_second_non_delta_even_if_it_would_delete_the_target(same_packet):
+    first = update(5)
+    second = update(6, command=3)
+    first[1].legacy_is_delta = second[1].legacy_is_delta = False
+    gem = scene()
+    assert len(gem.on_packet_entities(first[1])) == 1
+    assert gem.on_packet_entities(second[1]) == [] and gem.find(6).active
+    reader = adapter.packet_reader(seal(), "6-7", scene())
+    if same_packet:
+        t, base = 1, (tick(), first)
+    else:
+        reader.read_packet(1, packet(tick(), first))
+        t, base = 31, (tick(3015),)
+    with pytest.raises(ValueError, match="skip an entity"):
+        reader.read_packet(t, packet(*base, second, (205, event_schema()), (207, message())))
+    with pytest.raises(ValueError, match="Discard"):
+        reader.read_packet(t, packet((207, message())))
+    with pytest.raises(ValueError, match="Incomplete"):
+        reader.finish()
+
+
+def test_unapplied_updates_do_not_let_a_stale_manager_match_damage(monkeypatch):
+    manager = scene()
+    reader = adapter.packet_reader(seal(), "6-7", manager)
+    monkeypatch.setattr(manager, "_on_packet_entities", lambda msg: None)
+    with pytest.raises(ValueError, match="Incomplete entity"):
+        reader.read_packet(1, packet(tick(), update(6), (205, event_schema()), (207, message())))
+    manager = scene()
+    manager.class_id_size = 0
+    with pytest.raises(ValueError, match="skip an entity"):
+        adapter.packet_reader(seal(), "6-7", manager).read_packet(1, packet(tick(), update(6)))

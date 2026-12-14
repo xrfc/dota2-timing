@@ -23,6 +23,7 @@ def _clock(value):
 class _Journal:
     def __init__(self, trace):
         self.origin = trace.frames[0]
+        self.lane = trace.lane_center
         self.case_id = self.origin.case_id
         self.events = []
 
@@ -41,6 +42,9 @@ class _Journal:
         change=None,
         ordinal=None,
         attack=None,
+        received=None,
+        contributor=None,
+        site=None,
     ):
         """Store evidence endpoints, never a start-time prediction of the completed event."""
         at = at or actor
@@ -61,6 +65,9 @@ class _Journal:
                 change=change,
                 ordinal=ordinal,
                 **({"attack": asdict(attack)} if attack is not None else {}),
+                **({"received": _clock(received)} if received is not None else {}),
+                **({"contributor": asdict(contributor)} if contributor is not None else {}),
+                **({"site": site} if site is not None else {}),
             )
         )
 
@@ -97,7 +104,7 @@ class _Movement:
     away: bool = False
     first_change: dict | None = None
 
-    def trend(self, journal, direction, a, b, source, change):
+    def trend(self, journal, direction, a, b, source, change, site=None):
         if direction != self.previous_direction:
             self.first = a
             self.previous_direction = direction
@@ -106,13 +113,20 @@ class _Movement:
             if change is not None:
                 # Event start spans both adjacent steps. Attribute the full distance change.
                 change = {k: self.first_change[k] + value for k, value in change.items()}
-            journal.add(direction, source, b, start=self.first, change=change)
+            journal.add(direction, source, b, start=self.first, change=change, site=site)
             self.first = None
 
 
 def _wave(journal, state, left, right, *, continuous):
     a, b = left.actor, right.actor
-    previous, current = _wave_center(left, journal.origin), _wave_center(right, journal.origin)
+    # The continuous exercise registers a lane area *before* any actions.
+    # Losing a creep cannot move it. Do not silently switch reference frames.
+    if journal.lane is not None:
+        source = "lane"
+        previous = current = journal.lane
+    else:
+        source = "wave"
+        previous, current = _wave_center(left, journal.origin), _wave_center(right, journal.origin)
     if current is None or previous is None or not continuous:
         if previous is not None and current is None:
             journal.add(
@@ -126,35 +140,34 @@ def _wave(journal, state, left, right, *, continuous):
     approached = alone < earlier and later < earlier
     withdrew = alone > earlier and later > earlier
     direction = "approach_wave" if approached else "move_away_from_wave" if withdrew else None
-    state.trend(journal, direction, a, b, "wave", change)
+    state.trend(journal, direction, a, b, source, change)
     if earlier <= WAVE_RADIUS < later:
         # Only attribute a crossing to the player if the old reference suffices.
         if alone > WAVE_RADIUS:
-            journal.add("leave_wave_area", "wave", b, start=a, change=change)
+            journal.add("leave_wave_area", source, b, start=a, change=change)
             state.away = True
         else:
             journal.add("wave_moved_out", "wave", b, start=a, change=change)
     if later <= WAVE_RADIUS < earlier:
         if alone <= WAVE_RADIUS:
             kind = "return_to_wave" if state.away else "enter_wave_area"
-            journal.add(kind, "wave", b, start=a, change=change)
+            journal.add(kind, source, b, start=a, change=change)
         else:
             journal.add("wave_moved_in", "wave", b, start=a, change=change)
         state.away = False
     return state
 
 
-def _camp(journal, state, a, b):
-    camp = journal.origin.camp
-    if not camp:
-        return
+def _camp(journal, state, a, b, camp):
     previous = dist(a.position, camp.center)
     current = dist(b.position, camp.center)
-    state.trend(journal, "approach_camp" if current < previous else None, a, b, "camp", None)
+    state.trend(
+        journal, "approach_camp" if current < previous else None, a, b, "camp", None, camp.site
+    )
     if previous > camp.radius >= current:
-        journal.add("enter_camp_area", "camp", b, start=a)
+        journal.add("enter_camp_area", "camp", b, start=a, site=camp.site)
     if previous <= camp.radius < current:
-        journal.add("leave_camp_area", "camp", b, start=a)
+        journal.add("leave_camp_area", "camp", b, start=a, site=camp.site)
 
 
 def _contacts(journal, left, right):
@@ -198,24 +211,34 @@ def _signal(journal, trace, signal: Signal):
             "neutral": "attack_neutral",
             "hero": "attack_hero",
         }[signal.target.kind]
-    actor = trace.frames[signal.occurred.second - journal.origin.actor.second].actor
+    frame = trace.frames[signal.occurred.second - journal.origin.actor.second]
+    site = signal.camp_site
+    if signal.target is not None and signal.target.kind == "neutral":
+        unit = next(u for u in frame.units if u.target == signal.target)
+        site = next(
+            (c.site for c in trace.camps if dist(unit.position, c.center) <= c.radius), None
+        )
     journal.add(
         kind,
         "event_log",
-        actor,
+        frame.actor,
         at=signal.occurred,
         known=signal.known,
         target=signal.target,
         amount=signal.amount,
         ordinal=signal.ordinal,
         attack=signal.attack,
+        received=signal.received,
+        contributor=signal.contributor,
+        site=site,
     )
 
 
 def activity_events(trace: Trace):
     """Project only movement, visible contact and actual attack/cast records."""
     journal = _Journal(trace)
-    wave, camp, position = _Movement(), _Movement(), _Movement()
+    wave, position = _Movement(), _Movement()
+    camps = {c: _Movement() for c in trace.camps}
     start = journal.origin.actor
     if start.position is not None:
         journal.add("position_available", "actor", start)
@@ -236,7 +259,7 @@ def activity_events(trace: Trace):
                 journal.add("entity_changed", "actor", b, start=last_bound)
             last_bound = b
         if status != "continuous":
-            camp, position = _Movement(), _Movement()
+            camps, position = {c: _Movement() for c in camps}, _Movement()
             if status == "jump":
                 journal.add("displacement_jump", "actor", b, start=a, reason="cause_unknown")
             if a.position is not None and b.position is None:
@@ -245,7 +268,8 @@ def activity_events(trace: Trace):
                 journal.add("position_available", "actor", b)
             continue
         position.trend(journal, "stationary" if delta == (0, 0) else None, a, b, "actor", None)
-        _camp(journal, camp, a, b)
+        for camp, state in camps.items():
+            _camp(journal, state, a, b, camp)
     for s in trace.signals:
         if s.kind in ACTION_SIGNALS:
             _signal(journal, trace, s)
