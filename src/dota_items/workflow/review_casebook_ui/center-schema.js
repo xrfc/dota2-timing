@@ -106,10 +106,12 @@ const CenterRecords = (() => {
     const other=seen.find(s=>continuous(s.second) && distance(a.position,at(s.second).position)>1000 && near(s));
     check(f.other_area===(other?.second ?? null));
     const ids=new Set(), passages=[];
+    let shared;
     for (const s of seen) {
       if (!s.units.some(u=>distance(point.practice.timeline?.lane??a.position,u.position)<=500)) continue;
       const keys=s.units.map(u=>u.target.entity.join("/"));
-      if (ids.size && !keys.some(k=>ids.has(k))) break;
+      if (shared && !keys.some(k=>shared.has(k))) break;
+      shared=new Set(keys.filter(k=>!shared || shared.has(k)));
       keys.forEach(k=>ids.add(k));
       passages.push(s);
     }
@@ -117,8 +119,8 @@ const CenterRecords = (() => {
     if (!passages.length) return check(w===null);
     const first=passages[0].second, last=passages.at(-1).second;
     const complete=last-first+1===passages.length && continuous(last);
-    const credited=body.events.some(e=>e.kind==="lane_gold" && ids.has(e.target.entity.join("/")) &&
-      e.end.second>=first && e.end.second<=last && eq(e.entity,a.entity));
+    const credited=body.events.some(e=>e.kind==="lane_gold" && eq(e.entity,a.entity) &&
+      passages.some(s=>s.second===e.end.second && s.units.some(u=>recordsSame(u.target,e.target))));
     check(exact(w,"first last observations close credited targets") &&
       w.first===first && w.last===last && w.observations===passages.length &&
       w.close===(complete ? passages.some(near) : null) && w.credited===credited &&
@@ -164,7 +166,8 @@ const CenterRecords = (() => {
     const missing=action.source_present ? [] : ["no_activity"];
     missing.push(...(body.source_present ? body.windows.at(-1).missing : ["no_outcome"]));
     trips.validate(f,point,action,body);
-    if (f.trips.some(t=>t.visits.some(v=>!v.approach.length && !action.events.some(e=>e.kind==="attack_neutral" &&
+    const entries=action.events.filter(e=>e.kind==="enter_camp_area").map(e=>e.event_id);
+    if (f.trips.some(t=>t.visits.some(v=>entries.includes(v.enter) && !v.approach.length && !action.events.some(e=>e.kind==="attack_neutral" &&
       v.events.includes(e.event_id))))) missing.push("unconfirmed_attack");
     if (f.attack_observed!==null && f.neutral_damage===null) missing.push("no_neutral_damage");
     if (body.attack_income?.targets.some(t=>t.credited_sequence===null && t.gold!==null)) missing.push("unlinked_shot");

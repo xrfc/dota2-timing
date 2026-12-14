@@ -72,7 +72,19 @@ const CenterTimeline=(()=>{
     const axis=d=>bounds.map(p=>p[d]);
     const lo=d=>Math.min(...axis(d)), hi=d=>Math.max(...axis(d));
     const scale=Math.max(.153,Math.min(478/(hi(0)-lo(0)+360),140/(hi(1)-lo(1)+330),.27));
-    const map=([x,y])=>[300+(x-(lo(0)+hi(0))/2)*scale,126-(y-(lo(1)+hi(1))/2)*scale];
+    // On the long walk from the fountain, pan before the selected hero can leave
+    // the view. A distant landmark must not leave a floating label at the edge.
+    const center=(d,margin)=>{
+      const raw=(lo(d)+hi(d))/2;
+      return Math.min(focus[d]+margin/scale,Math.max(focus[d]-margin/scale,raw));
+    };
+    const cx=center(0,258),cy=center(1,82);
+    const map=([x,y])=>[300+(x-cx)*scale,126-(y-cy)*scale];
+    const onScreen=p=>{
+      if (!near(p)) return false;
+      const [x,y]=map(p);
+      return x>=15 && x<=585 && y>=14 && y<=226;
+    };
     const circle=(xy,r,cls)=>{
       const [cx,cy]=map(xy);
       chart.append(svg("circle",{cx,cy,r,class:cls}));
@@ -83,18 +95,18 @@ const CenterTimeline=(()=>{
       text.textContent=label;
       chart.append(text);
     };
-    if (near(lane)) {
+    if (onScreen(lane)) {
       circle(lane,500*scale,"lane-circle");
       tag(lane,"线区",500*scale+23,"lane-label");
     }
-    if (near(tower)) {
+    if (onScreen(tower)) {
       const [x,y]=map(tower);
       chart.append(svg("path",{d:"M-11-13h5v5h4v-5h4v5h4v-5h5v11L6 3l2 9H-8L-6 3l-5-5Z",
         transform:"translate("+x+" "+y+")",class:"tower-symbol"}));
       tag(tower,"敌塔",36,"tower-label");
     }
     for (const c of camps) {
-      if (!near(c.center)) continue;
+      if (!onScreen(c.center)) continue;
       circle(c.center,c.radius*scale,"camp-ring");
       tag(c.center,"营地 "+c.site,-c.radius*scale-9,"site-label");
     }
@@ -144,7 +156,8 @@ const CenterTimeline=(()=>{
           witnesses.set(ref,{n,visit:j+1,site:v.site});
     }
     for (const e of all) {
-      if (hiddenKinds.has(e.kind) || e.end.second===start && e.source!=="event_log") continue;
+      if (hiddenKinds.has(e.kind) ||
+          e.end.second===start && e.source!=="event_log" && e.kind!=="camp_at_start") continue;
       const bound=witnesses.get(e.event_id);
       const item={e,t:e.end.second,at:e.end.tick,name:label(e),key:e.event_id,...bound};
       items.push(item);
@@ -171,7 +184,7 @@ const CenterTimeline=(()=>{
     const e=current?.e,r=current?.raw;
     const title=current?.name??"逐秒位置";
     box.append(el("strong",time(row.second)+"　"+title));
-    const position=row.position?"本人（"+row.position.join("，")+"）":"本人位置未知";
+    const position=row.position?"本秒起点（"+row.position.join("，")+"）":"本人位置未知";
     const who=e?.target??r?.target;
     const opponent=e?.contributor??r?.hero;
     const contributor=opponent?" · 来源或收款方 "+opponent.entity.join("/")+
@@ -203,6 +216,53 @@ const CenterTimeline=(()=>{
     return box;
   }
 
+  function visitSummary(s) {
+    const facts=s.outcome.practice.facts,box=el("section",undefined,"visit-overview");
+    const events=new Map([...s.action.events,...s.outcome.events].map(e=>[e.event_id,e]));
+    if (!s.point.practice.timeline || !facts.trips.some(t=>t.visits.length)) return null;
+    function link(label,e,confirmation=false) {
+      if (!e) return el("span",label+" 未知","visit-unknown");
+      const stamp=confirmation ? e.known : e.end;
+      const button=el("button",label+" "+time(stamp.second),"visit-link");
+      button.type="button";
+      button.dataset.witness=e.event_id;
+      if (confirmation) button.dataset.confirm="true";
+      button.title="在时间线上核对"+label+"的依据";
+      return button;
+    }
+    for (const [i,t] of facts.trips.entries()) {
+      if (!t.visits.length) continue;
+      const left=events.get(t.depart),stop=events.get(t.stop);
+      const back=stop?.kind==="return_to_wave" && left;
+      const row=el("div",undefined,"visit-title");
+      row.append(el("strong","第 "+(i+1)+" 趟"),left?link("离线",left):el("span","起点已在途中"));
+      if (back) row.append(link("回线",stop),el("span","用时 "+(stop.end.second-left.end.second)+" 秒"));
+      else if (stop && ["death","dead_observed","position_lost","entity_changed","displacement_jump"].includes(stop.kind))
+        row.append(link("中断",stop));
+      else row.append(el("span","回线未核实"));
+      box.append(row);
+      for (const [j,v] of t.visits.entries()) {
+        const enter=events.get(v.enter);
+        const records=[...v.approach,...v.events].map(id=>events.get(id));
+        const first=k=>records.find(e=>e.kind===k);
+        const clear=first("camp_clear"),empty=first("camp_empty");
+        const site=el("div",undefined,"visit-witnesses");
+        const title="营 "+v.site+(t.visits.length>1?" · 第 "+(j+1)+" 站":"");
+        site.append(el("strong",title),link(enter.kind==="camp_at_start"?"已在营内":"入营",enter));
+        if (empty) site.append(link("看到空营",empty));
+        if (!empty || first("attack_neutral") || first("neutral_damage") || first("neutral_gold")) {
+          site.append(link("首攻",first("attack_neutral")),link("首次伤害",first("neutral_damage")),
+            link("首笔实收",first("neutral_gold")));
+        }
+        if (!empty || clear) site.append(link("清营",clear));
+        if (clear && clear.known.tick!==clear.end.tick) site.append(link("可确认",clear,true));
+        if (t.catch.length && t.catch[1]===v.enter) site.append(link("接线实收",events.get(t.catch.at(-1))));
+        box.append(site);
+      }
+    }
+    box.append(el("p","点击时刻核对证据。未知表示这次访问缺少对应记录。","note"));
+    return box;
+  }
   function show(s,n) {
     const root=$("journey"),original=$("decision-map");
     root.replaceChildren();
@@ -281,12 +341,32 @@ const CenterTimeline=(()=>{
       li.append(b);
       timeline.append(li);
     }
-    const note=el("p","局部缩放。实线为已走轨迹，虚线为后续位置。中断处不连线。"+
-      (facts?.observations?"红点为敌人，蓝点为队友，金点为野怪。":"仅标出已揭晓的位置及地标。"),"trace-note");
+    const note=el("p","绿圈是本秒起点。实线为已走轨迹，虚线为后续位置，中断处不连线。"+
+      (facts?.observations?"红色敌人、蓝色队友、金色野怪、浅色线兵。":"仅标出已揭晓的位置及地标。"),"trace-note");
     const go=press("回到"+(n===2?"操作":n===3?"结果":"练习")+" ↓",()=>$("go-step").click(),"compact-link trace-return");
     body.append(frame,jump,note,filters,timeline,key,go);
     root.append(top,body);
+    for (const b of document.querySelectorAll(".visit-link")) {
+      const target=items.find(item=>item.key===b.dataset.witness &&
+        Boolean(item.confirmation)===(b.dataset.confirm==="true"));
+      if (!target) {
+        b.disabled=true;
+        continue;
+      }
+      b.onclick=()=>{
+        body.hidden=false;
+        original.hidden=true;
+        toggle.textContent="看原局面";
+        selectTrip(target.n??0);
+        choose(target.t,target);
+        const control=buttons.get(target);
+        control.focus({preventScroll:true});
+        const bottom=control.getBoundingClientRect().bottom-timeline.getBoundingClientRect().top;
+        timeline.scrollTop+=bottom-timeline.clientHeight/2-control.offsetHeight/2;
+        root.scrollIntoView({block:"start",behavior:"instant"});
+      };
+    }
     selectTrip(0);
   }
-  return {navigate,show};
+  return {navigate,show,visitSummary};
 })();

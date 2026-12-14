@@ -3,6 +3,7 @@
 // Check the exact public projection before creating any DOM, including hidden details.
 // The server owns context digests. The browser binds every reply to its selection and stage.
 const DecisionRecords = (() => {
+  const trips=typeof module!=="undefined" ? require("./decision-trips.js") : DecisionTrips;
   const schema = "transition-decision/2";
   const digest = x => typeof x === "string" && /^[a-f0-9]{64}$/.test(x);
   const pair = a => Array.isArray(a) && a.length === 2 && a.every(Number.isFinite);
@@ -229,7 +230,7 @@ const DecisionRecords = (() => {
     wave:["approach_wave","move_away_from_wave","leave_wave_area","enter_wave_area","return_to_wave",
       "wave_moved_out","wave_moved_in","wave_no_longer_observable"],
     lane:["approach_wave","move_away_from_wave","leave_wave_area","enter_wave_area","return_to_wave"],
-    camp:["approach_camp","enter_camp_area","leave_camp_area"],
+    camp:["approach_camp","enter_camp_area","leave_camp_area","camp_at_start"],
     units:["enemy_visible","enemy_visibility_lost","enemy_approaching","ally_approaching","neutral_observed"],
     event_log:["attack_lane_creep","attack_hero","attack_neutral","attack_cancelled","cast"]
   };
@@ -333,6 +334,9 @@ const DecisionRecords = (() => {
     if (actor.position) expect("position_available",actor);
     let bound = actor.entity ? actor : null, stationary = 0;
     const camps = [camp,...(point.practice?.timeline?.camps??[])].filter(Boolean);
+    if (actor.position) for (const c of camps)
+      if (Math.hypot(actor.position[0]-c.center[0],actor.position[1]-c.center[1])<=c.radius)
+        expect("camp_at_start",actor,actor,c.site);
     const approaching = new Map();
     for (let i=1;i<rows.length;i++) {
       const a = rows[i-1], b = rows[i];
@@ -462,19 +466,7 @@ const DecisionRecords = (() => {
     const all = [...lookup.values()].sort((a,b) =>
       a.known.second-b.known.second || (a.known.tick ?? 0)-(b.known.tick ?? 0));
     const sequence = all.filter(e => phasedKinds.has(e.kind));
-    const breaks = all.filter(e=>["death","dying_observed","dead_observed","respawn_observed"].includes(e.kind));
-    const returns = new Map();
-    let left, clear;
-    for (const e of all) {
-      if (e.kind === "leave_wave_area") {left = e; clear = null;}
-      if (e.kind === "camp_clear" && left && eq(left.entity,e.entity) && ordered(left.end,e.end)) clear = e;
-      if (e.kind === "return_to_wave" && clear && eq(clear.entity,e.entity) && ordered(clear.known,e.end) &&
-          !breaks.some(b=>left.end.tick <= b.end.tick && b.end.tick <= e.end.tick))
-        returns.set(e,clear.event_id);
-      if (["return_to_wave","entity_changed","position_lost","displacement_jump",
-          "wave_no_longer_observable","wave_moved_in","enter_wave_area"].includes(e.kind))
-        left = clear = null;
-    }
+    const returns = trips.confirmedReturns(lookup,eq);
     check(o.episodes.length === (sequence.length || 1));
     for (const [i,p] of o.episodes.entries()) {
       check(exact(p,"phase known evidence") && list(p.evidence,k => lookup.has(k)));

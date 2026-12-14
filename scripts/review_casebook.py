@@ -49,6 +49,7 @@ def make_synthetic_server(port, *, book=None):
         for name in (
             "decision.html",
             "decision-income.js",
+            "decision-trips.js",
             "decision-schema.js",
             "decision-panels.js",
             "decision.js",
@@ -84,6 +85,7 @@ def make_center_server(port, *, with_local=False, book=None):
         "center.css",
         "decision-schema.js",
         "decision-income.js",
+        "decision-trips.js",
         "decision-panels.js",
         "decision.css",
     )

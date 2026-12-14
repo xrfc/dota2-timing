@@ -1,9 +1,11 @@
 """Retrospective excursions. Membership uses occurrence, never the arrival order of logs."""
 
+from collections import Counter
 from itertools import chain
 from math import dist
 
-from .decision_events import WAVE_RADIUS
+# Local synthetic radius. This is not an attack range or a registered route label.
+WAVE_RADIUS = 500
 
 _BREAKS = frozenset(
     (
@@ -31,7 +33,7 @@ _VISIT = frozenset(
 _RISK = frozenset(("enemy_visible", "enemy_visibility_lost", "damage_received", "attack_hero"))
 # Boundaries precede simultaneous receipts. This priority describes interval
 # membership only. It is never proof that two simultaneous attacks were ordered.
-_ORDER = {"leave_wave_area": 0, "enter_camp_area": 1, "leave_camp_area": 2, "return_to_wave": 3}
+_ORDER = {"leave_wave_area": 0, "leave_camp_area": 1, "enter_camp_area": 2, "return_to_wave": 3}
 
 
 def _order(e):
@@ -57,15 +59,15 @@ def _outings(events):
 
     for e in sorted(events, key=_order):
         k, ref = e["kind"], e["event_id"]
+        if e["end"]["tick"] in broken and k not in _BREAKS:
+            continue
         if k in _BREAKS | _WAVE_END or k in ("leave_wave_area", "return_to_wave"):
             if current:
                 current["stop"] = ref
-            current = (
-                start(ref) if k == "leave_wave_area" and e["end"]["tick"] not in broken else None
-            )
+            current = start(ref) if k == "leave_wave_area" else None
             visit = None
             approaching = []
-        elif k == "enter_camp_area":
+        elif k in ("enter_camp_area", "camp_at_start"):
             if current is None:
                 current = start(None)  # Joined mid-trip, no observed departure.
             outside = [r["event_id"] for r in approaching if r.get("site") == e["site"]]
@@ -85,10 +87,33 @@ def _outings(events):
     return trips
 
 
+def confirmed_returns(records):
+    """Use the last observed visit even in the original short sequence summary."""
+    events = {e["event_id"]: e for e in records}
+    result = {}
+    for trip in _outings(events.values()):
+        left, back = events.get(trip["depart"]), events.get(trip["stop"])
+        if not left or not back or back["kind"] != "return_to_wave" or not trip["visits"]:
+            continue
+        for ref in trip["visits"][-1]["events"]:
+            e = events[ref]
+            if (
+                e["kind"] == "camp_clear"
+                and left["entity"] == e["entity"] == back["entity"]
+                and left["end"]["tick"] < e["end"]["tick"]
+                and e["known"]["tick"] < back["end"]["tick"]
+            ):
+                result[trip["stop"]] = ref
+    return result
+
+
 def unconfirmed_entry(trips, activity):
     shots = {e["event_id"] for e in activity if e["kind"] == "attack_neutral"}
+    entries = {e["event_id"] for e in activity if e["kind"] == "enter_camp_area"}
     return any(
-        not v["approach"] and shots.isdisjoint(v["events"]) for t in trips for v in t["visits"]
+        v["enter"] in entries and not v["approach"] and shots.isdisjoint(v["events"])
+        for t in trips
+        for v in t["visits"]
     )
 
 
@@ -155,7 +180,7 @@ def _next_credit(trip, actor, wave, contacts, outcome, events):
     return None
 
 
-def _catch(trip, visit, rows, clear, back, credit):
+def _catch(trip, visit, rows, clear, back, credit, payments):
     # The two positive receipts and a recorded attack are independent
     # observations. This does not identify which shot dealt lethal damage.
     if not credit or clear["known"]["tick"] >= back["end"]["tick"]:
@@ -163,6 +188,7 @@ def _catch(trip, visit, rows, clear, back, credit):
     for paid in rows:
         if (
             paid["kind"] != "neutral_gold"
+            or payments[tuple(paid["target"]["entity"])] != 1
             or paid["end"]["tick"] > clear["end"]["tick"]
             or paid["known"]["tick"] > back["end"]["tick"]
         ):
@@ -193,6 +219,9 @@ def excursions(point, action, outcome, wave, contacts):
     if not wave:
         return trips
     actor = point.actor
+    payments = Counter(
+        tuple(e["target"]["entity"]) for e in outcome["events"] if e["kind"] == "neutral_gold"
+    )
     middle = outcome["windows"][2]
     for trip in trips:
         if not trip["depart"] or events[trip["depart"]]["entity"] != actor.entity:
@@ -229,5 +258,5 @@ def excursions(point, action, outcome, wave, contacts):
                 # Multiple visits are distinct even at the same site. An earlier
                 # camp cannot provide the missing income of the final visit.
                 if visit is trip["visits"][-1] and not trip["catch"]:
-                    trip["catch"] = _catch(trip, visit, rows, clear, back, credit)
+                    trip["catch"] = _catch(trip, visit, rows, clear, back, credit, payments)
     return trips

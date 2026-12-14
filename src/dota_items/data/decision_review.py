@@ -6,8 +6,7 @@ from math import dist
 from dota_items.contracts.decision_context import Situation
 from dota_items.contracts.decision_trace import DecisionCase
 
-from .decision_events import WAVE_RADIUS
-from .decision_trips import competing_shots, excursions
+from .decision_trips import WAVE_RADIUS, competing_shots, excursions
 
 # Registered only for the invented practice map. A circle does not imply path access.
 _FOUNTAINS = {2: (-6750, -6450), 3: (6750, 6450)}
@@ -34,6 +33,8 @@ def _cohort(point, sightings, outcome, lane_center):
     sample cannot certify that the player stayed away for an entire passage.
     """
     targets = set()
+    shared = set()
+    members_at = {}
     contacts = []
     for row in sightings:
         members = row["units"]
@@ -42,8 +43,12 @@ def _cohort(point, sightings, outcome, lane_center):
         ):
             continue
         seen = {u["target"]["entity"] for u in members}
-        if targets and seen.isdisjoint(targets):
+        # A -> A+B -> B cannot authenticate one continuous wave without
+        # a separate cohort ID. Use the same common witness as lane segments.
+        if shared and seen.isdisjoint(shared):
             break
+        shared = shared & seen if shared else seen
+        members_at[row["second"]] = seen
         targets.update(seen)
         a = outcome["samples"][row["second"] - point.actor.second]
         nearby = (
@@ -70,8 +75,7 @@ def _cohort(point, sightings, outcome, lane_center):
         close=any(v for _, v in contacts) if complete else None,
         credited=any(
             e["kind"] == "lane_gold"
-            and tuple(e["target"]["entity"]) in targets
-            and start <= e["end"]["second"] <= end
+            and tuple(e["target"]["entity"]) in members_at.get(e["end"]["second"], ())
             and e["entity"] == point.actor.entity
             for e in outcome["events"]
         ),

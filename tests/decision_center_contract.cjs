@@ -32,6 +32,14 @@ for (const {index,layers,forbidden} of input.alternatives) {
   layers[2].practice.cues.push(forbidden);
   expectReject(()=>verify(layers,index));
 }
+for (const {index,layers} of input.waves) {
+  verify(layers,index);
+  const wave=layers[2].practice.facts.next_wave;
+  assert.equal(wave.credited,false);
+  assert(!layers[2].practice.cues.includes("clear_and_catch"));
+  wave.credited=true;
+  expectReject(()=>verify(layers,index));
+}
 for (const {index,layers} of input.trips) {
   verify(layers,index);
   const facts=layers[2].practice.facts;

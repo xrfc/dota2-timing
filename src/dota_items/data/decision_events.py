@@ -9,11 +9,10 @@ from dota_items.contracts.decision_trace import ACTION_SIGNALS, Signal, Trace
 from dota_items.contracts.review_study_versions import protocol_digest
 from dota_items.contracts.transition_player import PlayerSample
 
+from .decision_trips import WAVE_RADIUS, confirmed_returns
 from .decision_windows import life, motion_step
 
 VERSION = "synthetic-contact/1"
-# Local synthetic radius. This is not an attack range or a registered route label.
-WAVE_RADIUS = 500
 
 
 def _clock(value):
@@ -242,6 +241,9 @@ def activity_events(trace: Trace):
     start = journal.origin.actor
     if start.position is not None:
         journal.add("position_available", "actor", start)
+        for camp in camps:
+            if dist(start.position, camp.center) <= camp.radius:
+                journal.add("camp_at_start", "camp", start, site=camp.site)
     last_bound = start if start.entity is not None else None
     if start.tick is not None:
         for u in journal.origin.units:
@@ -317,50 +319,15 @@ _PHASE = {
 def episodes(events):
     """Provide a traceable sequence, not one forced intent per decision."""
     result = []
-    # An independently confirmed death may arrive after the movement samples.
-    # On the outcome side even a late log prevents stitching across lives.
-    breaks = [
-        e["end"]["tick"]
-        for e in events
-        if e["kind"] in {"death", "dying_observed", "dead_observed", "respawn_observed"}
-    ]
-    departure = clear = None
+    events = tuple(events)
+    returns = confirmed_returns(events)
     for event in events:
-        code = event["kind"]
-        if code == "leave_wave_area":
-            departure, clear = event, None
-        elif (
-            code == "camp_clear"
-            and departure
-            and event["entity"] == departure["entity"]
-            and departure["end"]["tick"] < event["end"]["tick"]
-        ):
-            # A receipt from an older excursion may arrive during this one.
-            clear = event
-        elif code in (
-            "entity_changed",
-            "position_lost",
-            "displacement_jump",
-            "wave_no_longer_observable",
-            "wave_moved_in",
-            "enter_wave_area",
-        ):
-            departure = clear = None
-        phase = _PHASE.get(code)
+        phase = _PHASE.get(event["kind"])
         if phase is None:
             continue
         refs = [event["event_id"]]
-        if code == "return_to_wave":
-            if (
-                clear
-                and clear["entity"] == event["entity"]
-                and clear["known"]["tick"] < event["end"]["tick"]
-                and not any(
-                    departure["end"]["tick"] <= tick <= event["end"]["tick"] for tick in breaks
-                )
-            ):
-                phase = "return_after_clear"
-                refs.insert(0, clear["event_id"])
-            departure = clear = None
+        if event["event_id"] in returns:
+            phase = "return_after_clear"
+            refs.insert(0, returns[event["event_id"]])
         result.append(dict(phase=phase, evidence=refs, known=event["known"]))
     return result or [dict(phase="unknown", evidence=[], known=None)]

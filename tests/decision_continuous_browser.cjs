@@ -64,7 +64,7 @@ async function review({send,run,until,failures},width,height) {
   async function layout(label) {
     const box=await run(()=>({
       page:document.documentElement.scrollWidth,view:innerWidth,
-      bad:[...document.querySelectorAll(".choice-set button,.trace-control,.seek,.clip,.trace-list,.witness,.event-jump,.journey-top,.trip-filter,.trace-bar")]
+      bad:[...document.querySelectorAll(".choice-set button,.trace-control,.seek,.clip,.trace-list,.witness,.event-jump,.journey-top,.trip-filter,.trace-bar,.visit-link,.visit-overview")]
         .filter(n=>n.offsetWidth>0 && (n.scrollWidth>n.clientWidth+2 ||
           n.getBoundingClientRect().right>innerWidth+1 || n.getBoundingClientRect().left< -1))
         .map(n=>n.className)}));
@@ -149,6 +149,11 @@ async function review({send,run,until,failures},width,height) {
   assert.match(await text(".witness"),/410\/1/);
   await screenshot("attack",touch?"#map-card":"#progress");
   await activate("#next");await waitStep(4);
+  assert.match(await text(".visit-overview"),/离线 10:16.*回线 10:26.*入营 10:17.*首攻 10:18.*首次伤害 10:18.*首笔实收 10:21.*清营 10:22.*可确认 10:24.*接线实收 10:33/);
+  assert(!await run(()=>!!document.querySelector(".visit-link:disabled")));
+  await activate(".visit-link[data-confirm]");
+  assert.match(await text(".witness"),/10:24.*清营可确认/);
+  await activate(".trip-filter button:first-child");
   await activate('[data-kind="camp_clear"]');
   assert.deepEqual(await run(()=>[...document.querySelectorAll(".clocks dd")].map(n=>n.textContent)),["10:22","10:23","10:24"]);
   assert.match(await text("#step-content"),/32 金/);
@@ -168,6 +173,7 @@ async function review({send,run,until,failures},width,height) {
   if (full) {
     await seek(790);
     await reveal();
+    assert(!await run(()=>!!document.querySelector(".visit-link:disabled")));
     assert.equal(await run(()=>document.querySelectorAll(".trip-filter button").length),3);
     await activate(".trip-filter button:nth-child(3)");
     assert(!await run(()=>[...document.querySelectorAll("[data-kind=neutral_gold]")].some(b=>b.offsetHeight>0)));
@@ -177,6 +183,11 @@ async function review({send,run,until,failures},width,height) {
     await activate(".trip-filter button:nth-child(2)");
     await activate("[data-kind=neutral_gold]");
     assert.deepEqual(await run(()=>[...document.querySelectorAll(".clocks dd")].map(n=>n.textContent)),["13:15","13:20","13:22"]);
+    await seek(734);
+    await reveal();
+    assert.equal(await run(()=>document.querySelectorAll(".visit-witnesses").length),3);
+    assert(!await run(()=>!!document.querySelector(".visit-link:disabled")));
+    await screenshot("three-visits",touch?".visit-overview":"#progress");
     await seek(856);
     await reveal();
     await activate("[data-kind=position_lost]");
@@ -223,7 +234,25 @@ async function review({send,run,until,failures},width,height) {
     await seek(707);await reveal();
     await activate('[data-kind="death"]');
     assert.deepEqual(await run(()=>[...document.querySelectorAll(".clocks dd")].map(n=>n.textContent)),["11:50","11:52","11:54"]);
+    assert.match(await text(".visit-overview"),/已在营内 11:47.*清营 11:49/);
+    assert(!(await text("#step-content")).includes("是否清空未知"));
     await screenshot("death",touch?"#map-card":"#progress");
+    await seek(733);
+    await reveal();
+    const positions=await run(()=>{
+      const slider=document.querySelector(".trace-bar input"),points=[];
+      for (let i=734;i<=763;i++) {
+        slider.value=i;
+        slider.dispatchEvent(new Event("input"));
+        const dot=document.querySelector(".hero-dot");
+        points.push([dot?.cx.baseVal.value,dot?.cy.baseVal.value]);
+      }
+      slider.value=750;
+      slider.dispatchEvent(new Event("input"));
+      return points;
+    });
+    assert(positions.every(([x,y])=>x>=19 && x<=581 && y>=19 && y<=227));
+    await screenshot("walk",touch?"#map-card":"#progress");
     await choose("303");await at("10:00");
     await activate('[value="highlights"]');
     await activate("#sift");

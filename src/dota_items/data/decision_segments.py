@@ -61,6 +61,8 @@ def _trip(kind, facts, events):
             return events[t["depart"]], True
         if kind == "movement":
             for v in t["visits"]:
+                if events[v["enter"]]["kind"] == "camp_at_start":
+                    continue
                 if not v["approach"] and not any(
                     events[k]["kind"] == "attack_neutral" for k in v["events"]
                 ):
@@ -103,13 +105,17 @@ def segment(point, setting, action, outcome, facts, kind, target, incident):
         # Concurrent damage records form one exchange until a quiet interval,
         # a death or a break. Never let a 30-second horizon link two fights.
         end = t
+        samples = outcome["samples"]
         for row in sorted(outcome["events"], key=_seconds):
             if _seconds(row) < t:
                 continue
             if row["kind"] in ("death", "dead_observed", "dying_observed", "respawn_observed"):
                 break
             if row["kind"] == "damage_received":
-                if _seconds(row) > end + 2:
+                if _seconds(row) > end + 2 or any(
+                    s["connection"] != "continuous"
+                    for s in samples[end - now + 1 : _seconds(row) - now + 1]
+                ):
                     break
                 end = _seconds(row)
         return Segment("exchange", (), t, end, t - 3)
@@ -168,15 +174,22 @@ def representatives(candidates, priority):
         s = c.segment
         if not s.promotable:
             continue
-        grouped.setdefault((c.actor, s.family, s.subject), []).append(c)
+        subject = s.subject[1] if s.family == "lane" else s.subject
+        grouped.setdefault((c.actor, s.family, subject), []).append(c)
     for items in grouped.values():
         pending = []
         through = -1
+        shared = set()
         for c in sorted(items, key=lambda c: (c.segment.first, priority(c))):
             span = c.segment
-            if pending and span.first > through:
+            # A changing focus is not by itself a new wave. Require at least
+            # one common (index, serial) throughout, not a chain of overlaps.
+            members = set(span.subject[0]) if span.family == "lane" else set()
+            if pending and (span.first > through or members and shared.isdisjoint(members)):
                 yield _represent(pending, priority)
                 pending = []
+                through = -1
+            shared = shared & members if pending else members
             pending.append(c)
             through = max(through, span.last)
         if pending:

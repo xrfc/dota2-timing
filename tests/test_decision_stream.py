@@ -261,6 +261,13 @@ def test_delayed_fatal_record_and_reappearance_are_not_a_path_between_areas():
     assert later["first_confirmed_at"]["second"] == 714
     assert long["death_evidence"] == "confirmed" and not long["continuous_positions"]
     assert f["fountain_after_death"] == 734 and not f["other_area"]
+    (trip,) = f["trips"]
+    assert trip["depart"] is f["camp_entered"] is None
+    (visit,) = trip["visits"]
+    assert log[visit["enter"]]["kind"] == "camp_at_start"
+    assert any(log[k]["kind"] == "camp_clear" for k in visit["events"])
+    assert log[trip["stop"]]["kind"] == "death"
+    assert not trip["catch"] and not trip["overlap"]
     assert not [
         r for r in a["positions"] if 711 <= r["second"] <= 734 and r["connection"] == "continuous"
     ]

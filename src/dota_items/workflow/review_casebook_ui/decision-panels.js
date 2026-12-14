@@ -252,6 +252,7 @@ const DecisionPanels = (() => {
     wave_moved_out:"距离增大，不能归为本人离线",wave_moved_in:"距离缩小，不能归为本人主动接线",
     wave_no_longer_observable:"原兵群有成员无法继续观察，停止比较距离",
     approach_camp:"连续靠近营地",enter_camp_area:"本人进入营地范围",leave_camp_area:"本人离开营地范围",
+    camp_at_start:"起点已在营内，进营时间未知",
     enemy_visible:"本方能定位敌方英雄",enemy_visibility_lost:"敌方英雄位置记录中断，去向未知",
     enemy_approaching:"可见敌方英雄向本人靠近",ally_approaching:"可见队友向本人靠近",
     neutral_observed:"本方看到中立单位",attack_lane_creep:"攻击线兵",attack_hero:"攻击敌方英雄",
@@ -308,7 +309,8 @@ const DecisionPanels = (() => {
       const name = e.attack ? attackName(shots,e)+" → "+targetName(point,e.target) : eventName(e);
       info.append(el("strong",name+marked+amount+(count > 1 ? " · "+count+" 只" : "")));
       const delayed = e.end.tick !== e.known.tick;
-      info.append(el("span",sources[e.source]+(e.received ? " · "+time(e.received.second)+" 接收" : "")+
+      info.append(el("span",sources[e.source]+(e.received ? " · "+time(e.received.second)+" 接收" :
+        e.source==="event_log" ? " · 接收时间未知" : "")+
         (delayed ? " · "+time(e.known.second)+" 最早可确认" :
         e.status === "unknown" ? " · 证据中断" : ""),"event-source"));
       if (e.change) {

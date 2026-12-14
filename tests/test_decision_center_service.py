@@ -106,6 +106,7 @@ def test_no_exposure_on_entry_or_schedule(center, monkeypatch):
         "/center-panels.js",
         "/center-schema.js",
         "/decision-income.js",
+        "/decision-trips.js",
         "/decision-schema.js",
         "/decision-panels.js",
         "/decision.css",

@@ -152,3 +152,15 @@ def test_http_ranking_matches_the_offline_report_without_loading_the_reference(m
             ref["eligible"] == selection["eligible"]
             and selection["merged"] == row["raw"] - ref["eligible"]
         )
+
+
+def test_a_wave_may_lose_members_but_cannot_chain_into_disjoint_generations():
+    def lane(t, members):
+        return replace(cue(t, "low_creep"), segment=Segment("lane", (members, ()), t, t + 1, t))
+
+    a, b, c, d = (300, 1), (301, 1), (302, 1), (303, 1)
+    first, second, third = lane(610, (a, b)), lane(611, (b, c)), lane(612, (c, d))
+    assert shortlist(PLAYER, (second, third, first)) == ((first, third), 2)
+    assert shortlist(PLAYER, (first, lane(611, (b,)))) == ((first,), 1)
+    assert shortlist(PLAYER, (first, lane(611, ((300, 2), (301, 2)))))[1] == 2
+    assert shortlist(PLAYER, (first, lane(612, (a, b))))[1] == 2

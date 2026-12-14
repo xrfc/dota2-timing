@@ -304,7 +304,9 @@ const CenterPanels = (() => {
         panel.append(el("p","看到了施法记录，具体技能尚未确认。","note"));
       if (a.events.some(e=>e.kind==="ally_approaching"))
         panel.append(el("p","队友与本人距离缩短，支援意图和能否赶到未知。","note"));
-      if (a.events.some(e=>e.kind==="approach_camp") && !a.events.some(e=>e.kind==="enter_camp_area"))
+      if (a.events.some(e=>e.kind==="camp_at_start"))
+        panel.append(el("p","起点已经在营内，无法回推出发或首次进营时刻。","note"));
+      else if (a.events.some(e=>e.kind==="approach_camp") && !a.events.some(e=>e.kind==="enter_camp_area"))
         panel.append(el("p","只观察到和营地的距离缩短。没有进营证据，打野意图未知。","note"));
       if (!state.point.practice.timeline) panel.append(motion(a.positions));
     } else panel.append(el("p","操作来源缺失，不能从结果反推操作。","uncertain"));
@@ -322,9 +324,9 @@ const CenterPanels = (() => {
     const visit=trip?.visits[0],back=events.get(trip?.stop);
     const clear=visit?.events.map(k=>events.get(k)).find(e=>e.kind==="camp_clear");
     return {
-      entered:events.get(visit?.enter)?.end.second,
+      entered:events.get(visit?.enter)?.kind==="enter_camp_area"?events.get(visit.enter).end.second:null,
       confirmed:clear?.known.second,
-      returned:clear && trip.visits.length===1 && back?.kind==="return_to_wave" &&
+      returned:clear && trip.depart && trip.visits.length===1 && back?.kind==="return_to_wave" &&
         clear.known.tick<back.end.tick ? back.end.second : null,
       multiple:f.trips.reduce((n,t)=>n+t.visits.length,0)>1
     };
@@ -333,7 +335,14 @@ const CenterPanels = (() => {
     const o=state.outcome, f=o.practice.facts;
     const timing=timingWitnesses(state);
     const node=outcome(o,state.point,state.action,state.choice?.label,false);
-    panel.append(el("h2","随后发生了什么？"),node.querySelector(".joined-sequence"));
+    const visit=CenterTimeline.visitSummary(state),sequence=node.querySelector(".joined-sequence");
+    panel.append(el("h2","随后发生了什么？"));
+    if (visit) {
+      panel.append(visit);
+      const full=el("details");
+      full.append(el("summary","展开完整的阶段顺序"),sequence);
+      panel.append(full);
+    } else panel.append(sequence);
     node.querySelector("h2").textContent="逐窗核对结果与实收";
     if (o.source_present) {
       const end=o.windows.findLast(w=>w.end===w.last_sample) || o.windows[0];

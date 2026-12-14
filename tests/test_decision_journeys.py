@@ -277,3 +277,86 @@ def test_simultaneous_death_and_departure_blocks_the_trip_and_no_empty_stock_inf
     assert "clear_and_catch" not in {c.kind for c in run(changed)}
     with pytest.raises(ValueError, match="stock conflicts"):
         variant(case, (practice._event(frames, 3, "camp_empty", site=9),))
+
+
+def test_clear_elsewhere_is_an_independent_record_not_a_return_from_that_camp():
+    case = evidence(715)
+    additional = Camp(10, (-1400, -3000), 100)
+    unrelated = tuple(
+        replace(s, camp_site=10) if s.kind == "camp_clear" else s
+        for s in case.results.trace.signals
+    )
+    other = variant(case, unrelated, extra=(additional,))
+    after = outcome_view(other)
+    assert any(e["kind"] == "camp_clear" and e["site"] == 10 for e in after["events"])
+    assert all(p["phase"] != "return_after_clear" for p in after["episodes"])
+    assert "clear_and_catch" not in {c.kind for c in run(other)}
+
+
+def test_one_step_between_adjacent_sites_closes_previous_before_next_entry():
+    case = two_visits(True)
+    old = case.results.trace
+    frames = list(old.frames)
+    for idx in (4, 5, 6):
+        p = frames[idx]
+        frames[idx] = replace(p, actor=replace(p.actor, position=(-610, -4300)))
+    direct = variant(case, old.signals, frames=tuple(frames), extra=old.extra_camps)
+    trips, log = itinerary(direct)
+    first, second = trips[0]["visits"]
+    assert log[first["exit"]]["end"] == log[second["enter"]]["end"]
+    assert (log[first["exit"]]["site"], log[second["enter"]]["site"]) == (9, 10)
+    assert not trips[0]["catch"]
+
+
+def test_second_direct_amount_for_same_victim_is_not_another_route_witness():
+    case = evidence(715)
+    original = case.results.trace.signals
+    payment = next(s for s in original if s.kind == "neutral_gold")
+    changed = variant(case, (*original, replace(payment, amount=2, ordinal=payment.ordinal + 1)))
+    trips, log = itinerary(changed)
+    assert not any(t["catch"] for t in trips)
+    assert sorted(e["amount"] for e in log.values() if e["kind"] == "neutral_gold") == [2, 32]
+    assert "clear_and_catch" not in {c.kind for c in run(changed)}
+
+
+def shifted_membership(bridge):
+    """The credited creep either leaves the observed group, or only joins via a bridge."""
+    source = evidence(715)
+    frames = list(source.results.trace.frames)
+    a = next(u for u in frames[13].units if u.target == frames[13].focus)
+    b = replace(a, target=replace(a.target, entity=(362, 715)), position=(270, -4330))
+    if bridge:
+        frames[13] = replace(
+            frames[13],
+            actor=replace(frames[13].actor, last_hits=frames[12].actor.last_hits),
+            units=(a, b),
+            wave=(a.target, b.target),
+        )
+        frames[14] = replace(frames[14], units=(b,), wave=(b.target,), focus=b.target)
+        paid = 14
+    else:
+        frames[13] = replace(frames[13], units=(a, b), wave=(b.target,), focus=b.target)
+        frames[12] = replace(
+            frames[12],
+            units=tuple(sorted((*frames[12].units, b), key=lambda u: u.target.entity)),
+            wave=(a.target, b.target),
+        )
+        paid = 13
+    signals = (
+        *source.results.trace.signals[:-1],
+        practice._event(frames, paid, "lane_gold", 362 if bridge else 361, 41),
+    )
+    return variant(source, signals, frames=tuple(frames))
+
+
+@pytest.mark.parametrize("bridge", [False, True])
+def test_gold_from_a_different_or_no_longer_registered_group_cannot_confirm_a_catch(bridge):
+    case = shifted_membership(bridge)
+    action = action_view(DecisionCase(case.point, case.action))
+    outcome = outcome_view(case)
+    facts = review_facts(case, practice.situation(case.point), action, outcome)
+    assert facts["next_wave"]["last"] == 728
+    assert facts["next_wave"]["credited"] is False
+    assert not facts["trips"][0]["catch"]
+    assert "clear_and_catch" not in {c.kind for c in run(case)}
+    assert [e["amount"] for e in outcome["events"] if e["kind"] == "lane_gold"] == [41]

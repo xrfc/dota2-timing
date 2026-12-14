@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 from test_decision_browser import rows
-from test_decision_journeys import two_trips, two_visits
+from test_decision_journeys import shifted_membership, two_trips, two_visits
 from test_review_casebook import cli
 
 from dota_items.contracts.decision_trace import Moment
@@ -94,7 +94,15 @@ def test_center_consumes_exact_stage_projections():
             changed._read_action = lambda s, a=case.action: replace(a, span=30)
         proof = rows(changed, i)
         extra.append(dict(index=i - 1, layers=proof))
+    waves = []
+    for case in (shifted_membership(True), shifted_membership(False)):
+        changed = PracticeBook()
+        changed._read_action = lambda s, a=case.action: a
+        changed._read_results = lambda s, r=case.results: r
+        number = next(item["number"] for item in menu["items"] if item["second"] == 715)
+        waves.append(dict(index=number - 1, layers=rows(changed, number)))
     payload = dict(
+        waves=waves,
         trips=extra,
         catalog=menu,
         library=dict(

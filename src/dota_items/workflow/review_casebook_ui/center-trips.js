@@ -5,52 +5,10 @@
 const CenterTrips=(()=>{
   const records=typeof module!=="undefined" ? require("./decision-schema.js") : DecisionRecords;
   const {check,eq,same}=records;
-  const breaks=["death","dead_observed","dying_observed","respawn_observed","entity_changed",
-    "position_lost","displacement_jump"];
-  const resets=[...breaks,"wave_no_longer_observable","wave_moved_in","enter_wave_area"];
-  const priority=k=>resets.includes(k) ? -1 : ({
-    leave_wave_area:0, enter_camp_area:1, leave_camp_area:2, return_to_wave:3
-  }[k]??4);
-  const byTime=(a,b)=>a.end.second-b.end.second || (a.end.tick??0)-(b.end.tick??0) ||
-    priority(a.kind)-priority(b.kind) || (a.event_id<b.event_id ? -1 : 1);
+  const {breaks,byTime,replay}=typeof module!=="undefined" ? require("./decision-trips.js") : DecisionTrips;
   const equal=(a,b)=>a===b || !!a && !!b && typeof a==="object" && typeof b==="object" &&
     Array.isArray(a)===Array.isArray(b) && Object.keys(a).length===Object.keys(b).length &&
     Object.entries(a).every(([key,v])=>Object.hasOwn(b,key) && equal(v,b[key]));
-
-  function replay(all) {
-    const trips=[];
-    let active=null,visit=null,approaching=[];
-    function open(depart) {
-      active={depart,visits:[],contact:[],stop:null,catch:[],overlap:[]};
-      trips.push(active);
-    }
-    for (const e of all) {
-      const k=e.kind,ref=e.event_id;
-      if (resets.includes(k) || ["leave_wave_area","return_to_wave"].includes(k)) {
-        if (active) active.stop=ref;
-        active=visit=null;
-        approaching=[];
-        if (k==="leave_wave_area" && !all.some(r=>breaks.includes(r.kind) && r.end.tick===e.end.tick)) open(ref);
-      } else if (k==="enter_camp_area") {
-        if (!active) open(null);
-        const approach=approaching.filter(r=>r.site===e.site).map(r=>r.event_id);
-        visit={site:e.site,enter:ref,exit:null,approach,events:[]};
-        approaching=[];
-        active.visits.push(visit);
-      } else if (active && !visit && k==="attack_neutral") {
-        approaching.push(e);
-      } else if (active && ["enemy_visible","enemy_visibility_lost","damage_received","attack_hero"].includes(k)) {
-        active.contact.push(ref);
-      } else if (visit && e.site===visit.site) {
-        if (k==="leave_camp_area") {
-          visit.exit=ref;
-          visit=null;
-        } else if (["attack_neutral","attack_cancelled","neutral_gold","neutral_damage",
-          "competing_damage","camp_clear","camp_empty"].includes(k)) visit.events.push(ref);
-      }
-    }
-    return trips;
-  }
 
   function validate(f,point,action,body) {
     const all=[...action.events,...body.events].sort(byTime);
@@ -83,6 +41,7 @@ const CenterTrips=(()=>{
           if (!credit || v!==trip.visits.at(-1) || trip.catch.length || c.known.tick>=back.end.tick) continue;
           for (const p of rows) {
             if (p.kind!=="neutral_gold" || p.end.tick>c.end.tick || p.known.tick>back.end.tick) continue;
+            if (body.events.filter(e=>e.kind==="neutral_gold" && same(e.target,p.target)).length!==1) continue;
             const hit=rows.find(e=>e.kind==="attack_neutral" && same(e.target,p.target) &&
               e.end.tick<p.end.tick && e.known.tick<=back.end.tick);
             if (hit) {

@@ -105,6 +105,11 @@ def evidence_cases():
     )
     for known in (4, 8):
         yield projection(frames, (signal(frames, 4, "camp_clear", site=9, known=known),))
+    # The hero left and returned but stayed out of the camp that was cleared.
+    outside = tuple(
+        point(i, x, start=selection.second) for i, x in enumerate((0, 400, 650, 720, 720, 680, 250))
+    )
+    yield projection(outside, (signal(outside, 4, "camp_clear", site=9),))
     # A delayed death log cuts the *first* excursion at event time. A log
     # predating the departure must not invalidate this return on arrival.
     clear = signal(frames, 4, "camp_clear", site=9)

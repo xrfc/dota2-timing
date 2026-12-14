@@ -185,7 +185,8 @@ async function journey({send,run,until,paths,failures},width,height) {
   await ready(1,2);
   assert.deepEqual(business(),posts);
   assert.match(await body(),/42 金币/);
-  assert.match(await body(),/10:22 收到记录/);
+  assert.match(await body(),/接收时间未知 · 10:22 最早可确认/);
+  assert.doesNotMatch(await body(),/10:22 收到记录/);
   assert.equal(await run(()=>location.href),first);
   assert.deepEqual(await run(()=>window.calls),[
     {route:"/catalog.json",fields:[]},
