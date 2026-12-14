@@ -1,0 +1,142 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {readFileSync}=require("node:fs");
+const records=require("../src/dota_items/workflow/review_casebook_ui/decision-schema.js");
+const rules=require("../src/dota_items/workflow/review_casebook_ui/center-schema.js");
+const input=JSON.parse(readFileSync(0,"utf8"));
+const items=records.catalog(input.catalog);
+const {guide}=rules.library(input.library,items);
+function verify([p,a,o],index) {
+  const s=items[index];
+  rules.layer(p,"observation",s,null,null,guide);
+  rules.layer(a,"action",s,p,null,guide);
+  rules.layer(o,"outcome",s,p,a,guide);
+}
+input.examples.forEach(verify);
+input.after.forEach((r,i)=>rules.highlights(r,items,items[Math.floor(i/2)],i%2===1));
+
+let rejected=0;
+function expectReject(check) {
+  assert.throws(check);
+  ++rejected;
+}
+function invalid(t,change) {
+  const index=items.findIndex(row=>row.second===t);
+  assert(index>=0);
+  const rows=structuredClone(input.examples[index]);
+  change(...rows);
+  expectReject(()=>verify(rows,index));
+}
+// Compare every presence/absence bit to the Python result. One missing
+// warning matters just as much as an unearned positive example.
+for (const {second} of items) {
+  for (const kind of Object.keys(rules.kinds)) {
+    invalid(second,(_p,_a,o)=>{
+      const current=o.practice.cues;
+      o.practice.cues=current.includes(kind) ? current.filter(k=>k!==kind) : [...current,kind];
+    });
+  }
+}
+for(const mutate of [
+  lib=>lib.archives.maps="ready/../../elsewhere",
+  lib=>lib.guide[0].answer="win",
+  lib=>lib.guide[3].needs.push("damage_received"),
+  lib=>lib.guide[1].needs.push(lib.guide[1].needs[0]),
+  lib=>lib.guide.reverse(),
+  lib=>lib.topics[201].objective=lib.topics[202].wave,
+  lib=>lib.topics[202].summary=lib.topics[202].opening,
+  lib=>lib.guide[2].risk="",
+  lib=>lib.guide.pop()
+]) {
+  const copy=structuredClone(input.library);
+  mutate(copy);
+  expectReject(()=>rules.library(copy,items));
+}
+for(const bad of [
+  {recorded_second:611},{tower:[42]},{tower:[1,NaN]},{camp_seen:611},{camp_seen:610},
+  {case_id:"f".repeat(64)},{role:"carry_by_income"},{escape_slot:2},{speed:0},
+  {items:[[0,"boots"],[2,"wand"],[3,"gold"]]},{items:[]},{items:[[0,"boots"],[0,"wand"],[3,"band"]]},
+  {objective_eta:-1},{support_departed:615},{next_wave_eta:1.1},{refresh_eta:2**53}
+]) invalid(610,p=>Object.assign(p.practice.situation,bad));
+for(const change of [
+  p=>p.practice.schema="synthetic-review-center/2",
+  p=>p.practice.case_id="b".repeat(64),
+  p=>p.actor.player.player_slot=128,
+  p=>p.actor.player.build=7000,
+  p=>p.practice.options.splice(6,1),
+  p=>p.practice.options[0].benefit="必定可以补到",
+  p=>p.practice.options[7].needs.pop(),
+  p=>p.practice.options[0].needs[0].status="unmet",
+  p=>p.practice.options[6].walk_seconds=0,
+  p=>p.practice.options[4].needs.at(-1).status="met",
+  p=>p.practice.situation.outcome={},
+  p=>p.practice.cues=[],
+  p=>p.practice.options[0].preferred=true,
+  p=>p.practice.situation.score=42,
+  p=>p.practice.options[3].needs[0].result="death",
+  (p,a)=>a.practice=p.practice,
+  (p,a)=>a.events[0].amount=32,
+  (p,a)=>a.selection_id=items[1].selection_id,
+  (p,a,o)=>o.practice.cues.push("clear_and_catch"),
+  (p,a,o)=>o.practice.unknown.push("partial_amounts"),
+  (p,a,o)=>o.practice.facts.case_id="a".repeat(64),
+  (p,a,o)=>o.practice.facts.tower.closest=1,
+  (p,a,o)=>o.practice.facts.camp_entered=611,
+  (p,a,o)=>o.practice.facts.attack_observed=611,
+  (p,a,o)=>o.practice.facts.exit_safe=true,
+  (p,a,o)=>o.practice.facts.estimated_reward=999,
+  (p,a,o)=>o.practice.cues.push("survival"),
+  (p,a,o)=>o.practice.cues.push("__proto__")
+]) invalid(610,change);
+for(const change of [
+  f=>f.clear_confirmed=null,
+  f=>f.return_after_clear=null,
+  f=>f.next_wave.first--,
+  f=>f.next_wave.credited=false,
+  f=>f.next_wave.close=false,
+  f=>f.next_wave.targets.push([341,715]),
+  f=>f.wave_contacts[0].units[0].target.team=2,
+  f=>f.wave_contacts[0].units[0].target.kind="hero",
+  f=>f.wave_contacts[0].units[0].position[0]=7000,
+  f=>f.wave_contacts.reverse(),
+  f=>f.wave_contacts.pop()
+]) invalid(715,(p,a,o)=>change(o.practice.facts));
+invalid(785,(p,a,o)=>o.practice.facts.wave_contacts.splice(1,1));
+invalid(750,(p,a,o)=>o.practice.facts.neutral_damage=32);
+invalid(750,(p,a,o)=>o.practice.facts.competition[0][1]++);
+invalid(750,(p,a,o)=>o.practice.unknown.pop());
+invalid(750,(p,a,o)=>o.attack_income.targets[1].credited_sequence=3);
+invalid(820,(p,a,o)=>o.practice.cues.push("low_creep","contest"));
+invalid(855,(p,a,o)=>o.practice.facts.fountain_after_death++);
+invalid(831,(p,a,o)=>o.practice.facts.other_area=null);
+invalid(759,(p,a,o)=>o.practice.unknown=[]);
+invalid(890,(p,a,o)=>o.practice.cues.push("no_replacement"));
+for(const change of [
+  r=>r.selection_id=items[1].selection_id,
+  r=>r.match_id++,
+  r=>r.merged=-1,
+  r=>r.scheduled--,
+  r=>r.eligible=10,
+  r=>r.purpose="prediction",
+  r=>r.clips.push(r.clips[0]),
+  r=>r.clips[1]=r.clips[0],
+  r=>r.clips[0].second++,
+  r=>r.clips[0].selection_id=items[1].selection_id,
+  r=>r.clips[0].kind="survival",
+  r=>r.clips[0].consequence="death"
+]) {
+  const copy=structuredClone(input.after[0]);
+  change(copy);
+  expectReject(()=>rules.highlights(copy,items,items[0],false));
+}
+const summary=structuredClone(input.after[1]);
+summary.clips[0].category="positive";
+expectReject(()=>rules.highlights(summary,items,items[0],true));
+for (const also of [["survival"],["future"],["support","support"],"result"]) {
+  const bad=structuredClone(input.after[1]);
+  bad.clips[0].also=also;
+  expectReject(()=>rules.highlights(bad,items,items[0],true));
+}
+expectReject(()=>rules.highlights(input.after[1],items,items[0],false));
+console.log("Center practice projections:",input.examples.length,"cases,",input.after.length,
+  "opt-in views,",rejected,"invalid projections rejected");

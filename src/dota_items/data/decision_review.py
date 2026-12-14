@@ -1,0 +1,175 @@
+"""Retrospective facts from a single validated DecisionCase. No choices or forecasts."""
+
+from dataclasses import asdict
+from math import dist
+
+from dota_items.contracts.decision_context import Situation
+from dota_items.contracts.decision_trace import DecisionCase
+
+from .decision_events import WAVE_RADIUS
+
+# Registered only for the invented practice map. A circle does not imply path access.
+_FOUNTAINS = {2: (-6750, -6450), 3: (6750, 6450)}
+
+
+def _contacts(point, frames):
+    """Only registered, disjoint cohorts. Never equate a new visible unit with a wave."""
+    if not point.wave or not point.actor.position:
+        return []
+    return [
+        dict(
+            second=frame.actor.second,
+            units=[asdict(u) for u in frame.units if u.target in frame.wave],
+        )
+        for frame in frames[1:]
+        if frame.wave and set(frame.wave).isdisjoint(point.wave)
+    ]
+
+
+def _cohort(point, sightings, outcome):
+    """The next observed, separately registered wave near the start of the lane.
+
+    Use simultaneous observations, never the predicted ETA. A broken or partial
+    sample cannot certify that the player stayed away for an entire passage.
+    """
+    targets = set()
+    contacts = []
+    for row in sightings:
+        members = row["units"]
+        if not any(dist(u["position"], point.actor.position) <= WAVE_RADIUS for u in members):
+            continue
+        seen = {u["target"]["entity"] for u in members}
+        if targets and seen.isdisjoint(targets):
+            break
+        targets.update(seen)
+        a = outcome["samples"][row["second"] - point.actor.second]
+        nearby = (
+            min(dist(a["position"], u["position"]) for u in members) <= WAVE_RADIUS
+            if a["position"] and a["entity"] == point.actor.entity
+            else None
+        )
+        contacts.append((row["second"], nearby))
+    if not contacts:
+        return None
+    start, end = contacts[0][0], contacts[-1][0]
+    complete = (
+        end - start + 1 == len(contacts)
+        and all(v is not None for _, v in contacts)
+        and all(
+            row["connection"] == "continuous"
+            for row in outcome["samples"][1 : end - point.actor.second + 1]
+        )
+    )
+    return dict(
+        first=start,
+        last=end,
+        observations=len(contacts),
+        close=any(v for _, v in contacts) if complete else None,
+        credited=any(
+            e["kind"] == "lane_gold"
+            and tuple(e["target"]["entity"]) in targets
+            and start <= e["end"]["second"] <= end
+            and e["entity"] == point.actor.entity
+            for e in outcome["events"]
+        ),
+        targets=[list(t) for t in sorted(targets)],
+    )
+
+
+def _relocations(point, sightings, outcome):
+    """Only mark a change of area on continuous travel to another observed cohort."""
+    first = point.actor
+    fountain = _FOUNTAINS[first.player.observer_team]
+    home = other = None
+    visible = {row["second"]: row["units"] for row in sightings}
+    respawn = {e["end"]["second"] for e in outcome["events"] if e["kind"] == "respawn_observed"}
+    uninterrupted = first.position is not None
+    for row in outcome["samples"]:
+        uninterrupted &= row["connection"] in ("initial", "continuous")
+        if not (xy := row["position"]) or row["entity"] != first.entity:
+            continue
+        t = row["second"]
+        if home is None and t in respawn and dist(xy, fountain) <= 200:
+            home = t
+        if (
+            uninterrupted
+            and other is None
+            and dist(first.position, xy) > 1000
+            and any(dist(u["position"], xy) <= WAVE_RADIUS for u in visible.get(t, ()))
+        ):
+            other = t
+    return home, other
+
+
+def review_facts(case: DecisionCase, situation: Situation, action, outcome):
+    """Require the same stage, actor and point for every retrospective comparison."""
+    p = case.point
+    a = p.actor
+    situation.bind(p)
+    if (
+        action["case_id"] != p.case_id
+        or outcome["case_id"] != p.case_id
+        or (action["stage"], outcome["stage"]) != ("action", "outcome")
+        or action["source_present"] != (case.action is not None)
+        or outcome["source_present"] != (case.results is not None)
+    ):
+        raise ValueError("Mismatched retrospective layers")
+    frames = case.results.trace.frames if case.results else ()
+    events = action["events"]
+    after = outcome["events"]
+    sightings = _contacts(p, frames)
+    home, other = _relocations(p, sightings, outcome)
+    new_wave = _cohort(p, sightings, outcome)
+    steps = []
+    for row in action["positions"]:
+        if row["connection"] not in ("initial", "continuous") or not row["position"]:
+            break
+        steps.append(row["position"])
+    tower_change = None
+    if situation.tower and len(steps) > 1:
+        towards = [dist(xy, situation.tower) for xy in steps[:5]]
+        tower_change = dict(
+            start=round(towards[0]), closest=round(min(towards)), end=round(towards[-1])
+        )
+    income = outcome.get("attack_income", {})
+    mine = [
+        e
+        for e in income.get("records", [])
+        if e["kind"] == "damage" and tuple(e["hero"]["entity"]) == a.entity
+    ]
+    rivals = [
+        e
+        for e in income.get("records", [])
+        if e["kind"] in ("credit", "damage") and tuple(e["hero"]["entity"]) != a.entity
+    ]
+    attacks = [e for e in events if e["kind"] == "attack_neutral"]
+    contested = {tuple(e["target"]["entity"]) for e in rivals}.intersection(
+        tuple(e["target"]["entity"]) for e in attacks
+    )
+    # No attack, money, inventory or path is imputed from a near position.
+    return dict(
+        case_id=p.case_id,
+        wave_contacts=sightings,
+        next_wave=new_wave,
+        fountain_after_death=home,
+        other_area=other,
+        tower=tower_change,
+        competition=[list(t) for t in sorted(contested)],
+        neutral_damage=sum(e["amount"] for e in mine) if mine else None,
+        camp_entered=next(
+            (e["end"]["second"] for e in events if e["kind"] == "enter_camp_area"), None
+        ),
+        attack_observed=attacks[0]["end"]["second"] if attacks else None,
+        clear_confirmed=next(
+            (e["known"]["second"] for e in after if e["kind"] == "camp_clear"), None
+        ),
+        return_after_clear=next(
+            (
+                e["known"]["second"]
+                for e in outcome["episodes"]
+                if e["phase"] == "return_after_clear"
+            ),
+            None,
+        ),
+        exit_safe=None,
+    )

@@ -315,7 +315,7 @@ def _moment(frames, ticks):
     return replace(start, tick=start.tick + dt, net_tick=start.net_tick + dt)
 
 
-def _attacks(frames):
+def example_releases(frames):
     point = frames[0]
     actor = point.actor
     for n, dt, index in ((1, 8, 411), (2, 47, 411), (3, 92, 412)):
@@ -338,7 +338,7 @@ def activity(selection):
     if selection.player.match_id == 101:
         signals = (_event(frames, 1, "attack", target=frames[0].focus),)
     elif selection.player.match_id == 107:
-        signals = tuple(_attacks(frames))
+        signals = tuple(example_releases(frames))
     return Activity(Trace(frames, signals), recorded_order(selection))
 
 
@@ -400,7 +400,7 @@ def _neutral_intervals(frames):
     )
 
 
-def _settlement(frames):
+def example_settlement(frames):
     """Invented receipt IDs. No release reader or pairing by similar timestamps."""
     point = frames[0]
     actor = point.actor
@@ -470,7 +470,7 @@ def results(selection):
         )
         certified = certified - {(6, "death")}
     elif match == 107:
-        return _settlement(frames)
+        return example_settlement(frames)
     elif match == 106:
         return Results(Trace(frames), neutral_intervals=_neutral_intervals(frames))
     else:

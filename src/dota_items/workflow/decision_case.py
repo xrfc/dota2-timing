@@ -101,6 +101,10 @@ class DecisionBook:
         if len(self._views) > 64:
             self._views.popitem(last=False)
 
+    def _present(self, case: DecisionCase, body: dict) -> dict:
+        """Extend one validated layer before consuming its single-use ticket."""
+        return body
+
     def reveal(self, stage: str, request: dict) -> tuple[dict, str | None]:
         fields = {"tab", "revision", "number", "selection_id"}
         if stage in ("action", "outcome"):
@@ -137,6 +141,7 @@ class DecisionBook:
                     and point.actor.second == selection.second
                 ):
                     raise ValueError("Observation does not match the schedule")
+                case = DecisionCase(point)
                 body = before_view(point)
                 next_view = _View(revision, number, point, "action", secrets.token_hex(32))
             else:
@@ -153,16 +158,19 @@ class DecisionBook:
                     raise OutOfSequence("Wrong observation or reveal stage")
                 if stage == "action":
                     action = self._read_action(selection)
-                    body = action_view(DecisionCase(current.point, action))
+                    case = DecisionCase(current.point, action)
+                    body = action_view(case)
                     next_view = _View(
                         revision, number, current.point, "outcome", secrets.token_hex(32), action
                     )
                 else:
-                    body = outcome_view(
-                        DecisionCase(current.point, current.action, self._read_results(selection))
+                    case = DecisionCase(
+                        current.point, current.action, self._read_results(selection)
                     )
+                    body = outcome_view(case)
                     next_view = _View(revision, number, current.point, "done", "")
             # Rotate the ticket only after validation. A rejected payload can be retried.
+            body = self._present(case, body)
             self._remember(tab, next_view)
             return {
                 **body,
