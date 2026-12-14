@@ -15,6 +15,19 @@ payload.examples.forEach(verify);
 const duel = payload.examples.findIndex(([p])=>p.actor.second===864);
 assert.equal(duel,6);
 for (const variant of payload.income) verify(variant,duel);
+// The totals and links are still correct in this variant. Only the two
+// inconsistent hero identities for the same recipient slot are corrupted.
+const doubleClaim = structuredClone(payload.income.find(([, ,o])=>
+  o.attack_income?.targets.length === 2 && !o.attack_income.records.some(r=>r.kind==="payment")));
+const outcome = doubleClaim[2].attack_income;
+const receipts = outcome.records.filter(r=>r.kind === "credit");
+for (const [i,r] of receipts.entries()) {
+  Object.assign(r,{hero:{...r.hero,entity:[94+i,8]},slot:1});
+  Object.assign(outcome.targets[i],{balance:"other_player",credited_sequence:null});
+}
+assert.throws(()=>verify(doubleClaim,duel), /Invalid decision record/);
+receipts[1].slot = 2;
+verify(doubleClaim,duel);
 const bill = payload.examples[duel][2].attack_income;
 assert.deepEqual(bill.targets.map(t=>[t.lethal_sequence,t.credited_sequence,t.gold]),[[2,2,26],[null,null,18]]);
 assert.deepEqual(bill.windows.map(w=>[w.confirmed_gold,w.linked_gold]),Array(4).fill([44,26]));
@@ -22,6 +35,9 @@ assert.deepEqual(payload.income.at(-1)[2].attack_income.windows.slice(0,2).map(w
 const alterRecord = (id,edits)=>p=>Object.assign(p.records.find(r=>r.id===id),edits);
 const hero=bill.records[0].hero, victim=bill.records[0].target;
 const badBooks = [
+  p=>{alterRecord(13,{parent:23})(p);alterRecord(19,{parent:23})(p);},
+  p=>{alterRecord(12,{parent:99})(p);alterRecord(16,{parent:99,cause:"attack"})(p);},
+  p=>alterRecord(16,{hero:{...hero,entity:[hero.entity[0],999]}})(p),
   p=>p.schema="synthetic-attack-income/9", p=>p.records=[],p=>p.records.reverse(),
   p=>p.records[2].future=true,p=>p.records[0].at.net_tick+=20,
   p=>p.records[1].at.net_tick++,p=>p.records[2].ordinal--,p=>p.records[3].elapsed-=5,

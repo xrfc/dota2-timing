@@ -44,26 +44,23 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
     return shots;
   }
 
-  function balance(payment,rows,intervals) {
-    const row = intervals.find(s=>s.start.second === payment.at.second);
-    if (!row) return "missing_interval";
+  function balances(rows,intervals) {
     const gold = new Map();
     for (const r of rows) {
-      if (r.kind !== "payment" || r.at.second !== row.start.second) continue;
+      if (r.kind !== "payment" || !intervals.some(s=>s.start.second===r.at.second)) continue;
       const total = (gold.get(r.at.tick) ?? 0) + r.amount;
       check(count(total));
       gold.set(r.at.tick,total);
     }
-    let paid = 0;
-    for (const p of row.receipts) {
-      if (p.gold === null) continue;
-      if (p.gold !== gold.get(p.received.tick)) return "packet_mismatch";
-      gold.delete(p.received.tick);
-      paid += p.gold;
-    }
-    if (gold.size) return "packet_mismatch";
-    if (row.gold_before === null || row.gold_after === null) return "missing_counter";
-    return paid === row.gold_after-row.gold_before ? "matched" : "counter_mismatch";
+    return payment=>{
+      const row = intervals.find(s=>s.start.second === payment.at.second);
+      if (!row) return "missing_interval";
+      const received = row.receipts.find(p=>p.received.tick === payment.at.tick);
+      if (received?.gold !== gold.get(payment.at.tick)) return "packet_mismatch";
+      if (row.gold_before === null || row.gold_after === null) return "missing_counter";
+      const paid = row.receipts.reduce((n,p)=>n+(p.gold ?? 0),0);
+      return paid === row.gold_after-row.gold_before ? "matched" : "counter_mismatch";
+    };
   }
 
   function result(point,action,body) {
@@ -76,6 +73,7 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
       !body.windows.some(w=>w.amounts.neutral_gold.complete));
     const owner = {entity:actor.entity,team:actor.player.observer_team,kind:"hero"};
     const units = new Map([[key(owner),owner]]), slots = new Map();
+    const recipients = new Map(), parents = new Map(), attacks = new Map();
     const rows = new Map(), deaths = new Map(), lethal = new Set(), last = new Map();
     const credits = new Map(), claim = new Map(), payments = new Map();
     function register(t) {
@@ -98,12 +96,15 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
       else {
         register(r.hero);
         check(r.hero.kind === "hero" && r.hero.entity[0] !== r.target?.entity[0]);
+        check(r.hero.entity[0] !== owner.entity[0] || same(r.hero,owner));
       }
       if (r.kind === "credit" || r.kind === "payment") {
-        check(count(r.slot) && r.slot%128 < 5 && Math.floor(r.slot/128) === owner.team-2 &&
-          r.hero.team === owner.team && (r.slot === actor.player.player_slot) === same(r.hero,owner) &&
+        check(count(r.slot) && r.slot%128 < 5 && Math.floor(r.slot/128) === r.hero.team-2 &&
+          (r.slot === actor.player.player_slot) === same(r.hero,owner) &&
+          (!recipients.has(r.slot) || same(recipients.get(r.slot),r.hero)) &&
           (!slots.has(key(r.hero)) || slots.get(key(r.hero)) === r.slot));
         slots.set(key(r.hero),r.slot);
+        recipients.set(r.slot,r.hero);
       } else check(r.slot === null);
       check(["payment","damage"].includes(r.kind) ? count(r.amount) && r.amount > 0 : r.amount === null);
       if (r.kind === "damage") {
@@ -126,6 +127,7 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
       }
     });
     const shots = releases(point,action,proof.records);
+    const balance = balances(proof.records,intervals);
     for (const u of point.units) if (units.has(key(u.target))) register(u.target);
     for (const e of action.events) {
       if (e.target && units.has(key(e.target))) register(e.target);
@@ -142,11 +144,21 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
       const end = r.target && deaths.get(key(r.target));
       if (r.kind === "damage") {
         if (end) check(earlier(r,end));
+        if (r.parent !== null) {
+          const ref = key(r.hero)+"/"+r.parent;
+          check(!attacks.has(ref) || same(attacks.get(ref),r.target));
+          attacks.set(ref,r.target);
+        }
         const s = same(r.hero,owner) && shots.get(r.parent);
         if (s) check(same(s.target,r.target) && earlier(s,r));
         continue;
       }
       if (r.kind === "credit" && end) check(r.parent === end.id);
+      if (r.parent !== null) {
+        const prior = parents.get(r.parent);
+        check(!prior || prior.kind === r.kind && same(prior.target,r.target));
+        parents.set(r.parent,r);
+      }
       const p = rows.get(r.parent);
       if (!p) continue;
       check(p.kind === references[r.kind] && same(p.target,r.target) && earlier(p,r));
@@ -159,7 +171,7 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
       const mine = credit && same(credit.hero,owner), pay = credit && payments.get(credit.id);
       const lethal = hit && same(hit.hero,owner) && shots.has(hit.parent) ? hit.parent : null;
       const reason = !credit ? "missing_credit" : !mine ? "other_player" : !pay ? "missing_payment" :
-        balance(pay,proof.records,intervals);
+        balance(pay);
       check(exact(t,summaryFields) && t.death_id === d.id && t.lethal_sequence === lethal &&
         t.credited_sequence === (mine ? lethal : null) &&
         t.credit_id === (credit?.id ?? null) && t.payment_id === (pay?.id ?? null) &&

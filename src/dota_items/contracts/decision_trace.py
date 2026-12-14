@@ -520,6 +520,9 @@ class Results:
                 or sample.entity != actor.entity
                 or r.target is not None
                 and r.target.entity[0] == actor.entity[0]
+                or r.hero is not None
+                and r.hero.entity[0] == actor.entity[0]
+                and (r.hero.entity != actor.entity or r.hero.team != actor.player.observer_team)
                 or r.kind == "payment"
                 and (
                     r.hero.entity != actor.entity

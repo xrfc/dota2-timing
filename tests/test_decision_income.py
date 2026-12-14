@@ -23,6 +23,7 @@ FIRST, SECOND, THIRD = ACTION.trace.signals
 RECORDS = RESULTS.neutral_records
 A, B = FIRST.target, THIRD.target
 OTHER = Target((90, 8), 2, "hero")
+ENEMY = Target((91, 8), 3, "hero")
 
 
 def proof(action=ACTION, results=RESULTS):
@@ -39,6 +40,78 @@ def change(key, **updates):
 
 def activity(*signals):
     return replace(ACTION, trace=replace(ACTION.trace, signals=signals))
+
+
+def contested_results():
+    # Two players have a local attack number 2. The selected player's shot is
+    # the only one we observed directly, and is not the enemy's lethal hit.
+    competing = replace(
+        RECORDS[1],
+        id=30,
+        at=replace(RECORDS[1].at, tick=RECORDS[1].at.tick - 1, net_tick=RECORDS[1].at.net_tick - 1),
+        elapsed=55,
+    )
+    rows = [
+        replace(r, hero=ENEMY, slot=128 if r.id == 14 else None) if r.id in (12, 14) else r
+        for r in RECORDS
+        if r.id != 15
+    ]
+    yield changed([*rows, competing], neutral_intervals=RESULTS.neutral_intervals[1:])
+    # Both independent receipts land within one second on different ticks.
+    paid = RECORDS[-1]
+    for delta in (1, 0):
+        stamp = replace(paid.at, tick=paid.at.tick + delta, net_tick=paid.at.net_tick + delta)
+        later = RESULTS.neutral_intervals[-1]
+        receipt = later.receipts[0]
+        receipts = (
+            (receipt, replace(receipt, received=stamp, gold=26))
+            if delta
+            else (replace(receipt, gold=44),)
+        )
+        ledger = replace(later, gold_before=380, receipts=receipts)
+        available = tuple(r for r in RECORDS if r.id != 15)
+        full = replace(RECORDS[4], at=stamp, elapsed=paid.elapsed + delta, ordinal=1)
+        yield changed((*available, full), neutral_intervals=(ledger,))
+        yield changed(available, neutral_intervals=(ledger,))
+
+
+def test_contested_credit_and_different_receipts_inside_one_second():
+    combat, exact, partial, together, incomplete = contested_results()
+    victim, other = proof(results=combat)["targets"]
+    assert victim["balance"] == "other_player"
+    assert victim["lethal_sequence"] is victim["credited_sequence"] is victim["gold"] is None
+    assert other["gold"] == 18
+    for result in (exact, together):
+        assert [t["gold"] for t in proof(results=result)["targets"]] == [26, 18]
+    assert [t["gold"] for t in proof(results=partial)["targets"]] == [None, 18]
+    assert [t["balance"] for t in proof(results=incomplete)["targets"]] == [
+        "missing_payment",
+        "packet_mismatch",
+    ]
+    counter = replace(partial.neutral_intervals[0], gold_before=379)
+    assert (
+        proof(results=replace(partial, neutral_intervals=(counter,)))["targets"][1]["balance"]
+        == "counter_mismatch"
+    )
+
+
+def test_no_ambiguous_recipient_or_missing_parent_identity():
+    def edit(updates, remove=()):
+        return changed(replace(r, **updates.get(r.id, {})) for r in RECORDS if r.id not in remove)
+
+    for updates in (
+        {
+            14: dict(hero=OTHER, slot=1, at=RECORDS[-2].at, elapsed=103, ordinal=1),
+            18: dict(hero=replace(OTHER, entity=(92, 9)), slot=1),
+        },
+        {12: dict(parent=99), 16: dict(parent=99, cause="attack")},
+        {13: dict(parent=23), 19: dict(parent=23)},
+        {12: dict(hero=replace(OTHER, entity=(POINT.actor.entity[0], 999)))},
+    ):
+        with pytest.raises(ValueError):
+            proof(results=edit(updates, (15, 19) if 14 in updates else ()))
+    different = edit({12: dict(parent=99), 16: dict(hero=OTHER, parent=99, cause="attack")})
+    assert all(t["lethal_sequence"] is None for t in proof(results=different)["targets"])
 
 
 def test_distinct_denominators_and_no_double_count_in_old_windows():

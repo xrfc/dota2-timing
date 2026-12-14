@@ -450,6 +450,8 @@ const DecisionPanels = (() => {
   function attribution(o,point,prior) {
     const {records,targets} = o.attack_income, shots = attacks(prior.events);
     const lookup = new Map(records.map(r=>[r.id,r]));
+    const eqHero = h=>same(h,{entity:point.actor.entity,team:point.actor.player.observer_team,kind:"hero"});
+    const who = h=>eqHero(h) ? "本人" : h.team === point.actor.player.observer_team ? "队友" : "敌方";
     const section = el("section",undefined,"attribution"), list = el("ul",undefined,"victims");
     const reasons = {
       missing_credit:"缺少这只野怪的击杀归属记录。", other_player:"击杀归属其他玩家。",
@@ -461,25 +463,28 @@ const DecisionPanels = (() => {
     if (!targets.length) section.append(el("p","没有可核对的野怪死亡记录，无法把金币归到某一发。"));
     for (const t of targets) {
       const death = lookup.get(t.death_id), hit = lookup.get(death.parent);
+      const credit = lookup.get(t.credit_id);
       const shot = shots.find(e=>e.attack.sequence === t.lethal_sequence);
       const item = el("li",undefined,shot && t.gold !== null ? "confirmed" : "partial");
       const label = el("div",undefined,"victim-head");
       label.append(el("b",targetName(point,death.target)),el("span",time(death.at.second)+" 死亡"));
       const money = t.balance === "missing_credit" ? "击杀归属待核" :
-        t.balance === "other_player" ? "归属其他玩家" :
+        t.balance === "other_player" ? "击杀归属"+who(credit.hero) :
         t.gold === null ? "本人实收待核" : "实收 "+t.gold+" 金";
       item.append(label,el("strong",money+" · "+(shot ? attackName(shots,shot) : "致死一击待核")));
       if (shot) {
         const parts = records.filter(r=>r.kind === "damage" && same(r.target,death.target) &&
-          same(r.hero,{entity:point.actor.entity,team:point.actor.player.observer_team,kind:"hero"}) && shots.some(e=>e.attack.sequence === r.parent))
+          eqHero(r.hero) && shots.some(e=>e.attack.sequence === r.parent))
           .map(r=>attackName(shots,shots.find(e=>e.attack.sequence === r.parent))+"造成 "+r.amount+" 点伤害"+
             (r.id !== hit.id ? "" : t.credited_sequence === null ? "，是记录的致死伤害" : "，完成击杀"));
         item.append(el("p",parts.join("。")+"。"));
       } else if (hit) {
         const source = hit.cause === "spell" ? "来自技能。" : hit.parent === null ?
           "无法对应到具体普攻。" : "与本人的出手或击杀归属无法对应。";
-        item.append(el("p","最后 "+hit.amount+" 点伤害"+source));
+        item.append(el("p",who(hit.hero)+"造成最后 "+hit.amount+" 点伤害"+source));
       } else item.append(el("p","缺少死亡记录直接指向的伤害。"));
+      if (credit) item.append(el("p","击杀记录指向"+who(credit.hero)+"（槽位 "+credit.slot+"）。"+
+        (hit && !same(hit.hero,credit.hero) ? "致死伤害来源与击杀归属不同，分别保留。" : "")));
       const note = t.gold === null ? reasons[t.balance] : shot ?
         "击杀和收款都指向同一只野怪。这段时间的收款合计与累计增量一致。" :
         "这笔钱来自这只野怪。单凭出手时间接近，认不出是哪一发。";
@@ -487,6 +492,8 @@ const DecisionPanels = (() => {
       list.append(item);
     }
     if (list.children.length) section.append(list);
+    for (const r of records) if (r.kind === "payment" && !r.target)
+      section.append(el("p",time(r.at.second)+" 收款记录有 "+r.amount+" 金，目标未知，未计入逐只小计。","note"));
     section.append(el("p","这组记录无法确认野点是否清空，还要看营地里有没有其他野怪。","note"));
     const info = el("div");
     const names = {damage:"伤害",death:"死亡",credit:"击杀归属",payment:"收款"};
@@ -515,7 +522,7 @@ const DecisionPanels = (() => {
     section.append(details("核对每次出手、击杀归属和收款",info));
     return section;
   }
-  function neutralEvidence(intervals) {
+  function neutralEvidence(intervals,hasTargets=false) {
     const section = el("section",undefined,"neutral-check");
     section.append(el("h3","野怪收入能对到哪一步？"),
       el("p","逐秒比较本人野怪金币的累计变化与收到的金币记录。伤害、入账和具体哪一只野怪分别核对。"));
@@ -534,7 +541,8 @@ const DecisionPanels = (() => {
       const change = delta === null ? "缺少"+(before === null && after === null ? "两端" :
         before === null ? "起点" : "终点")+"计数" : delta ? "累计增加 "+delta+" 金" : "累计数未变";
       item.append(el("span",span,"interval"),el("strong",title),
-        el("p",damage ? "收到本人对野怪造成 "+damage+" 点伤害的记录" : "未核到本人的野怪伤害"),
+        el("p",damage ? "收到本人对野怪造成 "+damage+" 点伤害的记录" :
+          hasTargets ? "本秒分类账未列伤害，逐只记录另看" : "未核到本人的野怪伤害"),
         el("p",change+"，"+(gold ? "金币记录为 "+gold+" 金" : "未见入账记录"),"note"));
       list.append(item);
       const counter = (before ?? "缺")+" → "+(after ?? "缺");
@@ -545,7 +553,9 @@ const DecisionPanels = (() => {
     const info = el("div");
     info.append(el("p","按收到记录的时刻分组，含起点、不含终点。同一时刻的记录按类别合计。累计数只比较一次。","note"),
       table(["区间","累计金币","伤害","金币","接收时钟","网络时钟"],proof));
-    section.append(list,el("p","只能核实这一类收入。缺少目标记录，不能把前一秒的伤害和后一秒的金币算成同一刀。","note"),
+    section.append(list,el("p",hasTargets ?
+      "分类收入与逐只实收可能包含同一笔钱，不能相加。核对其中一只时，要求该接收刻的逐笔记录完整，并且整秒分类账与累计增量一致。" :
+      "只能核实这一类收入。缺少目标记录，不能把前一秒的伤害和后一秒的金币算成同一刀。","note"),
       details("核对原始计数与接收时刻",info));
     return section;
   }
@@ -657,10 +667,11 @@ const DecisionPanels = (() => {
     const article = el("article"), grid = el("div",undefined,"windows");
     article.append(el("h2","后续结果"));
     if (!o.source_present) article.append(el("p","缺少独立结果来源。下方各窗只保留起点，未知不能当作零。","uncertain"));
-    if (o.attack_income) article.append(attribution(o,point,prior),el("h3","核对同一局面的时间窗"),
+    if (o.attack_income) article.append(attribution(o,point,prior));
+    if (o.neutral_evidence) article.append(neutralEvidence(o.neutral_evidence.intervals,!!o.attack_income));
+    if (o.attack_income) article.append(el("h3","核对同一局面的时间窗"),
       el("p","逐笔收入要等累计金币对上后才计入。没有覆盖整个时间窗时，总额仍然未知。","note"));
-    else if (o.neutral_evidence) article.append(neutralEvidence(o.neutral_evidence.intervals),
-      el("h3","按目标核对各时间窗"));
+    else if (o.neutral_evidence) article.append(el("h3","按目标核对各时间窗"));
     article.append(el("p",o.attack_income ?
       "逐秒状态包括起点和终点。终点那一刻才收到的金币，留到下一个区间核对。" :
       "从同一时刻累计，各窗单独核对。起止秒均计入，有帧不保证事件日志齐全。","note"));

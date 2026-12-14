@@ -39,9 +39,14 @@ def _references(records):
     rows = {r.id: r for r in records}
     types = {"death": "damage", "credit": "death", "payment": "credit"}
     payments = {}
+    parents = {}
     for row in records:
         if row.kind == "damage" or row.parent is None:
             continue
+        # A missing witness cannot simultaneously have two incompatible identities.
+        expected = (types[row.kind], row.target)
+        if parents.setdefault(row.parent, expected) != expected:
+            raise ValueError("Conflicting parent identities")
         parent = rows.get(row.parent)
         if parent is not None and (
             parent.kind != types[row.kind]
@@ -73,14 +78,16 @@ def _balances(actor, records, intervals):
                     raise ValueError("Inexact packet total")
         reported = {r.received: r.gold for r in interval.receipts if r.gold is not None}
         before, after = interval.gold_before, interval.gold_after
-        if actual != reported:
-            checks[second] = "packet_mismatch"
-        elif before is None or after is None:
-            checks[second] = "missing_counter"
+        if before is None or after is None:
+            status = "missing_counter"
         elif after - before != sum(reported.values()):
-            checks[second] = "counter_mismatch"
+            status = "counter_mismatch"
         else:
-            checks[second] = "matched"
+            status = "matched"
+        # Reconcile the category over the full second. Only the claimed tick
+        # also needs a complete itemization. Never split a partial tick by amount.
+        for stamp, total in actual.items():
+            checks[stamp] = status if reported.get(stamp) == total else "packet_mismatch"
     return checks
 
 
@@ -95,7 +102,7 @@ def _target(result, direct_hits, credits, payments, checks):
     elif not pay:
         status = "missing_payment"
     else:
-        status = checks.get(pay.at.second, "missing_interval")
+        status = checks.get(pay.at, "missing_interval")
     return {
         "death_id": death,
         "credit_id": credit.id if credit else None,

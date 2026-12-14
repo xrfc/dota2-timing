@@ -57,7 +57,11 @@ async function checkAttribution(run) {
   }),income);
   const card = reason=>rows.find((_,i)=>income[i][2].attack_income?.targets[0]?.balance===reason)?.cards[0];
   assert.match(card("missing_credit"),/击杀归属待核 · 第 2 发.*致死伤害.*缺少这只野怪的击杀归属/);
-  assert.match(card("other_player"),/归属其他玩家 · 第 2 发.*致死伤害.*击杀归属其他玩家/);
+  assert.match(card("other_player"),/击杀归属队友 · 第 2 发.*致死伤害.*伤害来源与击杀归属不同/);
+  assert(rows.some(r=>/击杀归属敌方.*敌方造成最后 32 点伤害.*槽位 128/.test(r.cards[0]) &&
+    /实收 18 金/.test(r.cards[1])));
+  assert(rows.some(r=>/未找到直接引用/.test(r.cards[0]) && /实收 18 金/.test(r.cards[1])));
+  assert(rows.some(r=>/未找到直接引用/.test(r.cards[0]) && /同刻分类记录不符/.test(r.cards[1])));
   assert.match(card("missing_payment"),/本人实收待核 · 第 2 发.*未找到直接引用/);
   assert.match(card("missing_counter"),/本人实收待核 · 第 2 发.*缺少累计/);
   assert.match(card("counter_mismatch"),/本人实收待核 · 第 2 发.*累计增量不同/);
@@ -350,6 +354,14 @@ async function journey({send,run,until,paths,failures},width,height) {
   assert(await run(()=>[...document.querySelectorAll(".window")].every(
     c=>/已核野怪金币44其中可追到出手26全窗野怪金币未知/.test(c.textContent))));
   assert.match(await body(),/有 1 笔能追到具体出手/);
+  assert.match(await body(),/分类收入与逐只实收可能包含同一笔钱，不能相加/);
+  assert.match(await body(),/本秒分类账未列伤害，逐只记录另看/);
+  if (process.env.DECISION_TEST_SCREENSHOTS) {
+    await run(()=>document.querySelector(".attribution").scrollIntoView({block:"start",behavior:"instant"}));
+    const {data} = await send("Page.captureScreenshot");
+    require("node:fs").writeFileSync(process.env.DECISION_TEST_SCREENSHOTS+"/credit-"+width+".png",
+      Buffer.from(data,"base64"));
+  }
   assert.equal(await run(()=>document.querySelector(".attribution details").open),false);
   await click(".attribution summary");
   assert.deepEqual(await run(()=>[...document.querySelectorAll(".attribution table")].map(t=>t.tBodies[0].rows.length)),[3,9,2]);
