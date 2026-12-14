@@ -2,7 +2,7 @@
 
 在原 140 场档案上运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `directions --verify`，[核对方向配对与保持比例](../docs/wave-geometry.md#传播在哪些方向多答对了)。
 
-用 [diagnose_carry_motion.py](diagnose_carry_motion.py) 的 `endpoints` 查看[伤害计分和正补死亡包的重合](../docs/carry-motion.md#伤害计分里有多少发也配上了正补死亡包)，只需六份公开汇总。
+用 [diagnose_carry_motion.py](diagnose_carry_motion.py) 的 `endpoints` 查看[伤害计分和正补死亡包的重合](../docs/carry-motion.md#伤害计分里有多少发也配上了正补死亡包)，只需六份公开汇总。 另用 `synthetic-credit` 演示[近战、多人攻击与实体换代](../docs/carry-motion.md#哪一发拿到了这只兵)，不读档案。
 
 运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `windows --verify` 核对[接线判断在缺证和完整窗口中的表现](../docs/wave-geometry.md#静态距离能筛出较容易漏线的片段吗)。
 
