@@ -1,0 +1,42 @@
+{
+  "schema": "carry-timing-protocol/2",
+  "engineering": "First nine available public replays from batch 001. Source diagnostics only.",
+  "plan": "carry-timing-plan-002.json",
+  "split": "30 earlier development, 20 later validation. Original historical holdout excluded. No post-lock replacements.",
+  "population": "Grid at first complete packet every 15 unpaused 30 Hz ticks in [0,600) game seconds. Living safe-lane core proxy and visible living enemy lane/siege creep within 1100 centre units. Include moments without attacks. Multiple rows per target.",
+  "role": "Main controlled hero, previous 30 one-second observations inclusive. At least two allies with at least eight safe-lane observations each, lead in cumulative last hits >=2.",
+  "observation": "Anchor packet end. Only current and preceding visible evidence; no future commands, attack outcomes or credit. Strict match + entity index/serial + death packet join.",
+  "outcomes": {
+    "death": "Confirmed death of the same unit by 15 ticks; uninterrupted life at or just after horizon is negative. Gaps and intervals straddling death are unknown.",
+    "hp": "HP fraction at 15 ticks, zero if confirmed dead, alive HP usable when observed at boundary or identical on both sides of boundary.",
+    "lh9": "Actor credited for this enemy unit by nine ticks, as observed under actual play.",
+    "lh15": "Actor credited for this enemy unit by 15 ticks, primary last-hit horizon.",
+    "lh30": "Actor credited for this enemy unit by 30 ticks.",
+    "credit": "Confirmed alternative credit or observed survival is negative. Unassigned deaths, ambiguous ordering and conflicting counters stay unknown. No hypothetical-action or causal labels."
+  },
+  "versions_added": {
+    "V1": ["hp_fraction"],
+    "V2": ["loss15", "loss30", "hits30", "since_hit"],
+    "V3": ["incoming", "arriving15", "windups", "own_flight"],
+    "V4": ["damage_min", "damage_max", "attack_interval", "armor", "distance"],
+    "V5": ["deny_near", "deny_in_range", "own_in_range", "cooldown"],
+    "V6": ["enter_s", "exit_s", "window_s", "ready_in_window"]
+  },
+  "window": "Reference arrival window in the next second from visible HP loss over one second and single-hit damage after physical armour. Extrapolation only. Windup, recovery and travel are estimated separately if evidenced.",
+  "baselines": "Training constant, V1 Laplace-smoothed HP bins (0,.125],(.125,.25],(.25,.5],(.5,1], HP-only tree. For HP MAE compare train median, current HP and HP-only tree. Refit on each training partition since the old launch-conditioned model uses a different denominator.",
+  "model": "Cumulative features. One CART per task/model, max_depth=4, min_samples_leaf=64, random_state=0, gini/Laplace probability or squared_error/leaf median. No search.",
+  "evaluation": "Development folds by sorted match ID index modulo five. Freeze full development fit and code before validation decoding. Single independent evaluation of all prespecified versions even if gain is null. Average per-match Brier and 5-bin ECE for classification and MAE for HP. Show support and missing by match and melee/ranged/unknown form.",
+  "primary_contrasts": ["death V5 vs HP-only tree", "hp V5 vs HP-only tree", "lh15 V6 vs V5 and HP-only tree"],
+  "engineering_gate": {
+    "minimum_scored_rows_per_match": 100,
+    "minimum_positive_events_per_match_for_binary": 5,
+    "minimum_supported_development_matches": 20,
+    "minimum_supported_validation_matches": 12,
+    "minimum_macro_brier_reduction": 0.001,
+    "minimum_macro_hp_mae_reduction": 0.002,
+    "minimum_fraction_of_match_wins": 0.6666666666666666,
+    "maximum_macro_ece_increase": 0.01,
+    "minimum_fraction_of_classifiable_deaths_for_lh15": 0.35,
+    "policy": "Apply to both partitions. Preserve every measurable match in means and win fractions. Descriptive only if support is inadequate. No role-specific or action-policy recommendations."
+  }
+}

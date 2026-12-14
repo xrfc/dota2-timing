@@ -1,6 +1,196 @@
 # 阶段总结索引与完整性
 
-12 月 10 日完成 Q18 结案后的路线设计。核对原五折聚合数据及决策时字段，列出零拟合金额诊断应交付的分折证据、值得进入真实对照的条件及失败出口。本阶段交付为设计，已有开发工件的新用途及训练额度待决定。[阶段说明](review-742a-study.md) · [唯一计划 §7](development-plan-2026-10-30.md#post-q18-roadmap)
+12 月 14 日[六个 PR 主线组合](carry-integration.md#组合验收记录)记录架构冲突、保留分支、文件树与工程验收。[进入营地后能核实什么](carry-transition.md#接近资源后能核对到哪一步)记录原 140 场匿名资源、伤害与入账的共同覆盖，同名歧义、[入账差异分组](carry-transition.md#金额差异集中在哪些观察条件)、复算和无法确认具体普攻的原因。[授权范围](decisions/2026-12-14-transition-resources.md) · [学习笔记](../learning/docs/project-ml-notes.md#2026-12-14-从入账倒查和从接触往后看)。增补[共同证据的覆盖上限](carry-transition.md#只核准金币能补齐多少间隔)，避免把同时缺多类证据的间隔重复计数。
+
+12 月 13 日[从同一时刻分步复盘](carry-transition.md#从同一时刻分步复盘)记录五个独立合成片段、行为证据、窗口分母与浏览器验收，含死亡日志冲突、迟到回执和同一秒内不同来源时钟矛盾的反例。追加[行动证据检查](carry-transition.md#合成验收与恢复)，覆盖起点可见实体、进营地边界、操作与收入记录长短不同等情形。[#156](https://github.com/xrfc/dota2-timing/pull/156) 已合并，保留原分支。实际行为口径和学习效果尚未验证。
+
+12 月 14 日在上述入口增补[野怪金币核对](carry-transition.md#野怪金币能归到哪一刀)。第六例对照可见资源、伤害、类别到账和目标归属。记录缺计数、同秒多目标、两笔入账与错配恢复的合成验收。
+
+12 月 13 日[角色未知时的指定槽位观察](carry-transition.md#角色未知时还能追踪谁)记录身份、实体、时钟、合成反例和原 140 场匿名复算。420000 个玩家秒中 378793 个可定位。没有用槽位推断经济角色或行动。[上一轮组合复审 #155](https://github.com/xrfc/dota2-timing/pull/155)
+
+12 月 13 日[原地图的窗末状态、正补和冷却](lane-decision-assessment.md#第二轮核查与兼容展示)、[目标兵生命记录终点](attack-arrival.md#生命记录终点能证明什么)与[四图书签](carry-integration.md#四图切换和刷新)记录第二轮核查、合成回归、真实浏览器验证与历史兼容范围。
+
+12 月 13 日[一号位组合复审](carry-integration.md#本轮审查能验证到哪一步)登记适用范围、现有入口、工程验收和研究限制。[分方向配对 #154](https://github.com/xrfc/dota2-timing/pull/154)
+
+12 月 13 日[按实际方向核对](wave-geometry.md#传播在哪些方向多答对了)登记样本、逐段配对、指标与使用限制。[八秒页距离与揭晓 #153](https://github.com/xrfc/dota2-timing/pull/153)
+
+12 月 13 日[跨图关联缺失时的核验](carry-integration.md#跨图关联没有加载)说明问题范围、复现方法、修复和限制。
+
+12 月 13 日[八秒页距离取整](lane-decision-assessment.md#两个距离显示相同为什么判断有远近)登记核对方法、适用范围与局限。[两种配对覆盖 #152](https://github.com/xrfc/dota2-timing/pull/152)
+
+12 月 13 日[正补死亡包与伤害计分](carry-motion.md#伤害计分里有多少发也配上了正补死亡包)登记核对方法、适用范围与局限。[接线窗口核查 #151](https://github.com/xrfc/dota2-timing/pull/151)
+
+12 月 13 日[接线缺证和完整窗](wave-geometry.md#静态距离能筛出较容易漏线的片段吗)登记核对方法、适用范围与局限。[中期视野与死亡证据 #150](https://github.com/xrfc/dota2-timing/pull/150)
+
+12 月 13 日[短窗冲突和长窗死亡](review-q17.md#为什么二十秒无法核对而三十秒确认死亡)登记核对方法、适用范围与局限。
+
+12 月 13 日[行为与后果的研究设计](review-742a-study.md#下一步怎样区分行动后果和建议)登记四个合成反例与新实验待定条件。[玩家学习评估](review-q17.md#怎样检验玩家是否学会)单列处理，未收集回答。
+
+12 月 13 日[中期地图与视野](review-q17.md#当秒能看见和能定位的敌人)登记核对方法、适用范围与局限。[四图合成回归 #149](https://github.com/xrfc/dota2-timing/pull/149)
+
+12 月 13 日[历史书签的案例切换](carry-integration.md#手工定位地图后浏览器切回旧例)登记核对方法、适用范围与局限。
+
+12 月 13 日[四图合成回归](carry-integration.md#没有本机档案时怎样检查跨图浏览)登记核对方法、适用范围与局限。[八秒计数 #148](https://github.com/xrfc/dota2-timing/pull/148)
+
+12 月 13 日[八秒窗末计数与伤害证据](lane-decision-assessment.md#窗末未存活与未检出的伤害)登记核对方法、适用范围与局限。[交汇方向取整 #147](https://github.com/xrfc/dota2-timing/pull/147)
+
+12 月 13 日[交汇方向与约数](whole-wave-review.md#为什么显示约-425-仍然前推)登记核对方法、适用范围与局限。[增援进度门槛 #146](https://github.com/xrfc/dota2-timing/pull/146)
+
+12 月 13 日[交汇时差](wave-geometry.md#交汇时间的差异来自哪里)登记核对方法、适用范围与局限。
+
+12 月 13 日[前推所需进度](wave-geometry.md#前推需要多少己方增援进度)登记核对方法、适用范围与局限。[弹道编号核对 #145](https://github.com/xrfc/dota2-timing/pull/145)
+
+12 月 13 日[弹道编号的证据](attack-arrival.md#同一弹道编号能否确认是哪次发射)登记核对方法、适用范围与局限。[一号位开发复审 #144](https://github.com/xrfc/dota2-timing/pull/144)
+
+12 月 13 日[一号位开发复审](current-status.md#审查后的开发建议)列出可复验的开发结果及局限。[四图键盘操作 #143](https://github.com/xrfc/dota2-timing/pull/143)
+
+12 月 13 日[四图键盘操作](carry-integration.md#用键盘逐步展开证据)登记核对方法、适用范围与局限。[公开汇总核验 #142](https://github.com/xrfc/dota2-timing/pull/142)
+
+12 月 13 日[公开指标来源及文档核对](carry-integration.md#公开指标怎样对账)覆盖两组开发研究，各自复算。[位置和传播](wave-geometry.md#只靠位置能筛出多少前推)单列无实况提示、同段差异和待登记假设。
+
+12 月 13 日[只用公开表复算开局](carry-integration.md#只用仓库内的公开表复核)登记核对方法、适用范围与局限。[Windows 四图入口 #141](https://github.com/xrfc/dota2-timing/pull/141)
+
+12 月 13 日[Windows 四图入口](carry-integration.md#在-windows-打开四图复盘)登记核对方法、适用范围与局限。[过渡期四表核对 #140](https://github.com/xrfc/dota2-timing/pull/140)
+
+12 月 13 日[仅用公开汇总核查过渡期](carry-transition.md#仅有公开表能核对到哪一步)核对相邻时间段、按阵营和分钟的分母，以及总数相符但段长矛盾的反例。[接线距离取整 #139](https://github.com/xrfc/dota2-timing/pull/139)
+
+12 月 13 日[接线兵和交汇兵](whole-wave-review.md#青色圈为什么和交汇兵不同)登记核对方法、适用范围与局限。
+
+12 月 13 日[接线距离的取整](whole-wave-review.md#预计接线的-950-和实况的-650)登记核对方法、适用范围与局限。[接线漏报核对 #138](https://github.com/xrfc/dota2-timing/pull/138)
+
+12 月 13 日[原 140 场接线漏报](wave-geometry.md#本人会不会接到下一波)登记核对方法、适用范围与局限。[中期选例提示 #137](https://github.com/xrfc/dota2-timing/pull/137)
+
+12 月 13 日[两档死亡证据与事前目录](review-q17.md#跨窗口原值与首页选择)涵盖真实协议的合成反例、公开分母和退回原版入口。下述示例选择保留为历史记录。
+
+12 月 13 日[中期示例和收入归属](review-q17.md#同一示例的提示和未知走法的实收)登记核对方法、适用范围与局限。[原件路径核验 #136](https://github.com/xrfc/dota2-timing/pull/136)
+
+12 月 13 日[补刀原件复核](carry-motion.md#预检和直接复算认哪些原件)登记核对方法、适用范围与局限。[整波补刀区间 #135](https://github.com/xrfc/dota2-timing/pull/135)
+
+12 月 13 日[交汇前后的补刀](whole-wave-review.md#交汇前后各补到多少)登记核对方法、适用范围与局限。[四册核验 #134](https://github.com/xrfc/dota2-timing/pull/134)
+
+12 月 13 日[四册离线核验](carry-integration.md#先查本机的四册资料)登记核对方法、适用范围与局限。[上阶段过渡期复核 #133](https://github.com/xrfc/dota2-timing/pull/133)
+
+12 月 13 日[过渡期存活证据](carry-transition.md#可见和存活各需什么证据)登记核对方法、适用范围与局限。[攻击指令 #132](https://github.com/xrfc/dota2-timing/pull/132)
+
+12 月 13 日[受令单位与实际出手](attack-arrival.md#怎样读攻击指令)登记核对方法、适用范围与局限。[接线与敌情 #131](https://github.com/xrfc/dota2-timing/pull/131)
+
+12 月 13 日[接线前的时间与敌情](last-hit-window.md#接线前看得到哪些信息)登记核对方法、适用范围与局限。[跨图返回 #130](https://github.com/xrfc/dota2-timing/pull/130)
+
+12 月 13 日[整波返回与换例](carry-integration.md#换例和筛选后怎样返回)登记核对方法、适用范围与局限。[本机复盘入口 #129](https://github.com/xrfc/dota2-timing/pull/129)
+
+12 月 13 日[复盘命令核验](carry-integration.md#本机复盘先选哪个入口)分开查看、只读核对与另行生成。登记 CLI 解析和复验限制。[整波当量 #128](https://github.com/xrfc/dota2-timing/pull/128)
+
+12 月 13 日[整波推线依据](whole-wave-review.md#为什么图上相差一只仍可能预计保持)登记显示精度、交汇方向与距离界限复核。[兵野定位 #127](https://github.com/xrfc/dota2-timing/pull/127)
+
+12 月 13 日[兵野标记和同名伤害](whole-wave-review.md#怎样找疑似拉野的两只单位)登记原 355 段证据定位、缺失位置及局部图绘制检查。[四图示例 #126](https://github.com/xrfc/dota2-timing/pull/126)
+
+12 月 13 日[四图示例](carry-integration.md#找一个能在四张图对上的例子)在原三段中按目录顺序选一段，记录事后选择的影响与回退方式。[八秒事件对照 #125](https://github.com/xrfc/dota2-timing/pull/125)
+
+12 月 13 日[八秒事件与指定对手](lane-decision-assessment.md#伤害记录和施法记录各在数什么)交叉核对站位与判断册，复现归属缺口的合成边界。保留原评分。
+
+12 月 12 日[复盘地图的浏览器后退](carry-integration.md#浏览器前进和后退时的案例)登记核对方法、适用范围与局限。[四图复盘 #123](https://github.com/xrfc/dota2-timing/pull/123)
+
+12 月 12 日[四图复盘与同秒同兵往返](carry-integration.md#从八秒判断对照整波与同兵出刀)登记原四份发布资料、同秒与交汇窗口区别、访问顺序、往返核验和回退方式。
+
+12 月 12 日[整秒选帧边界](lane-forecast.md#恰早六个时钟步时会怎样)用 51 项合成测试核对时间差和末秒完整性，原试跑分数保持不变。
+
+12 月 12 日[逐兵核对十秒进度](wave-geometry.md#同一只兵的十秒进度)比较同一组内可加的均值与原按波计算的误差，列出双份复验与可见性边界。
+
+12 月 12 日[公开交汇指标复算](wave-state-ablation.md#公开汇总可以复核哪些指标)记录分档权重、频率参照与配对门槛，未重建逐场分数。[八秒预期说明 #119](https://github.com/xrfc/dota2-timing/pull/119)
+
+12 月 12 日[对线八秒预期与依据](lane-decision-assessment.md#预期标签和下面的依据怎样读)复核原有预期、缺证与实况显示，保留四种入口。[配对时间边界 #118](https://github.com/xrfc/dota2-timing/pull/118)
+
+12 月 12 日[补刀配对的合成边界](carry-motion.md#哪些输入会改变唯一配对)覆盖时间戳与同刻消息的两条路径，保留原发布结果。[书签与筛选 #117](https://github.com/xrfc/dota2-timing/pull/117)
+
+12 月 12 日[书签、筛选与迟到请求](carry-integration.md#换例和筛选后怎样返回)记录三层独立与跨图页面的选例和恢复验收。[Windows 入口 #116](https://github.com/xrfc/dota2-timing/pull/116)
+
+12 月 12 日[Windows 启动器与旧页面识别](carry-integration.md#启动器如何识别旧地图)列出五层服务核对、失败提示和回退方式。[采样区间与时序展示 #115](https://github.com/xrfc/dota2-timing/pull/115)
+
+12 月 12 日[两张地图上的时间与位置](carry-integration.md#采样区间和事件位置)核对独立、跨图和旧版入口，保留原评分。[增援身份 #114](https://github.com/xrfc/dota2-timing/pull/114)
+
+12 月 12 日[决策时和事后的增援](wave-geometry.md#事前和事后看的是同一批兵吗)核对原始身份与中位数，列出两种选兵规则及视角限制。[复盘册的分步揭晓 #113](https://github.com/xrfc/dota2-timing/pull/113)
+
+12 月 12 日[开发复盘册的两步揭晓与切例](review-q17.md#先看当时再分两步揭晓)记录原件校验、12444 项显示核对与原版回退。[前沿覆盖 #112](https://github.com/xrfc/dota2-timing/pull/112)
+
+12 月 12 日[可见兵和代理附近的前沿](carry-transition.md#线上有兵离人还有多远)给出 84000 个阵营秒的缺证分解和复验办法。[逐帧读取 #111](https://github.com/xrfc/dota2-timing/pull/111)
+
+12 月 12 日[过渡期逐帧快照与连续段](carry-transition.md#复用逐秒对象与错误段长)记录错误段长反例、合成穷举及旧结果复验。[传播终点 #110](https://github.com/xrfc/dota2-timing/pull/110)
+
+12 月 12 日[传播终点与前推漏判](wave-geometry.md#前推漏判发生在什么时候)给出逐波终止分类、涉及场数与位移分解。回退使用原 140 场入口。[地图局部兵数 #109](https://github.com/xrfc/dota2-timing/pull/109)
+
+12 月 12 日[局部可见兵数复核](whole-wave-review.md#地图上的兵数以哪里为准)按二维半径核对原发布画面，单列额外追踪的远兵。另见[逐波轨迹与确认时刻 #108](https://github.com/xrfc/dota2-timing/pull/108)。
+
+12 月 12 日[交汇确认与轨迹统计](wave-geometry.md#预测何时停止录像何时确认)复验两个资料组的原输出，收紧直接调用时的错误处理。上一项[中期覆盖核查 #107](https://github.com/xrfc/dota2-timing/pull/107)。
+
+12 月 12 日[中期走法与后果覆盖](review-q17.md#路线和后果分别缺了什么)分别核对 20、30 秒截断和死亡冲突，汇总不披露逐局记录。上一项[补刀配对与竞争 #106](https://github.com/xrfc/dota2-timing/pull/106)。
+
+12 月 13 日[具体攻击和玩家正补归属](carry-motion.md#哪一发拿到了这只兵)用三组合成记录核对普通近战、多人发射与同索引不同代。公开交集和缺档数不变，尚无真实逐发归因率。
+
+12 月 12 日[第四至六批的配对与竞争](carry-motion.md#从发射到伤害哪些记录能配上)核对 5184 发和其中 1440 发可计分记录。两个观察时刻的竞争净差为 60 发，不能直接解释为 60 发改变分组。[原件预检 #105](https://github.com/xrfc/dota2-timing/pull/105)
+
+12 月 12 日[原件清点与时钟复核](carry-motion.md#复验与交接)检查 91 份原件。公开表和合成档案已核，原 30 场逐发复算仍缺档。上一项[跨图实况与书签 #104](https://github.com/xrfc/dota2-timing/pull/104)已合入。
+
+12 月 12 日[跨图实况与书签复验](carry-integration.md#从整波往返同一只兵)核查本窗口揭示前的请求、失败重试与跨例切换。限定于已选开发案例。另见[交集计数 #103](https://github.com/xrfc/dota2-timing/pull/103)。
+
+12 月 12 日[开局两个时间窗的计数交集](carry-case-links.md)复核 243 个共有点，保留 2 个缺证。八秒内增加的 11 刀均在原窗结束后才观察到，不能归因到目标兵。[前一阶段的身份沿用核查 #102](https://github.com/xrfc/dota2-timing/pull/102)
+
+12 月 12 日[5、10、20 秒沿用诊断](carry-transition.md#能沿用上一次明确的人选多久)全部覆盖同一批 132 场的 326 段。三档分别增加 1539、2897、5177 个阵营秒。按能核对的段数计算，换人比例始终为 49 / 235。未改正式角色。[前置核查 PR #101](https://github.com/xrfc/dota2-timing/pull/101)
+
+12 月 12 日[单候选的当秒位置和队友](carry-transition.md#一人达标时线上还有谁)核对 36159 个单候选阵营秒。3553 个候选人在路外，3236 个候选人和其他队友都在路上。原表全部 6804 个标量和新增 216 个交叉格通过独立复算。
+
+12 月 12 日[从对线到中期的证据边界](carry-transition.md)核对原 140 场 10:00 至 14:59。42000 帧齐全，84000 个阵营秒中 38418 个能算开局角色代理，10316 个有合格前沿。未借用 15 分钟时的角色，未训练。[已合并 PR #100](https://github.com/xrfc/dota2-timing/pull/100)
+
+12 月 12 日[同一局面四层对账](carry-case-links.md)覆盖原 491 段判断，45 段有同秒同兵窗口，3 段有同一决策时刻的到达分析，2 段目标同时属于该波登记兵群。核查结果仅用于揭晓后复盘。 [已合并 PR #99](https://github.com/xrfc/dota2-timing/pull/99)
+
+12 月 12 日[发射前目标移动与竞争](carry-motion.md)复核 5184 发的计分覆盖率。原档案读取与时间隔离通过合成验证。真实运动方向待原开发档案。 [已合并 PR #98](https://github.com/xrfc/dota2-timing/pull/98)
+
+12 月 12 日[兵线 V0.3](wave-geometry.md)分开核对原 140 场的 2268 次交汇与职业赛 30 场的 455 次交汇。简化传播漏掉中间带和偏敌方带的全部 521 次前推。未训练新模型。 [已合并 PR #97](https://github.com/xrfc/dota2-timing/pull/97)
+
+12 月 12 日组合 #85–#95，核对原 88 个兵秒、三层导航、五张地图的启动检查及答卷导出边界。全库结果见对应交付记录。[范围与复验](carry-integration.md) [已合并 PR #96](https://github.com/xrfc/dota2-timing/pull/96)
+
+12 月 12 日完成交汇六变量的 12 组五折消融，60 次开发拟合。位置与兵力差组合显示互补信息。两阵营相对传播参照的分类增益存在差异，概率改善差尚不确定。[阶段总结和零拟合复验](wave-state-ablation.md) · [完整结果](acceptance/wave-state-ablation-001.json)
+
+12 月 12 日复算 #89、#90 七项历史预测界限，完成独立的 30 场整波开发试跑，交汇可评 455 段、到场可评 433 段。预定主候选未过门槛。[阶段总结、限制与复验](lane-forecast.md) · [完整汇总](acceptance/lane-forecast-pilot-001.json)
+
+第六批完成 30 场开发、36 场独立验证。固定伤害证据和日志终点，比较三种发射时间。全体与核心代理均未达到采用条件。同一模拟刻出手与两秒内存在竞争的结果不同。[时钟、竞争与复算](carry-timing.md#第六批攻击时钟)
+
+第五批完成 30 场开发、20 场独立验证。飘字偏低 1 点时，用日志与相邻包核对。新增 778 发验证配对，其中 170 发无其他来源竞争且只有一个候选提示。[归因与缺证审计](carry-timing.md#第五批远程伤害归因)
+
+第四批在 30 场开发和 20 场新验证赛检验三时限概率校准。仅验证组总体达标，半秒高概率组未达标。严格伤害代理和正补死亡包分开报告。[第四批校准与命中证据](carry-timing.md#第四批校准与命中证据)
+
+第三批 20 场中，半秒余血变化树在全部比赛优于沿用当前血量，三时限正补概率的顺序冲突从 1,185 降为零。远程时间校正通过的是死亡包代理，无法定位实际命中。[独立验证、支持量与复算方法](carry-timing.md#第三批独立比赛验证)
+
+一号位补刀阶段完成 50 场新录像。验证组共 76,165 个候选时点，V6 在 17/20 场改善了 V5 的半秒正补 Brier，平均增益仍低于事前门槛。[六版模型和复验](carry-timing.md)
+
+新录像的两个弹道终点因覆盖不足留在开发阶段。半秒线兵存活通过六场冻结验证，绝对概率校准仍待改进。[校准阶段记录](projectile-flight-calibration.md)
+
+前十分钟的 1,323 次验证场发射中，半血以上的兵只有 4 次确认在半秒内死亡，1 次缺证。冻结概率为 7.2%，实际比例最高为 1.4%。[时钟、计数及四档缺证范围](projectile-flight-calibration.md#前十分钟的回顾核查)
+
+一号位云端集成先验收三层地图、盲看答卷和抬手复核工具，原机逐例验收与玩家反馈分别登记。[范围和运行方法](attack-arrival.md#跨地图复盘与六例盲看)
+
+12 月 11 日从原地够得着的 71 段追溯攻击时序。逐只兵对齐实况与条件到达时间，记录可核实的先后以及未能归因的来源。[阶段总结](attack-arrival.md)
+
+一号位接线后，逐秒查看残血兵、本人射程、辅助和五个敌人的最后露头。覆盖原整波档案中接到兵线且补刀计数未增加的 516 段。[出刀复盘地图与判读依据](last-hit-window.md)
+
+12 月 11 日，一号位复盘从一刀推进到一整波。140 场共有 2,727 段入选。可评分的交汇判断吻合 971/2,268，接线判断吻合 1,632/2,128，疑似拉野 355 段。[方法、覆盖、验证与接续](whole-wave-review.md)
+
+12 月 11 日建立“一刀要不要帮打”的八秒录像自动核验。可逐条查看冻住的当秒判断、录像观察和缺证位置。[本阶段结果及复现](lane-decision-assessment.md)
+
+12 月 11 日完成一号位复盘路线整理，核对两个现有地图的来源与时间范围，确认 10:00–14:59 缺少两者之间的复盘片段。一次早期案例反馈用于发现页面缺项。连续动作的读法见[主题总结](decision-framework.md#用一波兵复盘动作顺序)，执行顺序见[计划 §7](development-plan-2026-10-30.md#一号位按对局进程开发)。
+
+[对线期补刀与协同换血的地图复盘](lane-trade-review.md)记录原 140 场前十分钟的来源、选例条件、覆盖、地图验证和本地入口。
+
+12 月 10 日全量地图复盘册补回敌方五人的历史视野与一塔信息。玩家可从本场已知事实判断继续吃兵的暴露风险。[证据、验证与局限](review-q17.md#敌方最后露头与一塔附近的兵线)
+
+12 月 10 日按本场、本阵营、决策秒预制全量地图复盘册。逐段核对六秒走法和六项实际后果，沿用原开发人口。浏览器验收与真人试读分开记录。[范围、核验与恢复](review-q17.md#全部开发比赛的地图复盘册)
+
+12 月 10 日八例玩家试读恢复 7.42a/build 6999 的本场决策秒地图。八例共 381 个本人、队友、可见敌人与兵线标记，与原答、评分和实际后果分别绑定。[地图版入口与证据](review-q17.md#八例决策秒地图)
+
+12 月 10 日从原 140 场开发报告冻结 8 场各一例、四项量表和逐例风险解释门槛。只在本机保存锁定的原话。准备阶段与真人理解评分分别记录。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明)
+
+12 月 10 日完成野怪正值金额与营地距离核查。覆盖 2074 个时点，逐场剔除会改变残差差值的方向。原路线识别率在近组较高，冻结五折结果，真实拟合 0 次。[阶段总结、局限及命令](review-camp-distance.md)
+
+12 月 10 日[原路线设计](development-plan-2026-10-30.md#post-q18-roadmap)列明金额诊断的适用范围和两项停止条件。12 月 14 日按[旧 PR 审查范围](decisions/2026-12-14-open-pull-requests.md)对照原聚合回执与后续诊断，保留失败证据和未启动项。
 
 12 月 10 日 Q18 正式开发完成原五个外折，15 次内折发生树和 5 次系数拟合全部记入唯一账本。发生概率更准，野怪收入未通过开发门槛，转野正值尾部仍受固定金额限制。最终拟合 0 次，60 场继续封存。[本阶段总结与零拟合复验](review-neutral-occurrence-plan.md#2026-12-10-正式开发实验) · [预检](acceptance/review-q18-preflight-20261210.json) · [完整开发汇总](acceptance/review-q18-20261210.json)
 

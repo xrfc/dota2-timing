@@ -283,6 +283,70 @@ def test_death_target_requires_complete_agreeing_state_and_event_evidence():
     assert case["labels"]["risk_death_20"] == 1
 
 
+def test_death_within_window_is_counted_even_if_alive_at_end():
+    source = capture()
+    source["events"] = [
+        dict(
+            t=910,
+            tick=27302,
+            log_type="DEATH",
+            target_name="hero_0",
+            target_is_illusion=False,
+            target_is_illusion_present=True,
+            target_is_hero=True,
+            target_is_hero_present=True,
+        )
+    ]
+    for frame in source["frames"][911:913]:
+        frame["heroes"][0]["life_state"] = 2
+    case = project(source)["cases"][0]
+    assert case["labels"]["risk_death_30"] == 1
+    assert case["labels"]["risk_death_20"] == 1
+
+
+@pytest.mark.parametrize(
+    "events, dead, duration, gap, expected",
+    [
+        ((), (), 30, None, (0, 0)),
+        ((21,), (22,), 30, None, (0, 1)),
+        ((30,), (), 30, None, (0, "event_state_conflict")),
+        ((), (), 29, None, (0, "truncated")),
+        ((8, 24), (9, 25), 30, None, (1, 1)),
+        ((8, 24), (9,), 30, None, (1, "event_state_conflict")),
+        ((8,), (9,), 20, None, (1, "truncated")),
+        ((20,), (21,), 30, None, ("event_state_conflict", 1)),
+        ((8, 20), (9, 21), 30, None, ("event_state_conflict", 1)),
+        ((19,), (21,), 30, None, ("event_state_conflict", "event_state_conflict")),
+        ((), (20,), 30, None, ("event_state_conflict", "event_state_conflict")),
+        ((20,), (), 20, None, ("event_state_conflict", "truncated")),
+        ((), (), 19, None, ("truncated", "truncated")),
+        ((), (), 30, 7, ("missing_life_state", "missing_life_state")),
+        ((), (), 30, 21, (0, "missing_life_state")),
+    ],
+)
+def test_nested_death_windows(events, dead, duration, gap, expected):
+    # Offsets from one decision. All other sampled seconds are alive, including after revival.
+    frames = {}
+    for s in range(duration + 1):
+        if s != gap:
+            hero = {"health": 0, "life_state": 2} if s in dead else {"health": 1, "life_state": 0}
+            frames[900 + s] = {"heroes_by_name": {"hero": hero}}
+    log = [
+        dict(
+            t=900 + s,
+            log_type="DEATH",
+            target_name="hero",
+            target_is_illusion=False,
+            target_is_illusion_present=True,
+            target_is_hero=True,
+            target_is_hero_present=True,
+        )
+        for s in events
+    ]
+    results = [projection._death(frames, log, "hero", 900, h, 900 + duration) for h in (20, 30)]
+    assert tuple(row["reason"] or row["target"] for row in results) == expected
+
+
 def test_role_uncertainty_and_external_patch_binding_are_explicit():
     source = capture()
     for frame in source["frames"]:

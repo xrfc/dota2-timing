@@ -1,0 +1,42 @@
+{
+  "schema": "carry-calibration-protocol/4",
+  "plan": "carry-calibration-plan-004.json",
+  "cohort": "Use only 002 development (30 matches) for fitting, including calibration and clock offset. Keep all previous validation, research holdout, and 001 engineering matches out. New validation is at most 20 unseen pro matches after historical closure, >=900 seconds, finished >=2 hours, available on public CDN, in descending start-time then match-ID order. No post-lock replacements. Report insufficient support if too few games.",
+  "v6_release_sha256": "7f870a652f8e8f14a5898957ae8dd3215529435cf63cdaabfc25e6edffa89cc0",
+  "prior_release_sha256": "f2119575f7edb3d9a8ffffa04203ec54406eb6791b93981fdfea343dc616a996",
+  "population": "Unchanged 002 first-ten-minute carry-proxy observations, horizons, attack forms, visibility and credit outcomes. Comparator is V6 with the 003 equal-weight cumulative PAVA correction. All unknown labels remain unknown.",
+  "folds": "Reuse 002 sorted match ID modulo 5 outer folds. For each held-out fold, train the calibrator from 4 inner folds made of each remaining original fold, with V6 refit on the other three only. Use a refit on all four nonheld folds as outer comparator. For the final calibrator, use 5-fold cross-fitted V6 predictions; predict validation with frozen 002 V6. No validation fitting. Verify 003 outer baseline counts and scores per game.",
+  "calibrator": {
+    "method": "Per-horizon regularized logit calibration of already ordered probabilities. Minimize summed weighted binary log loss plus 0.5*penalty*(a^2+(b-1)^2) with b>=0. Project the three sigmoid(a+b*logit(p)) outputs together via equal-weight PAVA again. No search. Exclude incomplete triples from calibration, pass them through unchanged. Single-class or missing training event support retains the identity map at that horizon.",
+    "clip": 0.000001,
+    "total_weight_per_match_per_horizon": 1000,
+    "penalty": 10,
+    "optimizer": "L-BFGS-B"
+  },
+  "probability_claim": {
+    "primary": "One-second 5-bin ECE on all common scored rows. Require all supported horizons, a positive gain at the primary horizon, no inversions, and small paired changes elsewhere. All measured matches count equally including small matches.",
+    "min_rows_per_horizon_per_game": 100,
+    "min_positives_per_horizon_per_game": 5,
+    "min_ece_gain_lh30": 0.0003,
+    "min_win_fraction_lh30": 0.6,
+    "max_brier_increase_each": 0.0001,
+    "max_ece_increase_each": 0.0005
+  },
+  "high_probability_claim": {
+    "primary": "For 0.5 s last hits, use the identical opportunity set with pre-calibration p>=0.8. Compare the match mean of the absolute difference between average probability and observed frequency, plus Brier on identical known labels. Separate from the overall claim. Report all unknowns with reason and min/max rate bounds, and all five bins before/after.",
+    "threshold": 0.8,
+    "min_known_rows_per_game": 10,
+    "min_label_coverage": 0.7,
+    "min_absolute_bias_gain": 0.005,
+    "max_brier_increase": 0.001
+  },
+  "contact": {
+    "population": "Same visible human ranged launches to enemy lane and siege creeps as 003. Compare only on supported endpoints. Do not pair by predicted travel time. Accept only explicit event evidence uniquely tying a launch to its hit as physical confirmation. A destroy message without cause, visual effect, HP drop, credit or combat log alone cannot establish that link.",
+    "proxies": "Count separately: uniquely supported positive damage with packet-level corroboration and same-source attribution, and the original 003 credited-death endpoint. Keep competing attacks, player-role proxy, ambiguity, missing events and unobservable cases explicit. Use outcome events only after predictions.",
+    "comparison": "Raw distance/speed versus nonnegative time with 003 signed offset. Refit that offset only on each outer training set using 003 credited deaths. No new physical timing fit. A proxy cannot pass a physical evidence gate.",
+    "min_pairs_per_game": 10,
+    "min_pooled_coverage": 0.05
+  },
+  "minimum_supported_matches": {"development": 20, "validation": 12},
+  "policy": "Freeze the code and all parameters before validation decoding. Score the fixed candidate once even if gains fail on development. Require both partitions for claims. Report unknown, failed and unsupported results without retuning. Observed play only. No advice or causal interpretation."
+}

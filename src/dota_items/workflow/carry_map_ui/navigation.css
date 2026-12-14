@@ -1,0 +1,81 @@
+/* Shared by the integrated views only. Each standalone release keeps its own stylesheet. */
+#map-links {
+  margin-block: 12px;
+  color: #ffda95;
+}
+#map-links a {
+  display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  color: #f5e2b6;
+  background: #30392b;
+  border: 1px solid #998653;
+  border-radius: 7px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-decoration: none;
+}
+#map-links a::after {
+  content: "→";
+  color: #ffd580;
+  font-size: 1.2em;
+}
+#map-links a:hover, #map-links a:focus-visible {
+  background: #404933;
+  border-color: #ffd580;
+}
+#map-links a:focus-visible {
+  outline: 2px solid #ffd580;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  #map-links a { width: 100%; }
+}
+
+#chronology-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 12px;
+  padding-block: 12px;
+  border-block: 1px solid #3a5156;
+  min-width: 0;
+}
+#chronology-links[hidden] { display: none; }
+#chronology-links p { margin: 0; font-size: 14px; line-height: 1.55; color: #b0c3c9; }
+#chronology-links a, #chronology-links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  height: auto;
+  box-sizing: border-box;
+  max-width: 100%;
+  gap: 12px;
+  padding: 9px 13px;
+  white-space: normal;
+  background: #143334;
+  border: 1px solid #447b76;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #b2f1e0;
+  line-height: 1.45;
+  text-decoration: none;
+  cursor: pointer;
+}
+#chronology-links a::after { content: "→"; margin-left: auto; }
+#chronology-links :is(button, a):is(:hover, :focus-visible) {
+  background: #1d4844;
+  border-color: #8cdac8;
+}
+#chronology-links :is(button, a):focus-visible { outline: 2px solid #9ae2cf; outline-offset: 3px; }
+@media (max-width: 600px) {
+  #chronology-links a, #chronology-links button { width: 100%; }
+}

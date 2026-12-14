@@ -1,6 +1,20 @@
 # Dota 2 离线分析与机器学习实践
 
-当前主线是7.42a一号位的赛后决策复盘研究。已完成140场开发比较，60场独立验收仍封存。现状、架构集成及各阶段验证见[当前状态](docs/current-status.md)与[11个PR的合并审查与架构债](docs/integration-review-2026-12-09.md)。
+**[本机复盘先选哪个入口](docs/carry-integration.md#本机复盘先选哪个入口)**　开局可从四图示例看同一只兵，中期用分步复盘册。只有公开仓库时，可直接[复核交汇指标](docs/wave-state-ablation.md#公开汇总可以复核哪些指标)。
+
+主线为一号位赛后决策复盘。开局研究把下一波交汇、接线和出刀时序分别核对，再通过地图返回同一只兵。原 140 场开发资料与另选的 30 场职业赛分开，原 60 场独立验收继续封存。
+
+[项目审查和开发建议](docs/current-status.md#审查后的开发建议) · [本工作站四图复盘](docs/carry-integration.md#在-windows-打开四图复盘) · [仅用公开表复算](docs/carry-integration.md#只用仓库内的公开表复核)
+
+| 想了解的问题 | 从这里开始 |
+|---|---|
+| 下一波会在哪里相遇 | [预测与参照](docs/lane-forecast.md) · [六变量与阵营差异](docs/wave-state-ablation.md) · [回收和前推误判](docs/wave-geometry.md) |
+| 现在出刀是否赶得上 | [整波](docs/whole-wave-review.md) · [出刀窗口](docs/last-hit-window.md) · [同一只兵的时序](docs/attack-arrival.md) |
+| 出手、到达与补到如何区分 | [八秒核验](docs/lane-decision-assessment.md) · [同一只兵的四层对账](docs/carry-case-links.md) · [补刀模型六批比较](docs/carry-timing.md) · [发射前运动与竞争](docs/carry-motion.md) |
+| 进了营地就能确认打到野了吗 | [进入范围、看见野怪、发生伤害和获得金币](docs/carry-transition.md#接近资源后能核对到哪一步) · [只有公开仓库时如何核对](docs/carry-transition.md#怎样复算资源核查) |
+| 对线和中期如何衔接 | [10 至 15 分钟的证据边界](docs/carry-transition.md) · [只有一个候选时线上还有谁](docs/carry-transition.md#一人达标时线上还有谁) · [中期研究](docs/review-742a-study.md) |
+| 没有录像，怎样练习一次判断 | [合成局面](docs/carry-transition.md#从同一时刻分步复盘) · 选择或跳过，再看操作和结果。试一试[野怪金币能归到哪一刀](docs/carry-transition.md#野怪金币能归到哪一刀) |
+| 如何复查整套工程 | [集成与命令](docs/carry-integration.md) · [当前状态](docs/current-status.md) · [开发进程](docs/development-plan-2026-10-30.md#一号位按对局进程开发) |
 
 只做**赛前准备**和**赛后复盘**，不做实战实时辅助。这个项目也是用户学习机器学习的实践：数据、标签、划分、模型和指标的关键选择都写在文档里。
 
@@ -26,6 +40,7 @@
 | `scripts/replay_viewer.py` | B | 13场录像的全知/天辉/夜魇回放 | 证据浏览工具，不给建议 |
 | `scripts/lane_decision_review_v2.py` | B | 生成当前7.41f复盘报告 | bundle需整批复验；旧目录须显式选择，未验证生产者 |
 | `scripts/outcome_viewer.py` | B | 查看B5三场玩家样例，首屏给出动作比较与建议不足原因；可切换先自己判断 | 当前无明确动作建议；历史报告无输入收据，真人理解反馈尚未完成 |
+| `scripts/review_lane_trade.py` | B | 对线期补刀或帮打的己方视角地图，判断后看实际记录 | [打开说明与数据覆盖](docs/lane-trade-review.md) |
 | `scripts/review_study.py` | B | 7.42a一号位开发报告，分步展示当时证据、行动和后果 | 只有30秒creep收入通过开发门槛，详见[研究结果](docs/review-742a-study.md) |
 | `scripts/build_replay_fact_report.py` | 共享 | 3场6999离线事实报告 | 全知录像观察仅用于事实核对。[报告口径](docs/replay-fact-report.md) |
 | `scripts/b5_experiment.py` | B | 检查新任务协议、准备标签、运行合成模型比较 | 本轮不拟合真实数据；[实验说明](docs/b5-experiment.md) |

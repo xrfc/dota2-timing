@@ -1,5 +1,91 @@
 # 脚本职责导航
 
+在原 140 场档案上运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `directions --verify`，[核对方向配对与保持比例](../docs/wave-geometry.md#传播在哪些方向多答对了)。
+
+用 [diagnose_carry_motion.py](diagnose_carry_motion.py) 的 `endpoints` 查看[伤害计分和正补死亡包的重合](../docs/carry-motion.md#伤害计分里有多少发也配上了正补死亡包)，只需六份公开汇总。 另用 `synthetic-credit` 演示[近战、多人攻击与实体换代](../docs/carry-motion.md#哪一发拿到了这只兵)，不读档案。
+
+运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `windows --verify` 核对[接线判断在缺证和完整窗口中的表现](../docs/wave-geometry.md#静态距离能筛出较容易漏线的片段吗)。
+
+用 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `clocks --verify` 复核[自由行进、半秒取整和旧兵阻挡](../docs/wave-geometry.md#交汇时间的差异来自哪里)。
+
+[diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `thresholds --verify` 核对原 140 场的[己方增援进度门槛及交汇显示精度](../docs/wave-geometry.md#前推需要多少己方增援进度)。
+
+[verify_carry_public.py](verify_carry_public.py) 在没有录像和逐例档案时，按原开发组分别[核对五份公开汇总](../docs/carry-integration.md#只用仓库内的公开表复核)。不需要启动地图。 另加 `--metrics` 核对[已登记的公开指标和文档](../docs/carry-integration.md#公开指标怎样对账)，含位置与传播的二分类前推对照。
+
+`PYTHONPATH=src .venv/bin/python scripts/verify_carry_public.py --resources` 只读两份公开匿名回执，核对[过渡期共同覆盖](../docs/carry-transition.md#接近资源后能核对到哪一步)的摘要、分母和交集。`income_coverage` 分三组给出[分类累计增加但金额未对上](../docs/carry-transition.md#金额差异集中在哪些观察条件)的区间数。与 `--metrics` 互斥。此命令不读开发档案。
+
+[open_carry_maps.cmd](open_carry_maps.cmd) 在本机 Windows 运行前台四图服务。[打开、核查和退出](../docs/carry-integration.md#在-windows-打开四图复盘)
+
+[diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `access --workers 4 --verify` 重放[原 140 场的接线预测与漏报](../docs/wave-geometry.md#本人会不会接到下一波)，需要原始档案和两阶段发布资料。
+
+[review_carry_maps.py](review_carry_maps.py) 的 `verify --with-single` 用于[四图离线核验](../docs/carry-integration.md#先查本机的四册资料)，省略选项只核对三册发布文件。
+
+一号位日常查看可直接选[开局或中期复盘命令](../docs/carry-integration.md#本机复盘先选哪个入口)。已有发布包时无需重建。
+
+[audit_lane_events.py](audit_lane_events.py) 加 `--verify` 核对八秒判断、伤害方向与[施法证据](../docs/lane-decision-assessment.md#伤害记录和施法记录各在数什么)。只读本机原发布册与开发登记。
+
+[review_carry_maps.py](review_carry_maps.py) 的 `serve --with-single` 提供[四图复盘](../docs/carry-integration.md#从八秒判断对照整波与同兵出刀)。从第二个地址打开八秒册。只用原三图时省略选项。
+
+[diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `metrics --verify` 只读原 30 场公开汇总，核对[交汇方向、按场校准和配对比较](../docs/wave-state-ablation.md#公开汇总可以复核哪些指标)。
+
+Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机五层复盘地图。`--check` 检查服务并按需启动，不打开浏览器。[端口和界面版本核对](../docs/carry-integration.md#启动器如何识别旧地图)
+
+[review_casebook.py](review_casebook.py) 的 `synthetic --port 18771` 打开[过渡期合成练习](../docs/carry-transition.md#从同一时刻分步复盘)。使用 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py synthetic --port 18771`，只监听本机。没有复盘包也可运行，不接受 `--directory`，不保存答案。Ctrl+C 退出。 在 [14:20 合成片段](../docs/carry-transition.md#野怪金币能归到哪一刀)先看可见资源，再揭晓移动，最后展开金币记录核对两次采样的差额。
+
+[audit_transition_coverage.py](audit_transition_coverage.py) 只读核对原 140 场开发组第 600 至 899 秒的逐秒覆盖，使用 `--workers 4 --verify` 与脱敏汇总逐字节比较。[来源和说明](../docs/carry-transition.md)
+
+同一入口另有五个互斥选项。用 `--single-candidate` 看同路队友，`--retention` 核对短时沿用，`--front-evidence` 区分[有兵可见、兵靠近本人和兵对过远](../docs/carry-transition.md#线上有兵离人还有多远)。用 `--player-slots --workers 4 --verify` 单列[匿名槽位覆盖与连续时长](../docs/carry-transition.md#原开发组的匿名槽位核查)，不推角色或输出个人记录。该选项需要原开发组的采集头、逐帧文件和身份登记，不能用公开表代替。
+
+本机有完整开发档案时，`PYTHONPATH=src .venv/bin/python scripts/audit_transition_coverage.py --resources --workers 2 --verify` [逐帧复算](../docs/carry-transition.md#怎样复算资源核查)并核对两份匿名回执。省略 `--verify` 则在标准输出给出本次匿名汇总。仅认原 140 场，不接收路径、单场或槽位参数。
+
+[review_carry_maps.py](review_carry_maps.py) 的 `audit` 在原发布资料间核对八秒判断、整波、出刀与到达证据。`audit-counters` 另查增量区间，分开报告端点、推定和缺证。只打印脱敏汇总，有已核字段冲突时返回失败。[范围](../docs/carry-case-links.md)
+
+[diagnose_carry_motion.py](diagnose_carry_motion.py) 用 `public` 复查第六批开发组可计分率，`pairing` 核对第四至六批公开配对数量及两个竞争窗口。`preflight` 核对 91 份原件，未就绪返回 1，`development` 仅接受原 002、004、006 开发档案。没有验收组或重新拟合模式。[命令与局限](../docs/carry-motion.md#复验与交接)
+
+[diagnose_wave_geometry.py](diagnose_wave_geometry.py) 以 `public --verify` 核对职业赛 30 场的汇总界限，以 `historical --workers 4 --verify` 重放 6999 的 140 场开发证据。`stops --workers 4 --verify` 先复现 140 场报告，再分开[传播接触与到期](../docs/wave-geometry.md#前推漏判发生在什么时候)。全程只读，不交叉补档。
+
+同一入口的 `members --workers 4 --verify` 揭晓后按原生身份逐只核对[当时可见的增援与事后登记兵群](../docs/wave-geometry.md#事前和事后看的是同一批兵吗)。
+
+`axis --workers 4 --verify` 复验原历史及成员表，再按[同一只兵的十秒观察](../docs/wave-geometry.md#同一只兵的十秒进度)分开出发点、方向和逐秒折线。
+
+[audit_attack_windup.py](audit_attack_windup.py) 的 `--verify-order` 只读复核同刻消息。三层地图入口 [review_carry_maps.py](review_carry_maps.py)，另见[组合命令](../docs/carry-integration.md)。
+
+[evaluate_wave_ablation.py](evaluate_wave_ablation.py) 对 30 场开发试跑进行交汇特征消融，支持事前核验、固定五折拟合和不重新训练的结果复算。[输入与命令](../docs/wave-state-ablation.md)
+
+[evaluate_lane_forecasts.py](evaluate_lane_forecasts.py) 提供历史公开汇总复算、档案状态检查、事前冻结、按场评分和去除逐例信息的导出。[输入与命令](../docs/lane-forecast.md)
+
+第六批使用 `download_carry_clock.py` 核验选场和录像，`carry_clock.py` 冻结开发结果、评估和重建汇总，`capture_carry_clock.py` 在冻结后读取独立验证录像。[第六批命令与恢复](../docs/carry-timing.md#第六批命令与恢复)
+
+第五批用 `download_carry_attribution.py` 登记和核验公开录像，`carry_attribution.py` 冻结开发比较、验证及汇总，`capture_carry_attribution.py` 只在冻结后解码新名单。开发复用原始档案。[第五批命令与恢复](../docs/carry-timing.md#第五批命令与恢复)
+
+第四批用 `download_carry_calibration.py` 核验清单与原件，`audit_carry_contact.py` 核对消息字段，`capture_carry_contact.py` 提取对线和原生事件，`carry_calibration.py` 分阶段开发、冻结、评估及汇总。[所需档案、命令与恢复](../docs/carry-timing.md#第四批命令和恢复)
+
+第三批用 `download_carry_followup.py` 获取及核对登记录像。`carry_followup.py` 依次运行 `develop`、`capture`、`validate`、`summary`，冻结参数后才解析新比赛。[运行前提与重跑](../docs/carry-timing.md#第三批命令与恢复)
+
+新批次用 `download_carry_timing.py` 下载与核验原件，`capture_carry_timing.py` 读取英雄、线兵、弹道与玩家计数，`evaluate_carry_timing.py` 执行开发分折、冻结和独立验证。[六版模型运行顺序](../docs/carry-timing.md#重跑与恢复)
+
+弹道校准的下载、单场提取、开发覆盖诊断和验证命令见[校准协议](../docs/projectile-flight-calibration.md)。
+
+`bind_survival_lane_clock.py` 从录像的开局时钟定位每次发射。`audit_survival_laning.py` 重现每场原始评分，再统计前十分钟和后续时段的概率误差与缺证范围。[命令和结果](../docs/projectile-flight-calibration.md#前十分钟的回顾核查)
+
+一号位复盘的整波、出刀、攻击时序、盲看与证据核查命令见[本地运行说明](../docs/attack-arrival.md#跨地图复盘与六例盲看)。
+
+`review_attack_arrival.py` 提供出刀时序冻结、原录像读取、发布、复验与本机地图入口。[命令与数据前提](../docs/attack-arrival.md)。地图和 `review_arrival_blind.py` 六例反馈按[生命记录终点](../docs/attack-arrival.md#生命记录终点能证明什么)解释旧区间，六例仍按事后分类选例。
+
+[review_last_hit_window.py](review_last_hit_window.py) 和 [review_attack_arrival.py](review_attack_arrival.py) 的 `serve` 分别显示[采样区间与事件位置](../docs/carry-integration.md#采样区间和事件位置)。对照旧版时给相应入口添加 `--original-view`。从时序脚本打开上层整波和出刀地图时同样适用。
+
+一号位接线后，逐秒查看残血兵、本人射程、辅助和五个敌人的最后露头。覆盖原整波档案中接到兵线且补刀计数未增加的 516 段。[出刀复盘地图与判读依据](../docs/last-hit-window.md)
+
+[review_whole_wave.py](review_whole_wave.py) 在原前十分钟开发资料上分别运行 `freeze`、`grade`、`verify`、`serve`。整波 `serve` 在原登记包上应用[局部兵数修订](../docs/whole-wave-review.md#地图上的兵数以哪里为准)，`--original-view` 仅供复现旧页面。
+
+[assess_lane_decisions.py](assess_lane_decisions.py) 分别冻结当秒判断、核对八秒录像，提供地图与全批汇总。用 `serve` 查看修订说明，`serve --original-view` 回放原评分页面，`serve-original` 打开站位原图。[命令和必需的本地资料](../docs/lane-decision-assessment.md#新旧页面对照)
+
+[review_lane_trade.py](review_lane_trade.py) 预制、核验和打开原开发录像前十分钟的对线地图。默认端口 18772。[选例和证据](../docs/lane-trade-review.md) `serve` 默认说明旧版未存活标志合并了濒死和死亡。本站位图的 `serve`、上面的 `serve-original` 和其他三个地图命令的 `serve --map trade` 均可加 `--original-view` 查看原文。
+
+[review_casebook.py](review_casebook.py) 用已登记的本地开发报告预制、核验或打开 140 场地图复盘册。日常使用 [view --port 18770](../docs/review-q17.md#先看当时再分两步揭晓) 按目录顺序分开看移动关系与后果，`serve` 原样打开历史示例及归档。`audit-coverage` 只读原 book-v2，核对[六秒走法与两档后果](../docs/review-q17.md#路线和后果分别缺了什么)。[运行与恢复](../docs/review-q17.md#全部开发比赛的地图复盘册)
+
+[review_player_readthrough.py](review_player_readthrough.py) 从已保存的 140 场开发报告准备本地八例，主持单例试读并核对本地评分。[命令与主持说明](../docs/review-q17.md#八例玩家试读主持说明) · [地图版入口与证据](../docs/review-q17.md#八例决策秒地图)
+
 当前研究、B5、事实报告和机制复验命令统一列在[架构入口矩阵](../docs/architecture.md#6-检查与入口)。
 
 2026-12-01：`build_replay_fact_report.py --spec <绝对路径> --spec-sha256 <SHA> --output <新目录>`生成7.42a/6999离线事实报告；workflow负责整组非留出/精确版本预检、来源复验与原子发布，纯投影和页面在data，JS/CSS在`replay_fact_report_assets/`。[命令与字段口径](../docs/replay-fact-report.md)。
@@ -11,6 +97,8 @@
 使用 [build_replay_compat.py](build_replay_compat.py) 在新目录重建固定包，运行 `review_study_recovery.py preflight` 单独核验。[换机与复验](../docs/review-study-recovery.md#ad5-固定解析环境的重建与预检)
 
 开发准备与研究中断恢复使用 [review_study_recovery.py](review_study_recovery.py)。`recover`接纳原开发尝试，`recover-q17`核对已有拟合步，两个命令均沿用原账本。[状态表与命令](../docs/review-study-recovery.md)
+
+[diagnose_review_camp_distance.py](diagnose_review_camp_distance.py) 用原开发折核查金额残差和不同营地距离的路线识别率，输出聚合 JSON。[输入、复验与结论](../docs/review-camp-distance.md)
 
 [review_q18.py](review_q18.py) 提供 Q18 正式预检、收费开发和零拟合复验。运行条件见[实验方案](../docs/review-neutral-occurrence-plan.md)。
 

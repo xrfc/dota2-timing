@@ -1,4 +1,52 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-10）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-14）
+
+路线 B 的 `workflow.wave_geometry.directions` 复核原交汇和停算汇总后，用 `data.wave_history.summarize_directions` [按实况核对每个方向](wave-geometry.md#传播在哪些方向多答对了)。
+
+路线 B 的 `workflow.carry_motion.endpoints` 只读登记的六份开发汇总。`data.carry_endpoint_overlap` 复用原竞争表，核对[正补死亡包和伤害计分的交集](carry-motion.md#伤害计分里有多少发也配上了正补死亡包)。
+
+路线 B 的 `workflow.attack_credit.examples` 只构造合成记录，`data.attack_credit.review` 按指定玩家、发次和目标核对[实际伤害与正补归属](carry-motion.md#哪一发拿到了这只兵)。只用于事后揭晓，不读原档案或修改历史配对。
+
+路线 B 的 `workflow.wave_geometry.windows` 先复验原接线表。`data.wave_access` 分开核对[接线未知的计数界限与完整窗](wave-geometry.md#静态距离能筛出较容易漏线的片段吗)。
+
+路线 B 的 `data.wave_history.summarize_clocks` 在相同可核对片段比较[交汇时间](wave-geometry.md#交汇时间的差异来自哪里)。`workflow.wave_geometry.clocks` 与进度门槛诊断共用原停算表核对。
+
+路线 B 的 `data.wave_history.summarize_thresholds` 核对原简化传播的[增援进度门槛](wave-geometry.md#前推需要多少己方增援进度)。`workflow.wave_geometry.thresholds` 先对照原历史与停算汇总。
+
+路线 B 的 [verify_carry_public.py](../scripts/verify_carry_public.py) 使用 `workflow.lane_forecast_study` 的协议指纹与 `data.lane_forecast_bounds` 的原方法，随后核对 `workflow.carry_motion` 和 `workflow.wave_geometry` 的公开结果。[五项核对](carry-integration.md#只用仓库内的公开表复核)只比较固定的公开文件，和原本机发布包复验分开。 另用 `--resources` 调用 `workflow.transition_resources.public_resources`，只读固定的两份公开回执。
+
+同一脚本的 `--metrics` 由 `workflow.carry_public_metrics` 核对[公开指标](carry-integration.md#公开指标怎样对账)与文档，`data.wave_comparison` 在汇总表范围内计算前推和三分类的分带、阵营及配对差异。另有合成时刻的比较测试，不改原预测器或发布内容。
+
+路线 B 的 [Windows 四图入口](../scripts/open_carry_maps.cmd) 使用 `review_carry_maps.py` 的可选前台服务，保留原目录、回执和页面校验。[入口、前提与退出方式](carry-integration.md#在-windows-打开四图复盘)
+
+路线 B 的 `workflow.carry_map_views` 为[八秒判断](lane-decision-assessment.md#新旧页面对照)、整波、出刀和到达核对原始发布回执与[修订展示资源](carry-integration.md#采样区间和事件位置)。每次请求仍须校验原件。跨图入口使用对应的当前脚本。
+
+路线 B 的 [audit_lane_events.py](../scripts/audit_lane_events.py) 使用登记的 `workflow.lane_forecast_inputs.knife` 读取原册，`data.lane_event_audit` 复现原评分、比对两册共同计数并汇总[事件证据](lane-decision-assessment.md#伤害记录和施法记录各在数什么)。
+
+路线 B 的 `data.wave_access` 在原开局结果绑定后核对[接线与位移证据](wave-geometry.md#本人会不会接到下一波)。`workflow.wave_geometry.access` 复用原历史复验，未来位置仅用于事后复核。
+
+路线 B 的 `data.wave_axis` 复用 `data.wave_membership` 同一只兵的完整轨迹。只有 `workflow.wave_geometry.axis` 复验原历史与成员两份汇总后才能发布[十秒坐标分项](wave-geometry.md#同一只兵的十秒进度)。
+
+路线 B 的 `modeling.awareness.wave_metric_audit` 复核原职业赛交汇分档、纠错对数及描述性门槛。`workflow.wave_geometry.metrics` 先认证原公开报告。[核验范围](wave-state-ablation.md#公开汇总可以复核哪些指标)
+
+路线 B 的 `workflow.review_casebook.audit_coverage` 用原发布摘要限定离线复盘册。纯函数 `data.review_route_coverage.summarize` 关联目录、场景、走法与后果，核验共同分母后只输出[缺证汇总](review-q17.md#路线和后果分别缺了什么)。 `data.review_route_coverage.observation_windows` 保留各档原值，`validate_outcome` 限定 v2 发布契约。原件摘要验证完成后再核对记录。`read_viewer` 附加的[界面目录](review-q17.md#跨窗口原值与首页选择)只取原比赛与片段顺序。
+
+路线 B 的 `data.carry_competition` 只使用已认证的公开开发汇总，核对[配对数量并限定两窗交叉数](carry-motion.md#从发射到伤害哪些记录能配上)。`workflow.carry_motion.pairing` 绑定 004 至 006 的发布摘要，不加载逐场资料。
+
+路线 B 的 `data.carry_case_links` 在揭晓后核对四层发布记录，调用 `data.carry_counters` 比较两个窗口共有的累计正补数。两者都不访问文件。原开发名单和逐文件摘要由[离线复核入口](carry-case-links.md#怎样复查)核验。
+
+路线 B 的[过渡期覆盖核查](carry-transition.md)使用 `workflow.transition_coverage` 绑定开发采集与逐秒时钟，用 `data.carry_transition` 核查可见性和开局代理的可计算性。可选的 `data.carry_retention` 先按时间顺序固定短时沿用，再与后续首次双人判定核对。所有步骤均截止于第 899 秒，正式角色与模型不读取该诊断。
+
+`workflow.transition_resources` 复用 `workflow.transition_player` 的槽位登记和前缀帧读取，额外校验接收时钟及事件头。`data.transition_resources` 按阵营复用 `data.decision_case.visible_unit`，只从当时快照统计可见接触。`data.transition_receipts` 单独按槽位、资源类与接收区间核对伤害和累计金币。输出[匿名汇总](carry-transition.md#接近资源后能核对到哪一步)，不写回合成案例、角色、正式标签或模型。
+
+[指定槽位观察](carry-transition.md#角色未知时还能追踪谁)单列为 `transition-player/1`。`contracts.transition_player` 定义身份和逐秒状态，`data.transition_player` 只取本方可见的本人并检查相邻样本，`workflow.transition_player` 复用 `workflow.transition_coverage.transition_clock` 和 `aligned_frames` 校验两遍采集、完整时钟与实际读取的帧前缀。内存接口由调用方先认证来源。匿名核查入口复用 `development_bindings` 和 `registered_capture` 验证原开发组，核对英雄登记及帧文件摘要后按场一次读取十个槽位。仅返回 `carry-transition-players/1` 的覆盖与时长汇总。未接入角色、地图、实际行动、结局或模型。
+
+路线 B 的[合成决策案例](carry-transition.md#事前身份与揭晓边界)单独使用 `transition-decision/2`。在 `contracts.decision_case` 固定事前身份、观察、目标与几何，`contracts.decision_trace` 把同一时钟下的操作和结果作为两个可选输入。每次揭晓用 `require_consistent_clocks` 复核当前已提供的时间记录，不能为检查后一层预读资料。`data.decision_case` 投影本方观察及一对多关联，调用 `data.decision_conditions` 核对逐项条件、`data.decision_events` 识别可观察变化、`data.decision_windows` 分窗统计。`workflow.decision_case` 按访问阶段调用独立读取函数，`workflow.decision_demo` 提供固定合成场景。`scripts/review_casebook.py synthetic` 仅发布明确列出的 `decision*` 资源与事前目录。浏览器独立检查阶段、实体、时钟、证据和窗口。`decision-schema.js` 以当前已揭晓的起点和位置复核可见接触、位移、进出营地及行为摘要，`decision-panels.js` 解释各项条件和观察期限。未接入旧复盘包、模型或正式观察生产者。
+
+合成入口的结果允许单独携带[野怪类别记录](carry-transition.md#野怪金币能归到哪一刀)。扩展字段 `neutral_evidence` 由 `Results.neutral_intervals` 产生，仅随 `data.decision_case.outcome_view` 揭晓，独立版本 `synthetic-neutral/1`。区间端点绑定同一实体与相邻采样，接收时钟参加跨层一致性校验。浏览器重算差额，拒绝把按目标归属的金币再计一遍。无此来源时沿用原响应。未新增模块、真实输入或运行依赖。
+
+路线 B 的攻击时序地图将原生逐包观测、条件耗时计算和本地档案分发分别登记。前十分钟截止，原生证据使用固定回执。[输入输出契约](attack-arrival.md)
+
+一号位接线后的出刀复盘属路线 B。读取器绑定原生录像与己方视野，数据模块逐秒比较残血、伤害和几何距离，工作流按冻结回执分发当秒证据和录像核验。[契约与复验](last-hit-window.md)
 
 2026-11-28组合更新：M1契约／纯推理已入本次集成；原26个U191来源保持冻结，当前工程复盘使用版本化入口。[迁移与低耦合边界](integration-closeout-2026-11-28.md#集成中的实际冲突)。下文历史评审计数只代表当时，当前统计由登记表生成。
 
@@ -71,7 +119,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 105 / 3 | 97 |
+| `awareness` | 路线B 意识决策 | 229 / 3 | 140 |
 <!-- /track-table -->
 
 依赖规则：
@@ -147,6 +195,8 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 ## 5. 迁移策略：为什么不搬文件
 
+路线 B 的 `workflow.carry_map_views.presentation` 先校验登记的原脚本与回执，再按脚本名加载具有当前摘要的展示文件。早期站位图使用 `lane.js`，其余四图使用 `app.js`。每次服务请求仍校验磁盘原件。新[展示适配](lane-decision-assessment.md#第二轮核查与兼容展示)不更改原 `lane_assessment_inputs` 或 `lane_decision_assessment` 的生产身份。 出刀和时序两页还登记原版与新版 HTML 的摘要。时序图与 `workflow.arrival_blind.feedback_view` 使用[相同的时间边界](attack-arrival.md#生命记录终点能证明什么)，合成对照检查显示差异。六例投影用 `has_current_position` 标明能否定位当前可见敌人，不能从露头间隔反推。
+
 冻结产物的指纹记录了源码路径，例如：
 
 - `modeling/provenance.py`的`IMPLEMENTATION_FILES`（模型制品校验）；
@@ -183,9 +233,22 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [inspect_resource_identity.py](../scripts/inspect_resource_identity.py) | 7.42a/6999安装包 | 提取或复验指定成员及外卷身份。[接口](resource-identity-742a.md) |
 | [b5_experiment.py](../scripts/b5_experiment.py) | B5独立实验协议 | 来源预检、样本准备与合成模型比较。[接口](b5-experiment.md) |
 | [outcome_viewer.py](../scripts/outcome_viewer.py) | 旧B5玩家样例 | 展示证据与动作取舍，分步揭示实况。[接口](b5-trial-notebook.md) |
+| [review_lane_trade.py](../scripts/review_lane_trade.py) | 路线 B，对线机会地图 | `workflow.lane_trade_sources` 绑定原开发集，`data.lane_trade_waves` 从当时证据选例，`workflow.lane_trade_book` 打包、校验，`workflow.review_player_map_terrain` 重建静态底图。[入口和命令](lane-trade-review.md) |
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
+| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，开发比赛的只读复盘 | `workflow.review_casebook.read_book` 校验原归档。`read_viewer` 只对指定发布版本在内存提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
+| [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。地图版 `--map` 按原帧、底图和展示包分工，独立冻结。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
+| [evaluate_lane_forecasts.py](../scripts/evaluate_lane_forecasts.py) | 路线 B，兵线预测 | `workflow.lane_forecast_study` 分离历史档案与独立试跑，`data` 生成决策特征与原版标签，`modeling.awareness` 按比赛分折比较。[范围、复验和结果](lane-forecast.md) |
+| [review_carry_maps.py](../scripts/review_carry_maps.py)、[review_arrival_blind.py](../scripts/review_arrival_blind.py) | 路线 B，本机已发布档案 | 默认三图。可选[四图复盘](carry-integration.md#从八秒判断对照整波与同兵出刀)用 `data.carry_case_links.local_review` 重放原命中、核验 `audit-counters` 汇总，`workflow.carry_chronology` 只从内存提取本例链接。单独保留六例试读以及 [两条匿名审计](carry-case-links.md)。 |
+| [review_attack_arrival.py](../scripts/review_attack_arrival.py)、[audit_attack_windup.py](../scripts/audit_attack_windup.py) | 路线 B，目标兵秒 | `data.attack_arrival_order` 在旧规则外核对动画歧义，`workflow.attack_windup` 验证冻结来源。[时序](attack-arrival.md) |
+| [review_whole_wave.py](../scripts/review_whole_wave.py) | 路线 B，整波兵线地图 | workflow.whole_wave_inputs 绑定原 140 场与己方视角，data.whole_wave_review 固定判断并核验下一波，workflow.whole_wave_book 封包、复验及生成逐波索引。服务入口在原包上另行绑定[局部计数修订脚本](whole-wave-review.md#地图上的兵数以哪里为准)。 |
+| [assess_lane_decisions.py](../scripts/assess_lane_decisions.py) | 路线 B，对线当秒判断与事后核验 | workflow.lane_assessment_inputs 绑定原开发来源并按时钟读取；data.lane_decision_assessment 固定判断及评分；workflow.lane_assessment_book 分两次原子封包并复验。[使用与边界](lane-decision-assessment.md) |
+| [diagnose_review_camp_distance.py](../scripts/diagnose_review_camp_distance.py) | 路线 B，只读开发诊断 | `workflow.review_camp_distance_inputs` 核验原折与预测，`data.review_camp_distance` 处理地图与当秒坐标，`modeling.review_camp_distance_metrics` 计算残差与覆盖率。[接口与证据](review-camp-distance.md) |
 | [diagnose_review_q17.py](../scripts/diagnose_review_q17.py) | 路线B，只读开发诊断 | 重放已保存的外折组件并复算误差与可靠性分箱，输出 JSON。[接口与结果](review-q17-diagnostics.md) |
+| [evaluate_wave_ablation.py](../scripts/evaluate_wave_ablation.py) | 路线 B，交汇方向的六变量消融 | `workflow.wave_ablation_inputs` 核对冻结包，`modeling.awareness.wave_ablation` 逐组拟合并复算配对结果，`wave_ablation_sides` 核查阵营差异。[协议、结果和复验](wave-state-ablation.md) |
+| [diagnose_wave_geometry.py](../scripts/diagnose_wave_geometry.py) | 路线 B，兵线空间诊断 | `workflow.wave_geometry` 分开两个资料组。`modeling.awareness.wave_retreat_bounds` 计算公开配对计数界限，`data.wave_history` 核对历史预测及停算原因。揭晓后 `data.wave_tracks` 量取轨迹，`data.wave_membership` 按[增援身份与视角](wave-geometry.md#事前和事后看的是同一批兵吗)核对两次选兵。 |
+| [diagnose_carry_motion.py](../scripts/diagnose_carry_motion.py) | 路线 B，发射前运动覆盖 | `workflow.carry_motion_readiness` 只核对原件与版本。`workflow.carry_motion` 核对时钟并绑定同一批档案，`data.carry_launch_motion` 只看发射前两包，`data.carry_motion_scores` 最后按场配对。[口径与证据](carry-motion.md) |
+| [audit_transition_coverage.py](../scripts/audit_transition_coverage.py) | 路线 B，过渡期证据 | `workflow.transition_coverage` 核验 6999 原开发组时钟，`data.carry_transition` 计数可见性与角色缺口，`data.carry_front_coverage` 另列[安全路、本人距离和兵对距离](carry-transition.md#线上有兵离人还有多远)。`--player-slots` 独立走 `workflow.transition_player`，按玩家秒核对[匿名连续性](carry-transition.md#原开发组的匿名槽位核查)。`--resources` 逐帧核对资源、伤害与实收。 |
 | [review_q18.py](../scripts/review_q18.py) | 路线 B 正式开发 | `preflight` 绑定开发输入并核对原乘积，`develop` 逐次扣费，`verify` 零拟合复验。[协议与结果](review-neutral-occurrence-plan.md) |
 | [review_q17.py](../scripts/review_q17.py) | 真实Q17开发对照 | `preflight`核实输入，`develop`经父授权及累计拟合账本执行；[协议、命令与输出](review-q17.md) |
 | [review_study_engineering.py](../scripts/review_study_engineering.py) | 新版本接口的构造状态／合成证据 | `protocol`查看精确描述，`self-check --destination <新目录>`验证工件、预测与展示修订；不接受真实研究输入、不提供训练／验收命令；[接口与验证](review-study-architecture.md) |

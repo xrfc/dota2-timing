@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>一整波兵 · 一号位复盘地图</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="mast"><div><b>DOTA 2</b><span>一号位复盘地图</span></div><span>7.42a · 对线期</span></header>
+  <main>
+    <header class="intro"><h1>一整波兵</h1><p>先看当前兵线，再用下一波的交汇位置和接线情况核验判断。</p></header>
+    <p id="notice" role="status">正在读取复盘地图…</p>
+    <div id="workspace" hidden>
+      <nav class="toolbar" aria-label="选择复盘片段">
+        <label>比赛<select id="match"></select></label>
+        <label>波次<select id="moment"></select></label>
+        <div class="paging"><button id="prev" type="button">上一波</button><span id="page"></span><button id="next" type="button">下一波</button></div>
+      </nav>
+      <div class="browse"><button id="filter-button" type="button" aria-expanded="false">按录像实况筛选</button>
+        <div id="filters" hidden><label>事后证据<select id="category"></select></label><span>当前按事后信息选例。</span><button id="blind" type="button">返回盲看</button></div>
+      </div>
+      <article id="clip" hidden>
+        <header class="case-heading"><h2 id="heading"></h2><span id="side"></span></header>
+        <div class="layout">
+          <section class="map-panel panel" aria-labelledby="map-title">
+            <div class="section-head"><div><h3 id="map-title">兵线地图</h3><p id="map-state" aria-live="polite"></p></div>
+              <div class="scales" aria-label="地图范围"><button id="local" type="button" aria-pressed="true">局部</button><button id="world" type="button" aria-pressed="false">全图</button></div>
+            </div>
+            <canvas id="map" role="img" aria-label="己方视角下的英雄、双方线兵与野怪位置"></canvas>
+            <div class="legend"><span><i class="self"></i>本人</span><span><i class="ally"></i>己方</span><span><i class="enemy"></i>敌方</span><span><i class="neutral"></i>野怪</span><span><i class="front"></i>当时兵线</span><span id="last-key" hidden><i class="last"></i>最后露头</span><span id="meeting-key" hidden><i class="meeting"></i>下波交汇</span></div>
+            <div class="timeline"><label for="time">观察时刻</label><input id="time" type="range" min="0" max="0" value="0" step="1"><output id="time-label" for="time"></output></div>
+            <div class="times"><button id="at-decision" type="button">回到决策秒</button><button id="at-meeting" type="button" hidden>定位下波交汇</button><button id="at-pull" type="button" hidden>定位兵野接触</button><button id="at-access" type="button" hidden>定位本人接线</button></div>
+            <p id="units"></p><details id="map-info"><summary>看见了哪些单位</summary><div id="visibility"></div><p id="terrain-note"></p></details>
+          </section>
+          <section class="panel judgment" aria-labelledby="judgment-title"><h3 id="judgment-title">当时的判断</h3><p id="before-text"></p>
+            <div id="before-action"></div><div id="options"></div><h4>下一波预期</h4><div id="claims"></div>
+          </section>
+        </div>
+        <div class="reveal-bar"><button id="reveal" type="button" class="primary">查看下一波实况与核验</button><span id="reveal-status" role="status"></span></div>
+        <section id="results" class="panel" aria-labelledby="result-title" hidden>
+          <div class="section-head"><h3 id="result-title">这波之后发生了什么</h3><span id="window"></span><button id="back-to-map" type="button">回到波次地图</button></div>
+          <p id="wave-change"></p>
+          <div class="outcomes"><div><h4>下波交汇</h4><p id="meeting"></p></div><div><h4>本人接线</h4><p id="access"></p></div></div>
+          <div id="after-action"></div><div id="evidence"></div>
+          <div id="pull-trace" hidden><h4>兵野接触的证据时刻</h4><div id="pull-steps" class="times"></div></div><p id="after-text"></p>
+          <h4>当时的判断与实况</h4><div id="checks"></div>
+        </section>
+      </article>
+      <section class="overall"><button id="summary-button" type="button" aria-expanded="false">查看全体波次的核验</button><div class="panel" id="summary" hidden></div></section>
+    </div>
+    <footer><a href="http://127.0.0.1:18774/" target="_blank" rel="noopener noreferrer">对线一刀复盘 ↗</a></footer>
+  </main>
+</body>
+</html>

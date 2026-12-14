@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>一号位复盘 · 玩家试读</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="player.css">
+  <script src="player.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#first-round">跳到我的判断</a>
+  <header class="masthead">
+    <span class="wordmark">DOTA <span>复盘笔记</span></span>
+    <span class="edition">一号位 · 7.42a</span>
+  </header>
+  <main>
+    <p id="status" class="status" role="status">正在读取本地试读记录…</p>
+    <article id="case" hidden>
+      <header class="intro">
+        <p id="progress" class="eyebrow"></p>
+        <h1 id="moment"></h1>
+        <p>如果由你操作，这一秒是留在线上，还是转去打野？</p>
+      </header>
+      <div class="panels">
+        <section class="detail" aria-labelledby="facts-title">
+          <h2 id="facts-title">决策时可见的信息</h2>
+          <ul id="facts"></ul>
+          <details id="history-panel" class="evidence-panel" hidden>
+            <summary>之前几秒的记录</summary>
+            <ul id="history"></ul>
+          </details>
+          <details class="evidence-panel">
+            <summary>逐项查看行动前提</summary>
+            <div id="conditions" class="condition-grid"></div>
+          </details>
+        </section>
+        <section class="detail" aria-labelledby="models-title">
+          <h2 id="models-title">模型估计</h2>
+          <p class="fine-print">开发比赛回看 · 尚未独立验证</p>
+          <div id="predictions"></div>
+        </section>
+      </div>
+      <section class="detail response" id="first-round" aria-labelledby="decision-title">
+        <h2 id="decision-title">我的判断</h2>
+        <form id="decision-form">
+          <label for="choice">你现在会怎么选？</label><textarea id="choice" rows="2" maxlength="12000" required></textarea>
+          <label for="basis">你依据什么？</label><textarea id="basis" rows="3" maxlength="12000" required></textarea>
+          <label for="change">什么信息发生怎样的变化，会让你改选？</label><textarea id="change" rows="3" maxlength="12000" required></textarea>
+          <button id="lock" type="submit" class="primary">锁定判断</button>
+        </form>
+        <p id="saved" class="fine-print" hidden>第一轮原答已锁定，保存在本机。</p>
+      </section>
+      <section id="followup-panel" class="detail response" hidden aria-label="补充说明"></section>
+      <section id="reveals" class="detail response" hidden aria-label="分步揭示">
+        <h2>录像回看</h2>
+        <button id="reveal-action" type="button" class="primary" hidden>揭示实际走法</button>
+        <div id="actual-action" class="revealed" hidden></div>
+        <button id="reveal-outcome" type="button" class="primary" hidden>揭示实际后果</button>
+        <div id="actual-outcome" class="revealed" hidden></div>
+        <button id="next" type="button" class="secondary" hidden>下一例</button>
+      </section>
+    </article>
+    <section id="complete" hidden>
+      <h1>试读已结束</h1>
+      <p>本轮原答已保存在本机，可交给主持人整理。</p>
+    </section>
+    <div id="failure" class="missing-panel" role="alert" hidden>
+      <p id="error"></p>
+      <button id="retry" type="button" class="secondary">重新读取本例</button>
+    </div>
+  </main>
+</body>
+</html>

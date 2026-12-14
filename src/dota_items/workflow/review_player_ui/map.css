@@ -1,0 +1,135 @@
+.decision-map {
+  margin-bottom: 18px;
+}
+.decision-map .dm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
+.decision-map .dm-head h2 {
+  margin: 0;
+}
+.dm-moment {
+  margin: 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.dm-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(190px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.dm-figure {
+  margin: 0;
+  min-width: 0;
+}
+.dm-plot {
+  position: relative;
+  overflow: hidden;
+  background: #142027;
+  border: 1px solid #52635c;
+  border-radius: 7px;
+}
+.dm-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.dm-controls,
+.dm-roster,
+.dm-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.dm-controls {
+  margin-top: 9px;
+}
+.decision-map button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  min-height: 36px;
+  padding: 4px 10px;
+}
+.decision-map button:hover,
+.decision-map button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #26352b;
+}
+.dm-side h3 {
+  color: var(--text);
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+.dm-side section + section {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 13px;
+}
+.dm-side p,
+.dm-caption {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dm-legend {
+  align-items: start;
+  gap: 5px 14px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dm-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.dm-symbol {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+.dm-symbol.self {
+  border: 2px solid #ffe291;
+  border-radius: 50%;
+  outline: 1px solid #ffe291;
+  outline-offset: 2px;
+}
+.dm-symbol.ally {
+  border-radius: 50%;
+  background: #68dcd6;
+}
+.dm-symbol.enemy {
+  transform: rotate(45deg);
+  background: #ff9877;
+}
+.dm-symbol.allied_creep,
+.dm-symbol.enemy_creep {
+  width: 6px;
+  height: 6px;
+}
+.dm-symbol.allied_creep {
+  background: #8ae1dc;
+}
+.dm-symbol.enemy_creep {
+  background: #ffb79d;
+  transform: rotate(45deg);
+}
+@media (max-width: 710px) {
+  .dm-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .dm-side section + section { margin-top: 10px; padding-top: 9px; }
+  .decision-map button { min-height: 42px; }
+}
