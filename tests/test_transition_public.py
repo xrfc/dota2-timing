@@ -68,7 +68,7 @@ def additive(total, parts):
     assert dict(counts) == expected
 
 
-def test_anonymous_player_coverage_denominators_runs_and_sources():
+def player_coverage():
     raw = read_source_bytes(ACCEPTANCE / "carry-transition-players-001.json")
     assert (
         sha256(raw).hexdigest()
@@ -91,6 +91,11 @@ def test_anonymous_player_coverage_denominators_runs_and_sources():
         900,
     )
     assert d.keys() == {"all", "by_side"} and d["by_side"].keys() == {"radiant", "dire"}
+    return d
+
+
+def test_anonymous_player_coverage_denominators_runs_and_sources():
+    d = player_coverage()
     total = d["all"]
     assert total["statuses"] == dict(located=378793, dying=3629, dead=37578)
     assert total["longest_located_run_samples"]["300"] == 428
@@ -119,6 +124,34 @@ def test_anonymous_player_coverage_denominators_runs_and_sources():
         assert located - sum(runs.values()) == part["adjacent_pairs"]["continuous"]
         longest = part["longest_located_run_samples"]
         assert sum(longest.values()) == slots and all(v <= runs[k] for k, v in longest.items())
+
+
+@pytest.mark.parametrize(
+    "h,radiant,dire,located,possible",
+    [
+        (6, 181194, 181574, 362768, 411600),
+        (8, 178575, 178919, 357494, 408800),
+        (20, 163305, 163582, 326887, 392000),
+        (30, 151370, 151666, 303036, 378000),
+    ],
+)
+def test_overlapping_windows_from_public_anonymous_runs(h, radiant, dire, located, possible):
+    """One h-second span needs h+1 samples. No role, intent or label requirements."""
+    report = player_coverage()
+    assert radiant + dire == located
+    for part, expected in (
+        (report["all"], located),
+        (report["by_side"]["radiant"], radiant),
+        (report["by_side"]["dire"], dire),
+    ):
+        runs = part["located_run_samples"]
+        starts = sum(max(int(length) - h, 0) * n for length, n in runs.items())
+        # Count separately by possible end index inside a single uninterrupted run.
+        by_end = sum(n for length, n in runs.items() for i in range(int(length)) if i >= h)
+        assert by_end == starts == expected
+        denominator = part["match_slots"] * (300 - h)
+        assert denominator == (possible if part is report["all"] else possible // 2)
+        assert 0 < starts < denominator
 
 
 def check_retention(base, candidates, retention):

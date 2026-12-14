@@ -28,6 +28,8 @@
 
 Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机五层复盘地图。`--check` 检查服务并按需启动，不打开浏览器。[端口和界面版本核对](../docs/carry-integration.md#启动器如何识别旧地图)
 
+[review_casebook.py](review_casebook.py) 的 `synthetic --port 18771` 打开[过渡期合成练习](../docs/carry-transition.md#从同一时刻分步复盘)。使用 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py synthetic --port 18771`，只监听本机。没有复盘包也可运行，不接受 `--directory`，不保存答案。Ctrl+C 退出。
+
 [audit_transition_coverage.py](audit_transition_coverage.py) 只读核对原 140 场开发组第 600 至 899 秒的逐秒覆盖，使用 `--workers 4 --verify` 与脱敏汇总逐字节比较。[来源和说明](../docs/carry-transition.md)
 
 同一入口另有四个互斥选项。用 `--single-candidate` 看同路队友，`--retention` 核对短时沿用，`--front-evidence` 区分[有兵可见、兵靠近本人和兵对过远](../docs/carry-transition.md#线上有兵离人还有多远)。用 `--player-slots --workers 4 --verify` 单列[匿名槽位覆盖与连续时长](../docs/carry-transition.md#原开发组的匿名槽位核查)，不推角色或输出个人记录。该选项需要原开发组的采集头、逐帧文件和身份登记，不能用公开表代替。
