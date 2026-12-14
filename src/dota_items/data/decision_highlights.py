@@ -27,6 +27,7 @@ _RULES = {
     "changed": (72, "question"),
     "movement": (65, "question"),
 }
+CUE_KINDS = tuple(_RULES)
 
 
 @dataclass(frozen=True, slots=True)

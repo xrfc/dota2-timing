@@ -325,6 +325,8 @@ def main():
             "center",
             "center-audit",
             "continuous-audit",
+            "feasibility-empty",
+            "feasibility-synthetic",
         ],
     )
     parser.add_argument("--directory", type=Path)
@@ -337,10 +339,23 @@ def main():
     if args.command != "center" and (args.with_local or args.open_windows):
         parser.error("启动和挂接选项只适用于 center。")
     if (
-        args.command in ("synthetic", "center", "center-audit", "continuous-audit")
+        args.command
+        in (
+            "synthetic",
+            "center",
+            "center-audit",
+            "continuous-audit",
+            "feasibility-empty",
+            "feasibility-synthetic",
+        )
         and args.directory is not None
     ):
         parser.error("合成示例不接受复盘目录。")
+    if args.command in ("feasibility-empty", "feasibility-synthetic"):
+        from dota_items.workflow.decision_pilot import rehearsal
+
+        sys.stdout.buffer.write(rehearsal(empty=args.command == "feasibility-empty"))
+        return
     if args.command == "center-audit":
         sys.stdout.buffer.write(json_bytes(practice_audit()))
         return

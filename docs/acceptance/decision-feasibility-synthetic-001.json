@@ -1,0 +1,363 @@
+{
+  "build": 6999,
+  "coverage": {
+    "camp_geometry": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    },
+    "continuous_20s": {
+      "d": 9000,
+      "n": 7975,
+      "rate": 0.8861111111111111
+    },
+    "continuous_30s": {
+      "d": 9000,
+      "n": 7555,
+      "rate": 0.8394444444444444
+    },
+    "continuous_6s": {
+      "d": 9000,
+      "n": 8653,
+      "rate": 0.9614444444444444
+    },
+    "continuous_8s": {
+      "d": 9000,
+      "n": 8549,
+      "rate": 0.9498888888888889
+    },
+    "creep_counter_reconciled_6s": {
+      "d": 9000,
+      "n": 8667,
+      "rate": 0.963
+    },
+    "creep_joint_6s": {
+      "d": 9000,
+      "n": 4,
+      "rate": 0.00044444444444444447
+    },
+    "creep_positive_matched_6s": {
+      "d": 9000,
+      "n": 6,
+      "rate": 0.0006666666666666666
+    },
+    "creep_qualified_damage_packet_6s": {
+      "d": 9000,
+      "n": 6,
+      "rate": 0.0006666666666666666
+    },
+    "located": {
+      "d": 9000,
+      "n": 8965,
+      "rate": 0.9961111111111111
+    },
+    "near_enemy_creep": {
+      "d": 9000,
+      "n": 9,
+      "rate": 0.001
+    },
+    "near_neutral": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    },
+    "neutral_counter_reconciled_6s": {
+      "d": 9000,
+      "n": 8667,
+      "rate": 0.963
+    },
+    "neutral_joint_6s": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    },
+    "neutral_positive_matched_6s": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    },
+    "neutral_qualified_damage_packet_6s": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    },
+    "observed_life": {
+      "d": 9000,
+      "n": 8979,
+      "rate": 0.9976666666666667
+    },
+    "selected_entity": {
+      "d": 9000,
+      "n": 8979,
+      "rate": 0.9976666666666667
+    },
+    "unit_channel": {
+      "d": 9000,
+      "n": 8980,
+      "rate": 0.9977777777777778
+    },
+    "visible_enemy": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    }
+  },
+  "design": {
+    "games": 3,
+    "max_elapsed_seconds": 3600,
+    "max_output_bytes": 262144000,
+    "scheduled": 9000,
+    "slots_per_game": 10,
+    "workers": 1
+  },
+  "edges": {
+    "continuous": 8913,
+    "entity_changed": 1,
+    "gap": 56
+  },
+  "event_time_basis": "reception_tick",
+  "full_rules": {
+    "changed": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "wave_identity",
+        "camp_contact_history"
+      ],
+      "triggered": null
+    },
+    "clear_and_catch": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "wave_identity",
+        "per_neutral_attack_and_payment",
+        "clear_witness"
+      ],
+      "triggered": null
+    },
+    "contest": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "same_target_attacks_and_damage"
+      ],
+      "triggered": null
+    },
+    "costly_hit": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "per_creep_payment",
+        "occurrence_damage"
+      ],
+      "triggered": null
+    },
+    "late_wave": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "wave_identity",
+        "camp_visit_witness"
+      ],
+      "triggered": null
+    },
+    "low_creep": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "complete_occurrence_gold_log"
+      ],
+      "triggered": null
+    },
+    "movement": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "wave_or_visit_identity"
+      ],
+      "triggered": null
+    },
+    "no_replacement": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "wave_identity",
+        "complete_occurrence_gold_log"
+      ],
+      "triggered": null
+    },
+    "support": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "verified_enemy_tower",
+        "observed_support_departure"
+      ],
+      "triggered": null
+    },
+    "survival": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "occurrence_damage_or_death"
+      ],
+      "triggered": null
+    },
+    "tower": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "verified_enemy_tower",
+        "last_seen_history"
+      ],
+      "triggered": null
+    },
+    "withdraw": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "needs": [
+        "verified_enemy_tower",
+        "complete_harm_and_death_log"
+      ],
+      "triggered": null
+    }
+  },
+  "matches": [
+    {
+      "by_question": {
+        "camp_entry": 0,
+        "low_lane_counter": 1,
+        "observed_death_transition": 0
+      },
+      "independent": 1,
+      "ordinal": 1,
+      "raw": 5,
+      "scheduled": 3000,
+      "teaching_value": null
+    },
+    {
+      "by_question": {
+        "camp_entry": 0,
+        "low_lane_counter": 0,
+        "observed_death_transition": 1
+      },
+      "independent": 1,
+      "ordinal": 2,
+      "raw": 1,
+      "scheduled": 3000,
+      "teaching_value": null
+    },
+    {
+      "by_question": {
+        "camp_entry": 0,
+        "low_lane_counter": 0,
+        "observed_death_transition": 0
+      },
+      "independent": 0,
+      "ordinal": 3,
+      "raw": 0,
+      "scheduled": 3000,
+      "teaching_value": null
+    }
+  ],
+  "mode": "synthetic",
+  "patch": "7.42a",
+  "questions": {
+    "camp_entry": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "independent": 0,
+      "raw": {
+        "d": 0,
+        "n": 0,
+        "rate": null
+      }
+    },
+    "low_lane_counter": {
+      "assessable": {
+        "d": 9000,
+        "n": 9,
+        "rate": 0.001
+      },
+      "independent": 1,
+      "raw": {
+        "d": 9,
+        "n": 5,
+        "rate": 0.5555555555555556
+      }
+    },
+    "observed_death_transition": {
+      "assessable": {
+        "d": 9000,
+        "n": 8914,
+        "rate": 0.9904444444444445
+      },
+      "independent": 1,
+      "raw": {
+        "d": 8914,
+        "n": 1,
+        "rate": 0.0001121830827911151
+      }
+    }
+  },
+  "real_fits": 0,
+  "real_matches": 0,
+  "role_inference": false,
+  "scheduled": 9000,
+  "schema": "transition-evidence-rehearsal/1",
+  "source": "invented-capture/3",
+  "start": 600,
+  "statuses": {
+    "dead": 14,
+    "located": 8965,
+    "missing_entity_manager": 20,
+    "visibility_unknown": 1
+  },
+  "stop_exclusive": 900,
+  "truncated_by_boundary": {
+    "20": 600,
+    "30": 900,
+    "6": 180,
+    "8": 240
+  }
+}
