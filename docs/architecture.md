@@ -42,7 +42,9 @@
 
 路线 B 的[合成决策案例](carry-transition.md#事前身份与揭晓边界)单独使用 `transition-decision/2`。在 `contracts.decision_case` 固定事前身份、观察、目标与几何，`contracts.decision_trace` 把同一时钟下的操作和结果作为两个可选输入。每次揭晓用 `require_consistent_clocks` 复核当前已提供的时间记录，不能为检查后一层预读资料。`data.decision_case` 投影本方观察及一对多关联，调用 `data.decision_conditions` 核对逐项条件、`data.decision_events` 识别可观察变化、`data.decision_windows` 分窗统计。`workflow.decision_case` 按访问阶段调用独立读取函数，`workflow.decision_demo` 提供固定合成场景。`scripts/review_casebook.py synthetic` 仅发布明确列出的 `decision*` 资源与事前目录。浏览器独立检查阶段、实体、时钟、证据和窗口。`decision-schema.js` 以当前已揭晓的起点和位置复核可见接触、位移、进出营地及行为摘要，`decision-panels.js` 解释各项条件和观察期限。未接入旧复盘包、模型或正式观察生产者。
 
-合成入口的结果允许单独携带[野怪类别记录](carry-transition.md#野怪金币能归到哪一刀)。扩展字段 `neutral_evidence` 由 `Results.neutral_intervals` 产生，仅随 `data.decision_case.outcome_view` 揭晓，独立版本 `synthetic-neutral/1`。区间端点绑定同一实体与相邻采样，接收时钟参加跨层一致性校验。浏览器重算差额，拒绝把按目标归属的金币再计一遍。无此来源时沿用原响应。未新增模块、真实输入或运行依赖。
+合成入口的结果允许单独携带[野怪类别记录](carry-transition.md#野怪金币能归到哪一刀)。扩展字段 `neutral_evidence` 由 `Results.neutral_intervals` 产生，仅随 `data.decision_case.outcome_view` 揭晓，独立版本 `synthetic-neutral/1`。区间端点绑定同一实体与相邻采样，接收时钟参加跨层一致性校验。浏览器重算差额，拒绝把按目标归属的金币再计一遍。无此来源时沿用原响应。
+
+[独立发次与实收](carry-transition.md#从出手核对到逐只实收)沿用同一合成入口。操作可带 `contracts.decision_trace.AttackWitness`，只指明本次出手记录。结果可选 `NeutralRecord`。揭晓后由 [data.decision_income](../src/dota_items/data/decision_income.py) 适配 `data.attack_credit` 单列的中立目标协议，再凭直接引用和原分类账核实逐只实收。[浏览器](../src/dota_items/workflow/review_casebook_ui/decision-income.js)按已揭晓字段独立复算 `attack_income`。旧线兵协议、旧收入字段和无此扩展的响应保持不变。没有真实录像入口或新增依赖。
 
 路线 B 的攻击时序地图将原生逐包观测、条件耗时计算和本地档案分发分别登记。前十分钟截止，原生证据使用固定回执。[输入输出契约](attack-arrival.md)
 

@@ -24,6 +24,8 @@ from dota_items.storage import json_bytes
 from dota_items.workflow import decision_demo as demo
 from dota_items.workflow.decision_case import DecisionBook, OutOfSequence
 
+CLASS_ONLY = next(s for s in demo.schedule() if s.second == 860)
+
 
 def request(book, n=1, rev=1, tab="a" * 32):
     item = book.catalog()["items"][n - 1]
@@ -117,6 +119,14 @@ def test_independent_stages_expose_only_requested_observations(selection):
     elif selection.second == 756:
         assert "inside_camp" in {p["phase"] for p in action["episodes"]}
         assert "neutral_attack" not in {p["phase"] for p in end["episodes"]}
+    elif selection.second == 864:
+        assert action["order"]["kind"] == "attack"
+        assert [e["attack"]["sequence"] for e in action["events"] if "attack" in e] == [1, 2, 3]
+        assert "attack_income" not in action and "neutral_evidence" not in action
+        targets = end["attack_income"]["targets"]
+        assert [t["lethal_sequence"] for t in targets] == [2, None]
+        assert [t["credited_sequence"] for t in targets] == [2, None]
+        assert [t["gold"] for t in targets] == [26, 18]
     elif selection.second == 860:
         assert action["order"]["kind"] == "move"
         assert end["neutral_evidence"]["schema"] == "synthetic-neutral/1"
@@ -128,14 +138,14 @@ def test_independent_stages_expose_only_requested_observations(selection):
 
 
 def test_neutral_interval_is_a_separate_result_even_without_attack_or_target():
-    selection = demo.schedule()[-1]
+    selection = CLASS_ONLY
     assert selection.second == 860
     book = demo.synthetic_book()
     req = request(book, n=6)
     point, token = book.reveal("observation", req)
     action, token = book.reveal("action", ticket(point, token, req))
     end, _ = book.reveal("outcome", ticket(action, token, req))
-    assert all("neutral_evidence" not in r for r in (book.catalog()["items"][-1], point, action))
+    assert all("neutral_evidence" not in r for r in (book.catalog()["items"][5], point, action))
     assert not any(u["target"]["kind"] == "neutral" for u in point["units"])
     facts = [(e["kind"], e["end"]["second"]) for e in action["events"]]
     assert ("enter_camp_area", 865) in facts
@@ -162,7 +172,7 @@ def test_neutral_interval_is_a_separate_result_even_without_attack_or_target():
 
 
 def test_class_receipts_never_change_navigation_observation_action_or_attribution():
-    selection = demo.schedule()[-1]
+    selection = CLASS_ONLY
     result = demo.results(selection)
     first, paid, late = result.neutral_intervals
     altered = replace(first, receipts=(replace(first.receipts[0], damage=999),))
@@ -190,9 +200,11 @@ def test_class_receipts_never_change_navigation_observation_action_or_attributio
             assert evidence is None
         if value is not None:
             assert json_bytes(after) == json_bytes(final)
-    for other in demo.schedule()[:-1]:
+    for other in demo.schedule():
         case = DecisionCase(demo.observation(other), demo.activity(other), demo.results(other))
-        assert "neutral_evidence" not in outcome_view(case)
+        body = outcome_view(case)
+        assert ("neutral_evidence" in body) == (other.second in (860, 864))
+        assert ("attack_income" in body) == (other.second == 864)
 
 
 @pytest.mark.parametrize(
@@ -213,7 +225,7 @@ def test_class_receipts_never_change_navigation_observation_action_or_attributio
     ],
 )
 def test_neutral_interval_identity_and_counter_validation(invalid):
-    result = demo.results(demo.schedule()[-1])
+    result = demo.results(CLASS_ONLY)
     a, b, c = result.neutral_intervals
     with pytest.raises(ValueError):
         replace(result, neutral_intervals=(a, invalid(b), c))
@@ -234,13 +246,13 @@ def test_neutral_interval_identity_and_counter_validation(invalid):
     ],
 )
 def test_neutral_receipt_bounds_and_positive_amounts(invalid):
-    row = demo.results(demo.schedule()[-1]).neutral_intervals[1]
+    row = demo.results(CLASS_ONLY).neutral_intervals[1]
     with pytest.raises(ValueError):
         replace(row, receipts=(invalid(row.receipts[0], row),))
 
 
 def test_neutral_intervals_never_overlap_or_cross_a_gap_or_reused_entity():
-    result = demo.results(demo.schedule()[-1])
+    result = demo.results(CLASS_ONLY)
     frames = result.trace.frames
     a, b, c = result.neutral_intervals
     for rows in ((a, a), (b, a), (a, b, c, c)):
@@ -265,7 +277,7 @@ def test_neutral_intervals_never_overlap_or_cross_a_gap_or_reused_entity():
 
 
 def test_empty_ledger_and_split_payment_survive_without_assigning_a_kill():
-    selection = demo.schedule()[-1]
+    selection = CLASS_ONLY
     result = demo.results(selection)
     a, b, c = result.neutral_intervals
     first, second = c.receipts
@@ -294,7 +306,7 @@ def test_empty_ledger_and_split_payment_survive_without_assigning_a_kill():
 
 
 def test_anonymous_and_target_income_are_never_combined():
-    result = demo.results(demo.schedule()[-1])
+    result = demo.results(CLASS_ONLY)
     frames = result.trace.frames
     row = result.neutral_intervals[1]
     unit = next(u for u in frames[8].units if u.target.kind == "neutral")
@@ -310,7 +322,7 @@ def test_anonymous_and_target_income_are_never_combined():
 
 
 def test_explicit_attack_signal_and_class_receipt_must_agree_on_clocks_but_stay_separate():
-    selection = demo.schedule()[-1]
+    selection = CLASS_ONLY
     source = demo.results(selection)
     frames = source.trace.frames[:13]
     subject = next(u for u in frames[7].units if u.target.kind == "neutral").target
@@ -343,9 +355,9 @@ def test_omitted_motion_and_complete_results_or_the_reverse():
     with pytest.raises(ValueError):
         action_view(DecisionCase(p, a, r))
     with pytest.raises(ValueError):
-        DecisionCase(p, demo.activity(demo.schedule()[-1]))
+        DecisionCase(p, demo.activity(CLASS_ONLY))
     with pytest.raises(ValueError):
-        DecisionCase(p, None, demo.results(demo.schedule()[-1]))
+        DecisionCase(p, None, demo.results(CLASS_ONLY))
     altered = replace(r.trace.frames[1], actor=replace(r.trace.frames[1].actor, health=77))
     with pytest.raises(ValueError, match="Contradictory"):
         DecisionCase(p, a, Results(Trace((p, altered))))

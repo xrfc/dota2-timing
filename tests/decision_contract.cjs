@@ -12,6 +12,86 @@ function verify([point,action,outcome],i) {
   validate(outcome,"outcome",item,point,action);
 }
 payload.examples.forEach(verify);
+const duel = payload.examples.findIndex(([p])=>p.actor.second===864);
+assert.equal(duel,6);
+for (const variant of payload.income) verify(variant,duel);
+// The totals and links are still correct in this variant. Only the two
+// inconsistent hero identities for the same recipient slot are corrupted.
+const doubleClaim = structuredClone(payload.income.find(([, ,o])=>
+  o.attack_income?.targets.length === 2 && !o.attack_income.records.some(r=>r.kind==="payment")));
+const outcome = doubleClaim[2].attack_income;
+const receipts = outcome.records.filter(r=>r.kind === "credit");
+for (const [i,r] of receipts.entries()) {
+  Object.assign(r,{hero:{...r.hero,entity:[94+i,8]},slot:1});
+  Object.assign(outcome.targets[i],{balance:"other_player",credited_sequence:null});
+}
+assert.throws(()=>verify(doubleClaim,duel), /Invalid decision record/);
+receipts[1].slot = 2;
+verify(doubleClaim,duel);
+const bill = payload.examples[duel][2].attack_income;
+assert.deepEqual(bill.targets.map(t=>[t.lethal_sequence,t.credited_sequence,t.gold]),[[2,2,26],[null,null,18]]);
+assert.deepEqual(bill.windows.map(w=>[w.confirmed_gold,w.linked_gold]),Array(4).fill([44,26]));
+assert.deepEqual(payload.income.at(-1)[2].attack_income.windows.slice(0,2).map(w=>w.confirmed_gold),[26,44]);
+const alterRecord = (id,edits)=>p=>Object.assign(p.records.find(r=>r.id===id),edits);
+const hero=bill.records[0].hero, victim=bill.records[0].target;
+const badBooks = [
+  p=>{alterRecord(13,{parent:23})(p);alterRecord(19,{parent:23})(p);},
+  p=>{alterRecord(12,{parent:99})(p);alterRecord(16,{parent:99,cause:"attack"})(p);},
+  p=>alterRecord(16,{hero:{...hero,entity:[hero.entity[0],999]}})(p),
+  p=>p.schema="synthetic-attack-income/9", p=>p.records=[],p=>p.records.reverse(),
+  p=>p.records[2].future=true,p=>p.records[0].at.net_tick+=20,
+  p=>p.records[1].at.net_tick++,p=>p.records[2].ordinal--,p=>p.records[3].elapsed-=5,
+  p=>p.records[1].hero.entity[1]++, p=>p.records[2].target.entity[1]++,
+  alterRecord(12,{id:11}), alterRecord(11,{parent:2}), alterRecord(11,{case_id:"f".repeat(64)}),
+  alterRecord(11,{hero:{...hero,entity:payload.examples[duel][0].units.find(u=>u.target.kind==="lane").target.entity}}),
+  alterRecord(12,{hero:victim}),alterRecord(12,{target:hero}),alterRecord(12,{amount:0}),
+  alterRecord(12,{cause:"spell"}),alterRecord(12,{cause:null}),alterRecord(11,{amount:true}),
+  alterRecord(12,{amount:2**53}),alterRecord(11,{elapsed:-1}),alterRecord(12,{parent:3}),
+  alterRecord(13,{hero}),alterRecord(13,{amount:24}),alterRecord(13,{parent:11}),
+  alterRecord(13,{parent:16}),alterRecord(13,{parent:15}),alterRecord(14,{parent:null}),
+  alterRecord(14,{slot:1}),alterRecord(14,{slot:false}),alterRecord(14,{parent:17}),
+  alterRecord(15,{amount:25}),alterRecord(15,{parent:11}),alterRecord(15,{slot:128}),
+  alterRecord(15,{hero:{...hero,entity:[90,6]},slot:1}),alterRecord(19,{parent:14}),
+  alterRecord(19,{target:null}),alterRecord(19,{target:victim}),alterRecord(19,{parent:null}),
+  p=>p.targets.pop(),p=>p.targets.reverse(),p=>p.targets[1].credited_sequence=3,
+  p=>p.targets[0].credited_sequence=1,p=>p.targets[1].lethal_sequence=3,p=>p.targets[0].lethal_sequence=null,
+  p=>p.targets[0].gold=18,p=>p.targets[0].balance="missing_counter",
+  p=>p.targets[0].payment_id=19,p=>p.targets[1].credit_id=14,p=>p.targets[0].death_id=17,
+  p=>p.windows[0].linked_gold=44,p=>p.windows[0].confirmed_gold=0,p=>p.windows.reverse(),
+  p=>p.windows[1].total=44
+];
+const shot=e=>e.events.filter(e=>e.attack)[1];
+const badLayers = [
+  [0,b=>b.attack_income=bill],[1,b=>b.attack_income=bill],[1,b=>shot(b).attack.payment=26],
+  [1,b=>shot(b).attack.method="order"],[1,b=>shot(b).attack.schema="synthetic-release/9"],
+  [1,b=>shot(b).attack.case_id="b".repeat(64)],[1,b=>shot(b).attack.sequence=true],
+  [1,b=>shot(b).attack.sequence=1],[1,b=>shot(b).attack.elapsed=7],
+  [1,b=>b.events.filter(e=>e.attack)[2].target.entity[1]++],
+  [1,b=>{
+    const seen=structuredClone(b.events.find(e=>e.kind==="neutral_observed" && e.target.entity[0]===411));
+    seen.event_id="f".repeat(64);
+    const {second,tick,net_tick}=b.positions.at(-1);
+    seen.end=seen.known=seen.start={second,tick,net_tick};
+    b.events.push(seen);
+  }],
+  [1,b=>{
+    const [,second,third]=b.events.filter(e=>e.attack);
+    second.attack.elapsed=39;
+    third.attack.elapsed=72;
+  }],
+  [1,b=>b.events[0].attack=shot(b).attack],[1,b=>delete shot(b).attack],
+  [2,b=>b.attack_income=null],[2,b=>delete b.neutral_evidence],
+  [2,b=>b.neutral_evidence.intervals[1].gold_after++],
+  [2,b=>b.neutral_evidence.intervals[1].receipts[0].received.tick++],
+  ...badBooks.map(change=>[2,b=>change(b.attack_income)])
+];
+for (const [stage,alter] of badLayers) {
+  const copy = structuredClone(payload.examples[duel]);
+  alter(copy[stage]);
+  assert.throws(()=>verify(copy,duel),/Invalid decision record/,String(alter));
+}
+console.log("Independent attack and income checks:",payload.income.length,"controls,",badLayers.length,"rejections");
+
 const visit = payload.examples.findIndex(([p]) => p.actor.second === 860);
 assert.equal(visit,5);
 const neutral = payload.examples[visit][2].neutral_evidence;

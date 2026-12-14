@@ -42,6 +42,10 @@ const DecisionRecords = (() => {
     if (!ok) throw new Error("Invalid decision record");
   }
 
+  const income = (typeof module !== "undefined" ? require("./decision-income.js") : decisionIncomeChecks)(
+    {check,exact,count,entity,eq,target,same,ordered,fits}
+  );
+
   // Compare only the layers already revealed. A single receive tick cannot
   // belong to two different network ticks, even inside one sampled second.
   function sharedClock(point,activity,result) {
@@ -57,6 +61,7 @@ const DecisionRecords = (() => {
       for (const e of layer.events) stamps.push(e.start,e.end,e.known);
     }
     if (result) for (const link of result.links) stamps.push(link);
+    if (result?.attack_income) for (const row of result.attack_income.records) stamps.push(row.at);
     if (result?.neutral_evidence) for (const row of result.neutral_evidence.intervals) {
       for (const packet of row.receipts) stamps.push(packet.received);
     }
@@ -382,7 +387,10 @@ const DecisionRecords = (() => {
       (a.tick === null || b.tick === null) && a.second < b.second;
     const stamp = t => exact(t,"second tick net_tick") && fits(t,rows);
     o.events.forEach((e,i) => {
-      check(exact(e,"event_id kind source entity target start end known status missing_reason amount change ordinal") &&
+      const hasAttack = Object.hasOwn(e,"attack");
+      check((!hasAttack || !prior) &&
+        exact(e,"event_id kind source entity target start end known status missing_reason amount change ordinal"+
+          (hasAttack ? " attack" : "")) &&
         digest(e.event_id) && !lookup.has(e.event_id) && typeof e.source === "string" &&
         Object.hasOwn(sources,e.source) && sources[e.source].includes(e.kind) &&
         (e.target === null || target(e.target)) && checkEventTarget(e,point.actor.player.observer_team) &&
@@ -444,6 +452,7 @@ const DecisionRecords = (() => {
        r.kind === "move" && r.target === null && pair(r.destination)));
     events(o,o.positions,null,point);
     sampledActivity(o,point);
+    income.releases(point,o);
   }
 
   function links(rows,point) {
@@ -611,9 +620,10 @@ const DecisionRecords = (() => {
       return sharedClock(point,body);
     }
     const separate = Object.hasOwn(body,"neutral_evidence");
+    const attributed = Object.hasOwn(body,"attack_income");
     check(stage === "outcome" && prior.stage === "action" && prior.case_id === body.case_id &&
       exact(body,base+"source_present detector unchosen_outcome windows samples events episodes links"+
-        (separate ? " neutral_evidence" : "")) &&
+        (separate ? " neutral_evidence" : "")+(attributed ? " attack_income" : "")) &&
       body.unchosen_outcome === "unknown" && Array.isArray(body.windows) && body.windows.length === 4);
     track(body.samples,point.actor,prior);
     check(body.source_present || body.samples.length === 1 && !body.events.length && !body.links.length);
@@ -621,6 +631,7 @@ const DecisionRecords = (() => {
     [6,8,20,30].forEach((h,i) => windowRecord(body.windows[i],h,body));
     links(body.links,point);
     if (separate) neutralEvidence(body,point.actor);
+    if (attributed) income.result(point,prior,body);
     sharedClock(point,prior,body);
   }
   return {catalog,validate,check,same,digest,lifeLabels};
