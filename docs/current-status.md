@@ -41,6 +41,8 @@
 
 ## 近期核对明细
 
+运行 `PYTHONPATH=src .venv/bin/python scripts/verify_carry_public.py --metrics` 可[核对主要指标和出处](carry-integration.md#公开指标怎样对账)。在原 140 场的[事后位置参照](wave-geometry.md#只靠位置能筛出多少前推)下，传播少报 39 次真实前推、避开 6 次误报，另少 10 次无法核实的提示。保留原规则，不把该对照用于选择模型。
+
 本轮[验收、复验入口与未完成项](carry-integration.md#本轮审查能验证到哪一步)按原 140 场、云端 30 场与浏览器操作分别记录。
 
 以下是各次核验的对象和证据。开局四张地图使用相互重叠的样本。找一段示例时请先查看[同秒、同兵、原生时刻分别支持什么](carry-case-links.md)。

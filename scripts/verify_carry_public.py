@@ -96,7 +96,29 @@ def _checks():
 
 def main():
     parser = argparse.ArgumentParser(description=SCOPE)
-    parser.parse_args()
+    parser.add_argument(
+        "--metrics", action="store_true", help="另行核对已登记的开发指标、来源和文档表格。"
+    )
+    args = parser.parse_args()
+    if args.metrics:
+        from dota_items.workflow import carry_public_metrics
+
+        try:
+            raw = json_bytes(carry_public_metrics.report(__file__))
+        except carry_public_metrics.PublicMismatch as exc:
+            parser.error(f"公开指标核对失败。{exc}")
+        except (
+            OSError,
+            ValueError,
+            LookupError,
+            TypeError,
+            ArithmeticError,
+            AttributeError,
+            RuntimeError,
+        ):
+            parser.error("公开指标核对失败。请核实原始回执、来源摘要和对应文档表格。")
+        sys.stdout.buffer.write(raw)
+        return
     try:
         checks = _checks()
     except ImportError:
