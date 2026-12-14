@@ -145,6 +145,8 @@ test("visible enemies with unknown life stay in the summary but not the live map
   assert.match(e["pressure-read"].text,/已靠近敌方上路一塔/);
   assert.equal(e["enemy-contacts"].text.match(/可见，生死未知/g).length,2);
   assert.match(e.situation.text,/能定位的存活敌方英雄有对手0。/);
+  assert.match(e["contact-window"].text,/能定位的存活记录.*玩家是否注意到/);
+  assert.match(e.estimates.text,/最近队友距离时没有要求可见.*死亡状态/);
   const map=e["decision-map"];
   const headings=map.querySelectorAll(".dm-side h3").map(n=>n.text);
   assert.deepEqual(headings,["己方英雄","当秒可定位的存活敌方英雄","兵线标记"]);
@@ -602,6 +604,37 @@ test("deaths are cumulative over the window even if the hero returns",async()=>{
     assert.equal(e.outcome.children[2].open,false);
   }
 });
+
+const income = JSON.parse(readFileSync(path.join(__dirname, "fixtures/review_income_windows.json"), "utf8"));
+for (const [name, a, b, c, d, accepted] of income.cases) {
+  test("cumulative income · " + name, async () => {
+    const {e, responses, calls} = await page();
+    const rows = responses.outcome.observations.reverse();
+    const values = new Map(income.columns.slice(1, -1).map((k, i) => ["income_" + k,[a,b,c,d][i]]));
+    for (const row of rows) {
+      const pair = row.task.endsWith("_20") ? [a,b] : [c,d];
+      if (values.has(row.task)) row.value = values.get(row.task);
+      if (pair.every(x => x === null)) row.value = null;
+      if (row.value === null) row.missing_reason = "truncated";
+    }
+    const original = structuredClone(rows);
+    await e["action-button"].click();
+    assert.deepEqual(calls, ["viewer-catalog.json","case","action"]);
+    await e["outcome-button"].click();
+    assert.deepEqual(rows, original);
+    assert.equal(e["reveal-error"].hidden, accepted);
+    if (!accepted) {
+      assert.equal(e.outcome.children.length, 0);
+      assert.equal(e["outcome-button"].disabled, false);
+      responses.outcome.observations = [...fields(20,"available"), ...fields(30,"available")];
+      await e["outcome-button"].click();
+      assert.match(e.outcome.text, /30 金/);
+    } else if (c === null) {
+      assert.doesNotMatch(e.outcome.children[1].text, /金/);
+      if (a === 0) assert.match(e.outcome.children[2].text, /0 金/);
+    }
+  });
+}
 
 const matrix = JSON.parse(readFileSync(path.join(__dirname, "fixtures/review_death_windows.json"), "utf8"));
 for (const [short, long, accepted] of matrix.cases) {

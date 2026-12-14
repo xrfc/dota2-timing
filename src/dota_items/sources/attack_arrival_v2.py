@@ -1,0 +1,228 @@
+"""In-memory Gem adapter for arrival evidence, independent of the frozen opening decoder.
+
+The input is a stream of *inner* packets, a dedicated entity manager and a sealed clock.
+No demo is opened here. The caller owns the input identities and initial entity state.
+Gem rejects a short declared payload but ignores fewer than eight trailing bits.
+Missing whole messages or packets cannot be detected from an inner payload alone.
+All observations are retrospective. A stable index at reception is not a wire handle
+at the instant of damage, nor does a dispatch position identify a killing shot.
+"""
+
+import hashlib
+import math
+import re
+from collections import defaultdict, deque
+from copy import deepcopy
+from importlib.metadata import version
+
+from .gem_capture_v3 import NULL_HANDLE
+from .projectile_flights import entity_ref, field
+from .review_study_clock import clock_digest, native_fields, validate_clock
+
+SCHEMA = "attack-arrival-packet/2"
+GEM_VERSION = "0.10.0"
+EVENTS = ("entity_hurt", "entity_killed", "last_hit")
+_INT_FIELDS = {3: "val_long", 4: "val_short", 5: "val_byte"}
+
+
+def _require_version():
+    if version("gem-dota") != GEM_VERSION:
+        raise ValueError(f"{SCHEMA} requires gem-dota=={GEM_VERSION}")
+
+
+def _require_target(target_id):
+    if type(target_id) is not str or not re.fullmatch(
+        "[1-9][0-9]{0,4}-(0|[1-9][0-9]{0,5})", target_id
+    ):
+        raise ValueError("Expected target entity index-serial")
+    index, serial = map(int, target_id.split("-"))
+    if index >= 1 << 14 or serial >= 1 << 17 or (serial << 14 | index) == NULL_HANDLE:
+        raise ValueError("Invalid target entity index or serial")
+
+
+def _read(event, name, *, damage=False):
+    # Gem 0.10's getters validate the registered field type, but return protobuf
+    # defaults for a missing value in a present key. There is no public presence
+    # accessor on GameEvent. Keep the version-specific key access local.
+    definition = event.schema.fields.get(name)
+    if definition is None:
+        return None, "missing_field"
+    index, declared = definition
+    if not 0 <= index < len(event._keys):
+        return None, "missing_key"
+    key = event._keys[index]
+    attribute = ({2: "val_float"} if damage else _INT_FIELDS).get(declared)
+    if attribute is None or field(key, "type") != declared:
+        return None, "wrong_type"
+    if not key.HasField(attribute):
+        return None, "missing_value"
+    if any(f.name.startswith("val_") and f.name != attribute for f, _ in key.ListFields()):
+        return None, "conflicting_values"
+    value, error = (event.get_float if damage else event.get_int32)(name)
+    if error or not math.isfinite(value) or value < 0:
+        return None, "invalid_value"
+    return value, None
+
+
+def _resolve(event, name, manager, changed):
+    index, reason = _read(event, name)
+    if reason:
+        return None, reason
+    if not 0 < index < 1 << 14:
+        return None, "invalid_index"
+    if index in changed:
+        return None, "lifetime_changed"
+    unit = manager.find(index)
+    if unit is None or not unit.active:
+        return None, "inactive_or_missing"
+    if unit.get_index() != index:
+        raise ValueError("Entity manager returned a different slot")
+    return entity_ref(unit), None
+
+
+def entity_event(manager, target_id, event, *, changed_indices=()):
+    """Read one actual GameEvent. Pass every index created, removed or re-entered this packet.
+
+    Unmatched events contain only a reason. The target and source identities on a
+    match describe active entities at reception. PlayerID is a separate native hint.
+    """
+    _require_version()
+    _require_target(target_id)
+    kind = event.schema.name
+    if kind not in EVENTS:
+        raise ValueError("Unregistered arrival event")
+    victim = "EntKilled" if kind == "last_hit" else "entindex_killed"
+    target, reason = _resolve(event, victim, manager, changed_indices)
+    if reason or target != target_id:
+        return dict(kind=kind, unmatched=reason or "different_target")
+    row = dict(
+        kind=kind,
+        target_id=target,
+        identity_basis="active_at_reception",
+        event_target_id=None,
+        event_source_id=None,
+    )
+    if kind == "last_hit":
+        row["player_id"], row["player_unknown"] = _read(event, "PlayerID")
+    else:
+        row["source_id"], row["source_unknown"] = _resolve(
+            event, "entindex_attacker", manager, changed_indices
+        )
+    if kind == "entity_hurt":
+        row["value"], row["damage_unknown"] = _read(event, "damage", damage=True)
+    return row
+
+
+def packet_reader(clock, target_id, entity_manager):
+    """Create a stateful, single-stream reader for sequential read_packet(tick, data) calls.
+
+    The supplied entity manager is advanced by Gem. Discard it and the reader on
+    error. A clock authenticates callback timing, not the source of arbitrary bytes.
+    Use an independent manager for each test or stream.
+    """
+    _require_version()
+    _require_target(target_id)
+    from gem.parser import ReplayParser, _read_inner_messages
+    from gem.state.entities import EntityOp
+
+    mapping, _ = validate_clock(clock)
+    ends = deepcopy(clock["packet_ends"])
+    starts = deque(map(tuple, clock["tick_starts"]))
+    binding = {k: clock[k] for k in ("replay_sha256", "packet_end_sha256", "map_sha256")}
+    binding.update({k: clock["parser"][k] for k in ("match_id", "game_build")})
+    if entity_manager.game_build != binding["game_build"]:
+        raise ValueError("Entity manager and clock build differ")
+
+    class Reader(ReplayParser):
+        def __init__(self):
+            super().__init__(b"")
+            self.entity_manager = entity_manager
+            self.string_tables = entity_manager.string_tables
+            self._next = 0
+            self._failed = False
+            self.on_entity(self._update)
+            self.on_tick_start(self._start)
+            for name in EVENTS:
+                self.on_game_event(name, self._receive)
+
+        def _start(self, net_tick):
+            if not starts or starts.popleft() != (self.tick, net_tick):
+                raise ValueError("Unexpected network tick-start callback")
+
+        def _dispatch_inner(self, type_id, payload):
+            # Gem uses a stable priority sort. Equal byte strings in the same
+            # class must still retain every occurrence, including duplicates.
+            positions = self._indices[type_id, payload]
+            if not positions:
+                raise ValueError("Unregistered inner message")
+            self._dispatch.append(positions.popleft())
+            return super()._dispatch_inner(type_id, payload)
+
+        def _position(self):
+            return dict(wire_index=self._dispatch[-1], dispatch_index=len(self._dispatch) - 1)
+
+        def _update(self, entity, op):
+            if op & (EntityOp.CREATED | EntityOp.LEFT | EntityOp.ENTERED | EntityOp.DELETED):
+                self._changed.add(entity.get_index())
+            self._updates.append(dict(**self._position(), entity_id=entity_ref(entity), op=op.name))
+
+        def _on_game_event(self, message):
+            self._server_tick = field(message, "server_tick")
+            return super()._on_game_event(message)
+
+        def _receive(self, event):
+            self._events.append((self._position(), self._server_tick, event))
+
+        def read_packet(self, tick, data):
+            """Expose rows only after all entity updates and the packet clock agree."""
+            if self._failed:
+                raise ValueError("Discard failed packet reader")
+            self._failed = True
+            if type(tick) is not int or self._next >= len(ends) or tick != ends[self._next][0]:
+                raise ValueError("Packet does not match the next clock receipt")
+            self.tick = tick
+            self._indices = defaultdict(deque)
+            self._dispatch, self._updates, self._events, self._changed = [], [], [], set()
+            wire = _read_inner_messages(data)
+            for i, message in enumerate(wire):
+                self._indices[message].append(i)
+            self._dispatch_inner_packet(data)
+            if len(self._dispatch) != len(wire):
+                raise ValueError("Missing inner message")
+            if self._next + 1 == len(ends) or ends[self._next + 1][0] != tick:
+                if starts and starts[0][0] <= tick:
+                    raise ValueError("Missing network tick-start callback")
+            clock_row = [tick, self.net_tick, native_fields(self)]
+            if clock_digest(clock_row) != clock_digest(ends[self._next]):
+                raise ValueError("Packet differs from sealed network or pause clock")
+            if self.entity_manager.game_build != binding["game_build"]:
+                raise ValueError("Entity build changed during dispatch")
+            second, net, raw = mapping.get(tick, (None, self.net_tick, None))
+            events, unmatched = [], []
+            for position, server_tick, event in self._events:
+                row = entity_event(
+                    self.entity_manager, target_id, event, changed_indices=self._changed
+                )
+                row.update(position, server_tick=server_tick, occurrence_order=None)
+                (unmatched if "unmatched" in row else events).append(row)
+            result = dict(
+                schema=SCHEMA,
+                gem_version=GEM_VERSION,
+                **binding,
+                target_id=target_id,
+                packet_sha256=hashlib.sha256(data).hexdigest(),
+                confirmable_at=dict(packet_index=self._next, replay_tick=tick, phase="packet_end"),
+                net_tick=net,
+                simulation_tick=raw,
+                game_second=second,
+                wire_types=[kind for kind, _ in wire],
+                dispatch_order=self._dispatch.copy(),
+                entity_updates=self._updates.copy(),
+                events=events,
+                unmatched=unmatched,
+            )
+            self._next += 1
+            self._failed = False
+            return result
+
+    return Reader()

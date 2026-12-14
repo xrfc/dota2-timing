@@ -15,6 +15,7 @@ MODEL_TESTS = {
     "test_lane_forecast_models.py",
     "test_lane_forecast_warnings.py",
     "test_review_camp_distance_metrics.py",
+    "test_review_sequence_routes.py",
     "test_review_study_candidates.py",
     "test_review_study_inference.py",
     "test_review_study_training.py",

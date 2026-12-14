@@ -1,9 +1,12 @@
 """Only synthetic cases, including two heroes at the same match second."""
 
 import json
+import os
+import subprocess
 import threading
 from dataclasses import asdict
 from http.client import HTTPConnection
+from pathlib import Path
 
 import pytest
 from test_review_casebook import cli
@@ -163,6 +166,17 @@ def test_server_entry_and_bookmarks_select_one_interface(synthetic, viewer):
                 client.close()
 
         try:
+            if viewer and (port := os.environ.get("DECISION_TEST_CDP_PORT")):
+                subprocess.run(
+                    [
+                        "node",
+                        Path(__file__).with_name("casebook_windows_browser.cjs"),
+                        str(server.server_port),
+                        port,
+                    ],
+                    check=True,
+                    timeout=90,
+                )
             entry = files["/viewer.html" if viewer else "/index.html"]
             assert get("/") == get("/?clip=" + first) == (200, entry)
             assert get("/index.html") == (200, original["/index.html"])
@@ -252,6 +266,20 @@ def test_a_valid_digest_cannot_admit_a_contradictory_prefix(synthetic, monkeypat
     _repin(synthetic, name, outcome, monkeypatch)
     for reader in (book.read_book, book.audit_coverage, book.read_viewer, book.prepare_book):
         with pytest.raises(ValueError, match="Cumulative"):
+            reader(synthetic)
+
+
+@pytest.mark.parametrize("category", ["creep", "neutral"])
+def test_digest_alone_cannot_admit_decreasing_income(synthetic, monkeypatch, category):
+    files, _ = book.read_book(synthetic)
+    name = "outcome/" + json.loads(files["/catalog.json"])["start"] + ".json"
+    outcome = json.loads(files["/" + name])
+    rows = {row["task"]: row for row in outcome["observations"]}
+    rows[f"income_{category}_20"]["value"] = 5
+    rows[f"income_{category}_30"]["value"] = 4
+    _repin(synthetic, name, outcome, monkeypatch)
+    for reader in (book.read_book, book.audit_coverage, book.read_viewer, book.prepare_book):
+        with pytest.raises(ValueError, match="Cumulative income"):
             reader(synthetic)
 
 

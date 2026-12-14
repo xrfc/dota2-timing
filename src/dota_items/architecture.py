@@ -402,6 +402,7 @@ MODULES = {
     "sources.gem_replay": ("shared", "active"),
     "sources.review_study_capture": ("shared", "active"),
     "sources.creep_survival": ("awareness", "active"),
+    "sources.attack_arrival_v2": ("awareness", "active"),
     "sources.carry_attacks": ("awareness", "active"),
     "sources.carry_contact": ("awareness", "active"),
     "sources.carry_credit": ("awareness", "active"),

@@ -309,6 +309,7 @@ def test_frozen_route_reasons_are_not_synonyms_for_missing_frames(mode):
 
 
 MATRIX = json.loads((ROOT / "tests/fixtures/review_death_windows.json").read_bytes())
+INCOME = json.loads((ROOT / "tests/fixtures/review_income_windows.json").read_bytes())
 
 
 def _synthetic_rows(short, long):
@@ -321,6 +322,36 @@ def _synthetic_rows(short, long):
                 missing_reason=status if type(status) is str else None,
             )
     return rows
+
+
+@pytest.mark.parametrize("name,a,b,c,d,accepted", INCOME["cases"])
+def test_joint_income_contract_uses_the_original_counters(name, a, b, c, d, accepted):
+    sample = record(route="ambiguous_geometry")
+    rows = sample[-1]["observations"]
+    values = dict(zip(INCOME["columns"][1:-1], (a, b, c, d), strict=True))
+    for row in rows:
+        key = row["task"].removeprefix("income_")
+        h = key.split("_")[-1]
+        cut = all(values[f"{kind}_{h}"] is None for kind in ("creep", "neutral"))
+        value = values.get(key, None if cut else 0)
+        row.update(value=value, missing_reason="truncated" if value is None else None)
+    original = json.dumps(rows)
+    if accepted:
+        expected = tuple(audit.TRUNCATED if x is None else audit.AVAILABLE for x in (a, c))
+        assert audit.validate_outcome(sample[-1]) == expected, name
+        assert audit._record(*sample)[1] == ("ambiguous_geometry", *expected)
+    else:
+        with pytest.raises(ValueError):
+            audit.validate_outcome(sample[-1])
+    assert json.dumps(rows) == original
+
+
+def test_every_adjacent_cumulative_pair_is_checked_in_duration_order():
+    rows = _synthetic_rows(0, audit.CONFLICT)
+    extension = [dict(r, task=r["task"][:-2] + "40") for r in rows if r["task"].endswith("_30")]
+    next(row for row in rows if row["task"] == "income_neutral_30")["value"] = 1
+    with pytest.raises(ValueError, match="income"):
+        audit.observation_windows(extension + rows, horizons=(20, 30, 40))
 
 
 def test_matrix_covers_decisions_for_all_pairs():

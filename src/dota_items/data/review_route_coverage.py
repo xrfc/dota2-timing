@@ -1,6 +1,5 @@
 """Cross-tabulate observed route evidence and endpoint availability, without amounts."""
 
-import sys
 from collections import Counter
 from itertools import pairwise
 
@@ -13,10 +12,11 @@ TASKS = set(TASK_NAMES) - {"behavior_route"}
 AVAILABLE = "available"
 TRUNCATED = "truncated"
 CONFLICT = "event_state_conflict"
+MAX_SAFE_INTEGER = (1 << 53) - 1  # The same exact integer range as the browser.
 
 
 def observation_windows(rows, *, horizons=(20, 30)):
-    """Check this publication's joint cuts and cumulative death evidence before counting.
+    """Check joint cuts, category counters and cumulative death evidence before counting.
 
     All horizons start at the same decision. Return one original 0, 1, conflict or
     truncation per horizon, in increasing duration order. Never backfill a prefix.
@@ -50,20 +50,26 @@ def observation_windows(rows, *, horizons=(20, 30)):
         else:
             if (
                 reason is not None
-                or type(value) not in (int, float)
-                or not 0 <= value <= sys.float_info.max
-                or (is_risk and (type(value) is not int or value not in (0, 1)))
+                or type(value) is not int
+                or not 0 <= value <= (1 if is_risk else MAX_SAFE_INTEGER)
             ):
                 raise ValueError("Invalid observation or contradictory missing reason")
-            states[name] = value if is_risk else AVAILABLE
+            states[name] = value
 
     windows = []
+    previous = None
     for seconds in horizons:
         creep, neutral, risk = (
             states[f"{k}_{seconds}"] for k in ("income_creep", "income_neutral", "risk_death")
         )
-        if creep != neutral or (risk == TRUNCATED) != (creep == TRUNCATED):
+        if len({value == TRUNCATED for value in (creep, neutral, risk)}) > 1:
             raise ValueError("Observation gaps cannot be represented by one window status")
+        if risk != TRUNCATED:
+            # These are increments from a common starting counter. A gain in
+            # one category cannot compensate for a decrease in another.
+            if previous and (creep < previous[0] or neutral < previous[1]):
+                raise ValueError("Cumulative income decreased across windows")
+            previous = (creep, neutral)
         windows.append(risk)
     for short, long in pairwise(windows):
         if short == TRUNCATED and long != TRUNCATED:
