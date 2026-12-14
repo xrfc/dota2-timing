@@ -300,9 +300,33 @@ def _check_packets(packets):
             raise ValueError("Receipt eligibility totals differ")
 
 
+def _check_increase_cells(counts):
+    """Contact × qualified damage in all windows and in the positive-counter subset."""
+
+    def cells(total, nearby, damage, both):
+        return both, nearby - both, damage - both, total - nearby - damage + both
+
+    # Unconfirmed includes unknown or truncated evidence. Never infer no hit.
+    windows = cells(
+        counts["windows"],
+        counts["contact"],
+        counts["damage_qualified"],
+        counts["contact_with_damage"],
+    )
+    increases = cells(
+        counts["counter_positive"],
+        counts["contact_with_increase"],
+        counts["damage_and_increase"],
+        counts["contact_qualified_damage_increase"],
+    )
+    if any(not 0 <= count <= parent for count, parent in zip(increases, windows, strict=True)):
+        raise ValueError("Impossible contact and damage intersection for income increases")
+
+
 def _check_windows(result, groups):
     for name, counts in _breakdown(groups).items():
         c = groups[name]
+        _check_increase_cells(c)
         if not (
             0 <= c["matches_with_joint"] <= result["matches"]
             and c["matches_with_joint"] <= c["slots_with_joint"] <= c["joint"]

@@ -81,6 +81,48 @@ def test_unreconciled_increases_do_not_all_have_joint_damage(guarded):
         assert sum(g["unresolved"] for g in groups.values()) == totals["unreconciled_increase"]
 
 
+def test_no_receipt_fix_can_supply_missing_contact_or_damage(guarded):
+    # Each increase belongs to exactly one row. Amount gaps overlap the other
+    # three rows, so adding the total number of mismatches would double-count.
+    result = audit.public_resources(SCRIPT)
+    for kind, expected in (("creep", (1, 473, 900, 865)), ("neutral", (142, 497, 323, 425))):
+        counts = result["one_second"][kind]
+        both = counts["contact_qualified_damage_increase"]
+        nearby = counts["contact_with_increase"]
+        damage = counts["damage_and_increase"]
+        pending = (
+            both - counts["joint"],
+            nearby - both,
+            damage - both,
+            counts["counter_positive"] - nearby - damage + both,
+        )
+        assert pending == expected
+        assert counts["joint"] + sum(pending) == counts["counter_positive"]
+        assert (
+            pending[2] + pending[3]
+            == result["income_coverage"][kind]["contact_unconfirmed"]["increases"]
+        )
+
+
+@pytest.mark.parametrize(
+    ("group", "field", "invalid"),
+    [
+        # Marginal counts can still add up despite a negative intersection.
+        ("neutral_1s", "damage_and_increase", 10840),
+        ("neutral_1s", "damage_and_increase", 11590),
+        # The subset must fit inside each parent cell, even for overlapping windows.
+        ("creep_1s", "contact_with_damage", 43962),
+        ("camp_entry_6s", "damage_and_increase", 3002),
+        ("neutral_near_6s", "damage_and_increase", 37371),
+    ],
+)
+def test_contradictory_income_intersections_are_rejected(group, field, invalid):
+    data = json.loads(read_source_bytes(TABLES[1]))
+    data["all"][group][field] = invalid
+    with pytest.raises(ValueError, match="intersection"):
+        audit.check_counts(data)
+
+
 def test_no_offsetting_excess_in_the_published_interval_totals(guarded):
     # The learning note only rules out redistributing the SAME in-scope packet set.
     # Unresolved counters and surplus packet amounts would invalidate that argument.
