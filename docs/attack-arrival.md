@@ -4,7 +4,12 @@
 
 **2026 年 12 月 14 日，独立适配器，只验合成消息。** 玩家问的是“这只兵何时挨了我那一刀”。先查收到的记录有没有伤害数值、能否找到当代目标，再查能否证明发生和归属。复核[旧回调](../src/dota_items/workflow/attack_arrival_native.py#L405)时，已匹配目标的 `entity_hurt` 会调用 `get_float32("damage")`。当前 gem-dota 0.10.0 的实际 `GameEvent` 提供 `get_float`，该分支可复现 AttributeError。其他独立读取路径和已发布数字不能据此一并判错。[旧版比较](#同一条受伤消息在两个入口有何不同)保留，原生产者 SHA-256 仍为 `010938d93c1f70c1fc0ebb715348459131daa27379d2100558d34d43e0acba4f`。
 
-[新读取器](../src/dota_items/sources/attack_arrival_v2.py)单独登记为 `attack-arrival-packet/2`，不改变旧发布、依赖或回放流程。单条调用 `entity_event(manager, target_id, event, changed_indices=...)`。传入真实类型和“索引-序列号”，还需传同包创建、进出或删除的全部索引。只有事件名、声明、键类型、protobuf 实际值均匹配才调用对应 getter。无键、键无值、错误类型、冲突值、负数及非有限伤害保留原因。有效零伤害、PlayerID 0 不丢。错误目标不进入匹配组，来源缺证单列。单条接口看不到被覆盖的定义，逐包入口在 Gem 写入映射前检查重名字段和冲突定义。
+[新读取器](../src/dota_items/sources/attack_arrival_v2.py)单独登记为 `attack-arrival-packet/2`。本轮复核发现，早先“单条回调已校验显式名称”的说法不成立。Gem 0.10.0 的 `GameEventManager.dispatch` 按编号查定义，交给回调的 `GameEvent` 只留 schema 与键。把编号 1 定义成 `entity_hurt`，原包却明确写成 `entity_killed`，Gem 仍派发 hurt 并读出 32。新入口在派发前排除这条记录，把原位置、实际派发位置、定义名和显式名留在 `unresolved_definitions`。同包合法零伤害仍单独保留。
+
+单条调用改用 `entity_event(manager, target_id, event, raw_event=original, changed_indices=...)`，传同一条原生 protobuf、真实 Gem 类型、“索引-序列号”和同包创建、进出或删除的全部索引。无原件返回 `missing_wire_header`，不能再只凭回调得到数值。传入时核对编号、可选名称、键数和逐键字节。原件与回调的来源配对由调用者保证，逐包入口自动保存。核对声明类型与实际值，区分无键、键无值、值列错误、类型冲突、负数、非有限伤害和有效零值。PlayerID 0 不丢，按 short 或 byte 声明的非负量另查范围。目标冲突不匹配，来源未知不抹去独立的目标证据。已被覆盖的定义无法靠单条回调还原，逐包入口在 Gem 写入映射前检查重名字段、同编号不同定义、同名多个编号。
+
+**实体更新也需要核对。** 用真实 `CSVCMsg_PacketEntities` 先送一份非增量更新，再送删除目标的非增量包。Gem 的 `_decode_packet_entities` 因 `_full_packets > 0` 直接返回，旧目标仍活动。新入口在可能跳过第二份更新、解码尚未具备类号宽度、更新条数缺失、条数与负载冲突或实际回调数不符时终止。失败包无结果，后续不能沿用半更新的读取器或管理器。这比猜测哪个实体发生变化更保守，代价是可能停掉一条本可另行复核的流。当前只验证了受控消息，不能据此统计真实录像中跳包的比例，也不能推翻冻结研究。
+
 
 ### 原生包的六种先后关系
 

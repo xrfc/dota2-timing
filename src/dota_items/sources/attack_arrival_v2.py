@@ -54,12 +54,20 @@ def _read(event, name, *, damage=False):
     attribute = ({2: "val_float"} if damage else _INT_FIELDS).get(declared)
     if attribute is None or field(key, "type") != declared:
         return None, "wrong_type"
-    if not key.HasField(attribute):
-        return None, "missing_value"
     if any(f.name.startswith("val_") and f.name != attribute for f, _ in key.ListFields()):
         return None, "conflicting_values"
+    if not key.HasField(attribute):
+        return None, "missing_value"
     value, error = (event.get_float if damage else event.get_int32)(name)
-    if error or not math.isfinite(value) or value < 0:
+    if (
+        error
+        or not math.isfinite(value)
+        or value < 0
+        or declared == 5
+        and value > 255
+        or declared == 4
+        and value > 32767
+    ):
         return None, "invalid_value"
     return value, None
 
@@ -99,8 +107,8 @@ def entity_event(manager, target_id, event, *, changed_indices=(), raw_event=Non
 
     Unmatched events contain only a reason. The target and source identities on a
     match describe active entities at reception. PlayerID is a separate native hint.
-    A callback alone cannot certify the discarded wire header. Supply the original
-    message for that check or use packet_reader, which always checks it.
+    A callback alone cannot certify the discarded wire header. A missing original
+    is an unmatched observation. The packet reader supplies the message itself.
     """
     _require_version()
     _require_target(target_id)
@@ -116,14 +124,23 @@ def entity_event(manager, target_id, event, *, changed_indices=(), raw_event=Non
     kind = event.schema.name
     if kind not in EVENTS:
         raise ValueError("Unregistered arrival event")
-    if raw_event is not None:
-        from gem.proto.gameevents_pb2 import CMsgSource1LegacyGameEvent
+    if raw_event is None:
+        return dict(kind=kind, unmatched="missing_wire_header")
+    from gem.proto.gameevents_pb2 import CMsgSource1LegacyGameEvent
 
-        if type(raw_event) is not CMsgSource1LegacyGameEvent:
-            raise ValueError("Expected a raw legacy event")
-        reason = _conflict(raw_event, event.schema.event_id, kind, len(event.schema.fields))
-        if reason or event._keys != list(raw_event.keys):
-            return dict(kind=kind, unmatched=reason or "event_payload_conflict")
+    if type(raw_event) is not CMsgSource1LegacyGameEvent:
+        raise ValueError("Expected a raw legacy event")
+    reason = _conflict(raw_event, event.schema.event_id, kind, len(event.schema.fields))
+    # Compare bytes to handle NaNs and signed zero identically on both sides.
+    if (
+        reason
+        or len(event._keys) != len(raw_event.keys)
+        or any(
+            a.SerializeToString() != b.SerializeToString()
+            for a, b in zip(event._keys, raw_event.keys, strict=True)
+        )
+    ):
+        return dict(kind=kind, unmatched=reason or "event_payload_conflict")
     victim = "EntKilled" if kind == "last_hit" else "entindex_killed"
     target, reason = _resolve(event, victim, manager, changed_indices)
     if reason or target != target_id:
@@ -175,6 +192,7 @@ def packet_reader(clock, target_id, entity_manager):
             self._next = 0
             self._failed = False
             self._definitions = {}
+            self._names = {}
             self._transcript = hashlib.sha256()
             self._unresolved = 0
             self.on_entity(self._update)
@@ -201,7 +219,11 @@ def packet_reader(clock, target_id, entity_manager):
             em = self.entity_manager
             if em.class_id_size <= 0 or (not update.legacy_is_delta and em._full_packets):
                 raise ValueError("Gem would skip an entity update")
-            if update.updated_entries < 0 or update.updated_entries > 1 << 14:
+            if (
+                field(update, "updated_entries") is None
+                or not 0 <= update.updated_entries <= 1 << 14
+                or bool(update.updated_entries) != bool(update.entity_data)
+            ):
                 raise ValueError("Invalid entity update count")
             before = len(self._updates)
             super()._dispatch_inner(type_id, payload)
@@ -228,6 +250,7 @@ def packet_reader(clock, target_id, entity_manager):
                     number is None
                     or number < 0
                     or not definition[0]
+                    or self._names.setdefault(definition[0], number) != number
                     or any(not name or code is None for name, code in names)
                     or len({name for name, _ in names}) != len(names)
                     or self._definitions.setdefault(number, definition) != definition
@@ -257,10 +280,14 @@ def packet_reader(clock, target_id, entity_manager):
                     )
                 )
                 return
-            return super()._on_game_event(message)
+            self._raw_event = message
+            try:
+                return super()._on_game_event(message)
+            finally:
+                self._raw_event = None
 
         def _receive(self, event):
-            self._events.append((self._position(), self._server_tick, event))
+            self._events.append((self._position(), self._server_tick, event, self._raw_event))
 
         def read_packet(self, tick, data):
             """Expose rows only after all entity updates and the packet clock agree."""
@@ -291,9 +318,13 @@ def packet_reader(clock, target_id, entity_manager):
                 raise ValueError("Entity build changed during dispatch")
             second, net, raw = mapping.get(tick, (None, self.net_tick, None))
             events, unmatched = [], []
-            for position, server_tick, event in self._events:
+            for position, server_tick, event, original in self._events:
                 row = entity_event(
-                    self.entity_manager, target_id, event, changed_indices=self._changed
+                    self.entity_manager,
+                    target_id,
+                    event,
+                    changed_indices=self._changed,
+                    raw_event=original,
                 )
                 row.update(position, server_tick=server_tick, occurrence_order=None)
                 (unmatched if "unmatched" in row else events).append(row)

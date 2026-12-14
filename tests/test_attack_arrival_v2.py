@@ -78,12 +78,16 @@ def test_frozen_decoder_is_untouched_and_new_interface_is_opt_in():
         "010938d93c1f70c1fc0ebb715348459131daa27379d2100558d34d43e0acba4f"
     )
     em = scene()
-    event = callback(message(), event_schema())
+    raw = message()
+    event = callback(raw, event_schema())
     assert event.get_float("damage") == (32.0, None)
     window = SimpleNamespace(anchor={"target": "6-7"})
     with pytest.raises(AttributeError, match="get_float32"):
         frozen._entity_event(em, window, event)
     assert adapter.entity_event(em, "6-7", event) == dict(
+        kind="entity_hurt", unmatched="missing_wire_header"
+    )
+    assert adapter.entity_event(em, "6-7", event, raw_event=raw) == dict(
         kind="entity_hurt",
         source_id="5-8",
         source_unknown=None,
@@ -106,6 +110,7 @@ def test_frozen_decoder_is_untouched_and_new_interface_is_opt_in():
         (2, dict(type=3, val_long=32), "wrong_type"),
         (3, dict(type=3, val_long=32), "wrong_type"),
         (2, dict(type=2, val_long=42, val_float=32.0), "conflicting_values"),
+        (2, dict(type=2, val_long=42), "conflicting_values"),
         (2, dict(type=2, val_float=float("nan")), "invalid_value"),
         (2, dict(type=2, val_float=float("inf")), "invalid_value"),
         (2, dict(type=2, val_float=-1), "invalid_value"),
@@ -120,7 +125,7 @@ def test_float_presence_in_the_message_matters_even_with_a_float_schema(declared
     if declared == 2 and key and "val_float" not in key:
         # Gem alone cannot distinguish the default from an explicitly transmitted zero.
         assert event.get_float("damage") == (0.0, None)
-    row = adapter.entity_event(scene(), "6-7", event)
+    row = adapter.entity_event(scene(), "6-7", event, raw_event=raw)
     assert row["damage_unknown"] == unknown
     assert row["value"] == (None if unknown else 0.0)
     json.dumps(row, allow_nan=False)
@@ -128,20 +133,26 @@ def test_float_presence_in_the_message_matters_even_with_a_float_schema(declared
 
 def test_lifetime_and_source_are_independent_and_id_zero_is_retained():
     em = scene()
-    event = callback(message(damage=None), event_schema("entity_killed"))
+    raw = message(damage=None)
+    event = callback(raw, event_schema("entity_killed"))
     for wrong in ("6-8", "7-7"):
-        assert adapter.entity_event(em, wrong, event)["unmatched"] == "different_target"
+        assert (
+            adapter.entity_event(em, wrong, event, raw_event=raw)["unmatched"] == "different_target"
+        )
     em.entities[5].active = False
-    death = adapter.entity_event(em, "6-7", event)
+    death = adapter.entity_event(em, "6-7", event, raw_event=raw)
     assert death["source_id"] is None and death["source_unknown"] == "inactive_or_missing"
     assert "value" not in death and death["target_id"] == "6-7"
     for pid in (0, None):
-        hint = callback(message(source=pid, damage=None), event_schema("last_hit"))
-        row = adapter.entity_event(em, "6-7", hint)
+        original = message(source=pid, damage=None)
+        hint = callback(original, event_schema("last_hit"))
+        row = adapter.entity_event(em, "6-7", hint, raw_event=original)
         assert row["player_id"] == pid and "source_id" not in row
         assert row["player_unknown"] == (None if pid == 0 else "missing_value")
     em.entities[6].active = False
-    assert adapter.entity_event(em, "6-7", event)["unmatched"] == "inactive_or_missing"
+    assert (
+        adapter.entity_event(em, "6-7", event, raw_event=raw)["unmatched"] == "inactive_or_missing"
+    )
 
 
 def packet(*messages):
@@ -298,8 +309,9 @@ def test_truncated_message_and_missing_tick_cannot_emit_a_partial_packet():
 
 
 def test_iterator_changes_cover_both_identities_and_an_actual_event_is_required():
-    event = callback(message(), event_schema())
-    result = adapter.entity_event(scene(), "6-7", event, changed_indices=iter([5]))
+    raw = message()
+    event = callback(raw, event_schema())
+    result = adapter.entity_event(scene(), "6-7", event, changed_indices=iter([5]), raw_event=raw)
     assert result["source_unknown"] == "lifetime_changed" and result["value"] == 32
     with pytest.raises(ValueError, match="changed entity index"):
         adapter.entity_event(scene(), "6-7", event, changed_indices=(True,))
@@ -372,6 +384,9 @@ def test_explicit_event_cannot_disagree_with_dispatch_id(explicit):
     actual = callback(bad, event_schema())
     # Gem doesn't retain the raw header, so this callback actually happened.
     assert actual.get_float("damage") == (32, None)
+    assert adapter.entity_event(scene(), "6-7", actual) == dict(
+        kind="entity_hurt", unmatched="missing_wire_header"
+    )
     assert (
         adapter.entity_event(scene(), "6-7", actual, raw_event=bad)["unmatched"]
         == "event_name_conflict"
@@ -451,3 +466,45 @@ def test_unapplied_updates_do_not_let_a_stale_manager_match_damage(monkeypatch):
     manager.class_id_size = 0
     with pytest.raises(ValueError, match="skip an entity"):
         adapter.packet_reader(seal(), "6-7", manager).read_packet(1, packet(tick(), update(6)))
+
+
+@pytest.mark.parametrize(
+    "declared,attribute,invalid", [(4, "val_short", 32768), (5, "val_byte", 256)]
+)
+def test_proto_int32_carrier_cannot_exceed_declared_field(declared, attribute, invalid):
+    schema = event_schema("last_hit")
+    schema.descriptors[0].keys[1].type = declared
+    for value in (0, -1, invalid):
+        raw = message(damage=None)
+        raw.keys[1].Clear()
+        raw.keys[1].type = declared
+        setattr(raw.keys[1], attribute, value)
+        event = callback(raw, schema)
+        assert event.get_int32("PlayerID") == (value, None)
+        row = adapter.entity_event(scene(), "6-7", event, raw_event=raw)
+        assert row["player_id"] == (0 if value == 0 else None)
+        assert row["player_unknown"] == (None if value == 0 else "invalid_value")
+
+
+def test_name_registered_under_two_ids_and_missing_update_counts_fail_closed():
+    duplicate = event_schema()
+    duplicate.descriptors[0].eventid = 2
+    with pytest.raises(ValueError, match="definition"):
+        adapter.packet_reader(seal(), "6-7", scene()).read_packet(
+            1, packet(tick(), (205, event_schema()), (205, duplicate), (207, message()))
+        )
+    for count in (None, 0):
+        change = update(6, command=3)
+        if count is None:
+            change[1].ClearField("updated_entries")
+        else:
+            change[1].updated_entries = count
+        with pytest.raises(ValueError, match="entity update count"):
+            adapter.packet_reader(seal(), "6-7", scene()).read_packet(
+                1, packet(tick(), change, (205, event_schema()), (207, message()))
+            )
+    empty = net.CSVCMsg_PacketEntities(legacy_is_delta=True, updated_entries=0)
+    row = adapter.packet_reader(seal(), "6-7", scene()).read_packet(
+        1, packet(tick(), (55, empty), (205, event_schema()), (207, message()))
+    )
+    assert row["events"][0]["value"] == 32 and row["entity_updates"] == []
