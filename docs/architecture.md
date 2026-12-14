@@ -1,4 +1,4 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-13）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-14）
 
 路线 B 的 `workflow.wave_geometry.directions` 复核原交汇和停算汇总后，用 `data.wave_history.summarize_directions` [按实况核对每个方向](wave-geometry.md#传播在哪些方向多答对了)。
 
@@ -12,7 +12,7 @@
 
 路线 B 的 `data.wave_history.summarize_thresholds` 核对原简化传播的[增援进度门槛](wave-geometry.md#前推需要多少己方增援进度)。`workflow.wave_geometry.thresholds` 先对照原历史与停算汇总。
 
-路线 B 的 [verify_carry_public.py](../scripts/verify_carry_public.py) 使用 `workflow.lane_forecast_study` 的协议指纹与 `data.lane_forecast_bounds` 的原方法，随后核对 `workflow.carry_motion` 和 `workflow.wave_geometry` 的公开结果。[五项核对](carry-integration.md#只用仓库内的公开表复核)只比较固定的公开文件，和原本机发布包复验分开。
+路线 B 的 [verify_carry_public.py](../scripts/verify_carry_public.py) 使用 `workflow.lane_forecast_study` 的协议指纹与 `data.lane_forecast_bounds` 的原方法，随后核对 `workflow.carry_motion` 和 `workflow.wave_geometry` 的公开结果。[五项核对](carry-integration.md#只用仓库内的公开表复核)只比较固定的公开文件，和原本机发布包复验分开。 另用 `--resources` 调用 `workflow.transition_resources.public_resources`，只读固定的两份公开回执。
 
 同一脚本的 `--metrics` 由 `workflow.carry_public_metrics` 核对[公开指标](carry-integration.md#公开指标怎样对账)与文档，`data.wave_comparison` 在汇总表范围内计算前推和三分类的分带、阵营及配对差异。另有合成时刻的比较测试，不改原预测器或发布内容。
 
@@ -35,6 +35,8 @@
 路线 B 的 `data.carry_case_links` 在揭晓后核对四层发布记录，调用 `data.carry_counters` 比较两个窗口共有的累计正补数。两者都不访问文件。原开发名单和逐文件摘要由[离线复核入口](carry-case-links.md#怎样复查)核验。
 
 路线 B 的[过渡期覆盖核查](carry-transition.md)使用 `workflow.transition_coverage` 绑定开发采集与逐秒时钟，用 `data.carry_transition` 核查可见性和开局代理的可计算性。可选的 `data.carry_retention` 先按时间顺序固定短时沿用，再与后续首次双人判定核对。所有步骤均截止于第 899 秒，正式角色与模型不读取该诊断。
+
+`workflow.transition_resources` 复用 `workflow.transition_player` 的槽位登记和前缀帧读取，额外校验接收时钟及事件头。`data.transition_resources` 按阵营复用 `data.decision_case.visible_unit`，只从当时快照统计可见接触。`data.transition_receipts` 单独按槽位、资源类与接收区间核对伤害和累计金币。输出[匿名汇总](carry-transition.md#接近资源后能核对到哪一步)，不写回合成案例、角色、正式标签或模型。
 
 [指定槽位观察](carry-transition.md#角色未知时还能追踪谁)单列为 `transition-player/1`。`contracts.transition_player` 定义身份和逐秒状态，`data.transition_player` 只取本方可见的本人并检查相邻样本，`workflow.transition_player` 复用 `workflow.transition_coverage.transition_clock` 和 `aligned_frames` 校验两遍采集、完整时钟与实际读取的帧前缀。内存接口由调用方先认证来源。匿名核查入口复用 `development_bindings` 和 `registered_capture` 验证原开发组，核对英雄登记及帧文件摘要后按场一次读取十个槽位。仅返回 `carry-transition-players/1` 的覆盖与时长汇总。未接入角色、地图、实际行动、结局或模型。
 
@@ -115,7 +117,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 226 / 3 | 140 |
+| `awareness` | 路线B 意识决策 | 229 / 3 | 140 |
 <!-- /track-table -->
 
 依赖规则：
@@ -244,7 +246,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [evaluate_wave_ablation.py](../scripts/evaluate_wave_ablation.py) | 路线 B，交汇方向的六变量消融 | `workflow.wave_ablation_inputs` 核对冻结包，`modeling.awareness.wave_ablation` 逐组拟合并复算配对结果，`wave_ablation_sides` 核查阵营差异。[协议、结果和复验](wave-state-ablation.md) |
 | [diagnose_wave_geometry.py](../scripts/diagnose_wave_geometry.py) | 路线 B，兵线空间诊断 | `workflow.wave_geometry` 分开两个资料组。`modeling.awareness.wave_retreat_bounds` 计算公开配对计数界限，`data.wave_history` 核对历史预测及停算原因。揭晓后 `data.wave_tracks` 量取轨迹，`data.wave_membership` 按[增援身份与视角](wave-geometry.md#事前和事后看的是同一批兵吗)核对两次选兵。 |
 | [diagnose_carry_motion.py](../scripts/diagnose_carry_motion.py) | 路线 B，发射前运动覆盖 | `workflow.carry_motion_readiness` 只核对原件与版本。`workflow.carry_motion` 核对时钟并绑定同一批档案，`data.carry_launch_motion` 只看发射前两包，`data.carry_motion_scores` 最后按场配对。[口径与证据](carry-motion.md) |
-| [audit_transition_coverage.py](../scripts/audit_transition_coverage.py) | 路线 B，过渡期证据 | `workflow.transition_coverage` 核验 6999 原开发组时钟，`data.carry_transition` 计数可见性与角色缺口，`data.carry_front_coverage` 另列[安全路、本人距离和兵对距离](carry-transition.md#线上有兵离人还有多远)。`--player-slots` 独立走 `workflow.transition_player`，按玩家秒核对[匿名连续性](carry-transition.md#原开发组的匿名槽位核查)。 |
+| [audit_transition_coverage.py](../scripts/audit_transition_coverage.py) | 路线 B，过渡期证据 | `workflow.transition_coverage` 核验 6999 原开发组时钟，`data.carry_transition` 计数可见性与角色缺口，`data.carry_front_coverage` 另列[安全路、本人距离和兵对距离](carry-transition.md#线上有兵离人还有多远)。`--player-slots` 独立走 `workflow.transition_player`，按玩家秒核对[匿名连续性](carry-transition.md#原开发组的匿名槽位核查)。`--resources` 逐帧核对资源、伤害与实收。 |
 | [review_q18.py](../scripts/review_q18.py) | 路线 B 正式开发 | `preflight` 绑定开发输入并核对原乘积，`develop` 逐次扣费，`verify` 零拟合复验。[协议与结果](review-neutral-occurrence-plan.md) |
 | [review_q17.py](../scripts/review_q17.py) | 真实Q17开发对照 | `preflight`核实输入，`develop`经父授权及累计拟合账本执行；[协议、命令与输出](review-q17.md) |
 | [review_study_engineering.py](../scripts/review_study_engineering.py) | 新版本接口的构造状态／合成证据 | `protocol`查看精确描述，`self-check --destination <新目录>`验证工件、预测与展示修订；不接受真实研究输入、不提供训练／验收命令；[接口与验证](review-study-architecture.md) |

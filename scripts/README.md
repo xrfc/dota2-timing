@@ -12,6 +12,8 @@
 
 [verify_carry_public.py](verify_carry_public.py) 在没有录像和逐例档案时，按原开发组分别[核对五份公开汇总](../docs/carry-integration.md#只用仓库内的公开表复核)。不需要启动地图。 另加 `--metrics` 核对[已登记的公开指标和文档](../docs/carry-integration.md#公开指标怎样对账)，含位置与传播的二分类前推对照。
 
+`PYTHONPATH=src .venv/bin/python scripts/verify_carry_public.py --resources` 只读两份公开匿名回执，核对[过渡期共同覆盖](../docs/carry-transition.md#接近资源后能核对到哪一步)的摘要、分母和交集。`income_coverage` 分三组给出[分类累计增加但金额未对上](../docs/carry-transition.md#金额差异集中在哪些观察条件)的区间数。与 `--metrics` 互斥。此命令不读开发档案。
+
 [open_carry_maps.cmd](open_carry_maps.cmd) 在本机 Windows 运行前台四图服务。[打开、核查和退出](../docs/carry-integration.md#在-windows-打开四图复盘)
 
 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `access --workers 4 --verify` 重放[原 140 场的接线预测与漏报](../docs/wave-geometry.md#本人会不会接到下一波)，需要原始档案和两阶段发布资料。
@@ -32,7 +34,9 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 
 [audit_transition_coverage.py](audit_transition_coverage.py) 只读核对原 140 场开发组第 600 至 899 秒的逐秒覆盖，使用 `--workers 4 --verify` 与脱敏汇总逐字节比较。[来源和说明](../docs/carry-transition.md)
 
-同一入口另有四个互斥选项。用 `--single-candidate` 看同路队友，`--retention` 核对短时沿用，`--front-evidence` 区分[有兵可见、兵靠近本人和兵对过远](../docs/carry-transition.md#线上有兵离人还有多远)。用 `--player-slots --workers 4 --verify` 单列[匿名槽位覆盖与连续时长](../docs/carry-transition.md#原开发组的匿名槽位核查)，不推角色或输出个人记录。该选项需要原开发组的采集头、逐帧文件和身份登记，不能用公开表代替。
+同一入口另有五个互斥选项。用 `--single-candidate` 看同路队友，`--retention` 核对短时沿用，`--front-evidence` 区分[有兵可见、兵靠近本人和兵对过远](../docs/carry-transition.md#线上有兵离人还有多远)。用 `--player-slots --workers 4 --verify` 单列[匿名槽位覆盖与连续时长](../docs/carry-transition.md#原开发组的匿名槽位核查)，不推角色或输出个人记录。该选项需要原开发组的采集头、逐帧文件和身份登记，不能用公开表代替。
+
+本机有完整开发档案时，`PYTHONPATH=src .venv/bin/python scripts/audit_transition_coverage.py --resources --workers 2 --verify` [逐帧复算](../docs/carry-transition.md#怎样复算资源核查)并核对两份匿名回执。省略 `--verify` 则在标准输出给出本次匿名汇总。仅认原 140 场，不接收路径、单场或槽位参数。
 
 [review_carry_maps.py](review_carry_maps.py) 的 `audit` 在原发布资料间核对八秒判断、整波、出刀与到达证据。`audit-counters` 另查增量区间，分开报告端点、推定和缺证。只打印脱敏汇总，有已核字段冲突时返回失败。[范围](../docs/carry-case-links.md)
 

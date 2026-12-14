@@ -9,14 +9,18 @@ from dota_items.data import carry_transition as transition
 from dota_items.data.review_study_artifacts import verified_reference
 from dota_items.data.review_study_projection import CAPTURE_SCHEMA, COORDINATES
 from dota_items.data.source_io import parse_source_json, read_source_bytes
-from dota_items.sources.review_study_clock import pass_receipt, validate_clock
+from dota_items.sources.review_study_clock import (
+    pass_receipt,
+    validate_clock,
+    validate_event_clocks,
+)
 from dota_items.sources.review_study_decoder import validate_decoder_evidence
 from dota_items.storage import digest, json_bytes
 from dota_items.workflow import whole_wave_inputs as native
 from dota_items.workflow.review_study_processing import _frames
 
 
-def transition_clock(capture, manifest):
+def transition_clock(capture, manifest, *, verify_events=False):
     """Verify both passes and the full inventory, then exclude post-game callbacks."""
     parser, clock = capture["parser_evidence"], capture["clock"]
     decoder = validate_decoder_evidence(capture.get("decoder_evidence"))
@@ -39,7 +43,9 @@ def transition_clock(capture, manifest):
         and json_bytes(capture["second_pass"]) == json_bytes(pass_receipt(clock))
     ):
         raise ValueError("Different capture identity or native clock")
-    _, selected = validate_clock(clock)
+    mapping, selected = validate_clock(clock)
+    if verify_events:
+        validate_event_clocks(capture["events"], clock, mapping)
     # Check the full clock manifest, not just the playable prefix we project.
     if not (
         type(capture.get("frame_count")) is int

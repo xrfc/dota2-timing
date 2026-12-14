@@ -26,7 +26,8 @@ from .review_study_projection import LANE_CLASSES, world_position
 from .transition_player import observe
 
 
-def _visible_unit(row, side, *, hero):
+def visible_unit(row, side, *, hero):
+    """Project an observed living unit without consulting the other team or a later tick."""
     if type(row) is not dict or type(row.get("visibility", {})) is not dict:
         raise ValueError("Invalid unit observation")
     visibility = row.get("visibility", {}).get(side, "unknown")
@@ -151,7 +152,7 @@ def decision_at(
         for row in rows:
             if hero and row.get("player_slot") == actor.player.player_slot:
                 continue
-            unit = _visible_unit(row, side, hero=hero)
+            unit = visible_unit(row, side, hero=hero)
             if unit is not None:
                 visible.append(unit)
                 # Cohort membership is observed at tick start, never from later hits.

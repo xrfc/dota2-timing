@@ -3,7 +3,7 @@
 import gzip
 import re
 from concurrent.futures import ProcessPoolExecutor
-from contextlib import closing
+from contextlib import closing, contextmanager
 
 from dota_items.contracts.review_study import PATCH, experiment_spec, partition_for
 from dota_items.contracts.review_study_versions import protocol_digest
@@ -33,7 +33,8 @@ _FRAME_CLOCK = re.compile(rb'^\{"t":([0-9]+),"tick":([0-9]+),"net_tick":([0-9]+)
 _MAX_FRAME_BYTES = 16 * 1024**2
 
 
-def _players(capture, manifest, hero_registry, slots):
+def bound_players(capture, manifest, hero_registry, slots):
+    """Bind requested slots to the original protocol, roster, team and resource indices."""
     if not (
         manifest.get("schema") == "review-study-preparation/1"
         and manifest.get("partition") == "development" == partition_for(manifest["match_id"])
@@ -89,7 +90,7 @@ def _players(capture, manifest, hero_registry, slots):
 
 
 def _timelines(capture, manifest, hero_registry, frames, slots, stop_exclusive, *, audit=False):
-    players = _players(capture, manifest, hero_registry, slots)
+    players = bound_players(capture, manifest, hero_registry, slots)
     clock = transition_clock(capture, manifest)
     samples = {slot: {} for slot in players}
     known_hits = dict.fromkeys(players, 0)
@@ -148,15 +149,24 @@ def _audit_frames(path):
                 yield dict(t=second, tick=tick, net_tick=net_tick)
 
 
-def _measure_slots(binding):
+@contextmanager
+def registered_window(binding):
+    """Share authenticated input access, without extending the frame window."""
     base, manifest, capture = registered_capture(binding)
     registry = parse_source_json(
         read_source_bytes(verified_reference(manifest["hero_identity_source"], ROOT))
     )
     path = verified_reference(manifest["frames"], base)
+    if manifest["match_id"] != binding["match_id"]:
+        raise ValueError("Different registered development match")
     with closing(_audit_frames(path)) as frames:
+        yield capture, manifest, registry, frames
+
+
+def _measure_slots(binding):
+    with registered_window(binding) as (capture, manifest, registry, frames):
         rows = _timelines(capture, manifest, registry, frames, SLOTS, STOP, audit=True)
-    if manifest["match_id"] != binding["match_id"] or rows.keys() != SLOTS:
+    if rows.keys() != SLOTS:
         raise ValueError("Incomplete or mismatched development slot grid")
     return {
         side: merge_counts(
@@ -173,6 +183,11 @@ def audit_player_slots(workers=1):
     sources = development_bindings(workers)
     with ProcessPoolExecutor(max_workers=workers) as pool:
         games = list(pool.map(_measure_slots, sources))
+    return player_report(games)
+
+
+def player_report(games):
+    """Rebuild all original cohort totals from anonymous side counts."""
     sides = {side: merge_counts(game[side] for game in games) for side in ("radiant", "dire")}
     return {
         "schema": "carry-transition-players/1",
@@ -184,12 +199,12 @@ def audit_player_slots(workers=1):
         "build": 6999,
         "start": START,
         "stop_exclusive": STOP,
-        "matches": len(sources),
+        "matches": len(games),
         "real_fits": 0,
         "role_inference": False,
-        "all": summarize_counts(merge_counts(sides.values()), expected_slots=len(sources) * 10),
+        "all": summarize_counts(merge_counts(sides.values()), expected_slots=len(games) * 10),
         "by_side": {
-            side: summarize_counts(counts, expected_slots=len(sources) * 5)
+            side: summarize_counts(counts, expected_slots=len(games) * 5)
             for side, counts in sides.items()
         },
     }
