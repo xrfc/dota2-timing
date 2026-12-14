@@ -21,6 +21,7 @@ from dota_items.contracts.transition_player import PlayerSample
 
 from .decision_conditions import candidates
 from .decision_events import VERSION, activity_events, episodes, outcome_events
+from .decision_income import neutral_income
 from .decision_windows import motion_step, window_summary
 from .review_study_projection import LANE_CLASSES, world_position
 from .transition_player import observe
@@ -339,4 +340,6 @@ def outcome_view(case: DecisionCase) -> dict:
             "schema": "synthetic-neutral/1",
             "intervals": [asdict(row) for row in layer.neutral_intervals],
         }
+    if layer and layer.neutral_records:
+        payload["attack_income"] = neutral_income(case)
     return payload

@@ -15,7 +15,7 @@ from test_decision_trace import point, signal
 from test_review_casebook import cli
 
 from dota_items.contracts.decision_case import Readiness
-from dota_items.contracts.decision_trace import Activity, Results, Trace
+from dota_items.contracts.decision_trace import Activity, Moment, Results, Trace
 from dota_items.data.decision_case import decision_at
 from dota_items.workflow import decision_demo as demo
 from dota_items.workflow.decision_case import DecisionBook
@@ -163,6 +163,74 @@ def feedback_cases():
     )
 
 
+def income_cases():
+    """Use actual server projections as browser controls, including missing and late evidence."""
+    selection = next(s for s in demo.schedule() if s.second == 864)
+    action, outcome = demo.activity(selection), demo.results(selection)
+    original = outcome.neutral_records
+    first, second, third = action.trace.signals
+
+    def view(activity=action, result=outcome):
+        book = DecisionBook(demo.schedule(), demo.observation, lambda _: activity, lambda _: result)
+        return rows(book, demo.schedule().index(selection) + 1)
+
+    def strikes(signals):
+        return replace(action, trace=replace(action.trace, signals=signals))
+
+    def modified(key, **changes):
+        return replace(
+            outcome,
+            neutral_records=tuple(replace(r, **changes) if r.id == key else r for r in original),
+        )
+
+    yield view(None)
+    yield view(result=None)
+    yield view(strikes((first, third)))
+    yield view(strikes((first, replace(second, attack=None), third)))
+    yield view(
+        strikes(
+            (first, replace(second, attack=replace(second.attack, method="melee_start")), third)
+        )
+    )
+    yield view(result=replace(outcome, neutral_intervals=()))
+    yield view(result=modified(12, cause="spell", parent=None))
+    yield view(result=modified(12, hero=replace(original[0].hero, entity=(75, 6))))
+    yield view(result=modified(15, parent=None, target=None))
+    yield view(result=modified(19, amount=19))
+    yield view(result=modified(13, parent=99))
+    yield view(result=modified(16, cause="attack", parent=3))
+    ally = tuple(
+        replace(r, hero=replace(r.hero, entity=(76, 9)), slot=1) if r.id == 14 else r
+        for r in original
+        if r.id != 15
+    )
+    yield view(result=replace(outcome, neutral_records=ally))
+    for kind in ("damage", "death", "credit", "payment"):
+        yield view(
+            result=replace(outcome, neutral_records=tuple(r for r in original if r.kind != kind))
+        )
+    before, later = outcome.neutral_intervals
+    for start in (None, 379):
+        yield view(
+            result=replace(outcome, neutral_intervals=(replace(before, gold_before=start), later))
+        )
+    extra = replace(original[4], id=27, parent=None, target=None, ordinal=1, amount=6)
+    total = replace(before, gold_before=374, receipts=(replace(before.receipts[0], gold=32),))
+    yield view(
+        result=replace(
+            outcome, neutral_records=(*original, extra), neutral_intervals=(total, later)
+        )
+    )
+    # Delay recognition without changing the order in which the attacks actually occurred.
+    yield view(
+        strikes((first, third, replace(second, known=Moment.at(action.trace.frames[7].actor))))
+    )
+    at, after = (Moment.at(outcome.trace.frames[i].actor) for i in (6, 7))
+    receipt = replace(later.receipts[0], received=at)
+    late = replace(later, start=at, end=after, receipts=(receipt,))
+    yield view(result=replace(modified(19, at=at, elapsed=180), neutral_intervals=(before, late)))
+
+
 def test_browser_projections_use_server_contract():
     node = shutil.which("node")
     port = os.environ.get("DECISION_TEST_CDP_PORT")
@@ -174,6 +242,7 @@ def test_browser_projections_use_server_contract():
         catalog=book.catalog(),
         examples=[rows(book, n) for n in range(1, len(demo.schedule()) + 1)],
         extras=list(partial_sources()),
+        income=list(income_cases()),
         evidence=list(evidence_cases()),
         feedback=feedback_cases(),
     )
@@ -190,7 +259,7 @@ def test_browser_projections_use_server_contract():
             try:
                 subprocess.run(
                     [node, HERE / "decision_browser.cjs", str(server.server_port), port],
-                    input=json.dumps(records["feedback"]).encode(),
+                    input=json.dumps({k: records[k] for k in ("feedback", "income")}).encode(),
                     check=True,
                     timeout=120,
                 )

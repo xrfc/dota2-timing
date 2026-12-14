@@ -90,6 +90,9 @@ const DecisionPanels = (() => {
         svg("text",{x,y:y-23},enemy ? "敌方英雄" : "队友");
       } else {
         svg("circle",{cx:x,cy:y,r:9,fill,stroke:"#132c26","stroke-width":3});
+        if (u.target.kind === "neutral" && point.units.filter(v=>v.target.kind==="neutral").length > 1) {
+          svg("text",{x,y:y-17,class:"unit-focus"},targetName(point,u.target).slice(3));
+        }
         if (same(point.focus,u.target)) {
           svg("circle",{cx:x,cy:y,r:17,fill:"none",stroke:"#f3c276","stroke-width":3});
           svg("text",{x:x+(x>340 ? 26 : -26),y:y+(x>340 ? -36 : 48),class:"unit-focus"},"标记小兵");
@@ -175,7 +178,7 @@ const DecisionPanels = (() => {
     const allies = o.units.filter(u => u.target.kind === "hero" && u.target.team === p.observer_team);
     const jungle = o.candidate_actions[1].resource_entities.length;
     get("view").textContent = (p.observer_team === 2 ? "天辉" : "夜魇")+"视角 · 指定玩家";
-    get("hero").textContent = p.hero_id === 8 ? "主宰" : "英雄 "+p.hero_id;
+    get("hero").textContent = p.hero_id === 8 ? "主宰" : p.hero_id === 6 ? "卓尔游侠" : "英雄 "+p.hero_id;
     get("time").textContent = time(a.second);
     get("hp").textContent = a.health ?? "未知";
     get("mana").textContent = a.mana ?? "未知";
@@ -196,6 +199,8 @@ const DecisionPanels = (() => {
     } else {
       lines.push(o.unit_feed ? "当前缺少能定位的敌兵，兵线去向未知。" : "缺少兵线和野怪观察记录。");
     }
+    const visible = o.units.filter(u=>u.target.kind === "neutral");
+    if (visible.length > 1) lines.push(visible.map(u=>targetName(o,u.target)+" 还剩 "+u.health+" 点生命").join("，")+"。");
     if (enemies.length) lines.push("本方能定位 "+enemies.length+" 名敌方英雄。还要留意视野外的威胁。");
     if (o.last_seen.length) {
       const seen = Math.max(...o.last_seen.map(s => s.second));
@@ -205,7 +210,7 @@ const DecisionPanels = (() => {
     if (allies.length) lines.push("能看到 "+allies.length+" 名队友，能否及时支援仍未知。");
     get("facts").replaceChildren(...lines.map(t => el("p",t)));
     get("uncertain").textContent = jungle ?
-      "营地内能确认 "+jungle+" 只野怪。它能留到你赶到吗？还要核对进出路线和清野时间。" :
+      "营地内能确认 "+jungle+" 只野怪。抵达时还在吗？进出路线和清野耗时也要核对。" :
       o.camp ? "已知营地位置，野怪存量未知。离开前，哪些信息能帮你确认下一处资源？" :
       "缺少营地范围，无法核对库存。现有观察不足以比较接线和转野。";
     const proof = [
@@ -218,7 +223,7 @@ const DecisionPanels = (() => {
       ["原兵群",o.wave.length ? o.wave.length+" 个敌兵 · 仅追踪此时可见的同批实体" : "没有登记可追踪的兵群"],
       ["营地",o.camp ? "中心 "+coords(o.camp.center)+" · 半径 "+o.camp.radius+" 个世界单位" : "范围未知"],
       ...o.last_seen.map(x => ["上次露头",idText(x.target.entity)+" · "+time(x.second)+" · 当时位于 "+coords(x.position)]),
-      ...o.units.map(u => [({hero:"英雄",lane:"小兵",siege:"攻城兵",neutral:"野怪"})[u.target.kind],
+      ...o.units.map(u => [({hero:"英雄",lane:"小兵",siege:"攻城兵",neutral:targetName(o,u.target)})[u.target.kind],
         ["天辉","夜魇","中立"][u.target.team-2]+" · "+idText(u.target.entity)+" · "+coords(u.position)+" · 生命 "+u.health]),
       ["演示格式",p.patch+" · build "+p.build+" · "+o.schema],
       ["来源标识",p.source_identity],["案例标识",o.case_id]
@@ -264,7 +269,7 @@ const DecisionPanels = (() => {
   }
 
   function timeline(events,point) {
-    const list = el("ol",undefined,"timeline");
+    const list = el("ol",undefined,"timeline"), shots = attacks(events);
     for (let i=0;i<events.length;i++) {
       const e = events[i];
       // Only group consecutive sightings from this exact sample. eventProof keeps every target.
@@ -280,7 +285,8 @@ const DecisionPanels = (() => {
       const row = el("li"), info = el("div");
       const marked = same(e.target,point.focus) ? " · 标记小兵" : "";
       const amount = e.amount === null ? "" : " · "+e.amount+(e.kind.endsWith("_gold") ? " 金币" : " 点");
-      info.append(el("strong",eventNames[e.kind]+marked+amount+(count > 1 ? " · "+count+" 只" : "")));
+      const name = e.attack ? attackName(shots,e)+" → "+targetName(point,e.target) : eventNames[e.kind];
+      info.append(el("strong",name+marked+amount+(count > 1 ? " · "+count+" 只" : "")));
       const delayed = e.end.tick !== e.known.tick;
       info.append(el("span",sources[e.source]+(delayed ? " · "+time(e.known.second)+" 收到记录" :
         e.status === "unknown" ? " · 证据中断" : ""),"event-source"));
@@ -370,17 +376,19 @@ const DecisionPanels = (() => {
   function action(o,point) {
     const article = el("article"), {order,positions:rows} = o, a = point.actor;
     const duration = rows.at(-1).second-a.second;
-    article.append(el("h2","实际操作"),el("p",o.episodes.map(e => phaseNames[e.phase]).join(" → "),"phases"));
+    article.append(el("h2","实际操作"),el("p",o.episodes.map(e => phaseNames[e.phase]).filter((text,i,all)=>!i || all[i-1]!==text).join(" → "),"phases"));
     let text;
     if (!o.source_present) text = "缺少操作来源，只保留决策时的观察。";
     else if (!order) text = "前三秒内没有可核对的指令记录。玩家是否操作仍未知。";
     else {
       const what = order.kind === "move" ? "下达移动指令，目标为 "+coords(order.destination) :
-        "下达攻击指令，目标为"+(same(order.target,point.focus) ? "标记小兵" : "另一个可见单位");
+        "下达攻击指令，目标为"+(order.target.kind === "neutral" ? targetName(point,order.target) :
+          same(order.target,point.focus) ? "标记小兵" : "另一个可见单位");
       text = time(order.second)+" · "+what+"。指令本身无法证明已执行。";
     }
     article.append(el("p",text));
     if (order) article.append(el("p","接收 tick "+order.tick+" · 网络 tick "+order.net_tick,"note"));
+    if (o.events.some(e=>e.attack)) article.append(el("p","出手顺序只计算本段记录到的攻击。命中和收款要等结果记录核实。","note"));
     if (duration < o.span && o.source_present) {
       article.append(el("p","操作观察仅延伸到 "+time(rows.at(-1).second)+"，余下时段未知。","note"));
     }
@@ -400,7 +408,7 @@ const DecisionPanels = (() => {
     incomplete_log:"死亡日志不全",partial_amounts:"收入或伤害记录不全"
   };
   const life = {unknown:"未知",alive:"存活",dead:"死亡",dying:"濒死"};
-  function windowCard(w,present,byTarget) {
+  function windowCard(w,present,byTarget,paid) {
     const card = el("section",undefined,"window"), a = w.amounts;
     const amount = v => v.value === null ? "未知" : (v.complete ? "" : "至少 ")+v.value;
     const hits = w.last_hit_delta !== null ? "+"+w.last_hit_delta :
@@ -415,7 +423,9 @@ const DecisionPanels = (() => {
       ...(w.death_evidence === "confirmed" ?
         [["最早可核实时刻",time(w.first_confirmed_at.second)]] : []),
       ["存活时最低生命",w.minimum_observed_hp ?? "未知"],["正补变化",hits],
-      ["线兵金币",amount(a.lane_gold)],[byTarget ? "逐只野怪金币" : "野怪金币",amount(a.neutral_gold)],
+      ["线兵金币",amount(a.lane_gold)],
+      ...(paid ? [["已核野怪金币",paid.confirmed_gold ?? "未知"],["其中可追到出手",paid.linked_gold ?? "未知"]] : []),
+      [paid ? "全窗野怪金币" : byTarget ? "逐只野怪金币" : "野怪金币",amount(a.neutral_gold)],
       ["对英雄伤害",amount(a.damage_dealt)],["受英雄伤害",amount(a.damage_received)],
       ["有帧 / 应有",w.observed_frames+" / "+(w.span+1)],
       ["位置可用",w.located+" / "+(w.span+1)+(w.continuous_positions ? " · 连续" : " · 不连续")]
@@ -424,6 +434,86 @@ const DecisionPanels = (() => {
     if (w.missing.length) card.append(el("p",!present ? "缺结果来源，仅有起点。" :
       w.missing.map(r => reasonsMissing[r]).join("、")+"。","limitations"));
     return card;
+  }
+  function targetName(point,t) {
+    const index = point.units.filter(u=>u.target.kind === "neutral").findIndex(u=>same(u.target,t));
+    return "野怪 "+(index < 0 ? idText(t.entity) : index < 26 ? String.fromCharCode(65+index) : index+1);
+  }
+  function attacks(events) {
+    return events.filter(e=>e.attack).sort((a,b)=>a.end.tick-b.end.tick || a.ordinal-b.ordinal);
+  }
+  function attackName(ordered,e) {
+    const ranged = e.attack.method === "ranged_release";
+    const number = ordered.filter(s=>s.attack.method === e.attack.method).indexOf(e)+1;
+    return "第 "+number+(ranged ? " 发" : " 次近战起手");
+  }
+  function attribution(o,point,prior) {
+    const {records,targets} = o.attack_income, shots = attacks(prior.events);
+    const lookup = new Map(records.map(r=>[r.id,r]));
+    const section = el("section",undefined,"attribution"), list = el("ul",undefined,"victims");
+    const reasons = {
+      missing_credit:"缺少这只野怪的击杀归属记录。", other_player:"击杀归属其他玩家。",
+      missing_payment:"未找到直接引用这次击杀归属的收款记录。",
+      missing_interval:"缺少收款时段的分类账。", packet_mismatch:"逐笔收款和同刻分类记录不符。",
+      missing_counter:"缺少累计金币读数。", counter_mismatch:"分类金币合计和累计增量不同。"
+    };
+    section.append(el("h3","哪一发拿到了金币？"));
+    if (!targets.length) section.append(el("p","没有可核对的野怪死亡记录，无法把金币归到某一发。"));
+    for (const t of targets) {
+      const death = lookup.get(t.death_id), hit = lookup.get(death.parent);
+      const shot = shots.find(e=>e.attack.sequence === t.lethal_sequence);
+      const item = el("li",undefined,shot && t.gold !== null ? "confirmed" : "partial");
+      const label = el("div",undefined,"victim-head");
+      label.append(el("b",targetName(point,death.target)),el("span",time(death.at.second)+" 死亡"));
+      const money = t.balance === "missing_credit" ? "击杀归属待核" :
+        t.balance === "other_player" ? "归属其他玩家" :
+        t.gold === null ? "本人实收待核" : "实收 "+t.gold+" 金";
+      item.append(label,el("strong",money+" · "+(shot ? attackName(shots,shot) : "致死一击待核")));
+      if (shot) {
+        const parts = records.filter(r=>r.kind === "damage" && same(r.target,death.target) &&
+          same(r.hero,{entity:point.actor.entity,team:point.actor.player.observer_team,kind:"hero"}) && shots.some(e=>e.attack.sequence === r.parent))
+          .map(r=>attackName(shots,shots.find(e=>e.attack.sequence === r.parent))+"造成 "+r.amount+" 点伤害"+
+            (r.id !== hit.id ? "" : t.credited_sequence === null ? "，是记录的致死伤害" : "，完成击杀"));
+        item.append(el("p",parts.join("。")+"。"));
+      } else if (hit) {
+        const source = hit.cause === "spell" ? "来自技能。" : hit.parent === null ?
+          "无法对应到具体普攻。" : "与本人的出手或击杀归属无法对应。";
+        item.append(el("p","最后 "+hit.amount+" 点伤害"+source));
+      } else item.append(el("p","缺少死亡记录直接指向的伤害。"));
+      const note = t.gold === null ? reasons[t.balance] : shot ?
+        "击杀和收款都指向同一只野怪。这段时间的收款合计与累计增量一致。" :
+        "这笔钱来自这只野怪。单凭出手时间接近，认不出是哪一发。";
+      item.append(el("p",note,"note"));
+      list.append(item);
+    }
+    if (list.children.length) section.append(list);
+    section.append(el("p","这组记录无法确认野点是否清空，还要看营地里有没有其他野怪。","note"));
+    const info = el("div");
+    const names = {damage:"伤害",death:"死亡",credit:"击杀归属",payment:"收款"};
+    const proof = records.map(r=>[
+      "#"+r.id+" "+names[r.kind], r.target ? idText(r.target.entity) : "未指定",
+      r.parent === null ? "无引用" : (r.kind === "damage" ? "出手 " : "")+"#"+r.parent,
+      r.amount === null ? "—" : r.amount+(r.kind === "payment" ? " 金" : " 点"),
+      r.hero ? idText(r.hero.entity)+(r.slot === null ? "" : " · 槽位 "+r.slot) : "—",
+      r.at.tick,r.ordinal,r.elapsed,r.at.net_tick
+    ]);
+    info.append(el("p","出手编号只在同一攻击者内有效。其余编号只在本例有效。模拟刻从观察点开始计算。","note"));
+    if (shots.length) info.append(table(["出手编号","记录","目标索引 / 序列","接收刻","同刻顺序","模拟刻","网络刻"],
+      shots.map(e=>["#"+e.attack.sequence,attackName(shots,e),idText(e.target.entity),e.end.tick,e.ordinal,
+        e.attack.elapsed,e.end.net_tick])));
+    info.append(table(["记录","目标索引 / 序列","引用","数值","英雄索引 / 序列","接收刻","同刻顺序","模拟刻","网络刻"],proof));
+    const ledger = o.neutral_evidence?.intervals;
+    if (ledger) {
+      info.append(el("p","按接收时刻核对累计金币，含起点、不含终点。同刻多笔先求和，金额相等不能代替引用。","note"),
+        table(["接收区间","累计金币","接收刻","分类金币"],ledger.flatMap(r=>{
+          const span = time(r.start.second)+"–"+time(r.end.second);
+          const counter = (r.gold_before ?? "缺")+" → "+(r.gold_after ?? "缺");
+          return r.receipts.length ? r.receipts.map(p=>[span,counter,p.received.tick,p.gold ?? "未知"]) :
+            [[span,counter,"无记录","未知"]];
+        })));
+    }
+    section.append(details("核对每次出手、击杀归属和收款",info));
+    return section;
   }
   function neutralEvidence(intervals) {
     const section = el("section",undefined,"neutral-check");
@@ -504,6 +594,15 @@ const DecisionPanels = (() => {
         (visible ? "操作观察在 "+time(visible.end.second)+" 记录到敌方英雄位置。" : "")+
         "这些记录不足以判断死因或当时的选择是否有误。";
       ask = "回到 "+time(t)+"，哪些方向的威胁仍未知？如果敌人靠近，哪些退路或队友支援还需要确认？";
+    } else if (o.attack_income) {
+      const paid = o.attack_income.targets.filter(t=>t.gold !== null);
+      const verified = paid.filter(t=>t.credited_sequence !== null);
+      fact = paid.length ? "核到 "+paid.length+" 只野怪的实收，其中有 "+verified.length+" 笔能追到具体出手。"+
+        "补刀数和金币跳字本身无法告诉你是哪次攻击打死了目标。" :
+        "目前没有核实到具体野怪的实收。缺少记录也可能造成这种结果。";
+      ask = prior.events.some(e=>e.attack?.method === "ranged_release") ?
+        "下次切换目标前，看看上一发是否仍在飞行。还有哪些单位可能先打到这只野怪？" :
+        "下次出手前，先看目标剩余生命、其他伤害来源和自己的退路。";
     } else if (o.neutral_evidence) {
       const sight = first("neutral_observed");
       fact = (entry ? time(entry.end.second)+" 本人进入营地范围。" : "")+
@@ -558,10 +657,14 @@ const DecisionPanels = (() => {
     const article = el("article"), grid = el("div",undefined,"windows");
     article.append(el("h2","后续结果"));
     if (!o.source_present) article.append(el("p","缺少独立结果来源。下方各窗只保留起点，未知不能当作零。","uncertain"));
-    if (o.neutral_evidence) article.append(neutralEvidence(o.neutral_evidence.intervals),
+    if (o.attack_income) article.append(attribution(o,point,prior),el("h3","核对同一局面的时间窗"),
+      el("p","逐笔收入要等累计金币对上后才计入。没有覆盖整个时间窗时，总额仍然未知。","note"));
+    else if (o.neutral_evidence) article.append(neutralEvidence(o.neutral_evidence.intervals),
       el("h3","按目标核对各时间窗"));
-    article.append(el("p","从同一时刻累计，各窗单独核对。起止秒均计入，有帧不保证事件日志齐全。","note"));
-    grid.append(...o.windows.map(w => windowCard(w,o.source_present,!!o.neutral_evidence)));
+    article.append(el("p",o.attack_income ?
+      "逐秒状态包括起点和终点。终点那一刻才收到的金币，留到下一个区间核对。" :
+      "从同一时刻累计，各窗单独核对。起止秒均计入，有帧不保证事件日志齐全。","note"));
+    grid.append(...o.windows.map((w,i) => windowCard(w,o.source_present,!!o.neutral_evidence,o.attack_income?.windows[i])));
     article.append(windowPicker(grid,o.windows),grid,el("p","最低生命只统计能核对数值的存活采样。收入只列可归属的线兵与野怪金币，不能把不同窗口相加。","note"));
     if (o.events.length) {
       article.append(timeline(o.events,point));

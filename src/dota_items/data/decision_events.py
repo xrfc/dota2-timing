@@ -40,6 +40,7 @@ class _Journal:
         reason=None,
         change=None,
         ordinal=None,
+        attack=None,
     ):
         """Store evidence endpoints, never a start-time prediction of the completed event."""
         at = at or actor
@@ -59,6 +60,7 @@ class _Journal:
                 amount=amount,
                 change=change,
                 ordinal=ordinal,
+                **({"attack": asdict(attack)} if attack is not None else {}),
             )
         )
 
@@ -206,6 +208,7 @@ def _signal(journal, trace, signal: Signal):
         target=signal.target,
         amount=signal.amount,
         ordinal=signal.ordinal,
+        attack=signal.attack,
     )
 
 

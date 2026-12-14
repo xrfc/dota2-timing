@@ -151,6 +151,23 @@ th { background:#203137; color:#e7f0f0; position:sticky; top:0; z-index:1 }
 td { color:#ccdcdf }
 th:first-child,td:first-child { position:sticky; left:0; background:#1b2a30 }
 th:first-child { z-index:2 }
+.attribution { margin:18px 0 26px }
+.victims {
+  list-style:none; padding:0; margin:14px 0; display:grid; gap:14px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));
+}
+.victims li {
+  --edge:var(--gold); background:#101a1f; border:1px solid var(--line); border-radius:10px;
+  padding:16px 19px; min-width:0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.victims .confirmed { --edge:var(--jade) }
+.victim-head { display:flex; gap:12px; justify-content:space-between; align-items:baseline }
+.victim-head b { color:#d9e5e8; font-size:15px }
+.victim-head span { color:var(--muted); font-size:14px }
+.victims strong { display:block; color:var(--edge); font-size:20px; margin:8px 0 9px }
+.victims p+p { margin-top:8px }
+.attribution .scroll-table+.scroll-table { margin-top:22px }
+.attribution summary { min-height:32px }
 .neutral-check { margin:18px 0 25px }
 .neutral-seconds {
   list-style:none; margin:16px 0 10px; padding:0; display:grid;
@@ -205,6 +222,9 @@ footer { font-size:13px; padding:16px 0 32px }
 @media (max-width:570px) {
   #options { grid-template-columns:repeat(3,minmax(0,1fr)) }
   .neutral-seconds { gap:10px; grid-template-columns:1fr }
+  .victims li { padding:12px 14px }
+  .victims strong { font-size:18px }
+  .attribution th,.attribution td { font-size:13px; padding:7px 6px }
   .neutral-check th,.neutral-check td { font-size:13px; padding:7px 6px }
   #readiness { padding:0 16px 12px; font-size:13px }
   #conditions { padding:12px 16px; font-size:13px }
@@ -259,7 +279,7 @@ footer { font-size:13px; padding:16px 0 32px }
   #trace { grid-template-columns:80px 1fr }
 }
 @media (max-width:365px) {
-  #clips { gap:4px }
+  #clips { gap:4px; display:grid; grid-template-columns:repeat(4,1fr) }
   #clips button { font-size:13px; padding:5px 2px }
   #advance { font-size:14px; gap:4px }
   .section { display:none }

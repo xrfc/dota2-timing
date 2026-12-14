@@ -8,9 +8,11 @@ from dota_items.contracts.decision_trace import (
     AMOUNTS,
     HORIZONS,
     Activity,
+    AttackWitness,
     Moment,
     NeutralInterval,
     NeutralReceipt,
+    NeutralRecord,
     Results,
     Signal,
     Trace,
@@ -29,8 +31,8 @@ def schedule():
             PlayerKey(
                 match,
                 0 if team == 2 else 128,
-                8,
-                "npc_dota_hero_juggernaut",
+                6 if match == 107 else 8,
+                "npc_dota_hero_drow_ranger" if match == 107 else "npc_dota_hero_juggernaut",
                 team,
                 "7.42a",
                 6999,
@@ -45,6 +47,7 @@ def schedule():
             (103, 2, 762),
             (104, 2, 850),
             (106, 2, 860),
+            (107, 2, 864),
         )
     )
 
@@ -61,7 +64,9 @@ def _actor(player, health, mana, hits):
         team=player.observer_team,
         slot=0,
         resource_index=0,
-        class_name="CDOTA_Unit_Hero_Juggernaut",
+        class_name="CDOTA_Unit_Hero_DrowRanger"
+        if player.hero_id == 6
+        else "CDOTA_Unit_Hero_Juggernaut",
         entity_index=100,
         entity_serial=7,
         observer_evidence=dict(entity_index=100, entity_serial=7, selected_handle=(7 << 14) | 100),
@@ -87,8 +92,11 @@ def observation_frame(selection):
         104: (910, 212, 103),
         105: (810, 175, 79),
         106: (720, 180, 92),
+        107: (690, 155, 91),
     }[p.match_id]
     actor = _actor(p, hp, mana, hits)
+    if p.match_id == 107:
+        actor["x"] -= 680
     if p.match_id in (101, 105):
         actor["readiness"] = dict(
             equipped_slots=[0, 2, 3],
@@ -116,7 +124,13 @@ def observation_frame(selection):
         actor,
         dict(
             marker(
-                200, opponent, 680, 420, 620, hero=True, hidden=p.match_id in (102, 103, 105, 106)
+                200,
+                opponent,
+                680,
+                420,
+                620,
+                hero=True,
+                hidden=p.match_id in (102, 103, 105, 106, 107),
             ),
             player_slot=128 if sign == 1 else 0,
             hero="npc_dota_hero_lion",
@@ -149,6 +163,11 @@ def observation_frame(selection):
         units.append(
             dict(marker(400, 4, -1060, 240, 400), class_name="CDOTA_BaseNPC_Creep_Neutral")
         )
+    if p.match_id == 107:
+        for index, dx, dy, life in ((411, -350, 188, 80), (412, -522, 234, 41)):
+            units.append(
+                dict(marker(index, 4, dx, dy, life), class_name="CDOTA_BaseNPC_Creep_Neutral")
+            )
     return {**_clock(selection.second), "status": "observed", "heroes": heroes, "units": units}
 
 
@@ -175,7 +194,7 @@ def recorded_order(selection):
     # Recreate the recording's own reference, independently of the browser's chosen case ID.
     point = observation(selection)
     now = _clock(selection.second)
-    if p.match_id == 101:
+    if p.match_id in (101, 107):
         return RecordedOrder(
             point.case_id,
             p,
@@ -184,7 +203,9 @@ def recorded_order(selection):
             now["tick"] + 6,
             now["net_tick"] + 6,
             "attack",
-            target=Target((341, 5), 3, "lane"),
+            target=Target((341, 5), 3, "lane")
+            if p.match_id == 101
+            else Target((411, 5), 4, "neutral"),
         )
     destination = (510, 4390) if p.match_id == 102 else (-1100, -4090)
     delay_ticks = 6 if p.match_id == 106 else 37
@@ -256,6 +277,16 @@ def _samples(selection, span):
                             health=380,
                         )
                     )
+        elif player.match_id == 107:
+            # No visibility after the last sighting. The result reader must supply each death.
+            if i == 1:
+                frame["units"][-2]["health"] = 32
+            if i >= 2:
+                frame["units"] = [u for u in frame["units"] if u["entity_index"] != 411]
+                actor["counters"]["last_hits"] += 1
+            if i >= 4:
+                frame["units"] = [u for u in frame["units"] if u["entity_index"] != 412]
+                actor["counters"]["last_hits"] += 1
         else:
             actor["x"] += (20, -12)[i % 2]
         sample = observe(player, frame, resource_index=0)
@@ -278,11 +309,36 @@ def _event(frames, offset, kind, *, target=None, amount=None, seen=None):
     )
 
 
+def _moment(frames, ticks):
+    offset, dt = divmod(ticks, 30)
+    start = Moment.at(frames[offset].actor)
+    return replace(start, tick=start.tick + dt, net_tick=start.net_tick + dt)
+
+
+def _attacks(frames):
+    point = frames[0]
+    actor = point.actor
+    for n, dt, index in ((1, 8, 411), (2, 47, 411), (3, 92, 412)):
+        at = _moment(frames, dt)
+        yield Signal(
+            actor.player,
+            actor.entity,
+            at,
+            at,
+            0,
+            "attack",
+            Target((index, 5), 4, "neutral"),
+            attack=AttackWitness(point.case_id, n, "ranged_release", dt),
+        )
+
+
 def activity(selection):
     frames = _samples(selection, ACTION_SPAN)
     signals = ()
     if selection.player.match_id == 101:
         signals = (_event(frames, 1, "attack", target=frames[0].focus),)
+    elif selection.player.match_id == 107:
+        signals = tuple(_attacks(frames))
     return Activity(Trace(frames, signals), recorded_order(selection))
 
 
@@ -344,6 +400,59 @@ def _neutral_intervals(frames):
     )
 
 
+def _settlement(frames):
+    """Invented receipt IDs. No release reader or pairing by similar timestamps."""
+    point = frames[0]
+    actor = point.actor
+    player = actor.player
+    hero = Target(actor.entity, player.observer_team, "hero")
+
+    def row(key, kind, dt, target, parent, amount=None, ordinal=0):
+        return NeutralRecord(
+            point.case_id,
+            key,
+            kind,
+            _moment(frames, dt),
+            dt,
+            ordinal,
+            Target((target, 5), 4, "neutral"),
+            parent,
+            None if kind == "death" else hero,
+            player.player_slot if kind in {"credit", "payment"} else None,
+            amount,
+            "attack" if kind == "damage" and parent is not None else None,
+        )
+
+    def balance(i, before, after, dt, gold):
+        return NeutralInterval(
+            player,
+            actor.entity,
+            Moment.at(frames[i].actor),
+            Moment.at(frames[i + 1].actor),
+            before,
+            after,
+            (NeutralReceipt(_moment(frames, dt), gold=gold),),
+        )
+
+    # Separate counter and packet totals. The third attack has no damage pointer,
+    # even though a later payment names the second victim.
+    return Results(
+        Trace(frames),
+        neutral_intervals=(balance(1, 380, 406, 58, 26), balance(3, 406, 424, 104, 18)),
+        neutral_records=(
+            row(11, "damage", 17, 411, 1, 48),
+            row(12, "damage", 56, 411, 2, 32),
+            row(13, "death", 56, 411, 12, ordinal=1),
+            row(14, "credit", 57, 411, 13),
+            row(15, "payment", 58, 411, 14, 26),
+            row(16, "damage", 102, 412, None, 41),
+            row(17, "death", 102, 412, 16, ordinal=1),
+            row(18, "credit", 103, 412, 17),
+            row(19, "payment", 104, 412, 18, 18),
+        ),
+    )
+
+
 def results(selection):
     match = selection.player.match_id
     if match == 102:
@@ -360,6 +469,8 @@ def results(selection):
             _event(frames, 6, "death", seen=7),
         )
         certified = certified - {(6, "death")}
+    elif match == 107:
+        return _settlement(frames)
     elif match == 106:
         return Results(Trace(frames), neutral_intervals=_neutral_intervals(frames))
     else:

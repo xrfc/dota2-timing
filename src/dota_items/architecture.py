@@ -202,6 +202,7 @@ MODULES = {
     "data.transition_receipts": ("awareness", "active"),
     "data.transition_resources": ("awareness", "active"),
     "data.decision_case": ("awareness", "active"),
+    "data.decision_income": ("awareness", "active"),
     "data.decision_events": ("awareness", "active"),
     "data.decision_windows": ("awareness", "active"),
     "data.decision_conditions": ("awareness", "active"),

@@ -43,6 +43,7 @@ def make_synthetic_server(port, *, book=None):
         "/" + name: read_source_bytes(UI / name)
         for name in (
             "decision.html",
+            "decision-income.js",
             "decision-schema.js",
             "decision-panels.js",
             "decision.js",
