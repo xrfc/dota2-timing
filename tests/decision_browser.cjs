@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const {readFileSync} = require("node:fs");
 const {host,scenario,sleep} = require("./loopback_browser.cjs");
 const posts = ["/observation","/action","/outcome"];
-const feedback = JSON.parse(readFileSync(0,"utf8"));
+const {feedback,income} = JSON.parse(readFileSync(0,"utf8"));
 
 // Render extra, separately validated server projections only after the normal journey.
 async function checkFeedback(run) {
@@ -46,6 +46,31 @@ async function checkFeedback(run) {
   assert.doesNotMatch(JSON.stringify(results),/undefined|NaN|Infinity/);
 }
 
+async function checkAttribution(run) {
+  const rows = await run(cases=>cases.map(([point,action,result])=>{
+    const panel = DecisionPanels.outcome(result,point,action,"向野区移动");
+    return {
+      cards:[...panel.querySelectorAll(".victims li")].map(x=>x.textContent),
+      windows:[...panel.querySelectorAll(".window")].map(x=>x.textContent),
+      verdict:panel.querySelector(".learning").textContent
+    };
+  }),income);
+  const card = reason=>rows.find((_,i)=>income[i][2].attack_income?.targets[0]?.balance===reason)?.cards[0];
+  assert.match(card("missing_credit"),/击杀归属待核 · 第 2 发.*致死伤害.*缺少这只野怪的击杀归属/);
+  assert.match(card("other_player"),/击杀归属队友 · 第 2 发.*致死伤害.*伤害来源与击杀归属不同/);
+  assert(rows.some(r=>/击杀归属敌方.*敌方造成最后 32 点伤害.*槽位 128/.test(r.cards[0]) &&
+    /实收 18 金/.test(r.cards[1])));
+  assert(rows.some(r=>/未找到直接引用/.test(r.cards[0]) && /实收 18 金/.test(r.cards[1])));
+  assert(rows.some(r=>/未找到直接引用/.test(r.cards[0]) && /同刻分类记录不符/.test(r.cards[1])));
+  assert.match(card("missing_payment"),/本人实收待核 · 第 2 发.*未找到直接引用/);
+  assert.match(card("missing_counter"),/本人实收待核 · 第 2 发.*缺少累计/);
+  assert.match(card("counter_mismatch"),/本人实收待核 · 第 2 发.*累计增量不同/);
+  assert(rows.some(r=>/实收 26 金 · 致死一击待核.*来自技能/.test(r.cards[0])));
+  assert.match(rows.at(-1).windows[0],/已核野怪金币26其中可追到出手26/);
+  assert.match(rows.at(-1).windows[1],/已核野怪金币44其中可追到出手26/);
+  assert.doesNotMatch(JSON.stringify(rows),/undefined|NaN|Infinity/);
+}
+
 // Simulate late, failed and malformed responses. No changes to the production fetch path.
 function instrument() {
   const real = window.fetch.bind(window);
@@ -62,9 +87,12 @@ function instrument() {
       window.delivered = true;
     }
     if (mode.corrupt || mode.falseConflict || mode.clockMismatch || mode.wrongContact ||
-        mode.wrongLedger || mode.partialLedger) {
+        mode.wrongLedger || mode.partialLedger || mode.fakeShot) {
       const data = await response.json();
-      if (mode.partialLedger) {
+      if (mode.fakeShot) {
+        data.attack_income.targets[1].lethal_sequence = 3;
+        data.attack_income.targets[1].credited_sequence = 3;
+      } else if (mode.partialLedger) {
         const [unchanged,missing,split]=data.neutral_evidence.intervals;
         unchanged.gold_before=unchanged.gold_after;
         unchanged.receipts=[];
@@ -113,7 +141,7 @@ async function journey({send,run,until,paths,failures},width,height) {
       document.querySelector("#options [aria-pressed=true]")===null &&
       document.getElementById("revealed").childNodes.length===0 &&
       document.querySelectorAll("#choice button").length===7 &&
-      !document.querySelector(".motion, .timeline, .window, .learning, .neutral-check") &&
+      !document.querySelector(".motion, .timeline, .window, .learning, .neutral-check, .attribution") &&
       !document.body.textContent.includes("已跳过选择") &&
       !document.body.textContent.includes("独立事件记录") &&
       !document.body.textContent.includes("unexpected-future-content") &&
@@ -123,7 +151,7 @@ async function journey({send,run,until,paths,failures},width,height) {
   const error = async () => until(()=>document.getElementById("fault").hidden===false);
   const actionOnly = async number => {
     await ready(number,1);
-    assert(await run(()=>!document.querySelector(".window,.learning,.neutral-check") &&
+    assert(await run(()=>!document.querySelector(".window,.learning,.neutral-check,.attribution") &&
       !document.getElementById("revealed").textContent.match(/死亡事件|死亡状态|濒死|金币|窗末|复活|伤害|正补/)));
   };
   const business = () => paths.filter(p=>posts.includes(p));
@@ -297,6 +325,60 @@ async function journey({send,run,until,paths,failures},width,height) {
   assert.match(revised[2],/核实到账 21 金.*82 点伤害.*累计增加 21 金，金币记录为 21 金/);
   assert.doesNotMatch(revised.join(" "),/核实到账 0 金|相差 26 金|相差 3 金|74 点/);
   await advance();
+  await blind(7);
+  const blindShot = await run(()=>document.getElementById("facts").textContent);
+  assert.equal(await run(()=>document.getElementById("time").textContent),"14:24");
+  assert.equal(await run(()=>document.getElementById("hero").textContent),"卓尔游侠");
+  assert.match(blindShot,/野怪 A 还剩 80 点生命.*野怪 B 还剩 41 点生命/);
+  assert.doesNotMatch(await body(),/第 2 发|实收|击杀归属|26 金|18 金/);
+  await advance();
+  await actionOnly(7);
+  assert.deepEqual(await run(()=>[...document.querySelectorAll(".timeline strong")]
+    .map(x=>x.textContent).filter(s=>s.includes("→ 野怪"))),
+    ["第 1 发 → 野怪 A","第 2 发 → 野怪 A","第 3 发 → 野怪 B"]);
+  await run(()=>{window.inject={route:"/outcome",fakeShot:true};});
+  await advance();
+  await error();
+  assert.equal(await run(()=>document.querySelectorAll(".attribution,.window").length),0);
+  assert.doesNotMatch(await body(),/实收 18|实收 26/);
+  await click("#retry");
+  await blind(7);
+  await advance();
+  await actionOnly(7);
+  await advance();
+  await ready(7,2);
+  const victims = await run(()=>[...document.querySelectorAll(".victims li")].map(row=>row.textContent));
+  assert.equal(victims.length,2);
+  assert.match(victims[0],/野怪 A.*实收 26 金 · 第 2 发.*第 1 发造成 48 点.*第 2 发造成 32 点伤害，完成击杀/);
+  assert.match(victims[1],/野怪 B.*实收 18 金 · 致死一击待核.*41 点伤害无法对应到具体普攻/);
+  assert(await run(()=>[...document.querySelectorAll(".window")].every(
+    c=>/已核野怪金币44其中可追到出手26全窗野怪金币未知/.test(c.textContent))));
+  assert.match(await body(),/有 1 笔能追到具体出手/);
+  assert.match(await body(),/分类收入与逐只实收可能包含同一笔钱，不能相加/);
+  assert.match(await body(),/本秒分类账未列伤害，逐只记录另看/);
+  if (process.env.DECISION_TEST_SCREENSHOTS) {
+    await run(()=>document.querySelector(".attribution").scrollIntoView({block:"start",behavior:"instant"}));
+    const {data} = await send("Page.captureScreenshot");
+    require("node:fs").writeFileSync(process.env.DECISION_TEST_SCREENSHOTS+"/credit-"+width+".png",
+      Buffer.from(data,"base64"));
+  }
+  assert.equal(await run(()=>document.querySelector(".attribution details").open),false);
+  await click(".attribution summary");
+  assert.deepEqual(await run(()=>[...document.querySelectorAll(".attribution table")].map(t=>t.tBodies[0].rows.length)),[3,9,2]);
+  assert(await run(()=>[...document.querySelectorAll(".attribution .scroll-table")].every(grid=>{
+    grid.scrollLeft=grid.scrollWidth;
+    const last=grid.querySelector("tbody td:last-child").getBoundingClientRect();
+    return grid.tabIndex===0 && last.right<=grid.getBoundingClientRect().right+1 &&
+      last.left>=grid.querySelector("tbody td").getBoundingClientRect().right-1;
+  })));
+  await click("#reset");
+  await blind(7);
+  assert.equal(await run(()=>document.getElementById("facts").textContent),blindShot);
+  await clip(6);
+  await blind(6);
+  assert.equal(await run(()=>document.getElementById("hero").textContent),"主宰");
+  assert.doesNotMatch(await body(),/第 2 发|实收|击杀归属|野怪 A/);
+  await clip(1);
   await blind(1);
   await send("Page.navigate",{url:bookmark});
   await blind(3);
@@ -399,6 +481,7 @@ async function journey({send,run,until,paths,failures},width,height) {
   assert(await run(()=>document.getElementById("scene").hidden &&
     !document.querySelector("#revealed article,#options button,.motion")));
   await checkFeedback(run);
+  await checkAttribution(run);
   assert.deepEqual(failures,[]);
   console.log(width+"x"+height+" synthetic decision journeys passed");
 }

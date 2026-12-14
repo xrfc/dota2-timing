@@ -1,6 +1,6 @@
 """Bound, synthetic postdecision sources. No arbitrary text or inferred player intent."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import chain
 
 from .decision_case import (
@@ -12,6 +12,7 @@ from .decision_case import (
     require_consistent_clocks,
 )
 from .numeric import number
+from .review_study_versions import require_digest
 from .transition_player import START, STOP, PlayerKey, PlayerSample
 
 HORIZONS = (6, 8, 20, 30)
@@ -46,6 +47,31 @@ class Moment:
         )
 
 
+def _index(value):
+    return type(value) is int and 0 <= value < 2**53
+
+
+@dataclass(frozen=True, slots=True)
+class AttackWitness:
+    """Independent action evidence. No victim outcome or payment may enter this layer."""
+
+    case_id: str
+    sequence: int
+    method: str
+    elapsed: int  # Pause-adjusted simulation ticks since the observation, supplied separately.
+    schema: str = field(default="synthetic-release/1", init=False)
+
+    def __post_init__(self):
+        require_digest(self.case_id, "Recorded attack")
+        if not (
+            _index(self.sequence)
+            and _index(self.elapsed)
+            and type(self.method) is str
+            and self.method in ("ranged_release", "melee_start")
+        ):
+            raise ValueError("Invalid independent release or melee start")
+
+
 @dataclass(frozen=True, slots=True)
 class Signal:
     """A separately attributed fact. The event clock and the first usable clock can differ."""
@@ -59,6 +85,7 @@ class Signal:
     target: Target | None = None
     amount: float | None = None
     camp_site: int | None = None
+    attack: AttackWitness | None = None
 
     def __post_init__(self):
         if not (
@@ -75,6 +102,14 @@ class Signal:
             and self.kind in ACTION_SIGNALS | OUTCOME_SIGNALS
         ):
             raise ValueError("Invalid event identity or observation time")
+        if self.attack is not None and not (
+            type(self.attack) is AttackWitness
+            and self.kind == "attack"
+            and type(self.target) is Target
+            and self.target.kind == "neutral"
+            and _index(self.ordinal)
+        ):
+            raise ValueError("Invalid attack witness")
         if self.kind in AMOUNTS:
             if not number(self.amount) or self.amount <= 0:
                 raise ValueError("Expected a positive attributed amount")
@@ -207,6 +242,28 @@ class Trace:
             yield signal.known
 
 
+def _witness_clocks(start, signals, records):
+    # Capture/3 rounds the unpaused 30 Hz clock. The start sample need not be at
+    # the first simulation tick of its second. All rows need one common phase.
+    stamps = [
+        (s.occurred.tick, s.ordinal, s.attack.elapsed, s.occurred.second)
+        for s in signals
+        if s.attack is not None
+    ] + [(r.at.tick, r.ordinal, r.elapsed, r.at.second) for r in records]
+    earliest, latest = 0, 29
+    previous = None
+    for tick, ordinal, elapsed, second in sorted(stamps):
+        offset = 30 * (second - start) - elapsed
+        earliest, latest = max(earliest, offset), min(latest, offset + 29)
+        if earliest > latest:
+            raise ValueError("Simulation clock cannot produce these game seconds")
+        if previous:
+            prior, order, before = previous
+            if elapsed < before or (tick == prior and (ordinal == order or elapsed != before)):
+                raise ValueError("Duplicate event or conflicting simulation clocks")
+        previous = tick, ordinal, elapsed
+
+
 @dataclass(frozen=True, slots=True)
 class Activity:
     """Kept separate from money, health, elimination and attribution records."""
@@ -223,6 +280,17 @@ class Activity:
             or (self.order is not None and type(self.order) is not RecordedOrder)
         ):
             raise ValueError("Unexpected action source, result fields or trace length")
+        recorded = [s for s in self.trace.signals if s.attack is not None]
+        if recorded:
+            first = self.trace.frames[0]
+            if len({s.attack.sequence for s in recorded}) != len(recorded) or any(
+                s.attack.case_id != first.case_id
+                or s.entity != first.actor.entity
+                or _verify_time(self.trace.frames, s.occurred).actor.health is None
+                for s in recorded
+            ):
+                raise ValueError("Reused sequence or unbound attack")
+            _witness_clocks(first.actor.second, recorded, ())
         if self.order:
             stamp = Moment(self.order.second, self.order.tick, self.order.net_tick)
             at = _verify_time(self.trace.frames, stamp)
@@ -320,10 +388,103 @@ class NeutralInterval:
 
 
 @dataclass(frozen=True, slots=True)
+class NeutralRecord:
+    """A synthetic post-hoc record with an explicit upstream ID, never a nearest neighbour.
+
+    Damage can name a source-local attack sequence. Death can name lethal damage,
+    credit names a death, and payment can name a credit. Other IDs are case-local.
+    """
+
+    case_id: str
+    id: int
+    kind: str
+    at: Moment
+    elapsed: int
+    ordinal: int
+    target: Target | None
+    parent: int | None = None
+    hero: Target | None = None
+    slot: int | None = None
+    amount: int | None = None
+    cause: str | None = None
+
+    def __post_init__(self):
+        require_digest(self.case_id, "Neutral record")
+        if not (
+            _index(self.id)
+            and type(self.kind) is str
+            and self.kind in {"damage", "death", "credit", "payment"}
+            and type(self.at) is Moment
+            and _index(self.elapsed)
+            and _index(self.ordinal)
+            and (self.parent is None or _index(self.parent))
+            and (self.kind != "credit" or self.parent is not None)
+        ):
+            raise ValueError("Invalid neutral record or reference")
+        if self.kind == "payment" and self.parent is None:
+            if self.target is not None:
+                raise ValueError("Unbound payment cannot claim a target")
+        elif type(self.target) is not Target or self.target.kind != "neutral":
+            raise ValueError("Missing neutral target")
+        if self.kind == "damage":
+            if (
+                self.cause is not None
+                and (type(self.cause) is not str or self.cause not in ("attack", "spell"))
+            ) or (self.parent is not None and self.cause != "attack"):
+                raise ValueError("Only direct ordinary attack damage can name an attack")
+        elif self.cause is not None:
+            raise ValueError("Unexpected damage mechanism")
+        if self.kind == "death":
+            if self.hero is not None:
+                raise ValueError("Death cannot name an inferred killer")
+        elif type(self.hero) is not Target or self.hero.kind != "hero":
+            raise ValueError("Missing source or recipient hero")
+        elif self.target is not None and self.hero.entity[0] == self.target.entity[0]:
+            raise ValueError("One entity index cannot denote both hero and neutral")
+        if self.kind in {"credit", "payment"}:
+            if not (
+                _index(self.slot) and self.slot % 128 < 5 and self.slot // 128 == self.hero.team - 2
+            ):
+                raise ValueError("Invalid recipient slot")
+        elif self.slot is not None:
+            raise ValueError("Unexpected recipient")
+        if self.kind in {"damage", "payment"}:
+            if not _index(self.amount) or not self.amount:
+                raise ValueError("Expected a positive recorded amount")
+        elif self.amount is not None:
+            raise ValueError("Unexpected record amount")
+
+
+def _verify_living_neutrals(records, trace):
+    """Tick-start sightings may precede a death in that tick, never follow it."""
+    deaths = {r.target: r.at.tick for r in records if r.kind == "death"}
+    identities = {}
+    for record in records:
+        for unit in (record.hero, record.target):
+            if unit is not None and identities.setdefault(unit.entity, unit) != unit:
+                raise ValueError("One entity cannot change its team or type")
+    for point in trace.frames:
+        for unit in point.units:
+            if identities.get(unit.target.entity, unit.target) != unit.target:
+                raise ValueError("Recorded identity conflicts with an observed unit")
+            tick = deaths.get(unit.target)
+            if tick is not None and point.actor.tick > tick:
+                raise ValueError("Observed a living neutral after its recorded death")
+    for event in trace.signals:
+        if (
+            event.kind == "attack"
+            and event.target in deaths
+            and event.occurred.tick > deaths[event.target]
+        ):
+            raise ValueError("Attack after target death")
+
+
+@dataclass(frozen=True, slots=True)
 class Results:
     trace: Trace
     links: tuple[EvidenceLink, ...] = ()
     neutral_intervals: tuple[NeutralInterval, ...] = ()
+    neutral_records: tuple[NeutralRecord, ...] = ()
 
     def __post_init__(self):
         if (
@@ -331,14 +492,47 @@ class Results:
             or any(s.kind not in OUTCOME_SIGNALS for s in self.trace.signals)
             or type(self.links) is not tuple
             or any(type(link) is not EvidenceLink for link in self.links)
+            or type(self.neutral_records) is not tuple
+            or any(type(r) is not NeutralRecord for r in self.neutral_records)
             or type(self.neutral_intervals) is not tuple
             or any(type(row) is not NeutralInterval for row in self.neutral_intervals)
         ):
             raise ValueError("Unexpected outcome source")
-        if self.neutral_intervals:
+        if self.neutral_records:
+            self._verify_records()
+        if self.neutral_intervals or self.neutral_records:
             self._verify_neutral()
-        if self.links or self.neutral_intervals:
+        if self.links or self.neutral_intervals or self.neutral_records:
             require_consistent_clocks(self.clocks())
+
+    def _verify_records(self):
+        first = self.trace.frames[0]
+        actor = first.actor
+        if actor.entity is None or len({r.id for r in self.neutral_records}) != len(
+            self.neutral_records
+        ):
+            raise ValueError("Unknown player or duplicate neutral record")
+        for r in self.neutral_records:
+            sample = _verify_time(self.trace.frames, r.at).actor
+            if (
+                r.case_id != first.case_id
+                or not Moment.at(actor).precedes(r.at)
+                or sample.entity != actor.entity
+                or r.target is not None
+                and r.target.entity[0] == actor.entity[0]
+                or r.hero is not None
+                and r.hero.entity[0] == actor.entity[0]
+                and (r.hero.entity != actor.entity or r.hero.team != actor.player.observer_team)
+                or r.kind == "payment"
+                and (
+                    r.hero.entity != actor.entity
+                    or r.hero.team != actor.player.observer_team
+                    or r.slot != actor.player.player_slot
+                )
+            ):
+                raise ValueError("Unbound neutral record or payment")
+        _witness_clocks(actor.second, (), self.neutral_records)
+        _verify_living_neutrals(self.neutral_records, self.trace)
 
     def _verify_neutral(self):
         # Version 1 has no key for deduplicating the target and class ledgers.
@@ -374,6 +568,7 @@ class Results:
             self.trace.clocks(),
             self.links,
             (receipt.received for row in self.neutral_intervals for receipt in row.receipts),
+            (row.at for row in self.neutral_records),
         )
 
 
@@ -402,3 +597,8 @@ class DecisionCase:
             # Neither reader sees the other source until outcome reveal. Matching
             # sample boundaries alone cannot catch contradictory subsecond events.
             require_consistent_clocks(chain(self.action.clocks(), self.results.clocks()))
+            _witness_clocks(
+                self.point.actor.second, self.action.trace.signals, self.results.neutral_records
+            )
+            if self.results.neutral_records:
+                _verify_living_neutrals(self.results.neutral_records, self.action.trace)

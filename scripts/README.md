@@ -30,7 +30,7 @@
 
 Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机五层复盘地图。`--check` 检查服务并按需启动，不打开浏览器。[端口和界面版本核对](../docs/carry-integration.md#启动器如何识别旧地图)
 
-[review_casebook.py](review_casebook.py) 的 `synthetic --port 18771` 打开[过渡期合成练习](../docs/carry-transition.md#从同一时刻分步复盘)。使用 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py synthetic --port 18771`，只监听本机。没有复盘包也可运行，不接受 `--directory`，不保存答案。Ctrl+C 退出。 在 [14:20 合成片段](../docs/carry-transition.md#野怪金币能归到哪一刀)先看可见资源，再揭晓移动，最后展开金币记录核对两次采样的差额。
+[review_casebook.py](review_casebook.py) 的 `synthetic --port 18771` 打开[过渡期合成练习](../docs/carry-transition.md#从同一时刻分步复盘)。使用 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py synthetic --port 18771`，只监听本机。没有复盘包也可运行，不接受 `--directory`，不保存答案。Ctrl+C 退出。在 [14:20 合成片段](../docs/carry-transition.md#野怪金币能归到哪一刀)先看可见资源，再揭晓移动，最后展开金币记录核对两次采样的差额。[另一个 14:24 片段](../docs/carry-transition.md#从出手核对到逐只实收)可按发次和目标核钱，两个片段相互独立。
 
 [audit_transition_coverage.py](audit_transition_coverage.py) 只读核对原 140 场开发组第 600 至 899 秒的逐秒覆盖，使用 `--workers 4 --verify` 与脱敏汇总逐字节比较。[来源和说明](../docs/carry-transition.md)
 

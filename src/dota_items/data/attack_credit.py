@@ -46,8 +46,12 @@ class Unit:
             and _count(self.serial)
             and self.serial < 1 << 18
             and type(self.team) is int
-            and self.team in (2, 3)
-            and self.kind in ("hero", "lane", "siege", "tower")
+            and type(self.kind) is str
+            and (
+                self.team == 4
+                if self.kind == "neutral"
+                else self.team in (2, 3) and self.kind in ("hero", "lane", "siege", "tower")
+            )
         ):
             raise ValueError("Invalid entity")
 
@@ -55,6 +59,8 @@ class Unit:
 @dataclass(frozen=True, slots=True)
 class Origin:
     """Caller supplies one verified decision digest, not a digest of the future archive."""
+
+    schema = SCHEMA
 
     case_id: str
     player: PlayerKey
@@ -74,7 +80,14 @@ class Origin:
 
     @property
     def binding(self):
-        return protocol_digest([SCHEMA, asdict(self)])
+        return protocol_digest([self.schema, asdict(self)])
+
+
+@dataclass(frozen=True, slots=True)
+class NeutralOrigin(Origin):
+    """Opt-in neutral protocol. Lane bindings and admissible lane evidence remain unchanged."""
+
+    schema = "synthetic-neutral-credit/1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -170,12 +183,14 @@ def _unique(items, key):
 
 
 def _check_context(origin, strikes, damage, deaths, credits):
-    if type(origin) is not Origin:
+    if type(origin) not in (Origin, NeutralOrigin):
         raise ValueError("Expected a verified synthetic origin")
+    neutral = type(origin) is NeutralOrigin
     binding = origin.binding
     player, hero, anchor = origin.player, origin.hero, origin.anchor
     actors = {}
     credited_slots = {hero: player.player_slot}
+    credited_heroes = {player.player_slot: hero}
     timestamps = [anchor]
 
     def register(unit):
@@ -193,10 +208,15 @@ def _check_context(origin, strikes, damage, deaths, credits):
             if type(row) is not cls or row.binding != binding:
                 raise ValueError("Observation mismatch")
             register(row.target)
-            if row.target.kind not in ("lane", "siege") or row.target.team == hero.team:
+            if neutral:
+                if row.target.kind != "neutral":
+                    raise ValueError("Expected a neutral unit")
+            elif row.target.kind not in ("lane", "siege") or row.target.team == hero.team:
                 raise ValueError("Expected an enemy lane unit")
             if cls in (Strike, Damage):
                 register(row.source)
+                if row.source.kind == "neutral":
+                    raise ValueError("Unexpected neutral attack source")
                 if row.source.index == row.target.index:
                     raise ValueError("Self attack")
             if cls is Strike:
@@ -227,12 +247,13 @@ def _check_context(origin, strikes, damage, deaths, credits):
                 if not (
                     _count(row.death_id)
                     and row.hero.kind == "hero"
-                    and row.hero.team == hero.team
+                    and (neutral or row.hero.team == hero.team)
                     and _count(slot)
                     and slot % 128 < 5
-                    and slot // 128 == hero.team - 2
+                    and slot // 128 == row.hero.team - 2
                     and (slot == player.player_slot) == (row.hero == hero)
                     and credited_slots.setdefault(row.hero, slot) == slot
+                    and (not neutral or credited_heroes.setdefault(slot, row.hero) == row.hero)
                 ):
                     raise ValueError("Conflicting last-hit identity")
     stamps = sorted(set(timestamps))
@@ -243,7 +264,7 @@ def _check_context(origin, strikes, damage, deaths, credits):
             raise ValueError("Conflicting native and simulation clocks")
 
 
-def _bind(strikes, damage, deaths, credits):
+def _bind(strikes, damage, deaths, credits, *, neutral):
     by_attack = _unique(strikes, lambda s: s.key)
     by_damage = _unique(damage, lambda d: d.id)
     by_death = _unique(deaths, lambda d: d.id)
@@ -257,6 +278,7 @@ def _bind(strikes, damage, deaths, credits):
     by_credit = _unique(credits, lambda c: c.death_id)
     _unique(credits, lambda c: c.target)
     hits = {}
+    direct_targets = {}
     last_damage = {}
     for event in damage:
         if event.target in dead and event.at > dead[event.target].at:
@@ -265,6 +287,8 @@ def _bind(strikes, damage, deaths, credits):
         if event.direct_sequence is None:
             continue
         key = event.source, event.direct_sequence
+        if neutral and direct_targets.setdefault(key, event.target) != event.target:
+            raise ValueError("Conflicting direct attack targets")
         strike = by_attack.get(key)
         if strike is None:
             # A referenced record can be missing. Never fall back to another close attack.
@@ -368,7 +392,9 @@ def review(
         raise ValueError("Invalid observation counter")
     _check_context(origin, strikes, damage, deaths, credits)
     hero = origin.hero
-    by_damage, by_credit, hits = _bind(strikes, damage, deaths, credits)
+    by_damage, by_credit, hits = _bind(
+        strikes, damage, deaths, credits, neutral=type(origin) is NeutralOrigin
+    )
     by_target = {d.target: d for d in deaths}
     all_strikes = sorted(strikes, key=lambda s: (s.source.index, s.source.serial, s.sequence))
     selected = [s for s in all_strikes if s.source == hero]
@@ -433,7 +459,7 @@ def review(
         key=lambda c: (c.at, c.death_id),
     )
     return dict(
-        schema=SCHEMA,
+        schema=origin.schema,
         origin=asdict(origin),
         binding=origin.binding,
         counts=counts,

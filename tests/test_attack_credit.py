@@ -241,6 +241,7 @@ def test_selector_binding_is_prior_only_but_cross_case_receipts_are_rejected():
         {"credits": (replace(CREDIT, hero=ALLY),)},
         {"credits": (replace(CREDIT, player_slot=1),)},
         {"credits": (replace(CREDIT, player_slot=128, hero=ALLY),)},
+        {"credits": (replace(CREDIT, player_slot=128, hero=replace(ALLY, team=3)),)},
         {"credits": (replace(CREDIT, player_slot=1, hero=replace(ALLY, team=3)),)},
         {"damage": (replace(HIT, source=replace(HERO, team=3)),)},
         {"damage": (replace(HIT, target=OTHER),)},
