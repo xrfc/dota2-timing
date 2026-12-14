@@ -9,6 +9,8 @@ from dota_items.contracts.decision_trace import (
     HORIZONS,
     Activity,
     Moment,
+    NeutralInterval,
+    NeutralReceipt,
     Results,
     Signal,
     Trace,
@@ -42,6 +44,7 @@ def schedule():
             (105, 2, 756),
             (103, 2, 762),
             (104, 2, 850),
+            (106, 2, 860),
         )
     )
 
@@ -83,6 +86,7 @@ def observation_frame(selection):
         103: (624, 165, 89),
         104: (910, 212, 103),
         105: (810, 175, 79),
+        106: (720, 180, 92),
     }[p.match_id]
     actor = _actor(p, hp, mana, hits)
     if p.match_id in (101, 105):
@@ -111,7 +115,9 @@ def observation_frame(selection):
     heroes = [
         actor,
         dict(
-            marker(200, opponent, 680, 420, 620, hero=True, hidden=p.match_id in (102, 103, 105)),
+            marker(
+                200, opponent, 680, 420, 620, hero=True, hidden=p.match_id in (102, 103, 105, 106)
+            ),
             player_slot=128 if sign == 1 else 0,
             hero="npc_dota_hero_lion",
         ),
@@ -181,13 +187,14 @@ def recorded_order(selection):
             target=Target((341, 5), 3, "lane"),
         )
     destination = (510, 4390) if p.match_id == 102 else (-1100, -4090)
+    delay_ticks = 6 if p.match_id == 106 else 37
     return RecordedOrder(
         point.case_id,
         p,
         (100, 7),
-        selection.second + 1,
-        now["tick"] + 37,
-        now["net_tick"] + 37,
+        selection.second + delay_ticks // 30,
+        now["tick"] + delay_ticks,
+        now["net_tick"] + delay_ticks,
         "move",
         destination=destination,
     )
@@ -229,6 +236,26 @@ def _samples(selection, span):
             actor["x"] -= steps * 160
             actor["y"] += steps * 30
             frame["heroes"][2]["x"] -= min(i, 8) * 130
+        elif player.match_id == 106:
+            actor["x"] -= min(i, 5) * 220
+            actor["y"] += min(i, 5) * 42
+            if i >= 7:
+                actor["counters"].pop("last_hits")  # No evidence attributing a last hit.
+                # Separate simultaneous observations. Neither target is bound to a receipt.
+                for index, dx in ((401, -95), (402, 85)):
+                    frame["units"].append(
+                        dict(
+                            class_name="CDOTA_BaseNPC_Creep_Neutral",
+                            team=4,
+                            entity_index=index,
+                            entity_serial=3,
+                            x=actor["x"] + dx,
+                            y=actor["y"] + 40,
+                            visibility={"radiant": "visible"},
+                            life_state=0,
+                            health=380,
+                        )
+                    )
         else:
             actor["x"] += (20, -12)[i % 2]
         sample = observe(player, frame, resource_index=0)
@@ -287,6 +314,36 @@ def _links(point):
     )
 
 
+def _neutral_intervals(frames):
+    """Invented adjacent seconds for testing the distinction between amount and credit."""
+
+    def interval(i, before, after, packets):
+        actor = frames[i].actor
+        start = Moment.at(actor)
+        return NeutralInterval(
+            actor.player,
+            actor.entity,
+            start,
+            Moment.at(frames[i + 1].actor),
+            before,
+            after,
+            tuple(
+                NeutralReceipt(
+                    replace(start, tick=start.tick + dt, net_tick=start.net_tick + dt),
+                    damage,
+                    gold,
+                )
+                for dt, damage, gold in packets
+            ),
+        )
+
+    return (
+        interval(7, None, 330, [(4, 74, None)]),
+        interval(8, 330, 356, [(0, None, 26)]),
+        interval(9, 356, 377, [(5, 82, None), (9, None, 18)]),
+    )
+
+
 def results(selection):
     match = selection.player.match_id
     if match == 102:
@@ -303,6 +360,8 @@ def results(selection):
             _event(frames, 6, "death", seen=7),
         )
         certified = certified - {(6, "death")}
+    elif match == 106:
+        return Results(Trace(frames), neutral_intervals=_neutral_intervals(frames))
     else:
         certified = frozenset((h, "death") for h in HORIZONS)
     return Results(Trace(frames, signals, certified), links)

@@ -12,6 +12,57 @@ function verify([point,action,outcome],i) {
   validate(outcome,"outcome",item,point,action);
 }
 payload.examples.forEach(verify);
+const visit = payload.examples.findIndex(([p]) => p.actor.second === 860);
+assert.equal(visit,5);
+const neutral = payload.examples[visit][2].neutral_evidence;
+assert.equal(neutral.intervals.length,3);
+assert(!("neutral_evidence" in payload.examples[visit][0] || "neutral_evidence" in payload.examples[visit][1]));
+const invalidIntervals = [
+  [0,b=>b.neutral_evidence=neutral],
+  [1,b=>b.neutral_evidence=neutral],
+  [1,b=>{
+    const [first,other] = b.events.filter(e=>e.kind==="neutral_observed");
+    other.target.entity[0]=first.target.entity[0];
+  }],
+  [1,b=>{
+    const [first,other] = b.events.filter(e=>e.kind==="neutral_observed");
+    other.target.entity=[first.target.entity[0],first.target.entity[1]+1];
+  }],
+  [2,b=>b.neutral_evidence=null],
+  [2,b=>b.neutral_evidence.schema="synthetic-neutral/2"],
+  [2,b=>b.neutral_evidence.intervals=[]],
+  [2,b=>b.neutral_evidence.intervals.reverse()],
+  [2,b=>b.neutral_evidence.intervals.push(neutral.intervals[2])],
+  [2,b=>b.neutral_evidence.intervals[0].target=neutral.intervals[0].entity],
+  [2,b=>b.neutral_evidence.intervals[1].player.source_identity="b".repeat(64)],
+  [2,b=>b.neutral_evidence.intervals[0].entity[1]++],
+  [2,b=>b.neutral_evidence.intervals[1].gold_before=null],
+  [2,b=>b.neutral_evidence.intervals[1].gold_after=0],
+  [2,b=>b.neutral_evidence.intervals[2].gold_after=1.5],
+  [2,b=>b.neutral_evidence.intervals[0].start.tick++],
+  [2,b=>b.neutral_evidence.intervals[0].end.second++],
+  [2,b=>b.neutral_evidence.intervals[1].receipts[0].received=neutral.intervals[1].end],
+  [2,b=>b.neutral_evidence.intervals[1].receipts[0].received.net_tick++],
+  [2,b=>b.neutral_evidence.intervals[2].receipts.reverse()],
+  [2,b=>b.neutral_evidence.intervals[1].receipts.push(neutral.intervals[1].receipts[0])],
+  [2,b=>b.neutral_evidence.intervals[1].receipts[0].gold=true],
+  [2,b=>b.neutral_evidence.intervals[1].receipts[0].gold=null],
+  [2,b=>b.neutral_evidence.intervals[1].receipts[0].gold=0],
+  [2,b=>b.neutral_evidence.intervals[2].receipts[0].gold=Number.MAX_SAFE_INTEGER],
+  [2,b=>b.neutral_evidence.intervals[2].receipts[1].received.net_tick-=6],
+  [2,b=>b.neutral_evidence.intervals[0].receipts[0].damage=-1],
+  [2,b=>Object.assign(b.windows[3].amounts.neutral_gold,{complete:true,value:0})]
+];
+for (const [stage,alter] of invalidIntervals) {
+  const copy = structuredClone(payload.examples[visit]);
+  alter(copy[stage]);
+  assert.throws(()=>verify(copy,visit),String(alter));
+}
+// Without an independent class ledger, all existing layers must still validate.
+const partial = structuredClone(payload.examples[visit]);
+delete partial[2].neutral_evidence;
+verify(partial,visit);
+console.log("Rejected",invalidIntervals.length,"neutral receipt, ownership and disclosure contradictions");
 for (const extra of payload.extras) verify(extra,0);
 for (const item of Object.values(payload.feedback)) verify(item,0);
 const crossings = payload.feedback.crossings[1].events;

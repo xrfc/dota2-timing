@@ -243,9 +243,87 @@ class Activity:
 
 
 @dataclass(frozen=True, slots=True)
+class NeutralReceipt:
+    """Synthetic positive totals per receive tick, with no target or attack attribution."""
+
+    received: Moment
+    damage: int | None = None
+    gold: int | None = None
+
+    def __post_init__(self):
+        if (
+            type(self.received) is not Moment
+            or self.damage is None
+            and self.gold is None
+            or any(
+                v is not None and (type(v) is not int or not 0 < v < 2**53)
+                for v in (self.damage, self.gold)
+            )
+        ):
+            raise ValueError("Invalid class-only receipt")
+
+
+@dataclass(frozen=True, slots=True)
+class NeutralInterval:
+    """Independent [start, end) reception evidence. Missing packets never certify zero."""
+
+    player: PlayerKey
+    entity: Entity
+    start: Moment
+    end: Moment
+    gold_before: int | None
+    gold_after: int | None
+    receipts: tuple[NeutralReceipt, ...] = ()
+
+    def __post_init__(self):
+        if not (
+            type(self.player) is PlayerKey
+            and type(self.entity) is tuple
+            and len(self.entity) == 2
+            and all(type(v) is int and v >= 0 for v in self.entity)
+            and self.entity[0] < 1 << 14
+            and self.entity[1] < 1 << 18
+            and type(self.start) is type(self.end) is Moment
+            and self.start.second + 1 == self.end.second
+            and self.start.precedes(self.end)
+            and all(
+                v is None or type(v) is int and 0 <= v < 2**53
+                for v in (self.gold_before, self.gold_after)
+            )
+            and type(self.receipts) is tuple
+            and all(type(r) is NeutralReceipt for r in self.receipts)
+        ):
+            raise ValueError("Invalid neutral interval")
+        if (
+            self.gold_before is not None
+            and self.gold_after is not None
+            and self.gold_after < self.gold_before
+        ):
+            raise ValueError("Decreasing neutral counter")
+        previous = None
+        for row in self.receipts:
+            at = row.received
+            if (
+                at.second != self.start.second
+                or not (at == self.start or self.start.precedes(at))
+                or not at.precedes(self.end)
+                or previous is not None
+                and not previous.precedes(at)
+            ):
+                raise ValueError("Unordered or out-of-range neutral receipt")
+            previous = at
+        if (
+            sum(r.gold or 0 for r in self.receipts) >= 2**53
+            or sum(r.damage or 0 for r in self.receipts) >= 2**53
+        ):
+            raise ValueError("Inexact neutral receipt total")
+
+
+@dataclass(frozen=True, slots=True)
 class Results:
     trace: Trace
     links: tuple[EvidenceLink, ...] = ()
+    neutral_intervals: tuple[NeutralInterval, ...] = ()
 
     def __post_init__(self):
         if (
@@ -253,13 +331,50 @@ class Results:
             or any(s.kind not in OUTCOME_SIGNALS for s in self.trace.signals)
             or type(self.links) is not tuple
             or any(type(link) is not EvidenceLink for link in self.links)
+            or type(self.neutral_intervals) is not tuple
+            or any(type(row) is not NeutralInterval for row in self.neutral_intervals)
         ):
             raise ValueError("Unexpected outcome source")
-        if self.links:
+        if self.neutral_intervals:
+            self._verify_neutral()
+        if self.links or self.neutral_intervals:
             require_consistent_clocks(self.clocks())
 
+    def _verify_neutral(self):
+        # Version 1 has no key for deduplicating the target and class ledgers.
+        if any(s.kind == "neutral_gold" for s in self.trace.signals) or any(
+            kind == "neutral_gold" for _, kind in self.trace.complete_channels
+        ):
+            raise ValueError("Overlapping neutral income sources")
+        previous = latest = None
+        for row in self.neutral_intervals:
+            for stamp in (row.start, row.end):
+                actor = _verify_time(self.trace.frames, stamp).actor
+                if (
+                    actor.player != row.player
+                    or actor.entity != row.entity
+                    or Moment.at(actor) != stamp
+                ):
+                    raise ValueError("Unbound neutral interval")
+            if previous is not None and (
+                previous.end.second > row.start.second
+                or previous.end == row.start
+                and previous.gold_after != row.gold_before
+            ):
+                raise ValueError("Overlapping or inconsistent neutral intervals")
+            for value in (row.gold_before, row.gold_after):
+                if value is not None:
+                    if latest is not None and value < latest:
+                        raise ValueError("Decreasing neutral counter across intervals")
+                    latest = value
+            previous = row
+
     def clocks(self):
-        return chain(self.trace.clocks(), self.links)
+        return chain(
+            self.trace.clocks(),
+            self.links,
+            (receipt.received for row in self.neutral_intervals for receipt in row.receipts),
+        )
 
 
 @dataclass(frozen=True, slots=True)

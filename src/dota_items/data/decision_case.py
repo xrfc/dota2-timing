@@ -320,7 +320,7 @@ def outcome_view(case: DecisionCase) -> dict:
     combined = sorted(
         actions + after, key=lambda e: (e["known"]["second"], e["known"]["tick"] or 0)
     )
-    return dict(
+    payload = dict(
         schema=point.schema,
         stage="outcome",
         case_id=point.case_id,
@@ -333,3 +333,9 @@ def outcome_view(case: DecisionCase) -> dict:
         episodes=episodes(combined),
         links=link_evidence(point, layer.links if layer else ()),
     )
+    if layer and layer.neutral_intervals:
+        payload["neutral_evidence"] = {
+            "schema": "synthetic-neutral/1",
+            "intervals": [asdict(row) for row in layer.neutral_intervals],
+        }
+    return payload

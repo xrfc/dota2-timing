@@ -57,6 +57,9 @@ const DecisionRecords = (() => {
       for (const e of layer.events) stamps.push(e.start,e.end,e.known);
     }
     if (result) for (const link of result.links) stamps.push(link);
+    if (result?.neutral_evidence) for (const row of result.neutral_evidence.intervals) {
+      for (const packet of row.receipts) stamps.push(packet.received);
+    }
     const sequence = stamps.filter(s => s.tick !== null).sort((a,b) => a.tick-b.tick);
     check(sequence.every((s,i) => !i || sameStamp(sequence[i-1],s) ||
       ordered(sequence[i-1],s) && (sequence[i-1].second !== s.second || !first.has(s.tick))));
@@ -255,7 +258,7 @@ const DecisionRecords = (() => {
     const contacts = new Map(point.units.filter(u => u.target.kind === "neutral" ||
       u.target.kind === "hero" && u.target.team !== actor.player.observer_team)
       .map(u => [u.target.entity[0],u.target]));
-    const motion = new Set(), seen = new Map();
+    const motion = new Set(), seen = new Map(), neutrals = new Map();
     for (const e of events) {
       if (e.source === "event_log") continue;
       check(sameStamp(e.known,e.end) && sameStamp(e.start,rows[e.start.second-actor.second]) &&
@@ -277,8 +280,11 @@ const DecisionRecords = (() => {
         if (e.kind === "enemy_visible") {
           check(!previous && span === 0);
           seen.set(index,e);
-        } else if (e.kind === "neutral_observed") check(span === 0);
-        else {
+        } else if (e.kind === "neutral_observed") {
+          // A single sample cannot contain two copies or serials of one entity index.
+          check(span === 0 && neutrals.get(index) !== e.known.tick);
+          neutrals.set(index,e.known.tick);
+        } else {
           check(span === 1 && (e.kind === "ally_approaching" ||
             same(previous?.target,e.target) && previous.end.second <= e.start.second));
           if (e.kind === "enemy_visibility_lost") seen.delete(index);
@@ -549,6 +555,48 @@ const DecisionRecords = (() => {
     check(missing.every((reason,i) => w.missing.includes(reason) === flags[i]));
   }
 
+  // The optional class ledger has reception ticks and adjacent counters. It
+  // cannot contain an attack, target, camp or pre-calculated interpretation.
+  function neutralEvidence(body,actor) {
+    const evidence = body.neutral_evidence;
+    check(body.source_present && exact(evidence,"schema intervals") &&
+      evidence.schema === "synthetic-neutral/1" && Array.isArray(evidence.intervals) &&
+      evidence.intervals.length && evidence.intervals.length < body.samples.length &&
+      !body.events.some(e => e.kind === "neutral_gold") &&
+      !body.windows.some(w => w.amounts.neutral_gold.complete));
+    const stamp = t => exact(t,"second tick net_tick") && clock(t) && count(t.tick);
+    let previous = null, latest = null;
+    for (const r of evidence.intervals) {
+      check(exact(r,"player entity start end gold_before gold_after receipts") &&
+        exact(r.player,identity) && Object.keys(actor.player).every(k => r.player[k] === actor.player[k]) &&
+        entity(r.entity) && stamp(r.start) && stamp(r.end) && r.end.second === r.start.second+1 &&
+        Array.isArray(r.receipts));
+      for (const s of [r.start,r.end]) {
+        const sample = body.samples[s.second-actor.second];
+        check(sample && sameStamp(s,sample) && eq(sample.entity,r.entity));
+      }
+      if (previous) check(previous.end.second < r.start.second ||
+        sameStamp(previous.end,r.start) && previous.gold_after === r.gold_before);
+      previous = r;
+      for (const value of [r.gold_before,r.gold_after]) if (value !== null) {
+        check(count(value) && (latest === null || value >= latest));
+        latest = value;
+      }
+      let last = null, damage = 0, gold = 0;
+      for (const p of r.receipts) {
+        check(exact(p,"received damage gold") && stamp(p.received) &&
+          p.received.second === r.start.second && fits(p.received,body.samples) &&
+          (!last || ordered(last,p.received)) &&
+          [p.damage,p.gold].every(v => v === null || count(v) && v > 0) &&
+          (p.damage !== null || p.gold !== null));
+        damage += p.damage ?? 0;
+        gold += p.gold ?? 0;
+        last = p.received;
+      }
+      check(count(damage) && count(gold));
+    }
+  }
+
   function validate(body,stage,item,point,prior) {
     check(body.schema === schema && body.stage === stage && body.number === item.number &&
       body.selection_id === item.selection_id && digest(body.case_id));
@@ -562,14 +610,17 @@ const DecisionRecords = (() => {
       action(body,point);
       return sharedClock(point,body);
     }
+    const separate = Object.hasOwn(body,"neutral_evidence");
     check(stage === "outcome" && prior.stage === "action" && prior.case_id === body.case_id &&
-      exact(body,base+"source_present detector unchosen_outcome windows samples events episodes links") &&
+      exact(body,base+"source_present detector unchosen_outcome windows samples events episodes links"+
+        (separate ? " neutral_evidence" : "")) &&
       body.unchosen_outcome === "unknown" && Array.isArray(body.windows) && body.windows.length === 4);
     track(body.samples,point.actor,prior);
     check(body.source_present || body.samples.length === 1 && !body.events.length && !body.links.length);
     events(body,body.samples,prior,point);
     [6,8,20,30].forEach((h,i) => windowRecord(body.windows[i],h,body));
     links(body.links,point);
+    if (separate) neutralEvidence(body,point.actor);
     sharedClock(point,prior,body);
   }
   return {catalog,validate,check,same,digest,lifeLabels};

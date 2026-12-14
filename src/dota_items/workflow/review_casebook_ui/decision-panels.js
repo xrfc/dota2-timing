@@ -265,11 +265,22 @@ const DecisionPanels = (() => {
 
   function timeline(events,point) {
     const list = el("ol",undefined,"timeline");
-    for (const e of events) {
+    for (let i=0;i<events.length;i++) {
+      const e = events[i];
+      // Only group consecutive sightings from this exact sample. eventProof keeps every target.
+      let count = 1;
+      if (e.kind === "neutral_observed") {
+        // Both actor identities are already checked against the same sampled frame.
+        while (events[i+1]?.kind === e.kind && events[i+1].known.tick === e.known.tick &&
+            events[i+1].end.second === e.end.second) {
+          count++;
+          i++;
+        }
+      }
       const row = el("li"), info = el("div");
       const marked = same(e.target,point.focus) ? " · 标记小兵" : "";
       const amount = e.amount === null ? "" : " · "+e.amount+(e.kind.endsWith("_gold") ? " 金币" : " 点");
-      info.append(el("strong",eventNames[e.kind]+marked+amount));
+      info.append(el("strong",eventNames[e.kind]+marked+amount+(count > 1 ? " · "+count+" 只" : "")));
       const delayed = e.end.tick !== e.known.tick;
       info.append(el("span",sources[e.source]+(delayed ? " · "+time(e.known.second)+" 收到记录" :
         e.status === "unknown" ? " · 证据中断" : ""),"event-source"));
@@ -389,7 +400,7 @@ const DecisionPanels = (() => {
     incomplete_log:"死亡日志不全",partial_amounts:"收入或伤害记录不全"
   };
   const life = {unknown:"未知",alive:"存活",dead:"死亡",dying:"濒死"};
-  function windowCard(w,present) {
+  function windowCard(w,present,byTarget) {
     const card = el("section",undefined,"window"), a = w.amounts;
     const amount = v => v.value === null ? "未知" : (v.complete ? "" : "至少 ")+v.value;
     const hits = w.last_hit_delta !== null ? "+"+w.last_hit_delta :
@@ -404,7 +415,7 @@ const DecisionPanels = (() => {
       ...(w.death_evidence === "confirmed" ?
         [["最早可核实时刻",time(w.first_confirmed_at.second)]] : []),
       ["存活时最低生命",w.minimum_observed_hp ?? "未知"],["正补变化",hits],
-      ["线兵金币",amount(a.lane_gold)],["野怪金币",amount(a.neutral_gold)],
+      ["线兵金币",amount(a.lane_gold)],[byTarget ? "逐只野怪金币" : "野怪金币",amount(a.neutral_gold)],
       ["对英雄伤害",amount(a.damage_dealt)],["受英雄伤害",amount(a.damage_received)],
       ["有帧 / 应有",w.observed_frames+" / "+(w.span+1)],
       ["位置可用",w.located+" / "+(w.span+1)+(w.continuous_positions ? " · 连续" : " · 不连续")]
@@ -413,6 +424,40 @@ const DecisionPanels = (() => {
     if (w.missing.length) card.append(el("p",!present ? "缺结果来源，仅有起点。" :
       w.missing.map(r => reasonsMissing[r]).join("、")+"。","limitations"));
     return card;
+  }
+  function neutralEvidence(intervals) {
+    const section = el("section",undefined,"neutral-check");
+    section.append(el("h3","野怪收入能对到哪一步？"),
+      el("p","逐秒比较本人野怪金币的累计变化与收到的金币记录。伤害、入账和具体哪一只野怪分别核对。"));
+    const list = el("ol",undefined,"neutral-seconds"), proof = [];
+    for (const row of intervals) {
+      const {start,end,receipts,gold_before:before,gold_after:after} = row;
+      const total = key => receipts.reduce((n,r) => n+(r[key] ?? 0),0);
+      const gold = total("gold"), damage = total("damage");
+      const delta = before === null || after === null ? null : after-before;
+      const matched = gold > 0 && gold === delta;
+      const difference = gold > 0 && delta !== null && !matched;
+      const title = matched ? "核实到账 "+gold+" 金" : difference ?
+        "两份记录相差 "+Math.abs(delta-gold)+" 金" : "入账未核实";
+      const item = el("li",undefined,matched ? "balanced" : difference ? "different" : "unverified");
+      const span = time(start.second)+"–"+time(end.second);
+      const change = delta === null ? "缺少"+(before === null && after === null ? "两端" :
+        before === null ? "起点" : "终点")+"计数" : delta ? "累计增加 "+delta+" 金" : "累计数未变";
+      item.append(el("span",span,"interval"),el("strong",title),
+        el("p",damage ? "收到本人对野怪造成 "+damage+" 点伤害的记录" : "未核到本人的野怪伤害"),
+        el("p",change+"，"+(gold ? "金币记录为 "+gold+" 金" : "未见入账记录"),"note"));
+      list.append(item);
+      const counter = (before ?? "缺")+" → "+(after ?? "缺");
+      if (!receipts.length) proof.push([span,counter,"无记录","—","—","—"]);
+      for (const r of receipts) proof.push([span,counter,r.damage ?? "未核到",r.gold ?? "未核到",
+        r.received.tick,r.received.net_tick]);
+    }
+    const info = el("div");
+    info.append(el("p","按收到记录的时刻分组，含起点、不含终点。同一时刻的记录按类别合计。累计数只比较一次。","note"),
+      table(["区间","累计金币","伤害","金币","接收时钟","网络时钟"],proof));
+    section.append(list,el("p","只能核实这一类收入。缺少目标记录，不能把前一秒的伤害和后一秒的金币算成同一刀。","note"),
+      details("核对原始计数与接收时刻",info));
+    return section;
   }
   function linkTable(links) {
     const names = {assessment:"局面评估",last_hit:"出刀窗口",arrival:"攻击到达",whole_wave:"整波兵线"};
@@ -459,6 +504,12 @@ const DecisionPanels = (() => {
         (visible ? "操作观察在 "+time(visible.end.second)+" 记录到敌方英雄位置。" : "")+
         "这些记录不足以判断死因或当时的选择是否有误。";
       ask = "回到 "+time(t)+"，哪些方向的威胁仍未知？如果敌人靠近，哪些退路或队友支援还需要确认？";
+    } else if (o.neutral_evidence) {
+      const sight = first("neutral_observed");
+      fact = (entry ? time(entry.end.second)+" 本人进入营地范围。" : "")+
+        (sight ? time(sight.end.second)+" 本方看到野怪。" : "")+
+        "按类别核对的伤害和金币无法证明哪次普攻完成了击杀，也不能说明营地已经清空。";
+      ask = "下次离线时，先看营地里实际露出了什么。要把金币归到某一刀，还缺哪些目标和出手记录？";
     } else if (entry && !first("attack_neutral") && !o.events.some(e => e.kind === "neutral_gold")) {
       // Sampling bounds can differ. Neither endpoint proves the log is complete.
       const end = rows => rows.findLast(r => r.tick !== null)?.second;
@@ -507,8 +558,10 @@ const DecisionPanels = (() => {
     const article = el("article"), grid = el("div",undefined,"windows");
     article.append(el("h2","后续结果"));
     if (!o.source_present) article.append(el("p","缺少独立结果来源。下方各窗只保留起点，未知不能当作零。","uncertain"));
+    if (o.neutral_evidence) article.append(neutralEvidence(o.neutral_evidence.intervals),
+      el("h3","按目标核对各时间窗"));
     article.append(el("p","从同一时刻累计，各窗单独核对。起止秒均计入，有帧不保证事件日志齐全。","note"));
-    grid.append(...o.windows.map(w => windowCard(w,o.source_present)));
+    grid.append(...o.windows.map(w => windowCard(w,o.source_present,!!o.neutral_evidence)));
     article.append(windowPicker(grid,o.windows),grid,el("p","最低生命只统计能核对数值的存活采样。收入只列可归属的线兵与野怪金币，不能把不同窗口相加。","note"));
     if (o.events.length) {
       article.append(timeline(o.events,point));
