@@ -2,6 +2,8 @@
   "columns": ["case", "creep_20", "neutral_20", "creep_30", "neutral_30", "accepted"],
   "cases": [
     ["zero", 0, 0, 0, 0, true],
+    ["exact integer value", 1.0, -0.0, 1e1, 2.0, true],
+    ["fraction just above integer", 1.0000000000000002, 0, 2, 0, false],
     ["one category unchanged", 10, 0, 10, 36, true],
     ["both increase", 1, 2, 8, 9, true],
     ["long cut", 0, 21, null, null, true],

@@ -48,9 +48,14 @@ def observation_windows(rows, *, horizons=(20, 30)):
                 raise ValueError("Unknown reason for missing observation")
             states[name] = reason
         else:
+            # JSON number tokens such as 1.0 and 1 have the same decoded JS
+            # value. Check integer *value* for income, without rounding a fraction.
+            integral = type(value) is int or (
+                not is_risk and type(value) is float and value.is_integer()
+            )
             if (
                 reason is not None
-                or type(value) is not int
+                or not integral
                 or not 0 <= value <= (1 if is_risk else MAX_SAFE_INTEGER)
             ):
                 raise ValueError("Invalid observation or contradictory missing reason")

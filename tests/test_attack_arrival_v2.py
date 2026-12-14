@@ -295,3 +295,71 @@ def test_truncated_message_and_missing_tick_cannot_emit_a_partial_packet():
         adapter.packet_reader(seal(), "6-7", scene()).read_packet(1, packet(tick())[:-1])
     with pytest.raises(ValueError, match="Missing network"):
         adapter.packet_reader(seal(), "6-7", scene()).read_packet(1, packet((205, event_schema())))
+
+
+def test_iterator_changes_cover_both_identities_and_an_actual_event_is_required():
+    event = callback(message(), event_schema())
+    result = adapter.entity_event(scene(), "6-7", event, changed_indices=iter([5]))
+    assert result["source_unknown"] == "lifetime_changed" and result["value"] == 32
+    with pytest.raises(ValueError, match="changed entity index"):
+        adapter.entity_event(scene(), "6-7", event, changed_indices=(True,))
+    with pytest.raises(ValueError, match="GameEvent"):
+        adapter.entity_event(scene(), "6-7", SimpleNamespace(schema=event.schema))
+
+
+@pytest.mark.parametrize(
+    "target", ["0-4", "06-1", "5--1", "6-131072", "16384-1", "16383-1023", None]
+)
+def test_native_target_and_null_handle_bounds(target):
+    with pytest.raises(ValueError):
+        adapter.packet_reader(seal(), target, scene())
+
+
+def test_one_packet_definitions_must_not_silently_replace_victim_or_damage():
+    duplicate = event_schema()
+    duplicate.descriptors[0].keys.add(name="damage", type=2)
+    for conflict in (duplicate, event_schema("entity_killed"), event_schema(damage_type=4)):
+        reader = adapter.packet_reader(seal(), "6-7", scene())
+        with pytest.raises(ValueError, match="definition"):
+            reader.read_packet(
+                1, packet(tick(), (205, event_schema()), (207, message()), (205, conflict))
+            )
+        with pytest.raises(ValueError, match="Incomplete"):
+            reader.finish()
+
+
+def test_missing_definition_is_reported_and_finished_coverage_binds_packet_bytes():
+    def read(value):
+        ledger = seal()
+        reader = adapter.packet_reader(ledger, "6-7", scene())
+        missing = reader.read_packet(1, packet(tick(), (207, message(damage=value))))
+        assert missing["events"] == missing["unmatched"] == []
+        assert missing["unresolved_definitions"] == [
+            dict(wire_index=1, dispatch_index=1, server_tick=None, event_id=1)
+        ]
+        with pytest.raises(ValueError, match="Incomplete"):
+            reader.finish()
+        present = reader.read_packet(
+            31, packet(tick(3015), (205, event_schema()), (207, message()))
+        )
+        assert present["events"][0]["value"] == 32
+        assert present["unresolved_definitions"] == []
+        reader.read_packet(61, packet(tick(3045), (205, event_schema())))
+        result = reader.finish()
+        assert result["unresolved_definitions"] == 1 and result["packet_count"] == 3
+        assert result["map_sha256"] == ledger["map_sha256"]
+        return result["transcript_sha256"]
+
+    assert read(2) == read(2) != read(3)
+
+
+def test_stable_event_dispatched_after_a_later_definition_keeps_both_orders():
+    reader = adapter.packet_reader(seal(), "6-7", scene())
+    row = reader.read_packet(1, packet((207, message()), (205, event_schema()), tick()))
+    assert row["dispatch_order"] == [2, 1, 0]
+    assert row["events"][0]["wire_index"] == 0 and row["events"][0]["dispatch_index"] == 2
+    assert row["events"][0]["occurrence_order"] is None
+    with pytest.raises(ValueError, match="immutable"):
+        reader.read_packet(31, bytearray(packet(tick(3015))))
+    with pytest.raises(ValueError, match="Discard"):
+        reader.read_packet(31, packet(tick(3015)))

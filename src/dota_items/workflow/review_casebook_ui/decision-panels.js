@@ -95,7 +95,8 @@ const DecisionPanels = (() => {
         }
         if (same(point.focus,u.target)) {
           svg("circle",{cx:x,cy:y,r:17,fill:"none",stroke:"#f3c276","stroke-width":3});
-          svg("text",{x:x+(x>340 ? 26 : -26),y:y+(x>340 ? -36 : 48),class:"unit-focus"},"标记小兵");
+          const offset = x>340 ? -36 : -60;
+          svg("text",{x:x+(x>340 ? 26 : -26),y:y+(y+offset>20 ? offset : 48),class:"unit-focus"},"标记小兵");
         }
       }
     }
@@ -172,7 +173,7 @@ const DecisionPanels = (() => {
     }),el("p","全部条件按 "+time(o.actor.second)+" 的观察核对。直线距离无法证明通路，单个技能冷却也不足以否定整条路线。","note"));
   }
 
-  function showPoint(o) {
+  function showPoint(o,role="经济角色未知") {
     const a = o.actor, p = a.player, focus = o.units.find(u => same(u.target,o.focus));
     const enemies = o.units.filter(u => u.target.kind === "hero" && u.target.team !== p.observer_team);
     const allies = o.units.filter(u => u.target.kind === "hero" && u.target.team === p.observer_team);
@@ -214,7 +215,7 @@ const DecisionPanels = (() => {
       o.camp ? "已知营地位置，野怪存量未知。离开前，哪些信息能帮你确认下一处资源？" :
       "缺少营地范围，无法核对库存。现有观察不足以比较接线和转野。";
     const proof = [
-      ["合成对局",p.match_id+" · 槽位 "+p.player_slot+" · 英雄 "+p.hero_id+" · 经济角色未知"],
+      ["合成对局",p.match_id+" · 槽位 "+p.player_slot+" · 英雄 "+p.hero_id+" · "+role],
       ["观察时刻",time(a.second)+(a.tick === null ? " · 缺采样帧" : " · 本秒首个采样点，实体更新前")],
       ["原生时钟","接收 tick "+(a.tick ?? "未知")+" · 网络 tick "+(a.net_tick ?? "未知")],
       ["本人实体","索引 / 序列 "+idText(a.entity)+" · 位置 "+coords(a.position)],
@@ -387,10 +388,15 @@ const DecisionPanels = (() => {
       text = time(order.second)+" · "+what+"。指令本身无法证明已执行。";
     }
     article.append(el("p",text));
+    if (o.events.some(e=>e.kind==="enter_camp_area") && !o.events.some(e=>e.kind==="attack_neutral"))
+      article.append(el("p","进入了营地范围，操作窗内未确认对野怪出手。单凭到达不能证明打过或清过。","note action-limit"));
+    const located = o.events.filter(e=>e.kind==="position_available" && e.end.second>a.second);
+    for (const seen of located)
+      article.append(el("p",time(seen.end.second)+" 重新定位到本人。中断期间的路线和移动方式未知。","note action-limit"));
     if (order) article.append(el("p","接收 tick "+order.tick+" · 网络 tick "+order.net_tick,"note"));
     if (o.events.some(e=>e.attack)) article.append(el("p","出手顺序只计算本段记录到的攻击。命中和收款要等结果记录核实。","note"));
     if (duration < o.span && o.source_present) {
-      article.append(el("p","操作观察仅延伸到 "+time(rows.at(-1).second)+"，余下时段未知。","note"));
+      article.append(el("p","操作观察仅延伸到 "+time(rows.at(-1).second)+"，余下时段未知。","note action-limit"));
     }
     if (o.events.length) {
       article.append(timeline(o.events,point),el("p",
@@ -471,18 +477,21 @@ const DecisionPanels = (() => {
       const money = t.balance === "missing_credit" ? "击杀归属待核" :
         t.balance === "other_player" ? "击杀归属"+who(credit.hero) :
         t.gold === null ? "本人实收待核" : "实收 "+t.gold+" 金";
-      item.append(label,el("strong",money+" · "+(shot ? attackName(shots,shot) : "致死一击待核")));
-      if (shot) {
-        const parts = records.filter(r=>r.kind === "damage" && same(r.target,death.target) &&
-          eqHero(r.hero) && shots.some(e=>e.attack.sequence === r.parent))
-          .map(r=>attackName(shots,shots.find(e=>e.attack.sequence === r.parent))+"造成 "+r.amount+" 点伤害"+
-            (r.id !== hit.id ? "" : t.credited_sequence === null ? "，是记录的致死伤害" : "，完成击杀"));
-        item.append(el("p",parts.join("。")+"。"));
-      } else if (hit) {
+      const finalHit=shot ? attackName(shots,shot) : !hit ? "致死来源待核" :
+        hit.cause==="spell" ? who(hit.hero)+"技能致死" : "具体出手待核";
+      item.append(label,el("strong",money+" · "+finalHit));
+      // An earlier nonlethal hit remains independently verifiable when the
+      // lethal source is another hero, a spell or unresolved.
+      const parts = records.filter(r=>r.kind === "damage" && same(r.target,death.target) &&
+        eqHero(r.hero) && shots.some(e=>e.attack.sequence === r.parent))
+        .map(r=>attackName(shots,shots.find(e=>e.attack.sequence === r.parent))+"造成 "+r.amount+" 点伤害"+
+          (r.id !== hit?.id ? "" : t.credited_sequence === null ? "，是记录的致死伤害" : "，完成击杀"));
+      if (parts.length) item.append(el("p",parts.join("。")+"。"));
+      if (!shot && hit) {
         const source = hit.cause === "spell" ? "来自技能。" : hit.parent === null ?
           "无法对应到具体普攻。" : "与本人的出手或击杀归属无法对应。";
         item.append(el("p",who(hit.hero)+"造成最后 "+hit.amount+" 点伤害"+source));
-      } else item.append(el("p","缺少死亡记录直接指向的伤害。"));
+      } else if (!hit) item.append(el("p","缺少死亡记录直接指向的伤害。"));
       if (credit) item.append(el("p","击杀记录指向"+who(credit.hero)+"（槽位 "+credit.slot+"）。"+
         (hit && !same(hit.hero,credit.hero) ? "致死伤害来源与击杀归属不同，分别保留。" : "")));
       const note = t.gold === null ? reasons[t.balance] : shot ?
@@ -663,9 +672,39 @@ const DecisionPanels = (() => {
     return nav;
   }
 
-  function outcome(o,point,prior,answer) {
+  function sequenceReview(o,prior) {
+    const panel = el("section",undefined,"joined-sequence");
+    const last = rows=>rows.findLast(r=>r.tick !== null)?.second;
+    const cutoff = (src,rows)=>!src.source_present || last(rows) == null ? "缺少记录" : "采样至 "+time(last(rows));
+    panel.append(el("p","操作"+cutoff(prior,prior.positions)+" · 结果"+cutoff(o,o.samples),"note"));
+    if (!o.source_present) return panel;
+    const sequence = o.episodes.map(e=>phaseNames[e.phase]).filter((v,i,all)=>!i || all[i-1]!==v);
+    if (o.episodes.some(p=>p.phase !== "unknown"))
+      panel.append(el("p",sequence.join(" → "),"phases"));
+    for (const p of o.episodes.filter(p=>p.phase==="return_after_clear")) {
+      const clear = o.events.find(e=>e.event_id===p.evidence[0]);
+      panel.append(el("p",time(clear.known.second)+" 有独立清营记录，"+time(p.known.second)+
+        " 回到原兵群附近。接线收益和沿途安全需分别核对。"));
+    }
+    const attack = prior.events.find(e=>e.kind==="attack_neutral");
+    if (attack) {
+      const full = o.windows.findLast(w=>w.amounts.neutral_gold.complete && w.end>attack.end.second);
+      const lastSample = last(o.samples);
+      if (full?.amounts.neutral_gold.value === 0)
+        panel.append(el("p",time(attack.end.second)+" 有攻击记录。到 "+time(full.end)+
+          " 的完整野怪收入记录为 0 金。不能由此推断攻击没有命中。"));
+      else if (lastSample == null || lastSample <= attack.end.second)
+        panel.append(el("p","结果采样未覆盖出手之后，无法据此判断这次攻击的收益。","note"));
+      else if (!full && !o.attack_income)
+        panel.append(el("p","有攻击记录，缺少出手后的完整收入记录。未知不能记成 0 金。","note"));
+    }
+    return panel;
+  }
+
+  function outcome(o,point,prior,answer,includeLesson=true) {
     const article = el("article"), grid = el("div",undefined,"windows");
     article.append(el("h2","后续结果"));
+    article.append(sequenceReview(o,prior));
     if (!o.source_present) article.append(el("p","缺少独立结果来源。下方各窗只保留起点，未知不能当作零。","uncertain"));
     if (o.attack_income) article.append(attribution(o,point,prior));
     if (o.neutral_evidence) article.append(neutralEvidence(o.neutral_evidence.intervals,!!o.attack_income));
@@ -682,7 +721,8 @@ const DecisionPanels = (() => {
       if (o.events.some(e => e.kind === "health_decreased") && o.events.some(e => e.kind === "damage_received"))
         article.append(el("p","生命下降与伤害可能来自同一次交战，两项分开核对。","note"));
     }
-    article.append(learning(o,point,prior,answer),trace(o.samples,true));
+    if (includeLesson) article.append(learning(o,point,prior,answer));
+    article.append(trace(o.samples,true));
     if (o.events.length) article.append(eventProof(o.events,o.detector));
     if (o.links.length) article.append(linkTable(o.links));
     return article;

@@ -105,6 +105,11 @@ def evidence_cases():
     )
     for known in (4, 8):
         yield projection(frames, (signal(frames, 4, "camp_clear", site=9, known=known),))
+    # A delayed death log cuts the *first* excursion at event time. A log
+    # predating the departure must not invalidate this return on arrival.
+    clear = signal(frames, 4, "camp_clear", site=9)
+    for when in (3, 1):
+        yield projection(frames, (clear, signal(frames, when, "death", known=8)))
 
     dead = tuple(point(i, start=selection.second, life="dead") for i in range(9))
     evidence = signal(dead, 0, "death")

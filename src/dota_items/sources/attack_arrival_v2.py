@@ -77,7 +77,9 @@ def _resolve(event, name, manager, changed):
         return None, "inactive_or_missing"
     if unit.get_index() != index:
         raise ValueError("Entity manager returned a different slot")
-    return entity_ref(unit), None
+    reference = entity_ref(unit)
+    _require_target(reference)
+    return reference, None
 
 
 def entity_event(manager, target_id, event, *, changed_indices=()):
@@ -88,6 +90,15 @@ def entity_event(manager, target_id, event, *, changed_indices=()):
     """
     _require_version()
     _require_target(target_id)
+    from gem.state.game_events import GameEvent
+
+    if type(event) is not GameEvent:
+        raise ValueError("Expected the registered Gem GameEvent")
+    # Both lookups must see the same lifetime changes even for a one-shot iterator.
+    changes = tuple(changed_indices)
+    if any(type(i) is not int or not 0 <= i < 1 << 14 for i in changes):
+        raise ValueError("Invalid changed entity index")
+    changed_indices = frozenset(changes)
     kind = event.schema.name
     if kind not in EVENTS:
         raise ValueError("Unregistered arrival event")
@@ -140,6 +151,9 @@ def packet_reader(clock, target_id, entity_manager):
             self.string_tables = entity_manager.string_tables
             self._next = 0
             self._failed = False
+            self._definitions = {}
+            self._transcript = hashlib.sha256()
+            self._unresolved = 0
             self.on_entity(self._update)
             self.on_tick_start(self._start)
             for name in EVENTS:
@@ -166,8 +180,31 @@ def packet_reader(clock, target_id, entity_manager):
                 self._changed.add(entity.get_index())
             self._updates.append(dict(**self._position(), entity_id=entity_ref(entity), op=op.name))
 
+        def _on_game_event_list(self, message):
+            # Gem's field map silently takes the last definition. Once the map
+            # exists a GameEvent alone cannot recover a shadowed field name.
+            for spec in message.descriptors:
+                number = field(spec, "eventid")
+                names = tuple((field(k, "name"), field(k, "type")) for k in spec.keys)
+                definition = (field(spec, "name"), names)
+                if (
+                    number is None
+                    or not definition[0]
+                    or any(not name or code is None for name, code in names)
+                    or len({name for name, _ in names}) != len(names)
+                    or self._definitions.setdefault(number, definition) != definition
+                ):
+                    raise ValueError("Ambiguous game event definition")
+            return super()._on_game_event_list(message)
+
         def _on_game_event(self, message):
             self._server_tick = field(message, "server_tick")
+            number = field(message, "eventid")
+            if number not in self._definitions:
+                self._unknown.append(
+                    dict(**self._position(), server_tick=self._server_tick, event_id=number)
+                )
+                return
             return super()._on_game_event(message)
 
         def _receive(self, event):
@@ -178,11 +215,14 @@ def packet_reader(clock, target_id, entity_manager):
             if self._failed:
                 raise ValueError("Discard failed packet reader")
             self._failed = True
+            if type(data) is not bytes:
+                raise ValueError("Expected immutable inner packet bytes")
             if type(tick) is not int or self._next >= len(ends) or tick != ends[self._next][0]:
                 raise ValueError("Packet does not match the next clock receipt")
             self.tick = tick
             self._indices = defaultdict(deque)
             self._dispatch, self._updates, self._events, self._changed = [], [], [], set()
+            self._unknown = []
             wire = _read_inner_messages(data)
             for i, message in enumerate(wire):
                 self._indices[message].append(i)
@@ -220,9 +260,26 @@ def packet_reader(clock, target_id, entity_manager):
                 entity_updates=self._updates.copy(),
                 events=events,
                 unmatched=unmatched,
+                unresolved_definitions=self._unknown.copy(),
             )
+            self._unresolved += len(self._unknown)
+            self._transcript.update(bytes.fromhex(clock_digest([tick, result["packet_sha256"]])))
             self._next += 1
             self._failed = False
             return result
+
+        def finish(self):
+            """Prove receipt coverage against this ledger, never completeness of the replay."""
+            if self._failed or starts or self._next != len(ends):
+                raise ValueError("Incomplete or failed packet stream")
+            return dict(
+                schema=SCHEMA,
+                **binding,
+                gem_version=GEM_VERSION,
+                target_id=target_id,
+                packet_count=self._next,
+                transcript_sha256=self._transcript.hexdigest(),
+                unresolved_definitions=self._unresolved,
+            )
 
     return Reader()

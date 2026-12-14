@@ -293,6 +293,13 @@ _PHASE = {
 def episodes(events):
     """Provide a traceable sequence, not one forced intent per decision."""
     result = []
+    # An independently confirmed death may arrive after the movement samples.
+    # On the outcome side even a late log prevents stitching across lives.
+    breaks = [
+        e["end"]["tick"]
+        for e in events
+        if e["kind"] in {"death", "dying_observed", "dead_observed", "respawn_observed"}
+    ]
     departure = clear = None
     for event in events:
         code = event["kind"]
@@ -310,8 +317,6 @@ def episodes(events):
             "entity_changed",
             "position_lost",
             "displacement_jump",
-            "dead_observed",
-            "death",
             "wave_no_longer_observable",
             "wave_moved_in",
             "enter_wave_area",
@@ -326,6 +331,9 @@ def episodes(events):
                 clear
                 and clear["entity"] == event["entity"]
                 and clear["known"]["tick"] < event["end"]["tick"]
+                and not any(
+                    departure["end"]["tick"] <= tick <= event["end"]["tick"] for tick in breaks
+                )
             ):
                 phase = "return_after_clear"
                 refs.insert(0, clear["event_id"])

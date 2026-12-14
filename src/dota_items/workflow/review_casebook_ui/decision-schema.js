@@ -410,8 +410,22 @@ const DecisionRecords = (() => {
     });
     if (prior) lifeEvents(o.events,rows);
     // The result may add facts, but cannot silently drop or shuffle the earlier actions.
-    const sequence = [...lookup.values()].filter(e => phasedKinds.has(e.kind)).sort((a,b) =>
+    const all = [...lookup.values()].sort((a,b) =>
       a.known.second-b.known.second || (a.known.tick ?? 0)-(b.known.tick ?? 0));
+    const sequence = all.filter(e => phasedKinds.has(e.kind));
+    const breaks = all.filter(e=>["death","dying_observed","dead_observed","respawn_observed"].includes(e.kind));
+    const returns = new Map();
+    let left, clear;
+    for (const e of all) {
+      if (e.kind === "leave_wave_area") {left = e; clear = null;}
+      if (e.kind === "camp_clear" && left && eq(left.entity,e.entity) && ordered(left.end,e.end)) clear = e;
+      if (e.kind === "return_to_wave" && clear && eq(clear.entity,e.entity) && ordered(clear.known,e.end) &&
+          !breaks.some(b=>left.end.tick <= b.end.tick && b.end.tick <= e.end.tick))
+        returns.set(e,clear.event_id);
+      if (["return_to_wave","entity_changed","position_lost","displacement_jump",
+          "wave_no_longer_observable","wave_moved_in","enter_wave_area"].includes(e.kind))
+        left = clear = null;
+    }
     check(o.episodes.length === (sequence.length || 1));
     for (const [i,p] of o.episodes.entries()) {
       check(exact(p,"phase known evidence") && list(p.evidence,k => lookup.has(k)));
@@ -424,16 +438,8 @@ const DecisionRecords = (() => {
         p.evidence.length === (p.phase === "return_after_clear" ? 2 : 1) &&
         phases[p.phase].split(" ").includes(last.kind) && exact(p.known,"second tick net_tick") &&
         sameStamp(p.known,last.known));
-      if (p.phase === "return_after_clear") {
-        check(prior);
-        const clear = lookup.get(p.evidence[0]);
-        const boundary = prior.events.slice(0,prior.events.indexOf(last)).findLast(e =>
-          ["leave_wave_area","return_to_wave","entity_changed","position_lost","displacement_jump",
-            "wave_no_longer_observable","wave_moved_in","enter_wave_area"].includes(e.kind));
-        check(boundary?.kind === "leave_wave_area" && clear.kind === "camp_clear" &&
-          eq(clear.entity,last.entity) && eq(boundary.entity,last.entity) &&
-          ordered(boundary.end,clear.end) && ordered(clear.known,last.end));
-      }
+      check((p.phase === "return_after_clear") === returns.has(last));
+      if (returns.has(last)) check(prior && returns.get(last) === p.evidence[0]);
     }
   }
 
@@ -634,6 +640,6 @@ const DecisionRecords = (() => {
     if (attributed) income.result(point,prior,body);
     sharedClock(point,prior,body);
   }
-  return {catalog,validate,check,same,digest,lifeLabels};
+  return {catalog,validate,check,same,digest,lifeLabels,exact,pair,count,entity,target,eq,list,missing};
 })();
 if (typeof module !== "undefined") module.exports = DecisionRecords;

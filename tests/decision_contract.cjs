@@ -208,6 +208,21 @@ const lastReturn = stale[2].episodes.findLast(p => p.phase === "back_to_wave");
 lastReturn.phase = "return_after_clear";
 lastReturn.evidence.unshift(stale[2].events.find(e => e.kind === "camp_clear").event_id);
 assert.throws(()=>verify(stale,0));
+for (const record of payload.evidence.filter(([, ,o])=>
+  o.events.some(e=>e.kind==="camp_clear") && o.events.some(e=>e.kind==="death"))) {
+  const copy=structuredClone(record), o=copy[2];
+  const first=o.episodes.find(p=>["back_to_wave","return_after_clear"].includes(p.phase));
+  if (o.events.find(e=>e.kind==="death").end.second===copy[0].actor.second+3) {
+    assert.equal(first.phase,"back_to_wave");
+    first.phase="return_after_clear";
+    first.evidence.unshift(o.events.find(e=>e.kind==="camp_clear").event_id);
+  } else {
+    assert.equal(first.phase,"return_after_clear");
+    first.phase="back_to_wave";
+    first.evidence.shift();
+  }
+  assert.throws(()=>verify(copy,0));
+}
 console.log("Life and return evidence checked",payload.evidence.length,"cases,",rewrites,"window rewrites, one stale clear");
 // A different visible target is a legitimate choice. A recycled entity is not.
 const other = structuredClone(payload.examples[0]);
