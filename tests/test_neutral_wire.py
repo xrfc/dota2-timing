@@ -11,10 +11,34 @@ from dota_items.sources import review_study_capture
 from dota_items.sources.carry_attacks import AttackTracker
 from dota_items.sources.carry_contact import NativeContact
 from dota_items.sources.carry_credit import CreditTracker
+from dota_items.workflow import attack_arrival_native as arrival
 
 dota = pytest.importorskip("gem.proto.dota_usermessages_pb2")
 shared = pytest.importorskip("gem.proto.dota_shared_enums_pb2")
 combat = pytest.importorskip("gem.combat.log")
+game_events = pytest.importorskip("gem.state.game_events")
+game_messages = pytest.importorskip("gem.proto.gameevents_pb2")
+
+
+def game_event(name, **fields):
+    """Use the real event registry, message codec and callback type. All data is invented."""
+    registry = game_events.GameEventManager()
+    keys = []
+    raw = game_messages.CMsgSource1LegacyGameEvent(eventid=1)
+    for key, value in fields.items():
+        if type(value) is float:
+            raw.keys.add(type=2, val_float=value)
+            keys.append({"name": key, "type": 2})
+        else:
+            raw.keys.add(type=3, val_long=value)
+            keys.append({"name": key, "type": 3})
+    registry.register_schema(dict(name=name, eventid=1, keys=keys))
+    events = []
+    registry.on_game_event(name, events.append)
+    registry.dispatch(type(raw).FromString(raw.SerializeToString()))
+    (event,) = events
+    assert isinstance(event, game_events.GameEvent)
+    return event
 
 
 def scene():
@@ -108,12 +132,7 @@ def test_gold_alert_player_field_is_not_the_contact_source_controller():
     credit.on_overhead(alert)
     contact.message(dota.DOTA_UM_OverheadEvent, alert.SerializeToString())
     (row,) = contact.rows
-    credit.on_kill(
-        SimpleNamespace(
-            schema=SimpleNamespace(name="entity_killed"),
-            get_int32=lambda k: (6 if k == "entindex_killed" else 5, False),
-        )
-    )
+    credit.on_kill(game_event("entity_killed", entindex_killed=6, entindex_attacker=5))
     assert not credit.signals  # Legacy credit exporter is lane-only.
     assert row["target_id"] == "6-7" and row["target_player_entindex"] == 9
     assert row["controller_hero_id"] is None and row["attack_record_id"] is None
@@ -163,10 +182,8 @@ def test_distinct_native_attack_flags_can_be_identical_after_capture_three(monke
 
 def test_hurt_callback_can_resolve_a_generation_but_has_no_native_attack_link():
     parser, _, _ = scene()
-    payload = dict(entindex_attacker=5, entindex_killed=6, damagebits=1)
-    event = SimpleNamespace(
-        get_int32=lambda k: (payload.get(k), k not in payload),
-        get_float=lambda k: (32.0, k != "damage"),
+    event = game_event(
+        "entity_hurt", entindex_attacker=5, entindex_killed=6, damagebits=1, damage=32.0
     )
     raw = NativeContact(parser)
     raw.hurt(event)
@@ -174,6 +191,62 @@ def test_hurt_callback_can_resolve_a_generation_but_has_no_native_attack_link():
     assert row["kind"] == "entity_hurt" and row["amount"] == 32
     assert (row["source_id"], row["target_id"]) == ("5-8", "6-7")
     assert row["attack_record_id"] is row["projectile_handle"] is None
+
+
+@pytest.mark.parametrize(
+    ("fields", "amount"), [({"damage": 32.0}, 32.0), ({}, None), ({"damage": 32}, None)]
+)
+def test_frozen_arrival_requires_an_explicit_event_adapter(fields, amount):
+    # A matching *lane* target exercises the old arrival consumer in its own domain.
+    parser, _, _ = scene()
+    parser.entity_manager.units[6] = Entity(6, "CDOTA_BaseNPC_Creep_Lane", 3, serial=7)
+    window = SimpleNamespace(anchor={"target": "6-7"})
+    event = game_event("entity_hurt", entindex_attacker=5, entindex_killed=6, **fields)
+    raw = NativeContact(parser)
+    raw.hurt(event)
+    assert raw.rows[0]["amount"] == amount
+    with pytest.raises(AttributeError, match="get_float32"):
+        arrival._entity_event(parser.entity_manager, window, event)
+    # Prototype only. No mutation of gem classes or the hash-bound producer.
+    # Delegate to the actual getter, including its error for missing / non-float damage.
+    adapted = SimpleNamespace(
+        schema=event.schema, get_int32=event.get_int32, get_float32=event.get_float
+    )
+    assert arrival._entity_event(parser.entity_manager, window, adapted) == dict(
+        kind="entity_hurt", source_id="5-8", target_id="6-7", value=amount
+    )
+    assert not hasattr(event, "get_float32")
+    parser.entity_manager.units[6] = Entity(6, "CDOTA_BaseNPC_Creep_Lane", 3, serial=8)
+    assert arrival._entity_event(parser.entity_manager, window, adapted) is None
+
+
+def test_legacy_last_hit_ignores_player_id_and_kill_effect_cannot_prove_a_payment():
+    parser, _, neutral = scene()
+    window = SimpleNamespace(anchor={"target": "6-7"})
+    for pid in (0, 1):
+        event = game_event("last_hit", EntKilled=6, PlayerID=pid)
+        assert event.get_int32("PlayerID") == (pid, None)
+        assert arrival._entity_event(parser.entity_manager, window, event) == dict(
+            kind="last_hit", target_id="6-7"
+        )
+    # Field presence on a synthetic message does not mean neutral kills emit it.
+    kind = dota.DOTA_UM_KillEffect
+    hint = dota.CDOTAUserMsg_KillEffect(victim_ent_index=6, killer_player_id=0)
+    assert set(hint.DESCRIPTOR.fields_by_name) == {"victim_ent_index", "killer_player_id"}
+    assert hint.HasField("killer_player_id")
+    assert not dota.CDOTAUserMsg_KillEffect(victim_ent_index=6).HasField("killer_player_id")
+    assert kind not in arrival._messages()
+    for reader in (AttackTracker(parser), NativeContact(parser)):
+        reader.message(kind, hint.SerializeToString())
+        assert not reader.rows
+    other = Entity(6, neutral.cls, 4, serial=8)
+    assert other.handle != neutral.handle
+    assert (
+        hint.SerializeToString()
+        == dota.CDOTAUserMsg_KillEffect(
+            victim_ent_index=other.get_index(), killer_player_id=0
+        ).SerializeToString()
+    )
 
 
 def test_same_packet_does_not_add_a_shot_key_to_damage_death_or_gold(monkeypatch):

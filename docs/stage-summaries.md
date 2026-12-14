@@ -1,6 +1,6 @@
 # 阶段总结索引与完整性
 
-12 月 14 日[#163、#164 组合验收](carry-integration.md#组合验收记录)登记保留的分支、提交、验收与历史兼容范围。[从出手核对到逐只实收](carry-transition.md#从出手核对到逐只实收)记录第七个合成片段和反例。[原生消息与归档审查](carry-motion.md#现有录像能核到哪一步)分开说明哪些字段可读、哪些已丢失、哪些只能另行核实。[授权边界](decisions/2026-12-14-attack-attribution.md) · [为什么同一输入不能恢复不同真值](../learning/docs/project-ml-notes.md#2026-12-14-两条不同的攻击为什么会留下同一行记录)
+12 月 14 日[#163、#164 组合验收](carry-integration.md#组合验收记录)登记保留的分支、提交、验收与历史兼容范围。[从出手核对到逐只实收](carry-transition.md#从出手核对到逐只实收)记录第七个合成片段和反例。[原生消息与归档审查](carry-motion.md#现有录像能核到哪一步)分开说明哪些字段可读、哪些已丢失、哪些只能另行核实。[授权边界](decisions/2026-12-14-attack-attribution.md) · [为什么同一输入不能恢复不同真值](../learning/docs/project-ml-notes.md#2026-12-14-两条不同的攻击为什么会留下同一行记录) [开局回调对照](attack-arrival.md#同一条受伤消息在两个入口有何不同)记录旧接口缺陷、合成转换验证和不改写旧产物的原因。
 
 12 月 14 日[六个 PR 主线组合](carry-integration.md#组合验收记录)记录架构冲突、保留分支、文件树与工程验收。[进入营地后能核实什么](carry-transition.md#接近资源后能核对到哪一步)记录原 140 场匿名资源、伤害与入账的共同覆盖，同名歧义、[入账差异分组](carry-transition.md#金额差异集中在哪些观察条件)、复算和无法确认具体普攻的原因。[授权范围](decisions/2026-12-14-transition-resources.md) · [学习笔记](../learning/docs/project-ml-notes.md#2026-12-14-从入账倒查和从接触往后看)。增补[共同证据的覆盖上限](carry-transition.md#只核准金币能补齐多少间隔)，避免把同时缺多类证据的间隔重复计数。
 
