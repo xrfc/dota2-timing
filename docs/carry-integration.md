@@ -75,6 +75,10 @@ PYTHONPATH=src .venv/bin/python scripts/diagnose_wave_geometry.py public --verif
 
 ## 组合验收记录
 
+**2026 年 12 月 14 日，主线 [3316c84](https://github.com/xrfc/dota2-timing/commit/3316c840f291eecdd3111c8d14124bf6fb351851)。** 按[授权](decisions/2026-12-14-transition-resources.md)依次合入 [#157 地图证据](https://github.com/xrfc/dota2-timing/pull/157)、[#158 跨窗](https://github.com/xrfc/dota2-timing/pull/158)、[#159 统一案例](https://github.com/xrfc/dota2-timing/pull/159)、[#160 正补归属](https://github.com/xrfc/dota2-timing/pull/160)、[#161 公开核对](https://github.com/xrfc/dota2-timing/pull/161)、[#162 研究与学习设计](https://github.com/xrfc/dota2-timing/pull/162)。本地及远端均保留六个分支。两处统计冲突只涉及架构生成表，按各自的注册表先后重算为 224、226 个路线 B 活跃模块。核实六次合并的父提交与 93 个变更路径，主线整棵文件树与预验收版本相同。
+
+在原 WSL 环境用 Python 3.12.3、Node 24 和 Chrome 158 检查合成输入及公开回执。九组复算一致，含实际浏览器的关联专项 500 项通过。1440、390 和 320 像素宽测试决策揭晓，桌面和手机宽度核对旧图往返。浏览器请求站点图标两次返回 404，数据请求正常。串行全库 8530 项 pytest、22 项 unittest、394 项 Node 测试、12 份语法检查和 Ruff 通过，10811 份文件及索引指纹未漂移。六次合并的 18 项主线任务和两次修复后的 12 项分支任务通过。上述套件有重叠，不相加。不涉及真人理解验证。其后[匿名资源覆盖](carry-transition.md#接近资源后能核对到哪一步)独立验收。
+
 **查看同一只兵的八秒判断和出刀证据**可用[四图复盘](#从八秒判断对照整波与同兵出刀)。只看整波、出刀和到达时，沿用[原三图方式](#从整波往返同一只兵)。两种方式任选一种即可。
 
 [集成 PR #96](https://github.com/xrfc/dota2-timing/pull/96) 已合并。提交 `8a4231e` 全库通过 Ruff、7171 项 pytest、22 项 unittest 和 139 项 Node 测试，10667 份文件前后指纹一致。两个 Python 版本及 Windows 的分支和 PR 检查均通过。后续见[兵线 V0.3](wave-geometry.md)。

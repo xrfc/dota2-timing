@@ -1,4 +1,4 @@
-"""Check the five published carry summaries for this checkout."""
+"""Verify published carry summaries, registered metrics or anonymous resource evidence."""
 
 import argparse
 import sys
@@ -95,11 +95,24 @@ def _checks():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=SCOPE)
-    parser.add_argument(
+    parser = argparse.ArgumentParser(description="默认核对五份公开汇总。其他选项各自独立运行。")
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument(
         "--metrics", action="store_true", help="另行核对已登记的开发指标、来源和文档表格。"
     )
+    options.add_argument(
+        "--resources", action="store_true", help="仅核对过渡期匿名槽位和资源证据汇总。"
+    )
     args = parser.parse_args()
+    if args.resources:
+        from dota_items.workflow import transition_resources
+
+        try:
+            raw = json_bytes(transition_resources.public_resources(__file__))
+        except (OSError, ValueError, LookupError, TypeError, AttributeError, RuntimeError):
+            parser.error("公开资源核对失败。请核对同一份仓库的原始匿名回执和摘要。")
+        sys.stdout.buffer.write(raw)
+        return
     if args.metrics:
         from dota_items.workflow import carry_public_metrics
 
