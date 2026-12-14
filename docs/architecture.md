@@ -10,10 +10,12 @@
 | [data.decision_options](../src/dota_items/data/decision_options.py) | 复用 `decision_conditions`，静态 `guide()` 和当下 `options()` 分开。选项不会触发操作或结果读取。 |
 | [data.decision_review](../src/dota_items/data/decision_review.py) 和 [data.decision_highlights](../src/dota_items/data/decision_highlights.py) | 只消费同一已校验案例。核对兵群、换区、争夺与实收后生成提示，再按玩家去重、限数。评估另收外部练习答案，排序器无权访问。 |
 | [workflow.decision_practice](../src/dota_items/workflow/decision_practice.py) 和 [workflow.decision_center](../src/dota_items/workflow/decision_center.py) | 顺序表、局面、操作、结果四个合成入口。复用 `DecisionBook.reveal`，只在票据轮换前扩展已选层。`PracticeBook.retrospective` 独立处理明确的赛后请求，`practice_audit` 生成[练习表](acceptance/decision-center-synthetic-001.json)。 |
-| [review_casebook.py](../scripts/review_casebook.py) | 同一回环服务和固定文件表。目录与说明走 GET，局面、操作、结果走原 POST。`/highlights` 只收选例键和两种赛后用途。选重点返回标识和时刻，总结另含理由类别。可选本机入口复用 `read_viewer` 和 [map_handler](../scripts/review_carry_maps.py)。两个启动器共用 [workflow.review_windows](../src/dota_items/workflow/review_windows.py)。 |
+| [review_casebook.py](../scripts/review_casebook.py) | 同一回环服务和固定文件表。目录与说明走 GET，局面、操作、结果走原 POST。`/highlights` 只收选例键和两种赛后用途。选重点返回标识和时刻，总结另含理由类别和对应窗口的承伤、收入与事件时刻。可选本机入口复用 `read_viewer` 和 [map_handler](../scripts/review_carry_maps.py)。两个启动器共用 [workflow.review_windows](../src/dota_items/workflow/review_windows.py)。 |
 | [浏览器](../src/dota_items/workflow/review_casebook_ui/center.js) | 练习页面复用 `decision-schema.js`、`decision-income.js` 和 `decision-panels.js`。扩展层独立验证事前条件、事后事实和提示，排序只在 Python 执行。前端选择与估时不传回服务。共享反例覆盖[分类金额](review-q17.md#同起点的两档金币怎样核对)和[逐条投影](../tests/decision_center_contract.cjs)。 |
 
 [sources.attack_arrival_v2](../src/dota_items/sources/attack_arrival_v2.py) 是独立的[内存读取器](attack-arrival.md#从收到受伤事件到能够确认)。不导入业务数据模块，练习、筛选及旧发布均不依赖它。原生顺序证据不足时无需阻塞其余复盘环节。
+
+## 其他模块与维护入口
 
 路线 B 的 `workflow.wave_geometry.directions` 复核原交汇和停算汇总后，用 `data.wave_history.summarize_directions` [按实况核对每个方向](wave-geometry.md#传播在哪些方向多答对了)。
 

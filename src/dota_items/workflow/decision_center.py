@@ -47,6 +47,30 @@ def _review(case, outcome):
     return facts, signals, unknown
 
 
+def _figures(facts, outcome):
+    """Selected facts for the explicit post-game summary. No inferred totals."""
+    short, _, middle, _ = outcome["windows"]
+    death = next(
+        (
+            w["first_confirmed_death"]["second"]
+            for w in outcome["windows"]
+            if w["death_evidence"] == "confirmed"
+        ),
+        None,
+    )
+    paid = outcome.get("attack_income", {}).get("windows", ())
+    return dict(
+        start=short["start"],
+        damage_6=short["amounts"]["damage_received"],
+        lane_20=middle["amounts"]["lane_gold"],
+        neutral_20=middle["amounts"]["neutral_gold"],
+        verified_20=next((w["confirmed_gold"] for w in paid if w["span"] == 20), None),
+        death=death,
+        cleared=facts["clear_confirmed"],
+        wave=facts["next_wave"]["first"] if facts["next_wave"] else None,
+    )
+
+
 class PracticeBook(DecisionBook):
     def __init__(self):
         super().__init__(
@@ -76,8 +100,8 @@ class PracticeBook(DecisionBook):
                 raise ValueError("Mismatched scheduled case")
             case = DecisionCase(point, self._read_action(s), self._read_results(s))
             outcome = outcome_view(case)
-            _, signals, unknown = _review(case, outcome)
-            yield s, point, signals, tuple(unknown), sufficiently_observed(outcome)
+            facts, signals, unknown = _review(case, outcome)
+            yield s, point.case_id, signals, tuple(unknown), facts, outcome
 
     def retrospective(self, request):
         if (
@@ -91,11 +115,13 @@ class PracticeBook(DecisionBook):
         )
         if selected is None:
             raise OutOfSequence("Unknown practice selection")
-        index = {}
+        index, summaries = {}, {}
         candidates = []
-        for s, point, signals, _, _ in self._clips(selected.player):
+        for s, case_id, signals, _, facts, outcome in self._clips(selected.player):
             candidates.extend(signals)
-            index[point.case_id] = s.selection_id
+            index[case_id] = s.selection_id
+            if request["purpose"] == "post_game_summary":
+                summaries[case_id] = _figures(facts, outcome)
         picks, eligible = shortlist(selected.player, tuple(candidates))
 
         def clip(cue):
@@ -104,6 +130,7 @@ class PracticeBook(DecisionBook):
                 row.update(
                     kind=cue.kind,
                     category=cue.category,
+                    figures=summaries[cue.case_id],
                     also=[
                         other.kind
                         for other in candidates
@@ -137,9 +164,9 @@ def practice_audit():
     for player in dict.fromkeys(s.player for s in practice.schedule()):
         reference, risks = expectations[player.match_id]
         candidates, coverage, unknown = [], {}, {}
-        for s, _, signals, missing, sufficient in book._clips(player):
+        for s, _, signals, missing, _, outcome in book._clips(player):
             candidates.extend(signals)
-            coverage[s.second] = sufficient
+            coverage[s.second] = sufficiently_observed(outcome)
             unknown[s.second] = missing
         rows = tuple(candidates)
         metrics = evaluate(

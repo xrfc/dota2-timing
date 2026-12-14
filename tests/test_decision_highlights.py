@@ -298,3 +298,26 @@ def test_post_game_screen_matches_audit_without_prior_stage_or_label_changes():
     assert book.catalog() == catalog
     assert not book._views
     assert rows(book, 1)[0]["actor"]["second"] == 610
+
+
+def test_only_explicit_summary_abbreviates_the_same_windows_and_separate_receipts():
+    book = PracticeBook()
+    for t in (610, 615):
+        selection = SCHEDULE[t].selection_id
+        simple = book.retrospective(dict(selection_id=selection, purpose="post_game_highlights"))
+        summary = book.retrospective(dict(selection_id=selection, purpose="post_game_summary"))
+        assert all(set(c) == {"selection_id", "second"} for c in simple["clips"])
+        for item in summary["clips"]:
+            sec, f = item["second"], item["figures"]
+            o = outcome_view(evidence(sec))
+            short, _, middle, _ = o["windows"]
+            assert f["start"] == sec == short["start"] == middle["start"]
+            assert f["damage_6"] == short["amounts"]["damage_received"]
+            assert f["lane_20"] == middle["amounts"]["lane_gold"]
+            assert f["neutral_20"] == middle["amounts"]["neutral_gold"]
+            assert f["death"] == (860 if sec == 855 else None)
+            assert f["verified_20"] == (18 if sec == 750 else None)
+            if sec == 750:
+                assert f["neutral_20"] == dict(value=None, complete=False)
+            assert f["wave"] == {715: 727, 785: 791}.get(sec)
+            assert f["cleared"] == {715: 722, 785: 794}.get(sec)

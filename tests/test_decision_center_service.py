@@ -143,7 +143,8 @@ def test_stage_order_bookmarks_and_retroactive_calls_are_independent(center):
     )
     assert none is None and len(after["clips"]) == 2
     assert all(
-        set(c) == {"second", "selection_id", "kind", "category", "also"} for c in after["clips"]
+        set(c) == {"second", "selection_id", "kind", "category", "also", "figures"}
+        for c in after["clips"]
     )
     assert {c["selection_id"] for c in data["clips"]}.isdisjoint(
         c["selection_id"] for c in after["clips"]

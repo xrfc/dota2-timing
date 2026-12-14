@@ -27,6 +27,11 @@ function invalid(t,change) {
   change(...rows);
   expectReject(()=>verify(rows,index));
 }
+for (const {index,layers,forbidden} of input.alternatives) {
+  verify(layers,index);
+  layers[2].practice.cues.push(forbidden);
+  expectReject(()=>verify(layers,index));
+}
 // Compare every presence/absence bit to the Python result. One missing
 // warning matters just as much as an unearned positive example.
 for (const {second} of items) {
@@ -123,6 +128,7 @@ for(const change of [
   r=>r.clips[0].second++,
   r=>r.clips[0].selection_id=items[1].selection_id,
   r=>r.clips[0].kind="survival",
+  r=>r.clips[0].figures=input.after[1].clips[0].figures,
   r=>r.clips[0].consequence="death"
 ]) {
   const copy=structuredClone(input.after[0]);
@@ -130,6 +136,25 @@ for(const change of [
   expectReject(()=>rules.highlights(copy,items,items[0],false));
 }
 const summary=structuredClone(input.after[1]);
+for (const edit of [
+  rows=>delete rows[0].figures,
+  rows=>rows[0].figures=rows[1].figures,
+  rows=>rows[0].figures.damage_6.value=299,
+  rows=>rows[1].figures.death=920,
+  rows=>rows[2].figures.wave=719,
+  rows=>rows[2].figures.cleared=null,
+  rows=>rows[2].figures.lane_20.value=-1,
+  rows=>rows[2].figures.neutral_20.value=2.2,
+  rows=>rows[3].figures.verified_20=0,
+  rows=>rows[3].figures.neutral_20={value:18,complete:true},
+  rows=>rows[3].figures.neutral_20={value:0,complete:false},
+  rows=>rows[4].figures.lane_20.value=1,
+  rows=>rows[4].figures.cleared=788
+]) {
+  const bad=structuredClone(summary);
+  edit(bad.clips);
+  expectReject(()=>rules.highlights(bad,items,items[0],true));
+}
 summary.clips[0].category="positive";
 expectReject(()=>rules.highlights(summary,items,items[0],true));
 for (const also of [["survival"],["future"],["support","support"],"result"]) {

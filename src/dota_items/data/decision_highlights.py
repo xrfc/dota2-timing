@@ -193,24 +193,41 @@ def cues(point, setting, action, result, facts):
     wave, clear = facts["next_wave"], facts["clear_confirmed"]
     if wave and clear is not None:
         cleared = next(e for e in events if e["kind"] == "camp_clear")
+        # A receipt can arrive during the passage although the clear was
+        # earlier. Require the event and confirmation inside the observed run.
         if (
             wave["close"] is False
-            and wave["first"] <= clear <= wave["last"]
+            and wave["first"] <= cleared["end"]["second"] <= clear <= wave["last"]
             and wave["last"] <= middle["end"]
             and middle["continuous_positions"]
             and wave["observations"] >= 2
+            and cleared["known"]["tick"] <= result["samples"][wave["last"] - a.second]["tick"]
             and middle["amounts"]["lane_gold"] == dict(value=0, complete=True)
         ):
             add("late_wave", event=cleared)
+        # A class receipt from before this visit or from after the return
+        # cannot establish that both resources were obtained on this trip.
+        returned = next((e for e in result["episodes"] if e["phase"] == "return_after_clear"), None)
+        entry = next((e for e in activity if e["kind"] == "enter_camp_area"), None)
         if (
-            facts["return_after_clear"] is not None
-            and facts["return_after_clear"] <= wave["first"]
+            returned
+            and returned["evidence"][0] == cleared["event_id"]
+            and entry
+            and returned["known"]["second"] <= wave["first"]
             and wave["close"] is True
             and wave["credited"]
             and any(
                 e["kind"] == "neutral_gold"
-                and e["known"]["second"] <= facts["return_after_clear"]
+                and entry["end"]["tick"] <= e["end"]["tick"] <= cleared["end"]["tick"]
+                and e["known"]["tick"] <= returned["known"]["tick"]
                 and e["entity"] == a.entity
+                and any(
+                    shot["kind"] == "attack_neutral"
+                    and shot["entity"] == a.entity
+                    and shot["target"] == e["target"]
+                    and entry["end"]["tick"] <= shot["end"]["tick"] <= e["end"]["tick"]
+                    for shot in activity
+                )
                 for e in events
             )
         ):

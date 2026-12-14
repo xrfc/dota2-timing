@@ -166,19 +166,26 @@ const CenterRecords = (() => {
     const edge=body.samples[short.span]?.tick;
     const forward=f.tower && f.tower.closest<=850 && f.tower.start-f.tower.closest>=150;
     const left=event("leave_wave_area");
+    const clear=body.events.find(e=>e.kind==="camp_clear");
+    const returned=body.episodes.find(e=>e.phase==="return_after_clear");
+    const entered=action.events.find(e=>e.kind==="enter_camp_area");
     const warrants={
       survival:()=>body.windows.some(w=>w.death_evidence==="confirmed") || hurt>=300,
       costly_hit:()=>focus && hurt>=200 && body.events.some(e=>e.kind==="lane_gold" &&
         recordsSame(e.target,point.focus) && (e.known.second<short.end ||
         e.known.second===short.end && edge!=null && e.known.tick<=edge)),
-      clear_and_catch:()=>wave?.close && wave.credited && f.clear_confirmed!==null &&
-        f.return_after_clear!==null && f.return_after_clear<=wave.first &&
-        body.events.some(e=>e.kind==="neutral_gold" && eq(e.entity,point.actor.entity) && e.known.second<=f.return_after_clear),
+      clear_and_catch:()=>wave?.close && wave.credited && entered && returned && clear &&
+        returned.evidence[0]===clear.event_id && returned.known.second<=wave.first &&
+        body.events.some(e=>e.kind==="neutral_gold" && eq(e.entity,point.actor.entity) &&
+          entered.end.tick<=e.end.tick && e.end.tick<=clear.end.tick && e.known.tick<=returned.known.tick &&
+          action.events.some(shot=>shot.kind==="attack_neutral" && eq(shot.entity,point.actor.entity) &&
+            recordsSame(shot.target,e.target) && entered.end.tick<=shot.end.tick && shot.end.tick<=e.end.tick)),
       withdraw:()=>f.tower && f.tower.start<=850 && f.tower.end-f.tower.start>=500 && eight.continuous_positions &&
         eight.death_evidence==="none_recorded" && zero(eight,"damage_received"),
       contest:()=>f.competition.length,
-      late_wave:()=>wave?.close===false && wave.observations>=2 && f.clear_confirmed>=wave.first &&
-        f.clear_confirmed<=wave.last && wave.last<=middle.end && middle.continuous_positions && zero(middle,"lane_gold"),
+      late_wave:()=>wave?.close===false && wave.observations>=2 && clear && clear.end.second>=wave.first &&
+        f.clear_confirmed<=wave.last && wave.last<=middle.end && middle.continuous_positions &&
+        clear.known.tick<=body.samples[wave.last-observed].tick && zero(middle,"lane_gold"),
       tower:()=>forward && point.last_seen.filter(u=>observed-u.second>=10).length>=2,
       support:()=>forward && s.support_departed!==null && observed-s.support_departed<=12 &&
         !point.units.some(u=>u.target.kind==="hero" && u.target.team===point.actor.player.observer_team),
@@ -205,6 +212,27 @@ const CenterRecords = (() => {
     return data;
   }
 
+  function summaryFacts(clip) {
+    const f=clip.figures, start=clip.second;
+    const stamp=t=>t===null || count(t) && start<=t && t<900 && t<=start+30;
+    const amount=(a,gold)=>exact(a,"value complete") && typeof a.complete==="boolean" &&
+      (a.value===null ? !a.complete : (gold ? count(a.value) : Number.isFinite(a.value)) &&
+        (a.complete ? a.value>=0 : a.value>0));
+    check(exact(f,"start damage_6 lane_20 neutral_20 verified_20 death cleared wave") &&
+      f.start===start && [f.death,f.cleared,f.wave].every(stamp) &&
+      amount(f.damage_6,false) && amount(f.lane_20,true) && amount(f.neutral_20,true) &&
+      (!f.damage_6.complete || start+6<900) &&
+      (!(f.lane_20.complete || f.neutral_20.complete) || start+20<900) &&
+      (f.verified_20===null || count(f.verified_20) && f.verified_20>0 && f.neutral_20.value===null));
+    const signals=[clip.kind,...clip.also];
+    if (signals.includes("survival")) check(f.death!==null || f.damage_6.value>=300);
+    if (signals.includes("costly_hit")) check(f.damage_6.value>=200);
+    if (signals.includes("no_replacement")) check(f.lane_20.value===0 && f.neutral_20.value===0);
+    if (signals.includes("clear_and_catch")) check(f.cleared!==null && f.wave!==null && f.cleared<=f.wave);
+    if (signals.includes("late_wave")) check(f.wave!==null && f.cleared!==null &&
+      f.wave<=f.cleared && f.cleared<=start+20 && f.lane_20.value===0);
+    return true;
+  }
   function highlights(data,items,item,summary) {
     const group=items.filter(x=>x.match_id===item.match_id && x.player_slot===item.player_slot);
     check(exact(data,"schema purpose selection_id match_id scheduled eligible merged clips") &&
@@ -212,10 +240,10 @@ const CenterRecords = (() => {
       data.purpose===(summary ? "post_game_summary" : "post_game_highlights") &&
       data.match_id===item.match_id && data.scheduled===group.length && count(data.merged) &&
       count(data.eligible) && data.eligible<=group.length && list(data.clips,c=>
-        exact(c,summary ? "selection_id second kind category also" : "selection_id second") &&
+        exact(c,summary ? "selection_id second kind category also figures" : "selection_id second") &&
         group.some(x=>x.selection_id===c.selection_id && x.second===c.second) &&
         (!summary || known(kinds,c.kind) && c.category===kinds[c.kind] &&
-          list(c.also,k=>known(kinds,k) && k!==c.kind) && distinct(c.also))) &&
+          list(c.also,k=>known(kinds,k) && k!==c.kind) && distinct(c.also) && summaryFacts(c))) &&
       data.clips.length===Math.min(5,data.eligible) && distinct(data.clips.map(c=>c.selection_id)));
     return data;
   }

@@ -430,6 +430,18 @@ const CenterPanels = (() => {
     panel.append(el("p","这些是可尝试的观察问题，效果还需玩家练习验证。","note"));
   }
 
+  function summaryLines(f) {
+    const box=el("div",undefined,"clip-results");
+    const hurt=f.damage_6, recorded=[];
+    if (hurt.value!==null) recorded.push("6 秒承伤 "+(hurt.complete ? "" : "至少 ")+hurt.value+" 点");
+    if (f.death!==null) recorded.push(time(f.death)+" 死亡");
+    if (recorded.length) box.append(el("p",recorded.join(" · ")));
+    if (f.cleared!==null && f.wave!==null) box.append(el("p",time(f.cleared)+" 确认清营 · "+
+      time(f.wave)+" 看到后续兵群"));
+    box.append(el("p","20 秒实收 · 线兵 "+money(f.lane_20)+" · 野怪 "+money(f.neutral_20)));
+    if (f.verified_20!==null) box.append(el("p","其中逐只已核 "+f.verified_20+" 金，不能填作总额。"));
+    return box;
+  }
   function highlights(panel,data,summary,select) {
     const status=el("div",undefined,"sift-count");
     status.append(el("strong",data.clips.length+" 个重点"),el("span","预排 "+data.scheduled+" 个时刻 · 合并 "+
@@ -448,6 +460,7 @@ const CenterPanels = (() => {
       if (summary) {
         const [title,why,ask]=lessons[clip.kind];
         const detail=clip.also.find(k=>["costly_hit","support","changed"].includes(k));
+        card.append(summaryLines(clip.figures));
         card.append(block(labels[clip.category]+" · "+title,why,clip.category));
         if (detail) card.append(el("p",lessons[detail][1]));
         if (clip.also.length) card.append(el("p","一起核对 · "+clip.also.map(k=>lessons[k][0]).join("、"),"note"));

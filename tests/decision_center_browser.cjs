@@ -185,7 +185,7 @@ async function journey({send,run,until,paths,failures},width,height) {
   await activate("#sift");
   await until(()=>document.querySelectorAll(".clip").length===5);
   assert.deepEqual(postLog(),["/observation","/action","/outcome","/highlights"]);
-  assert(!await run(()=>!!document.querySelector(".clip .insight")));
+  assert(!await run(()=>!!document.querySelector(".clip .insight,.clip-results")));
   await snap("highlights");
   await click(".clip:nth-child(3) button");
   await waitTime("11:55");
@@ -195,6 +195,11 @@ async function journey({send,run,until,paths,failures},width,height) {
   await click("#sift");
   await until(()=>document.querySelectorAll(".clip .insight").length===5);
   assert.match(await body("#overview"),/对照 11:55 和 13:05/);
+  assert.match(await body(".clip:nth-child(1) .clip-results"),/6 秒承伤 338 点[\s\S]*线兵 42 金/);
+  assert.match(await body(".clip:nth-child(2) .clip-results"),/14:20 死亡/);
+  assert.match(await body(".clip:nth-child(3) .clip-results"),/12:02 确认清营 · 12:07 看到后续兵群/);
+  assert.match(await body(".clip:nth-child(4) .clip-results"),/野怪 未知[\s\S]*逐只已核 18 金/);
+  assert.match(await body(".clip:nth-child(5) .clip-results"),/13:14 确认清营 · 13:11 看到后续兵群/);
   await snap("summary");
   await chooseMatch("202");
   assert(!await run(()=>!!document.querySelector(".clip")));
