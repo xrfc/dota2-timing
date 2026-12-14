@@ -1,5 +1,14 @@
 # Q17 有界开发对照
 
+## 同起点的两档金币怎样核对
+
+12 月 14 日工程修正。适用于本册从同一时刻起累计、只增不减的 creep（含敌方召唤物）与 neutral 分类实收。原校验可接受某一类 20 秒为 25 金、30 秒只剩 24 金的记录，即使另一类增加 99 金也不能消除这项矛盾。[Python](../src/dota_items/data/review_route_coverage.py)与 [view 脚本](../src/dota_items/workflow/review_casebook_ui/viewer.js)现分别检查两类。不能把这项约束套给可消费的余额、血量、净值、起点不同的窗口或只有独立下界的观察。
+
+- JSON 解码后，收入必须是从 0 到 2⁵³−1 的整数值。1.0、1e1 与等值整数同义，布尔、文本、负数、小数与超安全范围拒绝。不四舍五入。检查的是解码后的数值，无法恢复传输前已经丢掉的浮点精度。
+- 相同起点每一类别的完整 30 秒值都须大于或等于 20 秒值。0 可以明确记录。收入缺失只接受截断及空值，同档两类收入和风险的截断必须一致。短窗截断不能在长窗恢复，长窗截断保留已知短窗，不反向填充。死亡冲突单独处理，既有死亡跨窗规则保留。
+- [共享 18 例](../tests/fixtures/review_income_windows.json)在两端各接受 7、拒绝 11，另核死亡状态的 16 种组合。用 `PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_review_route_coverage.py tests/test_casebook_viewer.py` 复验。浏览器专项以合成的同结构档案核对异常和恢复。仅更新当前运行时 `VIEWER_SHA256`，原发布指纹、历史 `serve`、历史指标和生产者均未修改。回退须配套恢复展示脚本与其登记值，坏档案须核原件，不能略过摘要。
+- 本轮没有逐例重读开发集。累计约束通过只说明内部一致，黄金归因另看[逐只核对](carry-transition.md#多人争夺同一只野怪)。[路线缺证和模型上限](review-742a-study.md#短序列能否随局势改变路线排序) · [合成交互验收](carry-integration.md#复盘中心验收与恢复)
+
 用户在2026-12-08批准按原案运行两个候选，原60场满足全部条件后只验收一次。[用户决定](decisions/2026-12-08-review-q17.md) · [机器预登记](../configs/acceptance/review-q17.json) · [候选与门槛全文](review-742a-study.md#下一轮实验具体方案2026-12-07待确认)。
 
 中断后核对既有拟合使用 `review_study_recovery.py recover-q17`。只有明确运行获准的开发排期时才使用下方 `develop`。[中断出口与例子](review-study-recovery.md)

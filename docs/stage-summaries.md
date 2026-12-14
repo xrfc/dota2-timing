@@ -1,5 +1,20 @@
 # 阶段总结索引与完整性
 
+## 12 月 14 日过渡期复盘中心
+
+| 阶段 | 实际交付与证据 | 仍不能确认 |
+|---|---|---|
+| 起步和修复 | [旧 PR 审查与组合](carry-integration.md#组合验收记录)、[Gem 同包顺序](attack-arrival.md#原生包的六种先后关系)、[分类实收](review-q17.md#同起点的两档金币怎样核对)、[逐只归属](carry-transition.md#多人争夺同一只野怪)、[视野对照](review-742a-study.md#同一帧为什么会有两种最近距离) | 原生发次能否贯通真实事件 |
+| 统一案例 | [决策的七类信息](decision-framework.md#一次决定的七类信息)与[13 项选择](carry-transition.md#当时知道多少) | 未选行动后果、正式角色 |
+| 离线与接线 | [两次估时](carry-transition.md#两场过渡期练习)、[轨迹与后续兵群](carry-transition.md#什么才算清完又接线) | 真实路线可达性、撤退安全 |
+| 每场筛选 | [去重及逐场验收](carry-transition.md#合成筛选验收)，[可再生成的证据](acceptance/decision-center-synthetic-001.json) | 真实逐场命中和英雄差异 |
+| 玩家入口与验证 | [六步练习、浏览器、启动和恢复](carry-integration.md#打开一号位复盘中心) | 个人录像导入与玩家学习效果 |
+| 研究复审 | [单项收入排序和九个对照](review-742a-study.md#短序列能否随局势改变路线排序)、[真实片段验证提案](carry-transition.md#如何检验真实片段的学习价值) | 没有新训练或独立验收 |
+
+[分阶段十一问](../learning/docs/project-ml-notes.md#从复盘中心学会核对自己的判断) · [用户决定与实现选择](decisions/2026-12-14-decision-center.md) · [计划 §7 与交付记录](development-plan-2026-10-30.md#7-状态表唯一进度来源)
+
+## 既有主题总结
+
 12 月 14 日[多人争夺同一只野怪](carry-transition.md#多人争夺同一只野怪)复核敌方抢到、技能致死、同秒多笔及缺失引用。服务与浏览器共用合成反例，真实争夺覆盖未知。
 
 12 月 14 日[#163、#164 组合验收](carry-integration.md#组合验收记录)登记保留的分支、提交、验收与历史兼容范围。[从出手核对到逐只实收](carry-transition.md#从出手核对到逐只实收)记录第七个合成片段和反例。[原生消息与归档审查](carry-motion.md#现有录像能核到哪一步)分开说明哪些字段可读、哪些已丢失、哪些只能另行核实。[授权边界](decisions/2026-12-14-attack-attribution.md) · [为什么同一输入不能恢复不同真值](../learning/docs/project-ml-notes.md#2026-12-14-两条不同的攻击为什么会留下同一行记录) [开局回调对照](attack-arrival.md#同一条受伤消息在两个入口有何不同)记录旧接口缺陷、合成转换验证和不改写旧产物的原因。

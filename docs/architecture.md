@@ -1,5 +1,20 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-14）
 
+## 复盘中心的读写边界
+
+全部增量属于路线 B。沿用 [`transition-decision/2`](carry-transition.md#事前身份与揭晓边界) 及其验证，清营与回线之间新增迟到死亡断点。保留原七个案例和原独立服务。下表说明 [`center` 和 `center-audit`](carry-integration.md#打开一号位复盘中心) 的复用点。
+
+| 位置 | 接口和职责 |
+|---|---|
+| [contracts.decision_context](../src/dota_items/contracts/decision_context.py) | `Situation` 绑定事前摘要、记录秒、分工依据、可见装备与技能槽，限定 `synthetic-review-center/1`。标准库类型，不接触来源。 |
+| [data.decision_options](../src/dota_items/data/decision_options.py) | 复用 `decision_conditions`，静态 `guide()` 和当下 `options()` 分开。选项不会触发操作或结果读取。 |
+| [data.decision_review](../src/dota_items/data/decision_review.py) 和 [data.decision_highlights](../src/dota_items/data/decision_highlights.py) | 只消费同一已校验案例。核对兵群、换区、争夺与实收后生成提示，再按玩家去重、限数。评估另收外部练习答案，排序器无权访问。 |
+| [workflow.decision_practice](../src/dota_items/workflow/decision_practice.py) 和 [workflow.decision_center](../src/dota_items/workflow/decision_center.py) | 顺序表、局面、操作、结果四个合成入口。复用 `DecisionBook.reveal`，只在票据轮换前扩展已选层。`PracticeBook.retrospective` 独立处理明确的赛后请求，`practice_audit` 生成[练习表](acceptance/decision-center-synthetic-001.json)。 |
+| [review_casebook.py](../scripts/review_casebook.py) | 同一回环服务和固定文件表。目录与说明走 GET，局面、操作、结果走原 POST。`/highlights` 只收选例键和两种赛后用途。选重点返回标识和时刻，总结另含理由类别。可选本机入口复用 `read_viewer` 和 [map_handler](../scripts/review_carry_maps.py)。两个启动器共用 [workflow.review_windows](../src/dota_items/workflow/review_windows.py)。 |
+| [浏览器](../src/dota_items/workflow/review_casebook_ui/center.js) | 练习页面复用 `decision-schema.js`、`decision-income.js` 和 `decision-panels.js`。扩展层独立验证事前条件、事后事实和提示，排序只在 Python 执行。前端选择与估时不传回服务。共享反例覆盖[分类金额](review-q17.md#同起点的两档金币怎样核对)和[逐条投影](../tests/decision_center_contract.cjs)。 |
+
+[sources.attack_arrival_v2](../src/dota_items/sources/attack_arrival_v2.py) 是独立的[内存读取器](attack-arrival.md#从收到受伤事件到能够确认)。不导入业务数据模块，练习、筛选及旧发布均不依赖它。原生顺序证据不足时无需阻塞其余复盘环节。
+
 路线 B 的 `workflow.wave_geometry.directions` 复核原交汇和停算汇总后，用 `data.wave_history.summarize_directions` [按实况核对每个方向](wave-geometry.md#传播在哪些方向多答对了)。
 
 路线 B 的 `workflow.carry_motion.endpoints` 只读登记的六份开发汇总。`data.carry_endpoint_overlap` 复用原竞争表，核对[正补死亡包和伤害计分的交集](carry-motion.md#伤害计分里有多少发也配上了正补死亡包)。
@@ -121,7 +136,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 230 / 3 | 140 |
+| `awareness` | 路线B 意识决策 | 238 / 3 | 140 |
 <!-- /track-table -->
 
 依赖规则：
@@ -237,7 +252,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [outcome_viewer.py](../scripts/outcome_viewer.py) | 旧B5玩家样例 | 展示证据与动作取舍，分步揭示实况。[接口](b5-trial-notebook.md) |
 | [review_lane_trade.py](../scripts/review_lane_trade.py) | 路线 B，对线机会地图 | `workflow.lane_trade_sources` 绑定原开发集，`data.lane_trade_waves` 从当时证据选例，`workflow.lane_trade_book` 打包、校验，`workflow.review_player_map_terrain` 重建静态底图。[入口和命令](lane-trade-review.md) |
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
-| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，开发比赛的只读复盘 | `workflow.review_casebook.read_book` 校验原归档。`read_viewer` 只对指定发布版本在内存提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
+| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，[合成中心](#复盘中心的读写边界)及开发比赛只读复盘 | `center` 和 `center-audit` 默认只用合成记录。`workflow.review_casebook.read_book` 校验原归档。`read_viewer` 对指定发布版本提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
 | [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。地图版 `--map` 按原帧、底图和展示包分工，独立冻结。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
 | [evaluate_lane_forecasts.py](../scripts/evaluate_lane_forecasts.py) | 路线 B，兵线预测 | `workflow.lane_forecast_study` 分离历史档案与独立试跑，`data` 生成决策特征与原版标签，`modeling.awareness` 按比赛分折比较。[范围、复验和结果](lane-forecast.md) |

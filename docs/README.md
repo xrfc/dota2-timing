@@ -1,5 +1,7 @@
 # 文档索引
 
+[启动复盘中心](carry-integration.md#打开一号位复盘中心) · [练习离线与回线](carry-transition.md#两场过渡期练习) · [逐场合成验收表](acceptance/decision-center-synthetic-001.json) · [模型表达与九种对照](review-742a-study.md#下一轮可比较的九种方案) · [学习记录](../learning/docs/project-ml-notes.md#从复盘中心学会核对自己的判断)
+
 [一号位复盘命令与所需资料](carry-integration.md#本机复盘先选哪个入口) · [四图示例](carry-integration.md#找一个能在四张图对上的例子) · [中期分步揭晓](review-q17.md#先看当时再分两步揭晓)
 
 [从对线到中期的五分钟](carry-transition.md) · [原 140 场逐秒汇总](acceptance/carry-transition-coverage-001.json) · [观察范围决定](decisions/2026-12-12-carry-transition.md)

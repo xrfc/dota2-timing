@@ -1,5 +1,15 @@
 # Dota 2 离线分析与机器学习实践
 
+**[一号位复盘中心](docs/carry-integration.md#打开一号位复盘中心)** 可以直接练习 10:00 到 14:59 的离线、清野和回线。先在地图上判断，再揭晓操作和实收。两场共 13 个合成时刻，另可主动查看本场重点和总结。不需要录像，不记录作答。当前未提供个人录像导入或实时辅助。
+
+在本工作站可双击 [Windows 启动器](scripts/open_review_center.cmd)。在仓库根目录也可运行
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
+```
+
+打开 [本机复盘中心](http://127.0.0.1:18773/)，选 201 场的 11:55 和 13:05，各估一次清野和回程需要多久。[只有源码时的启动办法](docs/carry-integration.md#打开一号位复盘中心) · [两次练习如何核对](docs/carry-transition.md#两场过渡期练习) · [合成筛选结果](docs/carry-transition.md#合成筛选验收) · [模型能判断什么](docs/review-742a-study.md#短序列能否随局势改变路线排序)
+
 **[本机复盘先选哪个入口](docs/carry-integration.md#本机复盘先选哪个入口)**　开局可从四图示例看同一只兵，中期用分步复盘册。只有公开仓库时，可直接[复核交汇指标](docs/wave-state-ablation.md#公开汇总可以复核哪些指标)。
 
 主线为一号位赛后决策复盘。开局研究把下一波交汇、接线和出刀时序分别核对，再通过地图返回同一只兵。原 140 场开发资料与另选的 30 场职业赛分开，原 60 场独立验收继续封存。

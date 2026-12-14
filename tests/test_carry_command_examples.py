@@ -16,6 +16,7 @@ EXPECTED = {
     ("assess_lane_decisions", "serve", 18774),
     ("assess_lane_decisions", "serve-original", 18772),
     ("review_casebook", "view", 18770),
+    ("review_casebook", "center", 18773),
     ("review_attack_arrival", "original-single", 18774),
 }
 SCRIPTS = {f"scripts/{stem}.py": stem for stem, _, _ in EXPECTED}
@@ -44,7 +45,12 @@ def examples(markdown):
                     continue
                 writes |= argv[0] in {"prepare", "freeze", "grade", "collect", "publish"}
                 writes |= any(word.split("=")[0] == "--output" for word in argv)
-                if script not in SCRIPTS or argv[0] not in ("serve", "serve-original", "view"):
+                if script not in SCRIPTS or argv[0] not in (
+                    "serve",
+                    "serve-original",
+                    "view",
+                    "center",
+                ):
                     continue
                 assert i and words[i - 1] == ".venv/bin/python", line
                 assert path_set or "PYTHONPATH=src" in words[:i], line
@@ -61,13 +67,14 @@ class Dispatched(Exception):
 
 def destination(monkeypatch, stem, argv):
     cli = module(stem)
-    factory = signature(cli.make_server)
+    name = "make_center_server" if argv[0] == "center" else "make_server"
+    factory = signature(getattr(cli, name))
     intercepted = Mock(side_effect=Dispatched)
     extra = object()
     if stem == "review_carry_maps":
         monkeypatch.setattr(cli, "load_reports", lambda _: ({}, {}, {}))
         monkeypatch.setattr(cli, "load_review", lambda *_: extra, raising=False)
-    monkeypatch.setattr(cli, "make_server", intercepted)
+    monkeypatch.setattr(cli, name, intercepted)
     monkeypatch.setattr(sys, "argv", [stem, *argv])
     with pytest.raises(Dispatched):
         cli.main()
@@ -81,6 +88,8 @@ def destination(monkeypatch, stem, argv):
         assert (values.get("review") is extra) == ("--with-single" in argv)
         if values.get("review") is extra:
             mode = "with-single"
+    elif mode == "center":
+        assert stem == "review_casebook" and not values["with_local"]
     elif stem == "review_casebook":
         assert values["viewer"] == (mode == "view")
     elif stem == "assess_lane_decisions":
@@ -99,3 +108,17 @@ def test_recommended_carry_commands_reach_the_documented_views(monkeypatch):
     doc = (ROOT / "docs/carry-integration.md").read_text(encoding="utf-8")
     actual = {destination(monkeypatch, stem, args) for stem, args in examples(doc)}
     assert not (EXPECTED - actual), EXPECTED - actual
+
+
+def test_readme_center_enters_practice_without_loading_an_archive(monkeypatch):
+    doc = (ROOT / "README.md").read_text(encoding="utf-8")
+    center = [
+        args for stem, args in examples(doc) if stem == "review_casebook" and args[0] == "center"
+    ]
+    assert center
+    for args in center:
+        assert destination(monkeypatch, "review_casebook", args) == (
+            "review_casebook",
+            "center",
+            18773,
+        )

@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[复盘中心](../docs/carry-integration.md#打开一号位复盘中心)用 [review_casebook.py](review_casebook.py) 的 `center --port 18773` 从预排的合成局面开始。Windows 可双击 [open_review_center.cmd](open_review_center.cmd)。`center-audit` 只向标准输出重算[合成筛选验收](../docs/carry-transition.md#合成筛选验收)。只有显式给 `center` 加 `--with-local` 才尝试同时挂接既有验签四图和中期册。中心不接收自定义资料目录。旧 `synthetic`、`view`、`serve` 和 [review_carry_maps.py](review_carry_maps.py) 各自保留。
+
 在原 140 场档案上运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `directions --verify`，[核对方向配对与保持比例](../docs/wave-geometry.md#传播在哪些方向多答对了)。
 
 用 [diagnose_carry_motion.py](diagnose_carry_motion.py) 的 `endpoints` 查看[伤害计分和正补死亡包的重合](../docs/carry-motion.md#伤害计分里有多少发也配上了正补死亡包)，只需六份公开汇总。 另用 `synthetic-credit` 演示[近战、多人攻击与实体换代](../docs/carry-motion.md#哪一发拿到了这只兵)，不读档案。
