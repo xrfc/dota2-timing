@@ -117,11 +117,216 @@ def test_independent_stages_expose_only_requested_observations(selection):
     elif selection.second == 756:
         assert "inside_camp" in {p["phase"] for p in action["episodes"]}
         assert "neutral_attack" not in {p["phase"] for p in end["episodes"]}
+    elif selection.second == 860:
+        assert action["order"]["kind"] == "move"
+        assert end["neutral_evidence"]["schema"] == "synthetic-neutral/1"
     elif selection.second == 762:
         assert [w["life_end"] for w in end["windows"]] == ["dying", "dead", "alive", "alive"]
         assert [w["death_event_observed"] for w in end["windows"]] == [None, True, True, True]
     else:
         assert action["order"] is None and action["episodes"][0]["phase"] == "unknown"
+
+
+def test_neutral_interval_is_a_separate_result_even_without_attack_or_target():
+    selection = demo.schedule()[-1]
+    assert selection.second == 860
+    book = demo.synthetic_book()
+    req = request(book, n=6)
+    point, token = book.reveal("observation", req)
+    action, token = book.reveal("action", ticket(point, token, req))
+    end, _ = book.reveal("outcome", ticket(action, token, req))
+    assert all("neutral_evidence" not in r for r in (book.catalog()["items"][-1], point, action))
+    assert not any(u["target"]["kind"] == "neutral" for u in point["units"])
+    facts = [(e["kind"], e["end"]["second"]) for e in action["events"]]
+    assert ("enter_camp_area", 865) in facts
+    neutral_ids = [
+        e["target"]["entity"] for e in action["events"] if e["kind"] == "neutral_observed"
+    ]
+    assert neutral_ids == [(401, 3), (402, 3)]
+    assert facts.count(("neutral_observed", 867)) == 2
+    assert action["positions"][0]["tick"] < action["order"]["tick"] < action["positions"][1]["tick"]
+    assert not any(kind == "attack_neutral" for kind, _ in facts)
+    evidence = end["neutral_evidence"]
+    assert evidence["schema"] == "synthetic-neutral/1"
+    damaged, paid, differing = evidence["intervals"]
+    assert damaged["gold_before"] is None and damaged["receipts"][0]["damage"] == 74
+    assert paid["receipts"][0]["damage"] is None
+    assert paid["gold_after"] - paid["gold_before"] == paid["receipts"][0]["gold"] == 26
+    assert differing["gold_after"] - differing["gold_before"] == 21
+    assert sum(r["gold"] or 0 for r in differing["receipts"]) == 18
+    assert not {"neutral_gold", "camp_clear"} & {e["kind"] for e in end["events"]}
+    assert not {"neutral_attack", "neutral_credit"} & {e["phase"] for e in end["episodes"]}
+    assert all(w["amounts"]["neutral_gold"]["value"] is None for w in end["windows"])
+    assert [w["last_hit_delta"] for w in end["windows"]] == [0, None, None, None]
+    assert "target" not in json.dumps(evidence)
+
+
+def test_class_receipts_never_change_navigation_observation_action_or_attribution():
+    selection = demo.schedule()[-1]
+    result = demo.results(selection)
+    first, paid, late = result.neutral_intervals
+    altered = replace(first, receipts=(replace(first.receipts[0], damage=999),))
+    changed = replace(result, neutral_intervals=(altered, paid, late))
+    without = replace(result, neutral_intervals=())
+
+    def reveal(results):
+        book = DecisionBook((selection,), demo.observation, demo.activity, lambda _: results)
+        req = request(book)
+        point, token = book.reveal("observation", req)
+        action, token = book.reveal("action", ticket(point, token, req))
+        out, _ = book.reveal("outcome", ticket(action, token, req))
+        return json_bytes((book.catalog(), point, action)), out
+
+    blind, final = reveal(result)
+    baseline = final.pop("neutral_evidence")
+    for value in (None, changed, without):
+        before, after = reveal(value)
+        assert before == blind
+        evidence = after.pop("neutral_evidence", None)
+        if value is changed:
+            assert evidence["intervals"][0]["receipts"][0]["damage"] == 999
+            assert evidence != baseline
+        else:
+            assert evidence is None
+        if value is not None:
+            assert json_bytes(after) == json_bytes(final)
+    for other in demo.schedule()[:-1]:
+        case = DecisionCase(demo.observation(other), demo.activity(other), demo.results(other))
+        assert "neutral_evidence" not in outcome_view(case)
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        lambda r: replace(r, player=demo.schedule()[0].player),
+        lambda r: replace(r, player=replace(r.player, source_identity="b" * 64)),
+        lambda r: replace(r, entity=(100, 9)),
+        lambda r: replace(r, gold_after=True),
+        lambda r: replace(r, end=replace(r.end, net_tick=r.end.net_tick + 1)),
+        lambda r: replace(r, end=replace(r.end, tick=r.end.tick + 1)),
+        lambda r: replace(r, end=replace(r.end, second=r.end.second + 1)),
+        lambda r: replace(r, gold_before=-1),
+        lambda r: replace(r, gold_after=300),
+        lambda r: replace(r, gold_before=None),
+        lambda r: replace(r, gold_before=329),
+        lambda r: replace(r, receipts=r.receipts * 2),
+    ],
+)
+def test_neutral_interval_identity_and_counter_validation(invalid):
+    result = demo.results(demo.schedule()[-1])
+    a, b, c = result.neutral_intervals
+    with pytest.raises(ValueError):
+        replace(result, neutral_intervals=(a, invalid(b), c))
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        lambda p, r: replace(p, received=r.end),
+        lambda p, r: replace(p, received=replace(r.start, tick=r.start.tick - 1)),
+        lambda p, r: replace(p, received=replace(r.start, net_tick=r.start.net_tick + 1)),
+        lambda p, r: replace(p, gold=None),
+        lambda p, r: replace(p, gold=1.5),
+        lambda p, r: replace(p, gold=0),
+        lambda p, r: replace(p, gold=True),
+        lambda p, r: replace(p, damage=-1),
+        lambda p, r: replace(p, gold=2**53),
+    ],
+)
+def test_neutral_receipt_bounds_and_positive_amounts(invalid):
+    row = demo.results(demo.schedule()[-1]).neutral_intervals[1]
+    with pytest.raises(ValueError):
+        replace(row, receipts=(invalid(row.receipts[0], row),))
+
+
+def test_neutral_intervals_never_overlap_or_cross_a_gap_or_reused_entity():
+    result = demo.results(demo.schedule()[-1])
+    frames = result.trace.frames
+    a, b, c = result.neutral_intervals
+    for rows in ((a, a), (b, a), (a, b, c, c)):
+        with pytest.raises(ValueError, match="Overlapping"):
+            replace(result, neutral_intervals=rows)
+    with pytest.raises(ValueError, match="Decreasing"):
+        replace(result, neutral_intervals=(a, replace(c, gold_before=300)))
+    with pytest.raises(ValueError, match="outside"):
+        Results(Trace(frames[:9]), neutral_intervals=(b,))
+    changed = replace(frames[10], actor=replace(frames[10].actor, entity=(100, 9)))
+    trace = Trace((*frames[:10], changed, *frames[11:]))
+    with pytest.raises(ValueError, match="Unbound"):
+        Results(trace, neutral_intervals=(c,))
+    early, late = c.receipts
+    with pytest.raises(ValueError, match="Unordered"):
+        replace(c, receipts=(late, early))
+    with pytest.raises(ValueError, match="Unordered"):
+        at = replace(late.received, net_tick=early.received.net_tick - 1)
+        replace(c, receipts=(early, replace(late, received=at)))
+    with pytest.raises(ValueError, match="Inexact"):
+        replace(c, receipts=(replace(early, gold=2**53 - 1), late))
+
+
+def test_empty_ledger_and_split_payment_survive_without_assigning_a_kill():
+    selection = demo.schedule()[-1]
+    result = demo.results(selection)
+    a, b, c = result.neutral_intervals
+    first, second = c.receipts
+    # Separate receive ticks can share a network tick. Both amounts matter.
+    split = (
+        replace(first, gold=3),
+        replace(second, received=replace(second.received, net_tick=first.received.net_tick)),
+    )
+    intervals = (
+        replace(a, gold_before=a.gold_after, receipts=()),
+        replace(b, receipts=()),
+        replace(c, receipts=split),
+    )
+    case = DecisionCase(
+        demo.observation(selection),
+        demo.activity(selection),
+        replace(result, neutral_intervals=intervals),
+    )
+    view = outcome_view(case)
+    unchanged, increase, paid = view["neutral_evidence"]["intervals"]
+    assert unchanged["gold_after"] == unchanged["gold_before"]
+    assert increase["gold_after"] > increase["gold_before"]
+    assert not unchanged["receipts"] and not increase["receipts"]
+    assert [r["gold"] for r in paid["receipts"]] == [3, 18]
+    assert all(w["amounts"]["neutral_gold"]["value"] is None for w in view["windows"])
+
+
+def test_anonymous_and_target_income_are_never_combined():
+    result = demo.results(demo.schedule()[-1])
+    frames = result.trace.frames
+    row = result.neutral_intervals[1]
+    unit = next(u for u in frames[8].units if u.target.kind == "neutral")
+    gold = Signal(row.player, row.entity, row.start, row.start, 0, "neutral_gold", unit.target, 26)
+    with pytest.raises(ValueError, match="target"):
+        replace(gold, target=None)
+    for trace in (
+        Trace(frames, (gold,)),
+        Trace(frames, complete_channels=frozenset({(20, "neutral_gold")})),
+    ):
+        with pytest.raises(ValueError, match="Overlapping"):
+            Results(trace, neutral_intervals=(row,))
+
+
+def test_explicit_attack_signal_and_class_receipt_must_agree_on_clocks_but_stay_separate():
+    selection = demo.schedule()[-1]
+    source = demo.results(selection)
+    frames = source.trace.frames[:13]
+    subject = next(u for u in frames[7].units if u.target.kind == "neutral").target
+    at = source.neutral_intervals[0].receipts[0].received
+
+    def case(stamp):
+        attack = Signal(
+            selection.player, frames[7].actor.entity, stamp, stamp, 0, "attack", subject
+        )
+        return DecisionCase(frames[0], Activity(Trace(frames, (attack,))), source)
+
+    ok = case(at)
+    assert "neutral_attack" in {r["phase"] for r in outcome_view(ok)["episodes"]}
+    assert not outcome_view(ok)["events"]
+    with pytest.raises(ValueError, match="Conflicting"):
+        case(replace(at, net_tick=at.net_tick + 1))
 
 
 def test_omitted_motion_and_complete_results_or_the_reverse():

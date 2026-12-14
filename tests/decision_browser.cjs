@@ -61,9 +61,18 @@ function instrument() {
       await new Promise(resolve => {window.releaseLate=resolve;});
       window.delivered = true;
     }
-    if (mode.corrupt || mode.falseConflict || mode.clockMismatch || mode.wrongContact) {
+    if (mode.corrupt || mode.falseConflict || mode.clockMismatch || mode.wrongContact ||
+        mode.wrongLedger || mode.partialLedger) {
       const data = await response.json();
-      if (mode.wrongContact) {
+      if (mode.partialLedger) {
+        const [unchanged,missing,split]=data.neutral_evidence.intervals;
+        unchanged.gold_before=unchanged.gold_after;
+        unchanged.receipts=[];
+        missing.receipts=[];
+        split.receipts[0].gold=3;
+      } else if (mode.wrongLedger) {
+        data.neutral_evidence.intervals[1].entity[1]++;
+      } else if (mode.wrongContact) {
         data.events.find(e=>e.kind==="enemy_visible").target.entity[1]++;
       } else if (mode.falseConflict) {
         const w = data.windows[0];
@@ -104,7 +113,7 @@ async function journey({send,run,until,paths,failures},width,height) {
       document.querySelector("#options [aria-pressed=true]")===null &&
       document.getElementById("revealed").childNodes.length===0 &&
       document.querySelectorAll("#choice button").length===7 &&
-      !document.querySelector(".motion, .timeline, .window, .learning") &&
+      !document.querySelector(".motion, .timeline, .window, .learning, .neutral-check") &&
       !document.body.textContent.includes("已跳过选择") &&
       !document.body.textContent.includes("独立事件记录") &&
       !document.body.textContent.includes("unexpected-future-content") &&
@@ -114,7 +123,7 @@ async function journey({send,run,until,paths,failures},width,height) {
   const error = async () => until(()=>document.getElementById("fault").hidden===false);
   const actionOnly = async number => {
     await ready(number,1);
-    assert(await run(()=>!document.querySelector(".window,.learning") &&
+    assert(await run(()=>!document.querySelector(".window,.learning,.neutral-check") &&
       !document.getElementById("revealed").textContent.match(/死亡事件|死亡状态|濒死|金币|窗末|复活|伤害|正补/)));
   };
   const business = () => paths.filter(p=>posts.includes(p));
@@ -223,6 +232,70 @@ async function journey({send,run,until,paths,failures},width,height) {
   assert.match(await body(),/尚不能归纳出明确行为/);
   await advance();
   await ready(5,2);
+  await advance();
+  await blind(6);
+  const visit = await run(()=>location.href);
+  const beforeReceipt = await run(()=>document.getElementById("facts").textContent);
+  assert.equal(await run(()=>document.getElementById("time").textContent),"14:20");
+  await advance();
+  await actionOnly(6);
+  assert.match(await body(),/本人进入营地范围/);
+  assert.deepEqual(await run(()=>[...document.querySelectorAll(".timeline strong")]
+    .map(x=>x.textContent).filter(v=>v.includes("本方看到中立单位"))),["本方看到中立单位 · 2 只"]);
+  assert.deepEqual(await run(()=>[...document.querySelectorAll("#revealed tbody tr")]
+    .filter(row=>row.cells[0].textContent==="本方看到中立单位")
+    .map(row=>row.cells[2].textContent)),["401 / 3","402 / 3"]);
+  assert.doesNotMatch(await body(),/攻击野怪|核实到账/);
+  await run(()=>{window.inject={route:"/outcome",wrongLedger:true};});
+  await advance();
+  await error();
+  assert.equal(await run(()=>document.querySelectorAll(".neutral-check,.window").length),0);
+  assert.doesNotMatch(await body(),/26 金|74 点/);
+  await click("#retry");
+  await blind(6);
+  assert.equal(await run(()=>document.getElementById("facts").textContent),beforeReceipt);
+  await advance();
+  await actionOnly(6);
+  await advance();
+  await ready(6,2);
+  const intervals = await run(()=>[...document.querySelectorAll(".neutral-seconds li")].map(x=>x.textContent));
+  assert.equal(intervals.length,3);
+  assert.match(intervals[0],/14:27–14:28.*入账未核实.*74 点伤害.*缺少起点计数/);
+  assert.match(intervals[1],/14:28–14:29.*核实到账 26 金.*未核到本人的野怪伤害/);
+  assert.match(intervals[2],/14:29–14:30.*相差 3 金.*82 点伤害.*增加 21 金.*18 金/);
+  assert.match(await body(),/14:25 本人进入营地范围。14:27 本方看到野怪/);
+  assert.doesNotMatch(await body(),/尚无攻击野怪或野怪收入的确认记录/);
+  assert(await run(()=>[...document.querySelectorAll(".window")].every(w=>w.textContent.includes("逐只野怪金币未知"))));
+  await click(".neutral-check summary");
+  assert.deepEqual(await run(()=>[...document.querySelectorAll(".neutral-check tbody tr")]
+    .map(row=>[...row.cells].slice(1,4).map(cell=>cell.textContent))),[
+      ["缺 → 330","74","未核到"],["330 → 356","未核到","26"],
+      ["356 → 377","82","未核到"],["356 → 377","未核到","18"]
+    ]);
+  assert(await run(()=>{
+    const grid=document.querySelector(".neutral-check .scroll-table");
+    grid.scrollLeft=grid.scrollWidth;
+    const clock=grid.querySelector("tbody td:last-child").getBoundingClientRect();
+    return grid.tabIndex===0 && document.documentElement.scrollWidth<=innerWidth &&
+      clock.left>=grid.querySelector("tbody td").getBoundingClientRect().right-1 &&
+      clock.right<=grid.getBoundingClientRect().right+1;
+  }));
+  assert.equal(await run(()=>location.href),visit);
+  await click("#reset");
+  await blind(6);
+  assert.equal(await run(()=>document.getElementById("facts").textContent),beforeReceipt);
+  assert.doesNotMatch(await body(),/26 金|74 点|核对原始计数/);
+  await advance();
+  await actionOnly(6);
+  await run(()=>{window.inject={route:"/outcome",partialLedger:true};});
+  await advance();
+  await ready(6,2);
+  assert.equal(await run(()=>document.querySelector(".neutral-check details").open),false);
+  const revised = await run(()=>[...document.querySelectorAll(".neutral-seconds li")].map(x=>x.textContent));
+  assert.match(revised[0],/入账未核实.*累计数未变，未见入账记录/);
+  assert.match(revised[1],/入账未核实.*累计增加 26 金，未见入账记录/);
+  assert.match(revised[2],/核实到账 21 金.*82 点伤害.*累计增加 21 金，金币记录为 21 金/);
+  assert.doesNotMatch(revised.join(" "),/核实到账 0 金|相差 26 金|相差 3 金|74 点/);
   await advance();
   await blind(1);
   await send("Page.navigate",{url:bookmark});
