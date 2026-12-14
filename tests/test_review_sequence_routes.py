@@ -112,3 +112,32 @@ def test_conditional_tree_input_can_express_a_reversal_with_an_interaction():
     amounts = inference.predict(state, paired_inputs(), backend_predict=split)
     lane, jungle = amounts.reshape(-1, 2).T
     np.testing.assert_equal(jungle - lane, [-40, -40, 40, 40])
+
+
+def test_one_fixed_interaction_can_reverse_two_conditional_readings():
+    """Handwritten parameters. No observed outcome, optimizer or artifact."""
+    rows = paired_inputs()
+    column = STATIC_FEATURES.index("front_distance")
+    z = np.array([(r.static[column] - 400) / 100 for r in rows])
+    action = np.array([ACTIONS.index(r.action) for r in rows])
+    shared = 100 + 2 * z
+    additive = shared + 5 * action
+    interacting = additive + 10 * z * action
+    two_slopes = np.where(action == 0, 100 + 2 * z, 105 + 12 * z)
+    np.testing.assert_equal(interacting, two_slopes)
+    np.testing.assert_equal(np.diff(additive.reshape(-1, 2)).ravel(), [5] * 4)
+    np.testing.assert_equal(np.diff(interacting.reshape(-1, 2)).ravel(), [-25, -5, 15, 35])
+
+
+def test_same_selected_actions_and_outcomes_can_hide_opposite_policy_values():
+    """Two hypothetical worlds. Both actions occur at the same recorded state."""
+    action = np.array([0, 1, 0, 1])
+    # Columns are stay, move. Only one cell in each row is ever observed.
+    worlds = (
+        np.array([[80, 100], [40, 60], [90, 110], [50, 70]]),
+        np.array([[80, 60], [80, 60], [90, 70], [90, 70]]),
+    )
+    selected = [v[np.arange(len(action)), action] for v in worlds]
+    np.testing.assert_equal(selected[0], [80, 60, 90, 70])
+    np.testing.assert_equal(selected[0], selected[1])
+    assert [np.mean(v[:, 1] - v[:, 0]) for v in worlds] == [20, -20]
