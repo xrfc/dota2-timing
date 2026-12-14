@@ -1,7 +1,8 @@
 """Cross-tabulate observed route evidence and endpoint availability, without amounts."""
 
-import math
+import sys
 from collections import Counter
+from itertools import pairwise
 
 from dota_items.contracts.review_conclusion import ACTION_SCHEMA, OUTCOME_SCHEMA, ReviewDecision
 from dota_items.contracts.review_study import ACTIONS, TASK_NAMES, CaseKey, partition_for
@@ -14,41 +15,84 @@ TRUNCATED = "truncated"
 CONFLICT = "event_state_conflict"
 
 
-def _observations(rows):
+def observation_windows(rows, *, horizons=(20, 30)):
+    """Check this publication's joint cuts and cumulative death evidence before counting.
+
+    All horizons start at the same decision. Return one original 0, 1, conflict or
+    truncation per horizon, in increasing duration order. Never backfill a prefix.
+    """
+    if (
+        not isinstance(horizons, (tuple, list))
+        or not horizons
+        or any(type(h) is not int or h < 1 for h in horizons)
+        or any(a >= b for a, b in pairwise(horizons))
+    ):
+        raise ValueError("Expected strictly increasing positive horizons")
+    expected = {
+        f"{domain}_{h}"
+        for h in horizons
+        for domain in ("income_creep", "income_neutral", "risk_death")
+    }
+    if not isinstance(rows, list) or len(rows) != len(expected):
+        raise ValueError("Incomplete observation inventory")
     states = {}
     for row in rows:
+        if not isinstance(row, dict) or row.keys() != {"task", "value", "missing_reason"}:
+            raise ValueError("Invalid observation fields")
         name, value, reason = (row[k] for k in ("task", "value", "missing_reason"))
-        if name not in TASKS or name in states:
+        if not isinstance(name, str) or name not in expected or name in states:
             raise ValueError("Unexpected or duplicate observation")
+        is_risk = name.startswith("risk_")
         if value is None:
-            if reason not in (TRUNCATED, CONFLICT):
+            if reason != TRUNCATED and not (is_risk and reason == CONFLICT):
                 raise ValueError("Unknown reason for missing observation")
             states[name] = reason
         else:
             if (
                 reason is not None
                 or type(value) not in (int, float)
-                or not math.isfinite(value)
-                or value < 0
-                or (name.startswith("risk_") and (type(value) is not int or value not in (0, 1)))
+                or not 0 <= value <= sys.float_info.max
+                or (is_risk and (type(value) is not int or value not in (0, 1)))
             ):
                 raise ValueError("Invalid observation or contradictory missing reason")
-            states[name] = AVAILABLE
-    if states.keys() != TASKS:
-        raise ValueError("Incomplete observation inventory")
+            states[name] = value if is_risk else AVAILABLE
+
     windows = []
-    for seconds in (20, 30):
+    for seconds in horizons:
         creep, neutral, risk = (
             states[f"{k}_{seconds}"] for k in ("income_creep", "income_neutral", "risk_death")
         )
-        # This joint status is specific to the frozen publication. Do not fill
-        # one endpoint from another in a future release with different gaps.
-        if creep != neutral or creep == CONFLICT or (risk == TRUNCATED) != (creep == TRUNCATED):
+        if creep != neutral or (risk == TRUNCATED) != (creep == TRUNCATED):
             raise ValueError("Observation gaps cannot be represented by one window status")
         windows.append(risk)
-    if windows[0] == TRUNCATED and windows[1] != TRUNCATED:
-        raise ValueError("A truncated observation cannot resume at 30 seconds")
+    for short, long in pairwise(windows):
+        if short == TRUNCATED and long != TRUNCATED:
+            raise ValueError("A truncated observation cannot resume in a longer window")
+        # A zero in a longer window requires the whole prefix to contain neither
+        # a death event nor a conflicting life transition. Respawn cannot erase one.
+        if long == 0 and short != 0:
+            raise ValueError("Cumulative death evidence differs across windows")
     return tuple(windows)
+
+
+def _window(bounds, end):
+    return bounds == [0, end] and all(type(s) is int for s in bounds)
+
+
+def _observations(rows):
+    return tuple(AVAILABLE if type(x) is int else x for x in observation_windows(rows))
+
+
+def validate_outcome(outcome):
+    """Admit only the published two-horizon contract, including the unknown alternative."""
+    if (
+        not isinstance(outcome, dict)
+        or outcome.get("schema") != OUTCOME_SCHEMA
+        or not _window(outcome.get("window_seconds"), 30)
+        or outcome.get("unchosen_outcomes") != "unknown"
+    ):
+        raise ValueError("Wrong decision context or observation window")
+    return _observations(outcome.get("observations"))
 
 
 def _route(action):
@@ -69,10 +113,7 @@ def _record(match, entry, case, action, outcome):
         or entry["t"] != key.t
         or entry["hero_label"] != case["hero_label"]
         or action["schema"] != ACTION_SCHEMA
-        or outcome["schema"] != OUTCOME_SCHEMA
-        or action["window_seconds"] != [0, 6]
-        or outcome["window_seconds"] != [0, 30]
-        or outcome["unchosen_outcomes"] != "unknown"
+        or not _window(action["window_seconds"], 6)
     ):
         raise ValueError("Wrong decision context or observation window")
     for stage in (action, outcome):
@@ -89,7 +130,8 @@ def _record(match, entry, case, action, outcome):
             or not clip_id(decision) == entry["clip_id"] == case["clip_id"] == stage["clip_id"]
         ):
             raise ValueError("Observation identity differs from the indexed decision")
-    return key, (_route(action), *_observations(outcome["observations"]))
+    windows = validate_outcome(outcome)
+    return key, (_route(action), *windows)
 
 
 def _support(keys):
