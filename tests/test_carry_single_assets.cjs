@@ -392,3 +392,18 @@ for (const failed of [false,true]) {
     assert.equal(dom["summary-button"].disabled,true);
   });
 }
+
+test("ambiguous or absent catalog entries forget a revealed decision and allow valid history",async()=>{
+  const {dom,location,traverse,calls}=start(true);
+  await new Promise(done=>setImmediate(done));
+  const original=location.href;
+  for (const query of ["?case=9001-2-40&case=9001-2-71","?case=missing"]) {
+    await dom.reveal.handlers.click();
+    const n=calls.length;
+    await traverse(new URL(query,location));
+    assert(dom.case.hidden && dom.results.hidden);
+    assert.equal(calls.length,n);
+    await traverse(original);
+    assert(!dom.case.hidden && dom.results.hidden);
+  }
+});

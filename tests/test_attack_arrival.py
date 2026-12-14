@@ -1,8 +1,12 @@
+import json
+import shutil
+import subprocess
 from copy import deepcopy
 
 import pytest
 
 from dota_items.data import attack_arrival as timing
+from dota_items.workflow import arrival_blind
 
 
 @pytest.fixture
@@ -84,6 +88,73 @@ def test_observed_early_death_or_overlap_with_release(scene):
         if f["dt"] < 0.4:
             f["creep"].update(life=0, hp=30)
     assert timing.analyze(a, n)["verdict"] == "unknown"
+
+
+def test_three_different_life_inputs_have_the_same_published_bound(scene):
+    anchor, sample = scene
+    endpoints = []
+    for state, hp in [(1, 7), (2, 7), (0, 0)]:
+        native = deepcopy(sample)
+        for frame in native["frames"]:
+            if frame["dt"] >= 0.1:
+                frame["creep"].update(life=state, hp=hp)
+        event = timing.analyze(anchor, native)
+        assert event["verdict"] == "conditional_late"
+        endpoints.append(event["components"]["death"])
+        original = deepcopy(event)
+        feedback = arrival_blind.feedback_view(event)
+        assert "晚于生命记录终点" in feedback["headline"]
+        assert "零血、濒死或死亡" in feedback["detail"]
+        assert "已核实这只兵死亡" not in str(feedback)
+        assert "死亡区间" not in str(feedback)
+        assert event == original
+    assert endpoints[0] == endpoints[1] == endpoints[2]
+
+
+def test_blind_feedback_matches_current_map_for_synthetic_frozen_rows(scene):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Map comparison requires Node.js")
+    anchor, sample = scene
+    events = []
+    for change in ("late", "before", "overlap", "absent", "lower", "range", "control"):
+        native = deepcopy(sample)
+        for frame in native["frames"]:
+            t = frame["dt"]
+            if change == "late" and t >= 0.1 or change == "overlap" and t >= 0.4:
+                frame["creep"].update(life=1, hp=1)
+            if change == "absent" and t >= 0.3 or change == "lower" and t > 1:
+                frame["creep"] = None
+            if change == "range" and t > 0.1:
+                frame["creep"]["x"] = 200
+            if change == "control" and t == 0:
+                frame["actor"]["unit_state"] = 32
+        events.append(timing.analyze(anchor, native))
+    # Keep the page's initial fetch pending. Only the pure functions see these fixtures.
+    script = """
+const fs = require("node:fs"), vm = require("node:vm");
+const ctx = vm.createContext({window:{},fetch:()=>new Promise(()=>{})});
+vm.runInContext(fs.readFileSync(process.argv[1],"utf8"),ctx);
+ctx.rows = JSON.parse(fs.readFileSync(0,"utf8"));
+const result = vm.runInContext(`rows.map(row => {
+  checkLife(row);
+  return {headline:verdictNames[row.verdict], detail:comparison(row),
+    assumptions:timingAssumptions(row),
+    timeline:row.timeline.map(e=>e.kind==="death"?eventForDisplay(e):e)};
+})`,ctx);
+process.stdout.write(JSON.stringify(result));
+"""
+    ui = arrival_blind.ROOT / "src/dota_items/workflow/attack_arrival_ui/app.js"
+    mapped = subprocess.check_output(
+        [node, "-e", script, ui], input=json.dumps(events).encode(), timeout=10
+    )
+    feedback = [arrival_blind.feedback_view(event) for event in events]
+    assert json.loads(mapped) == feedback
+    assert "区间重叠" in feedback[2]["detail"]
+    assert "去向不明" in feedback[3]["detail"]
+    assert "早于末次存活" in feedback[4]["headline"]
+    assert "无法确认目标" in feedback[5]["detail"]
+    assert "控制" in feedback[6]["detail"]
 
 
 def test_absence_and_name_only_logs_do_not_supply_death_or_attacker(scene):

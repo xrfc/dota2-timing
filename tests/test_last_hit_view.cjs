@@ -57,8 +57,11 @@ function boot(query = "", integrated = false) {
   const script = vm.createContext({URL,URLSearchParams,document:{getElementById:id => e[id],createElement:() => new Element()},
     Image:class { async decode() {} },window:{location:new URL("http://127.0.0.1/" + query),history:{replaceState:(a,b,url) => urls.push(String(url))},addEventListener:(key,handler) => {handlers[key]=handler;}},
     fetch:async route => { calls.push(route); return {ok:true,json:() => records[route.replace(/^\.\//,"/")]}; }});
+  script.window.history.replaceState = (a,b,url) => {
+    urls.push(String(url));
+    script.window.location.href = url.href;
+  };
   if (integrated) {
-    script.window.history.replaceState = (a,b,url) => { script.window.location = new URL(url); };
     vm.runInContext(navigation,script);
   }
   vm.runInContext(source,script);
@@ -362,11 +365,13 @@ for (const integrated of [false,true]) {
     records["/before/wave-2.json"]=new Promise(resolve=>{finish=resolve;});
     const pending=e.next.click();
     assert(calls.some(url=>url.endsWith("/before/wave-2.json")));
+    assert.equal(script.window.location.searchParams.get("case"),"wave-2");
+    assert.equal(script.window.location.hash,"");
     script.window.location.hash="second=41&target=enemy-2";
     handlers.hashchange();
     await flush();
     finish(second); await pending; await flush();
-    assert.equal(e.moment.value,"wave-1");
+    assert.equal(e.moment.value,"wave-2");
     assert.equal(e.target.value,"enemy-2");
     assert.equal(e.result.hidden,true);
     assert(!calls.some(url=>url.includes("after/") || url.startsWith("links/")));
@@ -488,4 +493,68 @@ test("enemy visibility and historical positions stay distinct from current local
   assert.match(e.risk.text, /2 秒前的位置.*520 → 510/);
   assert.match(e.risk.text, /当秒无法定位的敌人 4 名/);
   assert.doesNotMatch(e.risk.text, /当前未露头/);
+});
+
+for (const integrated of [false,true]) {
+  const prefix=integrated ? "window/" : "";
+  test("next window owns the URL on failure and reload, integrated="+integrated,async()=>{
+    const {e,records,script}=boot(prefix+"?case=wave-1#second=41&target=enemy-2",integrated);
+    await flush();
+    await e.reveal.click();
+    let fail;
+    records["/before/wave-2.json"]=new Promise((_,reject)=>{fail=reject;});
+    const waiting=e.next.click();
+    const loc=script.window.location;
+    assert.equal(loc.search,"?case=wave-2");
+    assert.equal(loc.hash,"");
+    assert.equal(e.target.children.length,0);
+    assert(e.result.hidden && e.clip.hidden && e.wave.hidden);
+    fail(Error("模拟中断"));
+    await waiting;
+    assert.equal(e.moment.value,"wave-2");
+    assert.match(e.notice.text,/模拟中断/);
+    const reload=boot(prefix+loc.search+loc.hash,integrated);
+    await flush();
+    assert.equal(reload.e.moment.value,"wave-2");
+    assert(reload.e.result.hidden && !reload.e.clip.hidden);
+  });
+
+  test("ambiguous case cancels navigation before revealing a stale target, integrated="+integrated,async()=>{
+    const {e,script,calls,handlers}=boot(prefix+"?case=wave-1&case=wave-1",integrated);
+    await flush();
+    assert(e.clip.hidden);
+    assert(!calls.some(v=>v.includes("/before/")));
+    script.window.location.search="?case=wave-2";
+    handlers.popstate();
+    await flush();
+    assert(!e.clip.hidden);
+    assert.equal(e.moment.value,"wave-2");
+  });
+}
+
+test("three windows in rapid succession cannot show either earlier response",async()=>{
+  const {e,records,handlers,script}=boot("window/?case=wave-1",true);
+  const b=records["/before/wave-2.json"];
+  const third={...b,id:"wave-3",match:3};
+  records["/catalog.json"].cases.push(third);
+  records["/before/wave-3.json"]=third;
+  const releases=[];
+  for (const key of ["/before/wave-1.json","/before/wave-2.json"]) {
+    const original=records[key];
+    records[key]=new Promise(ok=>releases.push(()=>ok(original)));
+  }
+  await flush();
+  const second=e.next.click();
+  const thirdRead=e.next.click();
+  await thirdRead;
+  script.window.location.hash="second=41&target=enemy-2";
+  handlers.hashchange();
+  releases[1]();
+  await second;
+  releases[0]();
+  await flush();
+  assert.equal(e.moment.value,"wave-3");
+  assert.equal(e.target.value,"enemy-2");
+  assert.equal(script.window.location.search,"?case=wave-3");
+  assert(!e.clip.hidden && e.result.hidden);
 });

@@ -67,6 +67,25 @@ window.carryMaps = (() => {
   }
   return {
     asset: path => "." + path,
+    cancelSelection() {
+      // Never leave an older link active during a new read, including a failed one.
+      ++request;
+      const panel = document.getElementById("map-links");
+      if (panel) {
+        panel.replaceChildren();
+        panel.hidden = true;
+      }
+      window.carryChronology?.clear();
+    },
+    selectCase(id) {
+      // An explicit switch commits the new case before any response. Only a
+      // verified frame can supply its second and target.
+      const url = new URL(window.location.href);
+      this.clearForeignOrigin(url, id);
+      url.searchParams.set("case", id);
+      url.hash = "";
+      window.history.replaceState(null, "", url);
+    },
     // Older integrated scripts also call this API when following a bookmark.
     validBookmark(mark, requireTarget) {
       if (!mark || !(mark.has("second") || mark.has("target"))) return true;
@@ -75,8 +94,7 @@ window.carryMaps = (() => {
         ((!requireTarget && !targets.length) || (targets.length === 1 && targets[0] !== ""));
     },
     clearForeignOrigin(url, id) {
-      // Commit a switch only when updating the bookmark. Preparing a hidden
-      // back-link while loading a different case can still be cancelled.
+      // Do not attach the previous wave's revealed state to a different case.
       if (id !== originId) originId = null;
       copyOrigin(url, id);
     },

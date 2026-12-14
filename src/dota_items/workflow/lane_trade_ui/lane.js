@@ -286,7 +286,7 @@ function paintReveal(data) {
   box.replaceChildren(element("h3", "录像记录 · " + clock(data.start) + " 至 " + clock(data.end)));
   box.append(element("p", Number.isFinite(data.last_hits) ? hero(clip.actor) + "的补刀计数增加 " + data.last_hits + "。计数涵盖此窗口的全部补刀。" : "这段的补刀计数变化未知。"));
   const target = data.target_state;
-  if (target?.status === "dead") box.append(element("p", "观察兵在 " + clock(target.t) + " 已确认死亡，最后一击归属仍待核实。"));
+  if (target?.status === "dead") box.append(element("p", "观察兵在 " + clock(target.t) + " 被记为未存活，旧记录合并了濒死与死亡。最后一击归属仍待核实。"));
   else if (target?.status === "visible_alive") box.append(element("p", "观察兵在 " + clock(target.t) + " 仍可见并存活，剩余生命 " + (target.hp ?? "未知") + "。"));
   else box.append(element("p", "此窗口内未能确认观察兵的最终状态。"));
   box.append(element("p", data.damage_window_known ? "涉及同路两人的可核实英雄伤害 · " + data.damage.length + " 条" : "此时段的英雄伤害记录覆盖未知。"));

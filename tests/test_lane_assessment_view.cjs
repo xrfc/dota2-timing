@@ -83,7 +83,7 @@ test("default opening is blind; actual actions, outcomes and comparison only loa
   assert.equal(e.results.hidden, false);
   assert.match(e.actions.text(), /补刀记录/);
   assert.match(e.checks.text(), /实况 · 未知/);
-  assert.match(e.observations.text(), /0:24 · 已记录死亡.*具体最后一击归属未知/);
+  assert.match(e.observations.text(), /0:24 · 未存活.*濒死与死亡.*具体最后一击归属未知/);
   assert.match(e["review-focus"].text(), /缺目标身份/);
   assert.equal(e.reveal.disabled, true);
   assert.equal(e.summary.hidden, true);
@@ -163,7 +163,7 @@ test("conditional rules preserve the sealed forecast, evidence, order and indepe
   assert.equal(e.results.hidden, false);
   assert.match(e.checks.text(), /farm 与预期相反.*事前判断 · 不会.*实况 · 发生/);
   assert.match(e.checks.text(), /pressure 缺证.*事前判断 · 未作预期.*实况 · 本人对指定对手.*未检出可归属的正伤害/);
-  assert.match(e.checks.text(), /self_alive 吻合.*事前判断 · 会.*实况 · 发生/);
+  assert.match(e.checks.text(), /self_alive 吻合.*事前判断 · 会.*实况 · 存活/);
   assert.match(e.checks.text(), /separation 缺证.*事前判断 · 未作预期.*实况 · 未知/);
   assert.doesNotMatch(e.checks.text(), /本例依据/);
   assert.equal(JSON.stringify([before, after]), saved);
@@ -228,7 +228,7 @@ function endpointRecord(responses, partial) {
 }
 
 for (const partial of [true,false]) {
-  test("an explicit endpoint death explains the unusable counter, earlier increase="+partial, async()=>{
+  test("a merged endpoint flag cannot establish a death event, earlier increase="+partial, async()=>{
     const {elements:e,responses,calls} = boot();
     const after = endpointRecord(responses, partial);
     const saved = JSON.stringify(after);
@@ -237,29 +237,28 @@ for (const partial of [true,false]) {
     await e.reveal.click();
     for (const key of ["observations","review-focus","goals","actions","checks"]) {
       const text = e[key].text();
-      assert.match(text,/窗末本人已死亡.*不采用该帧.*补刀计数.*总增量未知/);
-      assert.doesNotMatch(text,/窗末累计值缺失|窗末缺少本人补刀累计值/);
+      assert.match(text,/窗末本人未存活.*濒死与死亡.*不采用该帧.*补刀计数.*总增量未知/);
+      assert.doesNotMatch(text,/窗末累计值缺失|窗末缺少本人补刀累计值|本人已死亡|生命状态为死亡/);
       if (partial) assert.match(text,/至少增加 3/);
       else assert.doesNotMatch(text,/至少增加|增加 0/);
     }
     assert.match(e.checks.children[0].text(),partial?/吻合.*实况 · 发生/:/缺证.*实况 · 未知/);
+    assert.equal(e["review-focus"].text().split("总增量未知").length,2);
     assert.match(e.observations.text(),/具体最后一击归属未知/);
     assert.equal(JSON.stringify(after),saved);
     await e.next.click();
     assert.equal(e.results.hidden,true);
+    assert.equal(e["review-focus"].children.length,0);
+    assert.equal(e.observations.children.length,0);
     await e.reveal.click();
     assert.doesNotMatch(e.observations.text(),/不采用该帧|至少增加/);
   });
 }
 
-test("the explanation requires the same actor, window and explicit corroborating death state",async()=>{
+test("an unknown or conflicting endpoint cannot explain why the counter is absent",async()=>{
   for (const change of [
     a=>{a.observations.actor_state.alive=null;},
     a=>{a.observations.actor_state.alive=true;},
-    a=>{a.observations.actor_state.hero="friend";},
-    a=>{a.observations.id="wave-2";},
-    a=>{a.observations.end++;},
-    a=>{a.observations.start++;},
     a=>{a.review.checks[1].observed=null;},
     a=>{a.review.checks.pop();}
   ]) {
@@ -271,6 +270,79 @@ test("the explanation requires the same actor, window and explicit corroborating
       assert.match(e[key].text(),/至少增加 3.*没有可用的补刀计数.*总增量未知/);
       assert.doesNotMatch(e[key].text(),/不采用该帧|窗末本人已死亡/);
     }
+  }
+});
+
+test("reject another actor, window or inconsistent intervals before showing the lower bound",async()=>{
+  for (const change of [
+    a=>{a.observations.actor_state.hero="friend";},
+    a=>{a.observations.id="wave-2";},
+    a=>{a.observations.end++;},
+    a=>{a.observations.start++;},
+    a=>{a.observations.last_hit_increases[1].from_t=20;},
+    a=>{a.observations.last_hit_increases[1].increase=-1;},
+    a=>{a.observations.last_hit_increases[1].to_t=29;},
+    a=>{a.observations.last_hits=0;}
+  ]) {
+    const {elements:e,responses} = boot();
+    change(endpointRecord(responses,true));
+    await flush();
+    await e.reveal.click();
+    assert.equal(e.results.hidden,true);
+    assert.match(e["reveal-status"].text(),/不匹配|不一致/);
+  }
+});
+
+for (const [self,friend] of [[true,null],[false,true],[true,false],[false,false]]) {
+  test("sealed flags control focus and cover even if historical prose changes: "+self+"/"+friend, async()=>{
+    const {elements:e,responses}=boot();
+    const {review,observations}=endpointRecord(responses,true);
+    const stale="旧文案已变，不应显示。窗末生命状态为死亡。";
+    for (const [key,role,hero,value] of [
+      ["self_alive","actor","carry",self],["partner_alive","partner","friend",friend]
+    ]) {
+      observations[role+"_state"]={hero,alive:value,hp:value?200:0};
+      review.checks=review.checks.filter(x=>x.key!==key);
+      const row={key,text:stale,label:hero,observed:value,verdict:"unknown",expected:null};
+      review.checks.push(row);
+      review.goals.push({...row,status:value===true?"met":value===false?"missed":"unknown"});
+    }
+    const pair={key:"cover_goal",text:stale,label:"护住队友",status:"unknown"};
+    review.goals.push(pair);
+    review.focus={...(self?pair:review.goals[1]),action_status:"unknown",action_text:"意图未知。"};
+    review.goals[0].text=review.actions[0].text=review.checks[0].text=stale;
+    const saved=JSON.stringify(review);
+    await flush();
+    await e.reveal.click();
+    assert.equal(e.results.hidden,false);
+    for (const k of ["review-focus","goals","actions","checks"])
+      assert.doesNotMatch(e[k].text(),/旧文案已变|状态为死亡|已死亡/);
+    const own = self ? /窗末本人存活/ : /窗末本人未存活.*濒死与死亡/;
+    const partner = friend===null ? /同路队友的生命状态无法确认/ :
+      friend ? /同路队友存活/ : /同路队友未存活.*濒死与死亡/;
+    for (const key of ["goals","checks"]) {
+      assert.match(e[key].text(),own);
+      assert.match(e[key].text(),partner);
+      assert.match(e[key].text(),/至少增加 3/);
+    }
+    assert.match(e["review-focus"].text(),self?partner:own);
+    assert.match(e["review-focus"].text(),/事件.*无法单独确认/);
+    assert.equal(JSON.stringify(review),saved);
+  });
+}
+
+test("zero, short and unconfirmed cooldowns differ, including the archived cover plan",async()=>{
+  for (const [cd,expected] of [[0,/冷却 0 秒/],[.04,/冷却 不足 0\.1 秒，仍在冷却/],[null,/冷却 未知/],[-1,/冷却 未知/]]) {
+    const {elements:e,responses}=boot();
+    const b=responses["/before/wave-1.json"];
+    b.context.actor_state={abilities:[{name:"medusa_gorgon_grasp",cd,level:1,hidden:false}]};
+    b.assessment.plans=[{key:"cover",status:"conditional",label:"掩护",text:"冷却 0 秒"}];
+    Object.assign(b.case,{target:"lane"});
+    Object.assign(b.case.frames[0],{heroes:[{id:"carry",x:0,y:0},{id:"opponent",x:null,y:0}],
+      creeps:[{id:"lane",x:0,y:null}]});
+    await flush();
+    assert.match(e.distances.text(),/距观察兵 未知.*距opponent 未知/);
+    for (const k of ["plans","abilities"]) assert.match(e[k].text(),expected);
   }
 });
 

@@ -6,7 +6,7 @@ const numberOrUnknown = value => Number.isFinite(value) ? String(Math.round(valu
 const yesNo = value => value === true ? "会" : value === false ? "不会" : "未作预期";
 const creepNames = {melee: "近战兵", ranged: "远程兵", siege: "攻城车", flagbearer: "旗手兵", lane: "线兵"};
 const badges = {
-  available: ["前提具备", "positive"], conditional: ["有条件", ""], unknown: ["缺证", "unknown"],
+  available: ["基础条件有依据", "positive"], conditional: ["有条件", ""], unknown: ["缺证", "unknown"],
   observed: ["已记录", "positive"], not_observed: ["未观察到", ""],
   met: ["达成", "positive"], missed: ["未达成", "negative"],
   supported: ["吻合", "positive"], contradicted: ["与预期相反", "negative"]
@@ -106,7 +106,34 @@ function notice(text) {
 }
 
 function distance(first, second) {
-  return first && second ? numberOrUnknown(Math.hypot(first.x - second.x, first.y - second.y)) : "未知";
+  if (![first?.x,first?.y,second?.x,second?.y].every(Number.isFinite)) return "未知";
+  return numberOrUnknown(Math.hypot(first.x - second.x, first.y - second.y));
+}
+
+function cooldown(value) {
+  if (!Number.isFinite(value) || value < 0) return "未知";
+  if (value === 0) return "0 秒";
+  return value < .1 ? "不足 0.1 秒，仍在冷却" : value.toFixed(1) + " 秒";
+}
+
+// The original cover sentence rounded positive cooldowns to a whole second.
+// Use only the spell in the decision snapshot. Keep the sealed status unchanged.
+function displayPlan(plan) {
+  if (plan.key !== "cover") return plan;
+  const state = current.context.actor_state;
+  const spell = state?.abilities?.find(item => item.name === "medusa_gorgon_grasp");
+  if (!spell) return plan;
+  if (spell.hidden !== false || !(spell.level > 0))
+    return {...plan, text:"当前无法核实已学且可见的箭网。仍需另查基础普攻距离和移动代价。"};
+  const target = current.case.frames.at(-1).heroes;
+  const unit = id => target.find(h => h.id === id);
+  const gap = distance(unit(current.case.actor), unit(current.case.opponent));
+  const text = "箭网等级 " + numberOrUnknown(spell.level) + "，冷却 " + cooldown(spell.cd) +
+    "。当前法力 " + numberOrUnknown(state.mana) + "，耗蓝 " + numberOrUnknown(spell.mana_cost) +
+    "，基础施法距离 " + numberOrUnknown(spell.base_cast_range) + "，" +
+    (gap === "未知" ? "对手距离未知" : "距对手约 " + gap) +
+    "。还需核对施法限制、朝向和对手移动。掩护条件也可能来自基础普攻距离。";
+  return {...plan, text};
 }
 
 function listFacts(container, title, entries) {
@@ -174,8 +201,7 @@ function renderMapFacts() {
   const uncertainSkills = learned.filter(spell => spell.hidden !== false);
   function spellText(spell) {
     const label = catalog.ability_names?.[spell.name] || spell.name;
-    const cooldown = Number.isFinite(spell.cd) ? spell.cd.toFixed(1) + " 秒" : "未知";
-    return label + " · 等级 " + spell.level + "，冷却 " + cooldown +
+    return label + " · 等级 " + spell.level + "，冷却 " + cooldown(spell.cd) +
       "，耗蓝 " + numberOrUnknown(spell.mana_cost) +
       (Number.isFinite(spell.base_cast_range) ? "，基础施法距离 " + spell.base_cast_range : "");
   }
@@ -284,7 +310,7 @@ function displayBefore() {
     (clip.lane === "bot" ? "下路" : "上路") + " · 同路队友 " + nameOf(clip.partner);
   byId("original").href = "http://127.0.0.1:18772/?case=" + encodeURIComponent(entry.id);
   byId("priority").replaceChildren(node("strong", assessment.focus.label), node("p", assessment.focus.text));
-  rows("plans", assessment.plans, statusOf);
+  rows("plans", assessment.plans.map(displayPlan), statusOf);
   rows("claims", assessment.claims.map(displayClaim), claim =>
     [yesNo(claim.expected), claim.expected === null ? "unknown" : ""]);
   renderMapFacts();
@@ -333,6 +359,12 @@ function offerSample() {
   byId("nav").after(group);
 }
 
+function clearResults() {
+  byId("results").hidden = true;
+  for (const key of ["review-time","review-focus","actions","goals","checks","observations"])
+    byId(key).replaceChildren();
+}
+
 async function openCase(next, sample = false) {
   if (next < 0 || next >= catalog.cases.length) return;
   resetSample(sample);
@@ -357,7 +389,7 @@ async function openCase(next, sample = false) {
   byId("prev").disabled = index === 0;
   byId("next").disabled = index === catalog.cases.length - 1;
   byId("case").hidden = true;
-  byId("results").hidden = true;
+  clearResults();
   byId("reveal").disabled = false;
   byId("reveal").textContent = "查看后八秒的自动评估";
   byId("reveal-status").textContent = "";
@@ -365,6 +397,7 @@ async function openCase(next, sample = false) {
   try {
     // Keep reload and the selector on the same case even if the read fails.
     const url = new URL(location.href);
+    if (url.searchParams.get("case") !== entry.id) url.hash = "";
     url.searchParams.set("case", entry.id);
     history.replaceState(null, "", url);
     const data = await getJson("/before/" + encodeURIComponent(entry.id) + ".json");
@@ -385,38 +418,109 @@ async function openCase(next, sample = false) {
   }
 }
 
-// Describe the sealed checks without inferring the reason from HP or a missing count.
-function reviewWording(review, observed) {
+// Frozen receipts expose a merged false flag. Do not parse their Chinese explanations
+// or infer a kill event from a status, a counter, or the last HP value.
+function endpointEvidence(review, observed, clip) {
+  if (["id","start","end"].some(key => Object.hasOwn(observed,key) && observed[key] !== review[key]) ||
+      ["actor","partner","opponent"].some(role => observed[role+"_state"]?.hero != null &&
+        observed[role+"_state"].hero !== clip[role])) throw Error("窗末观察与本例身份或时间不匹配。");
+  const same = observed.id === review.id && observed.start === review.start && observed.end === review.end;
   const check = key => review.checks.find(item => item.key === key)?.observed;
-  const dead = observed.id === review.id && observed.start === review.start && observed.end === review.end &&
-    observed.actor_state?.hero === current.case.actor && observed.actor_state?.alive === false &&
-    check("self_alive") === false;
-  const counter = observed.last_hits !== null ? "" : dead
-    ? "窗末本人已死亡，原规则不采用该帧的补刀计数，总增量未知。"
-    : "窗末没有可用的补刀计数，总增量未知。";
-  const pressure = check("pressure") === false
-    ? "本人对指定对手（" + nameOf(current.case.opponent) + "）未检出可归属的正伤害" : "";
-  const separation = check("separation");
-  const gapNote = typeof separation === "boolean"
-    ? "取整前，窗末距离" + (separation ? "大于" : "不超过") + "决策秒距离。" : "";
-  // These sentences also occur inside the combined goals and the selected focus.
-  function text(value) {
-    if (counter) value = value.replace("，窗末累计值缺失。", "。" + counter)
-      .replace("窗末缺少本人补刀累计值，", counter);
-    if (pressure) value = value.replace("完整窗口内没有检出本人对这名对手的正伤害。", pressure + "。")
-      .replace("窗口内至少一项没有检出可核实的记录（本人对这名敌人造成伤害、补刀增加）。",
-        pressure + "，无法核实先伤害该对手再补刀。");
-    if (gapNote) value = value.replace(/决策秒距离 (\d+)，窗末距离 \1。/, "$&" + gapNote);
-    return value;
+  function life(role, key) {
+    const state = observed[role+"_state"];
+    if (!same || !state || state.hero !== clip[role] || typeof state.alive !== "boolean" ||
+        state.alive !== check(key) || (state.alive && !(Number.isFinite(state.hp) && state.hp > 0))) {
+      return {result:"unknown", reason_code:"endpoint_unconfirmed"};
+    }
+    return state.alive
+      ? {result:"alive", reason_code:"visible_alive"}
+      : {result:"not_alive", reason_code:"legacy_dying_or_dead"};
   }
-  const row = item => ({...item, text:text(item.text)});
+  const actor = life("actor","self_alive"), partner = life("partner","partner_alive");
+  const increases = observed.last_hit_increases || [];
+  let previous = review.start, bound = 0;
+  for (const item of increases) {
+    if (!Number.isSafeInteger(item.increase) || item.increase <= 0 ||
+        !Number.isSafeInteger(item.from_t) || !Number.isSafeInteger(item.to_t) ||
+        item.from_t < previous || item.to_t <= item.from_t || item.to_t > review.end) {
+      throw Error("补刀增加区间不一致。");
+    }
+    previous = item.to_t;
+    bound += item.increase;
+  }
+  const value = observed.last_hits;
+  const known = Number.isSafeInteger(value) && value >= 0;
+  if (!Number.isSafeInteger(bound) || (value != null && !known) || (known && actor.result === "not_alive") ||
+      (known && observed.last_hit_increases && bound !== value)) {
+    throw Error("补刀计数与增加区间不一致。");
+  }
+  const counter = {
+    result:known ? value : null, known_lower_bound:bound || null,
+    evidence_status:known ? "complete" : bound ? "partial" : "unknown",
+    reason_code:known ? "endpoint_counter" : actor.result === "not_alive"
+      ? "actor_not_alive_at_endpoint" : "counter_unavailable"
+  };
+  return {actor, partner, counter, pressure:check("pressure"), separation:check("separation")};
+}
+
+function lifeText(who, state) {
+  if (state.result === "alive") return "窗末" + who + "存活。";
+  if (state.result === "not_alive") return "窗末" + who + "未存活，旧记录合并了濒死与死亡。";
+  return "窗末" + who + "的生命状态无法确认。";
+}
+
+function reviewWording(review, observed) {
+  const facts = endpointEvidence(review, observed, current.case);
+  const {actor, partner, counter, separation} = facts;
+  const missing = counter.reason_code === "actor_not_alive_at_endpoint"
+    ? lifeText("本人", actor) + "原规则不采用该帧的补刀计数，总增量未知。"
+    : "窗末没有可用的补刀计数，总增量未知。";
+  const increment = counter.evidence_status === "complete"
+    ? "窗口内计数增量 · " + counter.result + "。"
+    : (counter.known_lower_bound ? "中间采样已确认至少增加 " + counter.known_lower_bound + " 个正补。" : "") + missing;
+  const pressure = facts.pressure === false
+    ? "本人对指定对手（" + nameOf(current.case.opponent) + "）未检出可归属的正伤害" : "";
+  const start = numberOrUnknown(observed.gap_start), end = numberOrUnknown(observed.gap_end);
+  const gapNote = start !== "未知" && start === end && typeof separation === "boolean"
+    ? "取整前，窗末距离" + (separation ? "大于" : "不超过") + "决策秒距离。" : "";
+  const gap = "决策秒距离 " + start + "，窗末距离 " + end + "。" + gapNote +
+    (typeof separation === "boolean" ? "" : "距离变化无法核对。");
+  const hit = pressure ? pressure + "。" : review.checks.find(item => item.key === "pressure")?.text;
+  function description(key, fallback) {
+    switch (key) {
+      case "self_alive": return lifeText("本人", actor);
+      case "partner_alive": return lifeText("同路队友", partner);
+      case "cover_goal": return lifeText("同路队友", partner) + gap;
+      case "separation": return gap;
+      case "farm": return increment + "计数未指明具体小兵。";
+      case "pressure": return hit || fallback;
+      case "dual_goal": return increment + (hit || "指定对手的受伤情况未知。");
+      case "damage_then_farm":
+        if (pressure) return pressure + "，无法核实先伤害该对手再补刀。";
+    }
+    return fallback;
+  }
+  const row = item => ({...item, text:description(item.key,item.text)});
   const forecast = item => item.key === "pressure" && pressure
     ? {...item, text:"只核对己方可见、双方身份与阵营均能确认的伤害记录。"} : row(item);
+  function actionText(focus) {
+    const key = current.assessment.focus.action_key ?? (
+      focus.key === "dual_goal" ? "damage_then_farm" : focus.key);
+    if (focus.key === "self_alive") return "缺少移动指令与意图证据，无法认定主动撤退。";
+    const action = review.actions.find(item => item.key === key);
+    if (!action) return focus.action_text;
+    const note = focus.key === "cover_goal" ? "无法把队友的状态归因于这一步。" :
+      focus.key === "dual_goal" ? "只核对先后顺序，无法确认意图。" : "";
+    return description(key,action.text) + note;
+  }
   function result(item) {
     if (item.key === "pressure" && pressure) return pressure;
+    if (item.key === "self_alive" || item.key === "partner_alive") {
+      return item.observed === true ? "存活" : item.observed === false ? "未存活（濒死或死亡）" : "未知";
+    }
     return item.observed === true ? "发生" : item.observed === false ? "未发生" : "未知";
   }
-  return {counter, pressure, gapNote, text, row, forecast, result};
+  return {increment, pressure, gapNote, row, forecast, actionText, result};
 }
 
 function sourceEvents(observed, wording) {
@@ -432,14 +536,10 @@ function sourceEvents(observed, wording) {
     start + " → " + end + " 游戏单位" + (start !== "未知" && start === end && wording.gapNote ? "。" + wording.gapNote : "")
   ]);
   const increases = observed.last_hit_increases || [];
-  const minimum = increases.reduce((sum, e) => sum + e.increase, 0);
-  const increment = wording.counter
-    ? (Number.isInteger(minimum) && minimum > 0 ? "已确认至少增加 " + minimum + "。" : "") + wording.counter
-    : "窗口内计数增量 · " + numberOrUnknown(observed.last_hits);
-  listFacts(box, "本人补刀", [increment,
+  listFacts(box, "本人补刀", [wording.increment,
     ...increases.map(e => clock(e.from_t) + " 至 " + clock(e.to_t) + " · 增加 " + e.increase)]);
   const target = observed.target_state;
-  const targetStatus = {dead: "已记录死亡", visible_alive: "可见且存活"}[target?.status];
+  const targetStatus = {dead: "未存活（旧记录合并了濒死与死亡）", visible_alive: "可见且存活"}[target?.status];
   listFacts(box, "地图上的观察兵", [
     targetStatus ? clock(target.t) + " · " + targetStatus + "，生命 " + numberOrUnknown(target.hp) : "后续状态未知",
     "具体最后一击归属未知。本人补刀计数涵盖窗口内所有兵。"
@@ -476,8 +576,12 @@ async function reveal() {
     const focus = review.focus;
     const verdict = statusOf(focus)[0];
     byId("review-focus").replaceChildren(node("strong", focus.label + " · " + verdict),
-      node("p", wording.text(focus.text)), node("p", "行动证据 · " +
-        (badges[focus.action_status] || badges.unknown)[0] + "。 " + localizeAbilities(wording.text(focus.action_text))));
+      node("p", wording.row(focus).text));
+    const sameAction = ["farm","pressure"].includes(focus.key) &&
+      review.actions.some(item => item.key === focus.key && item.status === focus.action_status);
+    if (!sameAction) byId("review-focus").append(node("p", "行动证据 · " +
+      (badges[focus.action_status] || badges.unknown)[0] + "。 " + localizeAbilities(wording.actionText(focus))));
+    byId("review-focus").append(node("p", "窗末状态只描述第八秒的采样。区间内是否发生过死亡事件，旧记录无法单独确认。", "map-note"));
     rows("actions", review.actions.map(wording.row), statusOf);
     rows("goals", review.goals.map(wording.row), statusOf);
     rows("checks", review.checks.map(wording.forecast), item => badges[item.verdict] || badges.unknown, item =>
@@ -523,6 +627,7 @@ function renderSummary(summary) {
   const panel = byId("summary");
   panel.replaceChildren(node("h3", "自动判断核验 · " + summary.cases + " 例 / " + summary.matches + " 场"));
   panel.append(node("p", "每项只比较同时有事前预期和事后观察的案例。固定猜法在同一批可核验案例上计分。", "map-note"));
+  panel.append(node("p", "旧记录把濒死与死亡合记为窗末未存活。这里核对存活状态，不能据此统计死亡事件次数。", "map-note"));
   table(panel, ["核验问题", "吻合 / 可核验", "与预期相反", "缺证", "固定猜法及吻合数", "可核验比赛"],
     summary.metrics.map(metric => [metric.label, metric.supported + " / " + metric.scored,
       metric.contradicted, metric.unknown,
@@ -568,9 +673,23 @@ async function toggleSummary() {
 
 function followCase() {
   // Only the case query selects a decision. Scrolling to #map must not cancel a reveal.
-  const id = new URL(location.href).searchParams.get("case");
+  const query = new URL(location.href).searchParams;
+  const id = query.get("case");
   const next = id === null ? 0 : catalog.cases.findIndex(item => item.id === id);
-  if (next >= 0 && next !== index) return openCase(next);
+  if (next < 0 || query.getAll("case").length > 1) {
+    ++generation;
+    resetSample();
+    current = null;
+    index = -1;
+    window.carryChronology?.clear();
+    byId("moment").value = "";
+    byId("case").hidden = byId("summary").hidden = true;
+    clearResults();
+    byId("summary-button").disabled = summaryNeedsReveal;
+    notice("链接中的案例重复或不在本地目录，可从上方重新选择。");
+    return;
+  }
+  if (next !== index) return openCase(next);
 }
 
 async function start() {
@@ -588,11 +707,10 @@ async function start() {
       byId("nav").after(node("p", "跨图关联未加载。可继续核验本例，或刷新页面重试。", "map-note"));
     }
     byId("summary-button").disabled = summaryNeedsReveal;
-    const id = new URL(location.href).searchParams.get("case");
-    if (id !== null && !catalog.cases.some(item => item.id === id)) throw Error("链接中的案例不在本地目录，可从上方重新选择。");
+    index = -1;
     window.addEventListener("popstate", followCase);
     window.addEventListener("hashchange", followCase);
-    await openCase(id === null ? 0 : catalog.cases.findIndex(item => item.id === id));
+    await followCase();
   } catch (error) {
     notice(error.message || "本地入口无法打开。");
   }

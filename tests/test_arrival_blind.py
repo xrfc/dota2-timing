@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from dota_items.workflow import arrival_blind
 from dota_items.workflow.arrival_blind import VERDICTS, Session, project, select
 
 
@@ -76,11 +77,28 @@ def test_only_observed_enemies_contribute_positions():
                 "last": {"t": 100, "x": 2, "y": 3},
             },
             {"id": "two", "status": "missing", "last": {"t": 111, "x": 2, "y": 4}},
+            {"id": "three", "status": "visible", "x": 3, "y": 4},
+            {
+                "id": "four",
+                "status": "unlocated",
+                "x": 999,
+                "y": 999,
+                "last": {"t": 110, "x": 7, "y": 8},
+            },
+            {"id": "five", "status": "visible", "x": None, "y": 6},
+            {"id": "six", "status": "hidden", "last": {"t": True, "x": 9, "y": 1}},
         ],
     }
     target = fixture_rows()[0]["scene"]["target"] | {"damage": {"low": 3, "high": 4}}
     contacts = project({"team": 2}, frame, target, {})["contacts"]
-    assert contacts == [{"name": "one", "age": 10, "x": 2, "y": 3}, {"name": "two", "age": None}]
+    assert contacts == [
+        {"name": "one", "has_current_position": False, "age": 10, "x": 2, "y": 3},
+        {"name": "two", "has_current_position": False, "age": None},
+        {"name": "three", "has_current_position": True, "age": 0, "x": 3, "y": 4},
+        {"name": "four", "has_current_position": False, "age": 0, "x": 7, "y": 8},
+        {"name": "five", "has_current_position": False, "age": None},
+        {"name": "six", "has_current_position": False, "age": None},
+    ]
 
 
 def test_no_reveal_until_six_committed_answers_and_immutable_resumption(tmp_path):
@@ -126,3 +144,63 @@ def test_concurrent_submits_keep_first_answer(tmp_path):
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert sum(pool.map(submit, ["a", "b"])) == 1
     assert session.state()["position"] == 1
+
+
+def test_feedback_endpoint_correction_cannot_affect_the_six_questions(tmp_path, monkeypatch):
+    entries = fixture_rows()
+    archive = {"catalog.json": {"hero_names": {}, "cases": []}}
+    monkeypatch.setattr(arrival_blind, "receipt", lambda *_: ({"files": {}}, "synthetic"))
+    monkeypatch.setattr(arrival_blind, "document", lambda _root, _files, key: archive[key])
+    for row in entries:
+        key, t, unit = row["key"]
+        archive["catalog.json"]["cases"].append({"id": key, "match": row["match"]})
+        target = dict(row["scene"]["target"], id=unit, damage={"low": 30, "high": 40})
+        frame = dict(t=t, actor={"id": "A", "x": 1, "y": 2}, allies=[], enemies=[], creeps=[])
+        archive[f"before/{key}.json"] = {"team": 2, "seconds": [dict(frame, targets=[target])]}
+        life = dict(kind="death", status="observed", label="死亡区间", lo=1, hi=2)
+        form = "近战攻击没有飞行段" if row["mode"] == "melee" else "远程普通攻击飞行参考"
+        components = dict(
+            death=life,
+            flight={"label": form},
+            arrival={
+                "hi": {"conditional_before": 0.5, "conditional_late": 3, "unknown": 1.5}[
+                    row["verdict"]
+                ]
+            },
+        )
+        event = dict(
+            t=t,
+            target=unit,
+            verdict=row["verdict"],
+            components=components,
+            headline="已核实这只兵死亡",
+            detail="旧的结论",
+            timeline=[life],
+            assumptions=["攻速", "转身", "弹速", "旧版死亡假设"],
+        )
+        archive[f"after/{key}.json"] = {"opportunities": [event]}
+    original = []
+    for trial in (0, 1):
+        if trial:
+            for row in entries:
+                event = archive[f"after/{row['key'][0]}.json"]["opportunities"][0]
+                event["components"]["death"]["hi"] = 2.5
+        digest, rows = arrival_blind.load_release(tmp_path)
+        session = Session(tmp_path / f"trial-{trial}.db", digest, rows)
+        for i in range(6):
+            page = session.state()
+            assert set(page) == {"scene", "step", "position", "total"}
+            if trial:
+                assert page == original[i]
+            else:
+                original.append(page)
+            session.submit(dict(step="answer", position=i, action="选", reason="因", change="改"))
+        for i in range(6):
+            page = session.state()
+            assert page["step"] == "feedback"
+            assert "零血、濒死或死亡" in page["replay"]["detail"]
+            assert page["replay"]["timeline"][0]["hi"] == (2.5 if trial else 2)
+            assert all(
+                old not in str(page) for old in ("死亡区间", "已核实这只兵死亡", "旧版死亡假设")
+            )
+            session.submit(dict(step="feedback", position=i, reflection="复核"))

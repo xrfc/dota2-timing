@@ -238,3 +238,26 @@ def test_followup_uses_visible_rostered_events_and_cumulative_intervals(study, m
 def test_registered_build_base_range_and_ability_range():
     assert source._hero_static("npc_dota_hero_medusa") == (600, 625)
     assert source._hero_static("not_in_the_source") == (None, None)
+
+
+@pytest.mark.parametrize(
+    "life,hp,visible,expected",
+    [
+        (0, 310, True, True),
+        (0, 0, True, None),
+        (0, None, True, None),
+        (None, 0, True, None),
+        (1, 0, True, False),
+        (2, 0, True, False),
+        (2, 0, False, None),
+    ],
+)
+def test_archived_flag_is_a_lossy_endpoint_not_a_death_event(life, hp, visible, expected):
+    row = _hero("carry", 2, 0, 20, hp)
+    row.update(life_state=life, visibility={"radiant": "visible" if visible else "hidden"})
+    frame = {"heroes": {"carry": row}}
+    state = source._state(frame, "carry", 2)
+    assert state["alive"] is expected
+    assert "death_event" not in state and "life_state" not in state
+    observed = source._last_hits(frame, {"actor": "carry", "team": 2}, "actor")
+    assert observed == (2 if expected is True else None)
