@@ -6,7 +6,7 @@
 
 以下均在路线 B，沿用原服务。合成轨迹、人工写的工程参照、筛选器和评分器独立维护。
 
-操作和结果可在不同秒结束。12 月 15 日起，[行程判定](carry-transition.md#操作记录先结束时还能确认接线吗)在结果层用逐秒位置检查操作记录之后是否又离线。[浏览器](../src/dota_items/workflow/review_casebook_ui/center-trips.js)独立复核同一段，事前观察和操作层的字段不变。
+操作和结果可在不同秒结束。12 月 15 日起，[行程判定](carry-transition.md#估时和接线如何核到同一对象)在结果层从返线到收款发生逐秒检查是否又离线，按首次目标营访问核对估时。[浏览器](../src/dota_items/workflow/review_casebook_ui/center-trips.js)独立复核访问、争野和接线，事前观察和操作层的字段不变。
 
 | 模块 | 输入与职责 | 禁止越过的边界 |
 |---|---|---|
@@ -14,7 +14,8 @@
 | [contracts.decision_trace](../src/dota_items/contracts/decision_trace.py)、[data.decision_trips](../src/dota_items/data/decision_trips.py) | `Signal` 区分发生、可选接收和确认，`Trace` 校验区域及样本。行程按发生顺序和营地访问绑定原事件键 | 固定线区为合成地图专用。相同编号的营地不等于同一次访问 |
 | [data.decision_segments](../src/dota_items/data/decision_segments.py)、`decision_highlights` | 从实际变化提取边界和代表时刻，保留初版作对照 | 仅赛后筛选，顺序和动作选项不受结果影响 |
 | [data.decision_metrics](../src/dota_items/data/decision_metrics.py)、[data.decision_flow](../src/dota_items/data/decision_flow.py)、[workflow.decision_audit](../src/dota_items/workflow/decision_audit.py) | 四种方法交出名单后才使用固定参照做一对一匹配，`continuous-audit` 输出汇总。`continuous-trace` 核对每层筛选、计时与争野，`--details` 按场列出每条原始提示的去向 | 与原 13 时刻的 `center-audit` 分开，无真实标签 |
-| [contracts.decision_pilot](../src/dota_items/contracts/decision_pilot.py)、[data.decision_pilot](../src/dota_items/data/decision_pilot.py)、[workflow.decision_pilot](../src/dota_items/workflow/decision_pilot.py) | 三份顺序来源、每场十个槽位、额度、原时钟和接收账本核验。仅 `decision_pilot_fixture` 构造内存来源 | `feasibility-empty`、`feasibility-synthetic` 无目录参数，不枚举开发名单。只输出匿名计数 |
+| [contracts.decision_pilot](../src/dota_items/contracts/decision_pilot.py)、[data.decision_pilot](../src/dota_items/data/decision_pilot.py)、[workflow.decision_pilot](../src/dota_items/workflow/decision_pilot.py) | 独立顺序摘要绑定 140 个合成编号与有序前三项。逐场验证十个槽位、额度、原时钟和接收账本。仅 `decision_pilot_fixture` 构造内存来源 | `feasibility-empty`、`feasibility-synthetic` 无目录参数，不枚举真实开发名单。只输出匿名计数 |
+| [data.decision_requirements](../src/dota_items/data/decision_requirements.py)、[data.transition_receipts](../src/dota_items/data/transition_receipts.py) | 覆盖命令加 `--details`，按场输出 12 条规则的来源、同秒具备的前提、完整可判数和各账本失败原因。检查匿名组合和所有分母后整份写出 | 接收回执不能替代发生或逐只归属。无适配时未知，弱问题单列 |
 | [decision-trips.js](../src/dota_items/workflow/review_casebook_ui/decision-trips.js)、[center-trips.js](../src/dota_items/workflow/review_casebook_ui/center-trips.js)、[center-timeline.js](../src/dota_items/workflow/review_casebook_ui/center-timeline.js) | 原七例和中心共用消费端的行程边界。中心再核对目标、时钟和事后摘要，按秒及事件浏览 | `/continuous/` 和短练习各有独立目录、请求和票据。浏览器不接收评分参照，不提交回答 |
 
 全部增量属于路线 B。沿用 [`transition-decision/2`](carry-transition.md#事前身份与揭晓边界) 及其验证，清营与回线之间新增迟到死亡断点。保留原七个案例和原独立服务。下表说明 [`center` 和 `center-audit`](carry-integration.md#打开一号位复盘中心) 的复用点。
@@ -153,7 +154,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 249 / 3 | 140 |
+| `awareness` | 路线B 意识决策 | 250 / 3 | 140 |
 <!-- /track-table -->
 
 依赖规则：

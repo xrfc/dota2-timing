@@ -338,10 +338,16 @@ def main():
         "--with-local", action="store_true", help="在复盘中心挂接原验签四图和原开发复盘册"
     )
     parser.add_argument("--open-windows", action="store_true", help="从 WSL 打开本次复盘中心")
-    parser.add_argument("--details", action="store_true", help="逐条输出连续筛选的合成依据")
+    parser.add_argument(
+        "--details", action="store_true", help="展开合成筛选明细或输出第 2 版覆盖报告"
+    )
     args = parser.parse_args()
-    if args.details and args.command != "continuous-trace":
-        parser.error("--details 仅适用于 continuous-trace。")
+    if args.details and args.command not in (
+        "continuous-trace",
+        "feasibility-empty",
+        "feasibility-synthetic",
+    ):
+        parser.error("--details 仅适用于连续筛选追溯和覆盖演练。")
     if args.command != "center" and (args.with_local or args.open_windows):
         parser.error("启动和挂接选项只适用于 center。")
     if (
@@ -361,7 +367,9 @@ def main():
     if args.command in ("feasibility-empty", "feasibility-synthetic"):
         from dota_items.workflow.decision_pilot import rehearsal
 
-        sys.stdout.buffer.write(rehearsal(empty=args.command == "feasibility-empty"))
+        sys.stdout.buffer.write(
+            rehearsal(empty=args.command == "feasibility-empty", details=args.details)
+        )
         return
     if args.command == "center-audit":
         sys.stdout.buffer.write(json_bytes(practice_audit()))

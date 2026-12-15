@@ -211,6 +211,7 @@ MODULES = {
     "data.decision_metrics": ("awareness", "active"),
     "data.decision_options": ("awareness", "active"),
     "data.decision_pilot": ("awareness", "active"),
+    "data.decision_requirements": ("awareness", "active"),
     "data.decision_review": ("awareness", "active"),
     "data.decision_segments": ("awareness", "active"),
     "data.decision_trips": ("awareness", "active"),

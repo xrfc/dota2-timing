@@ -9,8 +9,8 @@
 | `center-audit` | 原两场 [13 个单点练习](../docs/acceptance/decision-center-synthetic-001.json) |
 | `continuous-audit` | 三场 900 秒的[四种筛选方法](../docs/carry-transition.md#四种筛选方法怎样比较)和[第二轮结果](../docs/acceptance/decision-continuous-synthetic-002.json) |
 | `continuous-trace` | [357 条提示各层去向](../docs/carry-transition.md#哪些片段没有进入前五)、争野跨断点分母和首次访问。加 `--details` 展开按场逐条记录 |
-| `feasibility-empty` | 空输入的场表为空，分母为零的比率保持未知 |
-| `feasibility-synthetic` | [三份模拟采样的覆盖与缺口](../docs/carry-transition.md#三场证据覆盖演练)，共 9000 个合成玩家秒。没有读取真实比赛 |
+| `feasibility-empty` | 空输入的场表为空，分母为零的比率保持未知。加 `--details` 查看新版空表 |
+| `feasibility-synthetic` | [三份模拟采样的覆盖与缺口](../docs/carry-transition.md#三场证据覆盖演练)，共 9000 个合成玩家秒。加 `--details` 输出[来源矩阵与按场核账](../docs/acceptance/decision-feasibility-synthetic-002.json)。均无目录或真实读取入口 |
 
 在原 140 场档案上运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `directions --verify`，[核对方向配对与保持比例](../docs/wave-geometry.md#传播在哪些方向多答对了)。
 
