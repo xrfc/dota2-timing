@@ -1,5 +1,5 @@
 .practice-mode {
-  display:flex; gap:3px; background:#0d171d; border:1px solid #29404b;
+  display:flex; flex-wrap:wrap; gap:3px; background:#0d171d; border:1px solid #29404b;
   border-radius:11px; margin:0 0 21px; padding:4px; align-items:center;
 }
 .practice-mode a {
@@ -126,3 +126,15 @@
 .visit-unknown { color:#a8bfc9; padding:4px; }
 .visit-overview .note { font-size:13px; margin:6px 0 0; }
 @media(max-width:815px) { .visit-link { min-height:42px; } }
+
+.practice-mode .match-link {
+  flex-basis:100%; display:flex; justify-content:center; gap:10px; background:#163d39;
+  color:#89efd3; font-size:14px; min-height:42px; font-weight:600;
+}
+@media(min-width:560px) and (max-width:1010px), (max-width:575px) {
+  .practice-mode .match-link { flex-basis:auto; gap:5px; padding-inline:9px; }
+}
+@media(max-width:345px) {
+  .practice-mode .match-link { padding-inline:4px; font-size:13px; }
+  .match-link span { display:none; }
+}

@@ -68,13 +68,24 @@ def _maps_module():
     return review_carry_maps
 
 
-def make_center_server(port, *, with_local=False, book=None):
+def make_center_server(port, *, with_local=False, book=None, journey=None):
     """Serve a fixed practice catalog. Optionally mount existing verified publications."""
     from dota_items.workflow import decision_stream
+    from dota_items.workflow.decision_match import MatchBook
 
     book = book if book is not None else PracticeBook()
     continuous = PracticeBook(decision_stream)
+    journey = MatchBook() if journey is None else journey
     names = (
+        "match.html",
+        "match.css",
+        "match.js",
+        "match-view.js",
+        "match-outcomes.js",
+        "match-review.js",
+        "match-checks.js",
+        "match-map.js",
+        "match-guide.js",
         "center.html",
         "center.js",
         "center-schema.js",
@@ -130,6 +141,8 @@ def make_center_server(port, *, with_local=False, book=None):
             files.update(attach)
             library["viewer"] = "ready"
     files["/library.json"] = json_bytes(dict(archives=library, guide=guide(), topics=book.topics()))
+    files["/match/catalog.json"] = json_bytes(journey.catalog())
+    files["/match/guide.json"] = json_bytes(guide())
     files["/continuous/catalog.json"] = json_bytes(continuous.catalog())
     files["/continuous/library.json"] = json_bytes(
         dict(archives=library, guide=guide(), topics=continuous.topics())
@@ -141,6 +154,7 @@ def make_center_server(port, *, with_local=False, book=None):
         book=book,
         retrospective=book.retrospective,
         continuous=continuous,
+        journey=journey,
         maps_handler=maps_handler,
     )
 
@@ -153,9 +167,22 @@ def _fields(pairs):
 
 
 def _serve(
-    port, files, entry, *, book=None, retrospective=None, maps_handler=None, continuous=None
+    port,
+    files,
+    entry,
+    *,
+    book=None,
+    retrospective=None,
+    maps_handler=None,
+    continuous=None,
+    journey=None,
 ):
-    indexes = ("/", "/continuous/") if continuous is not None else ("/",)
+    indexes = {"/": entry}
+    books = {}
+    for prefix, source in (("/continuous", continuous), ("/match", journey)):
+        if source is not None:
+            books[prefix] = source
+            indexes[prefix + "/"] = "/match.html" if source is journey else entry
 
     class Handler(maps_handler or BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -228,7 +255,7 @@ def _serve(
                 )
             ):
                 return self.send_error(404)
-            path = entry if route.path in indexes else route.path
+            path = indexes.get(route.path, route.path)
             if viewer:
                 path = "/viewer.html"
             if path not in files:
@@ -269,9 +296,9 @@ def _serve(
                 return self.send_error(501)
             if not self.local() or self.headers.get("Origin") is None:
                 return self.send_error(403)
-            timeline = continuous is not None and self.path.startswith("/continuous/")
-            active = continuous if timeline else book
-            path = self.path.removeprefix("/continuous") if timeline else self.path
+            prefix = next((p for p in books if self.path.startswith(p + "/")), "")
+            active = books.get(prefix, book)
+            path = self.path.removeprefix(prefix)
             review = path == "/highlights" and retrospective is not None
             if not review and path not in ("/observation", "/action", "/outcome"):
                 return self.send_error(404)
@@ -294,7 +321,7 @@ def _serve(
                 return self.send_error(400)
             try:
                 body, ticket = (
-                    ((continuous.retrospective if timeline else retrospective)(request), None)
+                    (active.retrospective(request), None)
                     if review
                     else active.reveal(path[1:], request)
                 )
@@ -326,6 +353,7 @@ def main():
             "synthetic",
             "center",
             "center-audit",
+            "match-audit",
             "evidence-audit",
             "continuous-audit",
             "continuous-trace",
@@ -344,11 +372,12 @@ def main():
     )
     args = parser.parse_args()
     if args.details and args.command not in (
+        "match-audit",
         "continuous-trace",
         "feasibility-empty",
         "feasibility-synthetic",
     ):
-        parser.error("--details 仅适用于连续筛选追溯和覆盖演练。")
+        parser.error("--details 仅适用于对局进程、连续筛选追溯和覆盖演练。")
     if args.command != "center" and (args.with_local or args.open_windows):
         parser.error("启动和挂接选项只适用于 center。")
     if (
@@ -357,6 +386,7 @@ def main():
             "synthetic",
             "center",
             "center-audit",
+            "match-audit",
             "evidence-audit",
             "continuous-audit",
             "continuous-trace",
@@ -372,6 +402,11 @@ def main():
         sys.stdout.buffer.write(
             rehearsal(empty=args.command == "feasibility-empty", details=args.details)
         )
+        return
+    if args.command == "match-audit":
+        from dota_items.workflow.decision_match_audit import match_audit
+
+        sys.stdout.buffer.write(json_bytes(match_audit(details=args.details)))
         return
     if args.command == "evidence-audit":
         from dota_items.workflow.decision_evidence import evidence_audit
