@@ -419,6 +419,8 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 [第一步数据用途已获同意](decisions/2026-12-15-carry-public-progression.md#仅核身份与必要的窗口摘要)，只核原序身份与完整性，缺摘要可单独补算并封存。[资源和保留已定](decisions/2026-12-15-carry-public-progression.md#资源与保留的补充决定)，执行者按本机性能落实系统限额。保留期限分别为最长 7 天与 30 天，仅准到期清理本次新增的两类文件。其后[单独批准一次受限适配与统计](decisions/2026-12-15-carry-public-progression.md#身份通过后单独批准的一次覆盖核验)，已完成[本机匿名核验](carry-transition.md#一次受限的真实覆盖核验)并在复验后清除本次凭据。停止扩样。另经[一次首场清单核对许可](decisions/2026-12-15-carry-public-progression.md#仅核对原序首场既存的字段清单)核实到清单为止，未找到可继续核对的原生字段登记，已经停止。若确需逐发归属，下一项可选决定为[仅首场录像读取和双遍重解析](carry-motion.md#需要重新解析时的最小方案)，其余研究仍[分别决定](carry-transition.md#哪些决定还会影响这项工作)。个人复盘、原八例试读、重解析、路线 A、模型研究及独立 60 场均未启动。
 
+整库首次运行查到主入口示例与 README 的解释器参数不一致。已统一示例，按原文实测三个目录并关闭服务。复验命令与初次失败见[六段验收](validation-and-delivery.md#六段公开练习验收)。
+
 ### 2026-12-15 一号位证据关联、连续筛选和只读验证准备
 
 依据[本轮要求及边界](decisions/2026-12-15-decision-reliability.md)，由 `9c8029d` 开功能分支 `codex/decision-reliability-20261215`。任务书取自 `39532f1`，未合并文档 PR。路线 B 仍面向一号位赛后复盘。按[12:26 的两个营地、返线后的轨迹、争野断点](carry-transition.md#估时和接线如何核到同一对象)先复现再修复，统一操作、结果、估时、提示和摘要，补测同秒末帧、晚到确认和重入。保留原 13 个单点例、三场 900 个连续起点、六步揭晓与本场五条上限。

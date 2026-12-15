@@ -6,6 +6,7 @@
 
 ## 2026-12-15 沿一局练习
 
+- 统一 README 和逐题路线的复盘中心启动命令，另列标准库隔离复算方法。[整库首轮失败和入口复验](docs/validation-and-delivery.md#六段公开练习验收)保留原始结论。
 - 复盘中心新增[按对局进程](docs/carry-integration.md#沿一局从接线走到回守)。同一视角练六个问题，支持相邻秒、估时、事件定位、回看和本场总结。保留空场。
 - 新增 `match-audit` 和 `--details`。预排 160 个起点，分别核验四档证据与赛后筛选。预判 74/116，低于同题全猜是。前五 22/43，低于均匀 25/43。与真实核验分开。[固定简表](docs/acceptance/decision-progression-001.json)和[复算指纹](docs/acceptance/decision-progression-20261215-001/manifest.json)配套保存。
 - 一号位公开练习先登记[六段协议和手写核对表](docs/carry-integration.md#六段练习的事前核对表)，独立于原 13 题与三场连续练习。

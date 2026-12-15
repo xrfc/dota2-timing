@@ -571,6 +571,8 @@ git archive cfe29e0 src/dota_items scripts/review_casebook.py tests/test_decisio
 
 **串行验收。** `pip check` 通过。前述决策、过渡期、攻击到达和架构组合再加 `tests/test_docs_links.py tests/test_task_contracts.py`，共 1504 项通过，112.03 秒。普通 pytest 未指定浏览器端口，浏览器以独立实测为准。整库在代码、测试和本文档齐备后单独运行。前后分别记录 HEAD、分支、状态、索引和全部跟踪及未忽略的未跟踪文件摘要。按相同提交查功能分支交付回执及本机 `progression-full/` 的前后清单与日志，文件漂移时不接受该次结果。
 
+**启动示例复验。** `bc6355c` 首轮整库 pytest 有 9658 项通过、1 项失败。文档在解释器和脚本之间插入了标准库复验用的 `-B -S`，不符合入口命令检查。单跑 `tests/test_carry_command_examples.py` 复现 1 失败、1 通过。将[首个启动示例](carry-integration.md#沿一局从接线走到回守)与 README 统一后，原测试 2 项通过。按原文在 18773 端口启动，三个目录各取到 13、900、160 个起点，两个本机档案入口均关闭，退出后没有监听。隔离验收仍使用 `-B -S`。首轮清单与日志在 `progression-full/`，重跑另存 `progression-full-b/`。
+
 **恢复。** 工作站留证在未跟踪的 `reports/decision-longrun-20261215-02/`，各轮用不同文件，保留未通过日志。回退时在项目内新隔离目录用 `git archive 1af633d src scripts/review_casebook.py docs/acceptance/decision-continuous-reference-001.json` 导出配套旧版，仍可独立启动 `center` 与原报告。服务和页面不可混用不同检出，不能绕过摘要验证。
 
 ## 中心第二版证据验收
