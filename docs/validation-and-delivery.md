@@ -484,6 +484,25 @@ PR目标：[现有PR #7](https://github.com/xrfc/dota2-timing/pull/7)，`feat/pu
 - 未做浏览器视觉验收、真实训练、新采集、依赖安装、提交或推送。既有业务脚本下沉和修复资源接入是后续工作，不冒称本轮完成。
 
 
+
+## 中心第二版证据验收
+
+基线为 2026 年 12 月 15 日 `27f5696`，依赖未合并的 [#168](https://github.com/xrfc/dota2-timing/pull/168)。[最小反例及口径](carry-transition.md#能证明到哪一步)和[学习笔记](../learning/docs/project-ml-notes.md#什么时候缺了数据仍能回答问题)分别记录事实和推论。阶段只涉及合成输入、程序与公开汇总，无新增真实数据卡或模型卡。以下实测组有交集，分别记数。
+
+- **首次失败。** 两组重复收款中线兵一组误触发，两个换代变体均误接。手写运动测试首轮 16 项失败、14 通过。表格交叉核查首轮在 302 的 7 与 6 处失败。合成读入新增专项初版 22 失败、2 通过，包含尚未实现的接口。另造帧迭代期间篡改回执，联合窗口能从 4 变为 0，改为读完窗口后重新核验并使用已核来源。保留原始失败日志。
+- **重算。** 先跑[原命令](#一号位证据与连续行为复验)，再跑 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py evidence-audit`。见[代码、输入和输出指纹](acceptance/decision-evidence-20261215-001/manifest.json)。单点 `center-audit` 只有 `schema` 更新至 /2。[新报告](acceptance/decision-center-synthetic-002.json)与旧版并存。连续审计、两版追溯、四种捕获演练和三个 `verify_carry_public.py` 输出共十份逐字节相等。另从基线单独导出源码，对 900 起点的提示及来源、行为段、后续兵群、争夺、行程、估时和窗口金额逐项比较，无变化。未对已见参照调参。
+- **专项。** Python 3.12.3、Node 24.22.1。证据、行程、中心、服务、占位、筛选与架构组合 245 项通过。合成读入及资源等组合 249 项通过。独立小账本按 12 个规则的各个证据路径分别移除一项，另有强规则正反例。相同秒的多个来源并存，重复标号与跨代回跳另核。
+- **浏览器。** 独立回环 Chrome 158，原组合 176 项通过。900 起点、3583 次异常连续投影、314 次异常单点投影、3367 次原链接和 120 次额外运动端点点击。另有 16 个独立变体的 96 次检查。五档及单点 816 档，抽看 1440 和 390 宽截图。首组退出时关闭连接的脚本返回非零，核实专用进程和端口都已退出。WSL 临时配置有数据库锁警告，未依赖浏览器持久化。附加组首次 58 通过、1 失败。8 秒末值未知时首屏只给 30 秒的 +0，现另列 8 秒未知。补入五组收款及换代案例后，独立 Chrome 重跑下列三文件共 83 项通过，含 13 次事件定位。触控为模拟，未验证真机。
+- **留证。** 本机 `reports/decision-longrun-20261215-02/` 保留 `before/`、`phase1-check/`、`chrome1/`、`chrome2/`、`chrome3/` 和各专项日志。截图及临时件不进入 Git。升级时服务和页面配套，不能混用 /1 旧投影。对照旧版用 `git archive 27f5696` 单独导出源码与原参照。按[计划](development-plan-2026-10-30.md#7-状态表唯一进度来源)继续公开六段练习，真实步骤待决定。
+
+```bash
+# 沿用下节环境，浏览器验证时额外设本次 Chrome 的专用端口和截图目录
+.venv/bin/python -m pytest -q -s tests/test_decision_{sufficiency,target_identity,continuous_motion}.py
+.venv/bin/python -m pytest -q tests/test_decision_{pilot,pilot_boundary,inventory}.py tests/test_transition_{player,resources}.py
+PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py evidence-audit
+```
+
+整库串行验收与前后指纹以对应提交的 PR 回执为准。以上专项不代替整库或真实验证。
 ## 一号位证据与连续行为复验
 
 2026 年 12 月 15 日。按[任务书](https://github.com/xrfc/dota2-timing/blob/39532f1/docs/handoff/decision-evidence-next.md)在 `9c8029d` 上复现，[修复前后的最小对照](carry-transition.md#估时和接线如何核到同一对象)、[筛选的首次失败及八个漏例](carry-transition.md#哪些片段没有进入前五)、[三场只读提案](carry-transition.md#真实前三场只读验证的授权提案)分别留在原主题。只用合成和公开汇总。下表不同运行有重叠，禁止相加。
