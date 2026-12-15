@@ -411,6 +411,14 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-15 一号位证据关联、连续筛选和只读验证准备
+
+依据[本轮要求及边界](decisions/2026-12-15-decision-reliability.md)，由 `9c8029d` 开功能分支 `codex/decision-reliability-20261215`。任务书取自 `39532f1`，未合并文档 PR。路线 B 仍面向一号位赛后复盘。按[12:26 的两个营地、返线后的轨迹、争野断点](carry-transition.md#估时和接线如何核到同一对象)先复现再修复，统一操作、结果、估时、提示和摘要，补测同秒末帧、晚到确认和重入。保留原 13 个单点例、三场 900 个连续起点、六步揭晓与本场五条上限。
+
+[离线追溯](carry-transition.md#哪些片段没有进入前五)为 357 → 300 → 30 → 26 → 10，保留 8 个未展示参照及历史两轮结果。补充占位协议在新回归运行前登记，按分配到的参照和直接事件分别核对。另用合成 140 项名单与独立摘要锁前三场，输出[第二版覆盖演练](acceptance/decision-feasibility-synthetic-002.json)。三场共 9000 玩家秒，单列 12 条规则的来源缺口和分类账原因，完整规则均未达到可判条件。[验收及复算](validation-and-delivery.md#一号位证据与连续行为复验)。
+
+**下一项待决定**　先审议[小范围只读核对提案](carry-transition.md#真实前三场只读验证的授权提案)，分别决定预登记和后续读取。出现身份、摘要、权限、资源异常时整批停止，不替补。真实适配、人工通读、原生核查、训练和独立 60 场仍未授权。没有打开真实名单或逐例材料，路线 A 继续暂缓。
+
 ### 2026-12-15 一号位复盘中心集成
 
 本轮按[补充授权](decisions/2026-12-15-review-center-integration.md)审查唯一开放的 [#166](https://github.com/xrfc/dota2-timing/pull/166)。[修正操作记录结束后误拼接线的问题](carry-transition.md#操作记录先结束时还能确认接线吗)，复验单点与连续两种入口。七份公开与合成输出保持一致。已同步入口、测试与学习笔记，修复 B5 历史计划链接并标明已停用的邀请门户。[组合验收记录](carry-integration.md#组合验收记录) · [检查与合并记录](https://github.com/xrfc/dota2-timing/pull/166)

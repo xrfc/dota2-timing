@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-15 一号位复盘证据、连续筛选和三场演练
+
+- 修复[跨营估时、操作截尾影响接线和缺帧误接争野](docs/carry-transition.md#估时和接线如何核到同一对象)。核到同代同站和原始时钟，单条事实仍可定位。补充[六步交互与异常恢复](docs/validation-and-delivery.md#一号位证据与连续行为复验)。
+- 新增 [`continuous-trace`](docs/acceptance/decision-continuous-trace-001.json) 追溯 357 条提示和八个漏例。修复重叠参照的占位统计，保留同源重复与身份未知的区别。原答案、筛选顺序、展示上限和旧报告不动。
+- 为 [`feasibility-synthetic --details`](docs/acceptance/decision-feasibility-synthetic-002.json) 独立登记名单顺序与来源摘要，按场列观察、规则证据和收款失败原因。新输出只对空输入和合成来源开放。[真实三场](docs/carry-transition.md#真实前三场只读验证的授权提案)仅提案。
+
 ## 2026-12-15 一号位复盘中心集成与文档核对
 
 - 审查 [#166](https://github.com/xrfc/dota2-timing/pull/166) 时发现，操作记录先结束会漏掉再次离线。[行程和浏览器核对](docs/carry-transition.md#操作记录先结束时还能确认接线吗)现在检查收款前的剩余位置，保留独立实收，避免把下一趟收入并入上一趟。

@@ -484,6 +484,42 @@ PR目标：[现有PR #7](https://github.com/xrfc/dota2-timing/pull/7)，`feat/pu
 - 未做浏览器视觉验收、真实训练、新采集、依赖安装、提交或推送。既有业务脚本下沉和修复资源接入是后续工作，不冒称本轮完成。
 
 
+## 一号位证据与连续行为复验
+
+2026 年 12 月 15 日。按[任务书](https://github.com/xrfc/dota2-timing/blob/39532f1/docs/handoff/decision-evidence-next.md)在 `9c8029d` 上复现，[修复前后的最小对照](carry-transition.md#估时和接线如何核到同一对象)、[筛选的首次失败及八个漏例](carry-transition.md#哪些片段没有进入前五)、[三场只读提案](carry-transition.md#真实前三场只读验证的授权提案)分别留在原主题。只用合成和公开汇总。下表不同运行有重叠，禁止相加。
+
+| 范围 | 复验结果 |
+|---|---|
+| 本机工程 | WSL，Python 3.12.3、Node 24.22.1，复用 `.venv`，`pip check` 通过。任务书八文件 252 项，另四文件 143 项，跨模块 56 文件 1466 项。文档与架构另验。覆盖截止前后、同秒事件和迟到确认、同代与换代、反向顺序、归属、计数、预算及异常无部分输出 |
+| 逐秒消费 | 单点 13 例拒绝 310 次异常改写，连续 900 起点拒绝 3583 次。另在专用浏览器把同一批三层投影送进[页面核查](../tests/decision_links_browser.cjs)，两种行动各试 900 个起点，1746 次可估时，1104 张有可比时刻的表。点击 2067 个行程链接、174 个争野链接、1126 个估时链接，共 3367 次，核对原始标识、类型、时间与营号。16 个独立变体另查 96 次点击。此项绕开逐步网络请求，另用下面的完整流程核实揭晓顺序 |
+| 独立浏览器 | 专用配置 Chrome 158.0.8127.108，回环服务联合 176 项通过。[连续入口](../tests/decision_continuous_browser.cjs) 1440×960、1280×900 用键盘，768×1024、390×844、320×740 模拟触控，每档 59 次 POST。每档走完六步，核对两种行动、12:25–12:29、原始事件、行程隔离、重入、死亡、未知、断连重试、拒显篡改响应、重设、来源、摘要返回和空场。[单点入口](../tests/decision_center_browser.cjs)另加 816×920，每档走完 13 例、84 次 POST。没有作答字段进入请求或页面储存 |
+| 专用反例 | [单题练习册](../tests/test_decision_counterexamples.py)逐一比对 14 个争野变体和 9 个接线变体的重点与摘要。390×844 另实看 4 个争野变体及 500、575 两组各 3 个操作截止点。有时钟未知和无时钟缺帧均可回到双方记录和中断位置，不能判为同一次争夺。保留 41 金不代表可以接线 |
+| 公开运行 | 从代码提交 `c430c7a` 仅导出 `src/dota_items`、`scripts/review_casebook.py` 和固定参照，禁用第三方包和本机档案。系统 Python 3.12.3 `-B -S` 以 2749 次本机 POST 核对 913 例三层揭晓和 5 场重点与总结。17 个展示片段的摘要证据与逐步读取完全一致，303 仍空。8 种输出与本工作区相符。537 份导出文件清单前后相同，摘要为 `e62b30d2750dc1541301718c558fa13a79979e574a37798bd6f5c1a303d629a2` |
+| 报告和分母 | [下方原七个命令](#连续决策的工程复验)的输出与开发前逐字节相符，四种算法未改原得分。新增[逐层报告](acceptance/decision-continuous-trace-001.json)与[逐项覆盖报告](acceptance/decision-feasibility-synthetic-002.json)分别可复算。展开明细的 221、136、0 条提示分场核摘要。覆盖演练按场及总计独立检查状态、邻秒、来源、完整规则、弱问题及三个资源账。实测单核三场合成详版约 1.47 秒、58222 字节，不能据此推算真实耗时 |
+
+**复跑方式。** 从仓库根运行，允许监听本机回环。使用独立 Chrome 用户配置及临时调试端口，端口只绑定回环。按下方说明设置 `DECISION_TEST_CDP_PORT` 与可选的 `DECISION_TEST_SCREENSHOTS`，再运行浏览器命令。常规整库命令不连接调试端口。
+
+```bash
+export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
+unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY
+export NO_PROXY='*' no_proxy='*'
+.venv/bin/python -m pytest -q tests/test_decision_{journeys,stream,center,center_service,metrics,pilot,income}.py tests/test_attack_arrival_v2.py
+.venv/bin/python -m pytest -q tests/test_decision_{flow,inventory,counterexamples}.py tests/test_transition_resources.py
+.venv/bin/python -m pytest -q tests/test_{decision*,transition*,carry_public*,verify_carry_public,attack*,review_casebook*,whole_wave*,casebook*,architecture,task_contracts,check_scopes,review_study_projection,artifact_versions,action_outcomes_contract,b5_experiment_contract,replay_collection_contract}.py
+.venv/bin/python scripts/review_casebook.py continuous-trace
+.venv/bin/python scripts/review_casebook.py continuous-trace --details
+.venv/bin/python scripts/review_casebook.py feasibility-empty --details
+.venv/bin/python scripts/review_casebook.py feasibility-synthetic --details
+# 仅此组要求独立调试端口
+.venv/bin/python -m pytest -q -s tests/test_decision_stream.py tests/test_decision_center.py tests/test_decision_center_service.py tests/test_decision_browser.py tests/test_casebook_viewer.py tests/test_decision_service.py tests/test_decision_counterexamples.py
+unset DECISION_TEST_CDP_PORT DECISION_TEST_SCREENSHOTS
+.venv/bin/python scripts/check.py --scope all
+```
+
+**留证和恢复。** 本机忽略目录 `reports/decision-reliability-20261215/` 下 `baseline/` 是修复前对照，`browser-all/` 有 274 张原始截图、`index.html`、`screens.sha256` 和浏览器日志，`verify/` 保存专项、跨模块和复算记录。不发布截图或浏览器配置。已抽看桌面与窄屏，五档检查本机索引。来自 WSL 路径的独立 Chrome 配置有缓存和历史库锁警告，测试不依赖持久化。没有测实体手机、跨浏览器兼容、真实录像、训练或玩家学习效果。客户端和服务须一起更新，版本不符时重新打开同版本服务，从原局面重来。合成命令拒绝真实目录，不存在转读真实档案的恢复路径。
+
+**整库验收。** 最后一条命令串行运行，分别保留前后 HEAD、分支和工作区状态、索引对象及所有已跟踪与未忽略的未跟踪文件 SHA-256 清单。任一变化需重新执行整套验收。回执随对应提交记录，专项不能替代整库检查。
+
 ## 复盘中心集成复验
 
 2026 年 12 月 15 日，[#166](https://github.com/xrfc/dota2-timing/pull/166) 的修正提交为 `1a6d761`。下表与上一日 `d0ec8c5` 的首次交付回执分开。不同检查之间有重叠，不相加。
