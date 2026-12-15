@@ -21,6 +21,16 @@ def forbidden(*args, **kwargs):
     pytest.fail("An archive, a real roster or an out-of-scope observer was requested")
 
 
+def test_public_and_archive_entry_points_share_the_same_in_memory_validators():
+    assert pilot.bound_players is transition_player.bound_players
+    assert pilot.transition_clock is transition_coverage.transition_clock
+    assert pilot.aligned_frames is transition_coverage.aligned_frames
+    assert (pilot.START, pilot.STOP) == (
+        transition_coverage.transition.START,
+        transition_coverage.transition.STOP,
+    )
+
+
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch):
     for module, names in [

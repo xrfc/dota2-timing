@@ -5,8 +5,11 @@ Use live loopback requests, one tab per mode and a new revision per start.
 """
 
 import json
+import os
 import re
 import runpy
+import subprocess
+import sys
 from collections import defaultdict
 from hashlib import sha256
 from http.client import HTTPConnection
@@ -15,6 +18,40 @@ from threading import Thread
 
 BASE = Path(__file__).resolve().parents[1]
 SCHEDULES = {"": (13, 2), "/continuous": (900, 3), "/match": (160, 10)}
+
+
+def test_synthetic_reports_need_neither_file_locks_nor_an_archive():
+    # Start fresh even on a host that has already imported the study readers.
+    # Preserve the published bytes as well as the ability to import the CLI.
+    bootstrap = """
+import runpy, sys
+sys.modules["fcntl"] = None
+for reader in (
+    "data.review_study_artifacts", "data.review_study_registry",
+    "workflow.review_study_processing", "workflow.whole_wave_inputs",
+    "workflow.transition_coverage", "workflow.transition_player",
+):
+    sys.modules["dota_items." + reader] = None
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+    expected = {
+        "feasibility-empty": "0e40338d32aeec8d91f4d2f48e12b7aba207935eb5e55c5afd98313d41126b73",
+        "feasibility-synthetic --details": (
+            "c43ec4b1157a62bb7c5077e969eaaf059709d93c1c839526040dd066927c2ab8"
+        ),
+        "evidence-audit": "ed53ee234d1eefd686ac6854c72877a1e92f6e60d377370bd8e1938139824003",
+    }
+    cli = [sys.executable, "-B", "-S", "-c", bootstrap, "scripts/review_casebook.py"]
+    for command, digest in expected.items():
+        raw = subprocess.check_output(
+            [*cli, *command.split()],
+            cwd=BASE,
+            env={**os.environ, "PYTHONPATH": str(BASE / "src")},
+            timeout=120,
+        )
+        assert sha256(raw).hexdigest() == digest, command
+    print("Verified empty and synthetic capture reports without archive readers or file locks")
 
 
 def fetch(port, uri, request=None):
@@ -131,4 +168,5 @@ def test_public_center_as_shipped():
 
 
 if __name__ == "__main__":
+    test_synthetic_reports_need_neither_file_locks_nor_an_archive()
     test_public_center_as_shipped()

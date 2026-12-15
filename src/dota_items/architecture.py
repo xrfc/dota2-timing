@@ -485,6 +485,7 @@ MODULES = {
     "workflow.transition_coverage": ("awareness", "active"),
     "workflow.transition_player": ("awareness", "active"),
     "workflow.transition_resources": ("awareness", "active"),
+    "workflow.transition_validation": ("awareness", "active"),
     "workflow.decision_case": ("awareness", "active"),
     "workflow.decision_match": ("awareness", "active"),
     "workflow.decision_match_audit": ("awareness", "active"),

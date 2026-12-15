@@ -21,8 +21,7 @@ from dota_items.data.review_study_projection import CAPTURE_SCHEMA
 from dota_items.storage import digest, json_bytes
 
 from .decision_pilot_fixture import SAMPLE_MATCHES, rehearsal_source
-from .transition_coverage import aligned_frames, transition_clock
-from .transition_player import bound_players
+from .transition_validation import aligned_frames, bound_players, transition_clock
 
 # Independent fixture pins, never real identifiers. No discovery or fallback.
 REGISTRATION = Registration(
