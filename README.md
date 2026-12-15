@@ -2,7 +2,7 @@
 
 **[一号位复盘中心](docs/carry-integration.md#打开一号位复盘中心)** 支持三场连续五分钟练习，也保留两场 13 个单点练习。先判断，再看操作、时间线和实收。可主动查看本场重点和总结。全部为合成场景，不需要录像，不记录作答。当前未提供个人录像导入或实时辅助。
 
-在本工作站可双击 [Windows 启动器](scripts/open_review_center.cmd)。在仓库根目录也可运行
+在本工作站可双击 [Windows 启动器](scripts/open_review_center.cmd)，在自动打开的本机临时端口点“连续五分钟”。要使用下方固定端口的链接，可在仓库根目录运行
 
 ```bash
 PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773

@@ -1,10 +1,12 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-14）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-15）
 
 ## 复盘中心的读写边界
 
 ### 连续练习和来源演练
 
 以下均在路线 B，沿用原服务。合成轨迹、人工写的工程参照、筛选器和评分器独立维护。
+
+操作和结果可在不同秒结束。12 月 15 日起，[行程判定](carry-transition.md#操作记录先结束时还能确认接线吗)在结果层用逐秒位置检查操作记录之后是否又离线。[浏览器](../src/dota_items/workflow/review_casebook_ui/center-trips.js)独立复核同一段，事前观察和操作层的字段不变。
 
 | 模块 | 输入与职责 | 禁止越过的边界 |
 |---|---|---|
@@ -267,7 +269,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [outcome_viewer.py](../scripts/outcome_viewer.py) | 旧B5玩家样例 | 展示证据与动作取舍，分步揭示实况。[接口](b5-trial-notebook.md) |
 | [review_lane_trade.py](../scripts/review_lane_trade.py) | 路线 B，对线机会地图 | `workflow.lane_trade_sources` 绑定原开发集，`data.lane_trade_waves` 从当时证据选例，`workflow.lane_trade_book` 打包、校验，`workflow.review_player_map_terrain` 重建静态底图。[入口和命令](lane-trade-review.md) |
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
-| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，[合成中心](#复盘中心的读写边界)及开发比赛只读复盘 | `center` 和 `center-audit` 默认只用合成记录。`workflow.review_casebook.read_book` 校验原归档。`read_viewer` 对指定发布版本提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
+| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，[合成中心](#复盘中心的读写边界)及开发比赛只读复盘 | `center` 默认只用合成记录。[复算与覆盖演练](#连续练习和来源演练)分别使用 `center-audit`、`continuous-audit`、`feasibility-empty` 和 `feasibility-synthetic`。`workflow.review_casebook.read_book` 校验原归档。`read_viewer` 对指定发布版本提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
 | [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。地图版 `--map` 按原帧、底图和展示包分工，独立冻结。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
 | [evaluate_lane_forecasts.py](../scripts/evaluate_lane_forecasts.py) | 路线 B，兵线预测 | `workflow.lane_forecast_study` 分离历史档案与独立试跑，`data` 生成决策特征与原版标签，`modeling.awareness` 按比赛分折比较。[范围、复验和结果](lane-forecast.md) |

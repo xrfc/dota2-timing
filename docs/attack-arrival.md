@@ -30,7 +30,7 @@
 PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_attack_arrival_v2.py tests/test_neutral_wire.py
 ```
 
-使用本机安装的真实事件、序列化消息、实体管理器与内存场景。41 项通过，覆盖类型、换代、顺序、暂停、延迟、未注册定义和不完整流。真实可读率仍待[单独批准的字段核查](carry-motion.md#需要重新解析时的最小方案)。[学习小结](../learning/docs/project-ml-notes.md#从录像字段到可复查的证据)
+使用本机安装的真实事件、序列化消息、实体管理器与内存场景。在 `d0ec8c5` 上按上方命令复核，53 项通过，覆盖类型、换代、顺序、暂停、延迟、未注册定义和不完整流。真实可读率仍待[单独批准的字段核查](carry-motion.md#需要重新解析时的最小方案)。[学习小结](../learning/docs/project-ml-notes.md#从录像字段到可复查的证据)
 
 [浏览器后退和前进](carry-integration.md#浏览器前进和后退时的案例)同时核对原窗口、秒数与目标兵。到达时序仍是事后分析。
 

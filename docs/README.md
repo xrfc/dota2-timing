@@ -1,12 +1,16 @@
 # 文档索引
 
-[启动复盘中心](carry-integration.md#打开一号位复盘中心) · [练习离线与回线](carry-transition.md#两场过渡期练习) · [逐场合成验收表](acceptance/decision-center-synthetic-001.json) · [模型表达与九种对照](review-742a-study.md#下一轮可比较的九种方案) · [学习记录](../learning/docs/project-ml-notes.md#从复盘中心学会核对自己的判断)
+**连续五分钟练习**　[启动和选秒](carry-integration.md#连续五分钟练习) · [三场示例](carry-transition.md#连续五分钟的决策和证据) · [四种筛选方法](carry-transition.md#四种筛选方法怎样比较) · [第二轮合成结果](acceptance/decision-continuous-synthetic-002.json) · [复验命令](validation-and-delivery.md#连续决策的工程复验)
+
+[空输入与三场合成覆盖演练](carry-transition.md#三场证据覆盖演练) · [演练计数](acceptance/decision-feasibility-synthetic-001.json) · [真实验证边界](decisions/2026-12-14-decision-center.md#连续决策阶段) · [七条研究思路](review-742a-study.md#连续复盘对下一种模型提出了什么要求) · [连续判断学习笔记](../learning/docs/project-ml-notes.md#连续五分钟里什么算一次判断)
+
+**原两场 13 个单点练习**　[启动复盘中心](carry-integration.md#打开一号位复盘中心) · [练习离线与回线](carry-transition.md#两场过渡期练习) · [逐场合成验收表](acceptance/decision-center-synthetic-001.json) · [模型表达与九种对照](review-742a-study.md#下一轮可比较的九种方案) · [学习记录](../learning/docs/project-ml-notes.md#从复盘中心学会核对自己的判断)
 
 [一号位复盘命令与所需资料](carry-integration.md#本机复盘先选哪个入口) · [四图示例](carry-integration.md#找一个能在四张图对上的例子) · [中期分步揭晓](review-q17.md#先看当时再分两步揭晓)
 
 [从对线到中期的五分钟](carry-transition.md) · [原 140 场逐秒汇总](acceptance/carry-transition-coverage-001.json) · [观察范围决定](decisions/2026-12-12-carry-transition.md)
 
-[兵线、补刀和换血的同兵核对](carry-case-links.md) · [四层对应汇总](acceptance/carry-case-links-001.json)
+[兵线、补刀和换血的同兵核对](carry-case-links.md) · [四层对应汇总](acceptance/carry-case-links-001.json) · [含区间交集的复核表](acceptance/carry-case-links-002.json)
 
 [补刀发射前目标移动与竞争覆盖](carry-motion.md) · [第七阶段公开复算](acceptance/carry-motion-coverage-007.json)
 

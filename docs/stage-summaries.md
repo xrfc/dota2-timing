@@ -1,12 +1,16 @@
 # 阶段总结索引与完整性
 
+## 12 月 15 日复盘中心集成
+
+[#166 的审查与复验](carry-integration.md#组合验收记录)覆盖连续与单点练习。[操作结束后的反例](carry-transition.md#操作记录先结束时还能确认接线吗)补查线区边界、再次进营和迟到确认。[验收依据](validation-and-delivery.md#复盘中心集成复验)包括合成请求、浏览器和公开复算。原参照未重写，真实覆盖和学习效果仍待单独验证。[本轮决定](decisions/2026-12-15-review-center-integration.md) · [学习记录](../learning/docs/project-ml-notes.md#动作日志结束后还知道什么)
+
 ## 12 月 14 日连续决策与行为证据
 
 | 阶段 | 可重做的结果 | 局限和接续条件 |
 |---|---|---|
 | 绑定原始事实 | [分趟、分营地、分时钟](carry-transition.md#行程怎样绑定到原始记录)，[原始名称与实体更新冲突](attack-arrival.md#从收到受伤事件到能够确认) | 来自合成轨迹及内存消息，缺原件或更新冲突时不能确认归属 |
 | 连续五分钟 | [三场 900 秒](carry-transition.md#连续五分钟的决策和证据)，[四种方法及两轮误差](carry-transition.md#四种筛选方法怎样比较) | 开发者参照 10/18，遗漏对线和节奏，须独立找片验证 |
-| 交互 | [六步练习、按秒定位、赛后来源与恢复](carry-integration.md#连续五分钟练习)，[本机浏览器复验](validation-and-delivery.md#连续决策的工程复验) | 未验证实体手机或玩家学习效果 |
+| 交互 | [六步练习、按秒定位、赛后来源与恢复](carry-integration.md#连续五分钟练习)，[本机浏览器复验与交付回执](validation-and-delivery.md#连续决策的工程复验) | 未验证实体手机或玩家学习效果 |
 | 研究准备 | [七类方案和反事实反例](review-742a-study.md#连续复盘对下一种模型提出了什么要求)，[空输入与合成 9000 玩家秒](carry-transition.md#三场证据覆盖演练) | 真实逐例用途、人工核对及研究选择待用户决定。未执行 |
 
 [本轮决定](decisions/2026-12-14-decision-center.md#连续决策阶段) · [学习记录](../learning/docs/project-ml-notes.md#连续五分钟里什么算一次判断) · [当前进度](development-plan-2026-10-30.md#7-状态表唯一进度来源)

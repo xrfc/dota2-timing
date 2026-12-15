@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-15 一号位复盘中心集成与文档核对
+
+- 审查 [#166](https://github.com/xrfc/dota2-timing/pull/166) 时发现，操作记录先结束会漏掉再次离线。[行程和浏览器核对](docs/carry-transition.md#操作记录先结束时还能确认接线吗)现在检查收款前的剩余位置，保留独立实收，避免把下一趟收入并入上一趟。
+- 补齐[连续练习和覆盖演练](scripts/README.md)的入口与[交付回执](docs/validation-and-delivery.md#连续决策的工程复验)，区分[首次入线与到达中心](docs/carry-transition.md#连续五分钟的决策和证据)及[当前筛选和旧版对照](docs/carry-transition.md#四种筛选方法怎样比较)。
+- [原邀请评审](docs/lane-decision-review.md#原邀请评审已停用)标明已停用，B5 两处旧计划引用指向对应日期的原文。研究范围、标签和冻结产物不变。
+
 ## 2026-12-14 连续决策和行为证据
 
 - [连续五分钟练习](docs/carry-integration.md#连续五分钟练习)新增三场逐秒合成局面、分组行动、分趟时间线、地图定位与回看来源。区分决策起算窗口和实际离线用时，原始回执缺失时保留未知。

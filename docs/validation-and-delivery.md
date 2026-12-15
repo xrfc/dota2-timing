@@ -484,6 +484,21 @@ PR目标：[现有PR #7](https://github.com/xrfc/dota2-timing/pull/7)，`feat/pu
 - 未做浏览器视觉验收、真实训练、新采集、依赖安装、提交或推送。既有业务脚本下沉和修复资源接入是后续工作，不冒称本轮完成。
 
 
+## 复盘中心集成复验
+
+2026 年 12 月 15 日，[#166](https://github.com/xrfc/dota2-timing/pull/166) 的修正提交为 `1a6d761`。下表与上一日 `d0ec8c5` 的首次交付回执分开。不同检查之间有重叠，不相加。
+
+| 检查 | 实测结果与限度 |
+|---|---|
+| 关联回归 | 决策、视野、路线、原生事件、案例册、入口命令、文档与架构专项原有 756 项。补入六条行程边界测试后，762 项通过。服务测试须能监听本机回环端口 |
+| [行程证据](carry-transition.md#操作记录先结束时还能确认接线吗) | `PYTHONPATH=src .venv/bin/python -m pytest -q -s tests/test_decision_journeys.py tests/test_decision_center.py` 通过 29 项。500 单位留在范围内，501 单位或另入营地会切断接线。先收款后离线仍可按发生时刻核实。Node 拒绝 296 组单点异常改写，含移植另一条轨迹的完整正面证据 |
+| 实际浏览器 | 用下方五个测试文件和独立 Chrome 158 配置运行，120 项通过。连续版在 1440、1280 宽用键盘，在 768、390、320 宽用模拟触控。保留 107 张本机截图，未使用实体手机 |
+| 公开环境 | 从该提交仅导出包、两份脚本和固定参照，用系统 Python 3.12 的 `-B -S` 模式启动。13 个单点和 900 个逐秒练习、5 场的重点及摘要共 2749 次 POST。逐层响应与摘要明细一致，536 份导出文件未变化 |
+| 时钟反例 | Python 和 Node 对 4617 组一致。正常行程 2736 组有 540 组合并，双行程 1881 组没有误拼。两套固定轨迹的时钟变体不能当作独立比赛 |
+| 公开和合成复算 | [下方七个命令](#连续决策的工程复验)的输出逐字节保持一致。没有改动评分参照、首次结果、第二轮结果或真实冻结成果 |
+
+最终串行全量在文档同步后执行，绑定送审提交、前后文件清单和 Git 状态。结果及合并后的主线复验见 [#166 的检查与交付记录](https://github.com/xrfc/dota2-timing/pull/166)。本节仅检验程序和已登记的公开结果。
+
 ## 连续决策工程评价协议（2026-12-14，首轮评分前固定）
 
 [独立参照表](acceptance/decision-continuous-reference-001.json)由编写场景的开发者拟定，非盲评、非玩家判断。301、302、303 各 300 秒，18 个可讨论事件、10 段禁止肯定的检查和 3 处中断。允许一场没有事件。范围、时间容差和问题种类不能随结果改动。表只供离线评分读取，不能进入筛选、摘要或盲练。
@@ -517,5 +532,7 @@ PYTHONPATH=src .venv/bin/python scripts/check.py --scope all
 | 复算 | 原 [13 例](acceptance/decision-center-synthetic-001.json)、[连续练习](acceptance/decision-continuous-synthetic-002.json)与[合成覆盖](acceptance/decision-feasibility-synthetic-001.json)逐字节相符。空数据的场表为空且比率未知。三份公开命令输出分别与开发前相同。未用任何逐例真实档案做新验证 |
 | 恢复与回归 | 连续入口依赖服务和静态资源同版本。部署不齐应重开整套服务，短练习仍可独立使用。没有迁移历史产物。单条 Gem 调用需提供原始消息，整包失败必须更换独立读取器。普通全量检查不启动 Chrome |
 | 整库验收 | 串行执行最后一条命令。前后用 `git ls-files --cached --others --exclude-standard -z` 枚举输入，按路径和内容 SHA-256 比对，包括未跟踪源码、当前 HEAD 与工作区状态。记录在同一提交的 PR 与本地验收回执中。若有漂移或检查失败，修复后从头复验，不复用部分成功 |
+
+**连续版交付回执。** [PR #166](https://github.com/xrfc/dota2-timing/pull/166) 的 [`d0ec8c5`](https://github.com/xrfc/dota2-timing/commit/d0ec8c54b65d69b2004cee9e0bec379473db1390) 本地串行全量通过。Ruff 检查通过，6913 个文件格式符合要求，pytest 8985 项、unittest 22 项、Node 412 项通过。10876 份输入的清单摘要前后一致，为 `4a75bccc34b667daf895c7dd875dc309672c56a51d896781c80723b8171f8fdf`。[推送检查](https://github.com/xrfc/dota2-timing/actions/runs/49318949332)和[PR 检查](https://github.com/xrfc/dota2-timing/actions/runs/49318959246)均通过。该回执只对应上述提交，专项与全量有重叠。
 
 实际浏览器复验须在独立配置的本机 Chrome 开启仅回环的调试端口。设置 `DECISION_TEST_CDP_PORT` 和可选的本地 `DECISION_TEST_SCREENSHOTS` 后执行 `PYTHONPATH=src .venv/bin/python -m pytest -q -s tests/test_decision_center.py tests/test_decision_center_service.py tests/test_decision_browser.py tests/test_casebook_viewer.py tests/test_decision_service.py`。截图仅存本机忽略目录，不发布浏览器配置或玩家资料。最早一次联合验证因旧断言把 10:22 的确认当成接收而失败。已在原七例和连续版区分缺接收时钟与已确认，另测不得误写为接收，再整体重跑。
