@@ -6,7 +6,7 @@ import shutil
 import subprocess
 from collections import Counter
 from dataclasses import replace
-from itertools import pairwise
+from itertools import pairwise, takewhile
 from math import dist
 from pathlib import Path
 
@@ -16,7 +16,7 @@ from dota_items.contracts.decision_trace import DecisionCase
 from dota_items.data.decision_options import guide
 from dota_items.workflow import decision_stream as stream
 from dota_items.workflow.decision_center import PracticeBook
-from dota_items.workflow.decision_world import CAMP, HOME, MATCHES, SECOND, SELF, world
+from dota_items.workflow.decision_world import CAMP, HOME, LANE, MATCHES, SECOND, SELF, world
 
 
 def layers(match, t):
@@ -146,6 +146,72 @@ def test_each_subwindow_agrees_with_the_next_including_delays_and_cutoffs(match)
     assert len(last.action.trace.frames) == 1 and not last.results.trace.complete_channels
 
 
+def _compare_with_map_and_ledger(case, projections):
+    """Independent oracle for the fixed practice map. No trip detector or event replay."""
+    p, a, o = projections
+    timing = o["practice"]["facts"]["camp_timing"]
+    events = {e["event_id"]: e for e in (*a["events"], *o["events"])}
+    target = case.point.camp
+    assert timing["site"] == p["camp"]["site"] == target.site
+    # In these three scripts consecutive located samples move at most 300 units.
+    # Do not continue searching the map beyond the first missing position or death.
+    frames = case.action.trace.frames
+    path = list(
+        takewhile(
+            lambda s: s.position is not None and s.entity == case.point.actor.entity,
+            (frame.actor for frame in frames),
+        )
+    )
+
+    def inside(i, camp):
+        return dist(path[i].position, camp.center) <= camp.radius
+
+    first = next((i for i in range(len(path)) if inside(i, target)), None)
+    if first is None:
+        assert timing["status"] == ("interrupted" if len(path) < len(frames) else "unobserved")
+        assert all(timing[k] is None for k in ("trip", "visit", "entry", "clear", "back"))
+        return
+    assert timing["status"] == ("entered" if first else "inside")
+    entry = events[timing["entry"]]
+    assert (entry["site"], entry["end"]["tick"]) == (target.site, path[first].tick)
+    end = next((i for i in range(first, len(path)) if not inside(i, target)), len(path))
+    # All ledger entries happen strictly after the position tick within their second.
+    clears = [
+        row
+        for row in world(case.point.actor.player.match_id).ledger
+        if row.kind == "clear"
+        and row.site == target.site
+        and path[first].second <= row.second <= path[end - 1].second
+        and row.second + row.receipt + row.confirmation < frames[-1].actor.second
+    ]
+    if not clears:
+        assert timing["clear"] is timing["back"] is None
+        return
+    (row,) = clears
+    clear = events[timing["clear"]]
+    known = row.second + row.receipt + row.confirmation
+    assert (clear["site"], clear["end"]["second"], clear["known"]["second"]) == (
+        row.site,
+        row.second,
+        known,
+    )
+    for field, second in (("end", row.second), ("known", known)):
+        assert clear[field]["tick"] == frames[second - p["actor"]["second"]].actor.tick + row.tick
+    # A return needs an observed departure and no intervening visit, even at the same site.
+    lane = [i for i, s in enumerate(path) if dist(s.position, LANE) <= 500]
+    back = next((i for i in lane if i >= end), None)
+    if (
+        not lane
+        or lane[0] >= first
+        or back is None
+        or path[back].second <= known
+        or any(inside(i, c) for i in range(end, back) for c in (CAMP, SECOND))
+    ):
+        assert timing["back"] is None
+    else:
+        assert events[timing["back"]]["end"]["tick"] == path[back].tick
+
+
 def test_all_projections_validate_in_javascript(tmp_path, monkeypatch):
     if not shutil.which("node"):
         pytest.skip("JS consumer requires Node.js")
@@ -176,7 +242,9 @@ def test_all_projections_validate_in_javascript(tmp_path, monkeypatch):
             )
         for s in book._schedule:
             case = DecisionCase(stream.observation(s), stream.activity(s), stream.results(s))
-            write(book._witnesses(s, case))
+            projections = book._witnesses(s, case)
+            _compare_with_map_and_ledger(case, projections)
+            write(projections)
     with dest.open("rb") as payload:
         subprocess.run(
             ["node", Path(__file__).with_name("decision_stream_contract.cjs")],

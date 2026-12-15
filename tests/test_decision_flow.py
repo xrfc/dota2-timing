@@ -3,7 +3,7 @@
 import sys
 from collections import Counter
 from dataclasses import replace
-from itertools import permutations
+from itertools import combinations, permutations, product
 
 import pytest
 from test_decision_highlights import PLAYER, cue
@@ -22,6 +22,74 @@ from dota_items.workflow.decision_center import PracticeBook
 
 def _measure(items, refs=()):
     return measure(items, len(items), refs, {c.second: True for c in items}, [], [])
+
+
+def _brute_force(picks, refs):
+    """Enumerate disjoint assignments, then count connected cards via a graph."""
+    edges = [
+        (i, j)
+        for i, c in enumerate(picks)
+        for j, r in enumerate(refs)
+        if r.first <= c.second <= r.last and c.kind in r.primary
+    ]
+    feasible = (
+        pairs
+        for size in range(4)
+        for pairs in combinations(edges, size)
+        if size == len({i for i, _ in pairs}) == len({j for _, j in pairs})
+    )
+
+    def cost(pairs):
+        return -len(pairs), sum(abs(picks[i].second - refs[j].aim) for i, j in pairs), pairs
+
+    assigned = dict(min(feasible, key=cost))
+    hits = {
+        c.second: refs[assigned[i]].name if i in assigned else None for i, c in enumerate(picks)
+    }
+    for i, c in enumerate(picks):
+        # All eligible references of an unmatched card must already be in use.
+        choices = [(abs(c.second - refs[k].aim), k) for j, k in edges if j == i]
+        if i not in assigned and choices:
+            assigned[i] = min(choices)[1]
+    graph = {i: {i} for i, c in enumerate(picks) if i in assigned or c.episode}
+    for i, j in combinations(graph, 2):
+        if (i in assigned and assigned[i] == assigned.get(j)) or (
+            picks[i].episode and picks[i].episode == picks[j].episode
+        ):
+            graph[i].add(j)
+            graph[j].add(i)
+    for bridge in graph:
+        for neighbours in graph.values():
+            if bridge in neighbours:
+                neighbours.update(graph[bridge])
+    return hits, set(map(frozenset, graph.values()))
+
+
+def test_three_card_assignments_against_exhaustive_graph():
+    """One actor, three decision times. Reference names and times start sorted."""
+    a = Reference("a", 610, 612, 615, "lane", "risk", ("tower", "support"))
+    b = Reference("b", 610, 610, 611, "other", "question", ("tower",))
+    c = Reference("c", 609, 614, 618, "travel", "question", ("movement", "support"))
+    for refs, kinds, keys in product(
+        ((), (a,), (a, b), (a, c), (a, b, c)),
+        product(("tower", "support", "movement"), repeat=3),
+        product((None, "a" * 64, "b" * 64), repeat=3),
+    ):
+        items = tuple(cue(610 + i * 2, kind, episode=keys[i]) for i, kind in enumerate(kinds))
+        hits, groups = _brute_force(items, refs)
+        known = sum(map(len, groups))
+        for order, events in (
+            (items, refs),
+            (items[::-1], refs[::-1]),
+            (items[1:] + items[:1], refs[::-1]),
+        ):
+            m = _measure(order, events)
+            assert {c["second"]: c["reference"] for c in m["selected"]} == hits
+            assert m["identifiable_slots"] == known
+            assert m["duplicate_slots"]["n"] == known - len(groups)
+            assert m["duplicate_slots"]["d"] == len(items)
+            assert m["multi_slot_events"]["n"] == sum(len(g) > 1 for g in groups)
+            assert m["multi_slot_events"]["d"] == len(groups)
 
 
 def test_no_reference_shared_origin_and_unknown_identity_are_different():
