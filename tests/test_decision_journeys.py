@@ -140,6 +140,78 @@ def test_normal_clear_has_seven_individually_resolvable_witnesses():
     assert {log[k]["site"] for k in trips[0]["visits"][0]["events"]} == {9}
 
 
+def late_lane_credit(path):
+    """Activity stops at +12. The independent result still records a path to +20."""
+    case = evidence(715)
+    frames = list(case.results.trace.frames)
+    lane = frames[13]
+    for i, position in enumerate(path, 13):
+        actor = replace(
+            frames[i].actor, position=position, last_hits=frames[12].actor.last_hits + int(i == 20)
+        )
+        frames[i] = replace(lane, actor=actor)
+    signals = (
+        *case.results.trace.signals[:-1],
+        practice._event(frames, 20, "lane_gold", 361, 41),
+    )
+    return variant(case, signals, frames=tuple(frames))
+
+
+HOLD_LANE = ((35, -4300),) * 8
+ANOTHER_VISIT = (
+    (-210, -4250),
+    (-450, -4100),
+    (-705, -4000),
+    (-820, -3980),
+    (-590, -4080),
+    (-335, -4190),
+    (-110, -4280),
+    (35, -4300),
+)
+
+
+@pytest.mark.parametrize(
+    ("path", "linked"),
+    [
+        (HOLD_LANE, True),
+        (ANOTHER_VISIT, False),
+        (((275, -4300), (500, -4300), (275, -4300), *HOLD_LANE[3:]), True),
+        (((275, -4300), (501, -4300), (275, -4300), *HOLD_LANE[3:]), False),
+    ],
+)
+def test_result_only_positions_can_break_a_catch_but_do_not_erase_the_payment(path, linked):
+    case = late_lane_credit(path)
+    trips, log = itinerary(case)
+    assert len(trips) == 1
+    assert [e["amount"] for e in log.values() if e["kind"] == "lane_gold"] == [41]
+    assert bool(trips[0]["catch"]) is linked
+    assert ("clear_and_catch" in {c.kind for c in run(case)}) is linked
+
+
+def paid_before_detour():
+    """The late confirmation arrives after a new outing, but the gain preceded it."""
+    case = evidence(715)
+    frames = list(case.results.trace.frames)
+    for i, pos in enumerate(ANOTHER_VISIT, 14):
+        frames[i] = replace(frames[i], actor=replace(frames[i].actor, position=pos))
+    payment = practice._event(frames, 13, "lane_gold", 361, 41, known=20)
+    return variant(case, (*case.results.trace.signals[:-1], payment), frames=tuple(frames))
+
+
+def test_later_return_to_camp_does_not_invalidate_earlier_wave_income():
+    trips, log = itinerary(paid_before_detour())
+    paid = log[trips[0]["catch"][-1]]
+    assert (paid["end"]["second"], paid["known"]["second"]) == (728, 735)
+
+
+def test_another_camp_inside_the_lane_radius_still_breaks_the_chain():
+    case = late_lane_credit(((300, -4300), *HOLD_LANE[1:]))
+    assert itinerary(case)[0][0]["catch"]
+    extra = Camp(10, (300, -4300), 50)
+    changed = variant(case, case.results.trace.signals, extra=(extra,))
+    assert not itinerary(changed)[0][0]["catch"]
+
+
 def test_delay_across_outings_remains_attached_to_the_first_visit():
     case = two_trips()
     trace = case.results.trace

@@ -15,6 +15,15 @@ const CenterTrips=(()=>{
     const events=new Map(all.map(e=>[e.event_id,e]));
     const w=f.next_wave,actor=point.actor,mid=body.windows[2],trips=replay(all);
     const sample=t=>body.samples[t-actor.second];
+    // Result samples can outlast the action log. A second departure still
+    // breaks the link even when no action event can describe it.
+    const lane=point.practice.timeline?.lane ?? actor.position;
+    const camps=[point.camp,...(point.practice.timeline?.camps ?? [])].filter(Boolean);
+    const interruption=body.samples.slice(action.positions.length).find(s=>{
+      if (s.connection!=="continuous" || !s.position || !lane) return true;
+      const distance=xy=>Math.hypot(s.position[0]-xy[0],s.position[1]-xy[1]);
+      return distance(lane)>500 || camps.some(c=>distance(c.center)<=c.radius);
+    });
     for (const trip of trips) {
       if (!w || !trip.depart || !eq(events.get(trip.depart).entity,actor.entity)) continue;
       const back=events.get(trip.stop);
@@ -22,6 +31,7 @@ const CenterTrips=(()=>{
         body.events.find(e=>{
           const t=e.end.second;
           if (e.kind!=="lane_gold" || !eq(e.entity,actor.entity) || t<w.first || t>w.last ||
+            (interruption && t>=interruption.second) ||
             !w.targets.some(target=>eq(target,e.target.entity))) return false;
           if (all.some(a=>[...breaks,"leave_wave_area","enter_camp_area"].includes(a.kind) &&
             back.end.tick<=a.end.tick && a.end.tick<=e.end.tick)) return false;

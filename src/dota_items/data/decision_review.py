@@ -176,7 +176,7 @@ def review_facts(case: DecisionCase, situation: Situation, action, outcome):
         case_id=p.case_id,
         wave_contacts=sightings,
         next_wave=new_wave,
-        trips=excursions(p, action, outcome, new_wave, sightings),
+        trips=excursions(case, action, outcome, new_wave, sightings),
         fountain_after_death=home,
         other_area=other,
         tower=tower_change,

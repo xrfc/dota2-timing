@@ -139,7 +139,26 @@ def competing_shots(attacks, rivals, action, outcome):
                 break
 
 
-def _next_credit(trip, actor, wave, contacts, outcome, events):
+def _lane_interruption(trace, action, outcome):
+    """Bound a catch when result samples continue after the movement event log."""
+    origin = trace.frames[0].actor
+    center = trace.lane_center or origin.position
+    # The two layers share their start and every overlapping sample. Beyond
+    # that prefix a missing departure event cannot prove the player stayed.
+    for sample in outcome["samples"][len(action["positions"]) :]:
+        xy = sample["position"]
+        if (
+            sample["connection"] != "continuous"
+            or not xy
+            or not center
+            or dist(xy, center) > WAVE_RADIUS
+            or any(dist(xy, camp.center) <= camp.radius for camp in trace.camps)
+        ):
+            return sample["second"]
+    return None
+
+
+def _next_credit(trip, actor, wave, contacts, outcome, events, interruption):
     """Do not borrow a receipt from a later outing or another cohort."""
     back = events.get(trip["stop"])
     if (
@@ -156,6 +175,7 @@ def _next_credit(trip, actor, wave, contacts, outcome, events):
             row["kind"] != "lane_gold"
             or row["entity"] != actor.entity
             or not wave["first"] <= t <= wave["last"]
+            or (interruption is not None and t >= interruption)
             or list(row["target"]["entity"]) not in wave["targets"]
         ):
             continue
@@ -212,13 +232,14 @@ def _catch(trip, visit, rows, clear, back, credit, payments):
     return []
 
 
-def excursions(point, action, outcome, wave, contacts):
+def excursions(case, action, outcome, wave, contacts):
     """Expose only references to already revealed case events and samples."""
     events = {e["event_id"]: e for e in chain(action["events"], outcome["events"])}
     trips = _outings(events.values())
-    if not wave:
+    if not wave or not case.results or not trips:
         return trips
-    actor = point.actor
+    actor = case.point.actor
+    interruption = _lane_interruption(case.results.trace, action, outcome)
     payments = Counter(
         tuple(e["target"]["entity"]) for e in outcome["events"] if e["kind"] == "neutral_gold"
     )
@@ -227,7 +248,7 @@ def excursions(point, action, outcome, wave, contacts):
         if not trip["depart"] or events[trip["depart"]]["entity"] != actor.entity:
             continue
         back = events.get(trip["stop"])
-        credit = _next_credit(trip, actor, wave, contacts, outcome, events)
+        credit = _next_credit(trip, actor, wave, contacts, outcome, events, interruption)
         for visit in trip["visits"]:
             rows = [events[k] for k in visit["events"]]
             for clear in rows:

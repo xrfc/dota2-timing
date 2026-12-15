@@ -11,7 +11,15 @@ from types import SimpleNamespace
 
 import pytest
 from test_decision_browser import rows
-from test_decision_journeys import shifted_membership, two_trips, two_visits
+from test_decision_journeys import (
+    ANOTHER_VISIT,
+    HOLD_LANE,
+    late_lane_credit,
+    paid_before_detour,
+    shifted_membership,
+    two_trips,
+    two_visits,
+)
 from test_review_casebook import cli
 
 from dota_items.contracts.decision_trace import Moment
@@ -77,8 +85,8 @@ def test_center_consumes_exact_stage_projections():
     assert node
     book = PracticeBook()
     menu = book.catalog()
-    extra = []
-    for case in (two_trips(), two_visits(False), two_visits(True)):
+
+    def projected(case):
         changed = PracticeBook()
         changed._observe = lambda s, p=case.point: p
         changed._read_action = lambda s, a=case.action: a
@@ -92,18 +100,13 @@ def test_center_consumes_exact_stage_projections():
                 ),
             )
             changed._read_action = lambda s, a=case.action: replace(a, span=30)
-        proof = rows(changed, i)
-        extra.append(dict(index=i - 1, layers=proof))
-    waves = []
-    for case in (shifted_membership(True), shifted_membership(False)):
-        changed = PracticeBook()
-        changed._read_action = lambda s, a=case.action: a
-        changed._read_results = lambda s, r=case.results: r
-        number = next(item["number"] for item in menu["items"] if item["second"] == 715)
-        waves.append(dict(index=number - 1, layers=rows(changed, number)))
+        return dict(index=i - 1, layers=rows(changed, i))
+
     payload = dict(
-        waves=waves,
-        trips=extra,
+        waves=[projected(shifted_membership(bridge)) for bridge in (True, False)],
+        late=[projected(late_lane_credit(path)) for path in (HOLD_LANE, ANOTHER_VISIT)],
+        delayed=projected(paid_before_detour()),
+        trips=[projected(case) for case in (two_trips(), two_visits(False), two_visits(True))],
         catalog=menu,
         library=dict(
             archives=dict(viewer="disabled", maps="disabled"), guide=guide(), topics=book.topics()

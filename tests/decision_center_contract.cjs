@@ -40,6 +40,20 @@ for (const {index,layers} of input.waves) {
   wave.credited=true;
   expectReject(()=>verify(layers,index));
 }
+// The same valid receipts and the same action layer cannot override a later detour.
+{
+  const [held,detour]=input.late;
+  for (const {index,layers} of [...input.late,input.delayed]) verify(layers,index);
+  assert(input.delayed.layers[2].practice.cues.includes("clear_and_catch"));
+  assert.deepEqual(held.layers[1],detour.layers[1]);
+  const positive=held.layers[2].practice, broken=detour.layers[2].practice;
+  assert.equal(positive.facts.trips[0].catch.length,7);
+  assert.equal(broken.facts.trips[0].catch.length,0);
+  assert(broken.facts.next_wave.credited);
+  broken.facts.trips[0].catch=positive.facts.trips[0].catch;
+  broken.cues=positive.cues;
+  expectReject(()=>verify(detour.layers,detour.index));
+}
 for (const {index,layers} of input.trips) {
   verify(layers,index);
   const facts=layers[2].practice.facts;
