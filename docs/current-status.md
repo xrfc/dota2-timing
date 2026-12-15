@@ -1,10 +1,12 @@
 # 当前状态（2026-12-15）
 
+**本轮独立复核。** [重复收款、换代与前压](carry-transition.md#能证明到哪一步)三组反例已修正。新命令 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py evidence-audit` 区分证据下界、完整观察和同一回执落入几个窗口。当前范围见[计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。
+
 **先试[一号位复盘中心](carry-integration.md#连续五分钟练习)。** 本工作站可双击 [Windows 启动器](../scripts/open_review_center.cmd)，或运行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773`。在“连续五分钟”里逐秒选 301 场 10:13 与 13:10，分趟核对出手、实收、清营和返线。三场合成练习共 900 个决策秒，另保留原 13 个单点练习。默认不探测档案，未开放个人录像导入、行为留档或实战辅助。
 
-[复盘中心集成记录](carry-integration.md#组合验收记录)涵盖 [#166](https://github.com/xrfc/dota2-timing/pull/166)。单点练习里，即使操作记录先结束，也会[核对收款前是否再次离线](carry-transition.md#操作记录先结束时还能确认接线吗)。真实复盘仍处于验证准备阶段。
+**本轮先试 301 场 12:26。** “清理营地”填 6 秒、回程 4 秒。点 10 号营 +3 秒的清营，再点 9 号营 +5 秒的入营。现在[估时表只对照 9 号营](carry-transition.md#估时和接线如何核到同一对象)，清营与清后返线均未确认。接线查返线至收款发生的轨迹，争野查双方之间的观察断点。先前 [#166 的复验](carry-integration.md#组合验收记录)只覆盖部分截止情形。[本轮验收](validation-and-delivery.md#一号位证据与连续行为复验)另查同秒 tick、切题和赛后回看。
 
-[连续筛选](carry-transition.md#四种筛选方法怎样比较)在 18 个开发者参照中命中 10 个，风险 5/8、正面 4/4，平稳场未选例。已在同一批场景上迭代，有设计偏差。[三场空输入与合成演练](carry-transition.md#三场证据覆盖演练)只验证核验程序。下一步建议先判断既有捕获能支持哪些复盘事实，真实用途和人工复核仍待另批。
+[连续筛选](carry-transition.md#哪些片段没有进入前五)从 357 条提示到 10 条展示，命中 18 个开发参照中的 10 个，风险 5/8、正面 4/4，303 为空。保留八个漏例与每场五条上限。[三场合成捕获](carry-transition.md#十二条规则逐项还缺什么)另有 9000 玩家秒，12 条完整规则均缺关键证据，触发数未知。下一步建议只决定[原顺序前三场的只读授权](carry-transition.md#真实前三场只读验证的授权提案)。尚未打开真实名单、逐例文件或独立集，练习命中不能说明真实效果。
 
 [受伤消息新适配器](attack-arrival.md#从收到受伤事件到能够确认)已用真实类型的合成消息核验，保留原生产者。原短序列对[单项收入的路线排序无法随局势反转](review-742a-study.md#短序列能否随局势改变路线排序)。[旧 PR 的处理](carry-integration.md#组合验收记录) · [当前工作与待决定事项](development-plan-2026-10-30.md#7-状态表唯一进度来源)
 

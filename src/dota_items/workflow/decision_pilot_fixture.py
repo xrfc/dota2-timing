@@ -1,6 +1,6 @@
 """Small, invented capture/3 sources. Nothing is opened, trained or published."""
 
-from dota_items.contracts.review_study import PATCH, experiment_spec
+from dota_items.contracts.review_study import PATCH, experiment_spec, partition_for
 from dota_items.contracts.review_study_versions import protocol_digest
 from dota_items.contracts.transition_player import SLOTS, START, STOP
 from dota_items.data.review_study_projection import CAPTURE_SCHEMA, COORDINATES
@@ -8,6 +8,10 @@ from dota_items.sources.review_study_clock import pass_receipt, seal_clock
 from dota_items.sources.review_study_decoder import STRATEGY
 
 MATCHES = (100, 101, 102)
+# Invented ordinal order. Sorting the 140 IDs would start with 1, 3 and 4.
+SAMPLE_MATCHES = MATCHES + tuple(
+    mid for mid in range(1, 206) if mid not in MATCHES and partition_for(mid) == "development"
+)
 CREEP = "npc_dota_creep_badguys_melee"
 
 
@@ -116,9 +120,14 @@ def _frames(match, roster, seconds):
         yield dict(**stamp, status="observed", heroes=heroes, units=units, camps=[])
 
 
-def rehearsal_source(match):
+def rehearsal_source(match, *, variant=None):
     """Build only synthetic headers and the aligned prefix consumed by the adapter."""
-    if type(match) is not int or match not in MATCHES:
+    if (
+        type(match) is not int
+        or match not in MATCHES
+        or variant is not None
+        and (match != 100 or variant not in ("decrease", "amount"))
+    ):
         raise ValueError("Unregistered synthetic rehearsal")
     roster = [_hero(pid, slot) for pid, slot in enumerate(sorted(SLOTS))]
     players = [
@@ -158,6 +167,8 @@ def rehearsal_source(match):
         truncated_at_tick=None,
     )
     events = _payment() if match == 100 else []
+    if variant == "amount":
+        events[1]["value"] = 41
     for row in events:
         row.update(wire_game_time_s=None, wire_timestamp_s=None, native_minus_wire_seconds=None)
     seconds = range(STOP)
@@ -168,7 +179,9 @@ def rehearsal_source(match):
         [[tick, net, [False, 0, 0, 100.0]] for tick, net in starts],
         parser,
         [[e["log_type"], e["tick"], None, None] for e in events],
-        replay_sha256=protocol_digest(["invented", match]),
+        replay_sha256=protocol_digest(
+            ["invented", match] if variant is None else ["counter-check", match, variant]
+        ),
         compat_manifest_sha256=compatibility,
     )
     capture = dict(
@@ -190,4 +203,11 @@ def rehearsal_source(match):
         roster=roster,
         events=events,
     )
-    return capture, manifest, registry, _frames(match, roster, seconds)
+
+    def frames():
+        for frame in _frames(match, roster, seconds):
+            if variant == "decrease" and frame["t"] == 630:
+                frame["heroes"][0]["counters"]["creep"] = 1
+            yield frame
+
+    return capture, manifest, registry, frames()

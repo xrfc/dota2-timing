@@ -46,37 +46,61 @@ def assignment(picks, events):
     ):
         raise ValueError("Duplicate identities or oversized display")
 
+    # Stable ties refer to the decision and the reference, not input order.
+    order = sorted(range(len(picks)), key=lambda i: picks[i].second)
+    refs = sorted(range(len(events)), key=lambda j: events[j].name)
+
     @cache
     def visit(i, used):
         if i == len(picks):
             return (0, 0, ())
         choices = [visit(i + 1, used)]
-        for j, r in enumerate(events):
-            if used & (1 << j) or not r.accepts(picks[i]):
+        c = picks[order[i]]
+        for j, index in enumerate(refs):
+            r = events[index]
+            if used & (1 << j) or not r.accepts(c):
                 continue
             neg, cost, pairs = visit(i + 1, used | (1 << j))
-            choices.append((neg - 1, cost + abs(picks[i].second - r.aim), ((i, j), *pairs)))
+            choices.append((neg - 1, cost + abs(c.second - r.aim), ((i, j), *pairs)))
         return min(choices)
 
-    return dict(visit(0, 0)[2])
+    return {order[i]: refs[j] for i, j in visit(0, 0)[2]}
 
 
-def _occupancy(picks, events):
-    """Only a resolvable event may be counted as occupying multiple positions."""
-    identities = []
-    for c in picks:
-        keys = {("reference", r.name) for r in events if r.accepts(c)}
+def _occupancy(picks, events, choices):
+    """Resolve each display to at most one reference plus its direct evidence.
+
+    A redundant, unmatched display can share one assigned event. Merely being
+    eligible for two events must never create a link between their winners.
+    """
+    groups = []
+    for i, c in enumerate(picks):
+        ref = choices.get(i)
+        if ref is None:
+            ref = min(
+                (j for j in choices.values() if events[j].accepts(c)),
+                key=lambda j: (abs(events[j].aim - c.second), events[j].name),
+                default=None,
+            )
+        keys = set()
+        if ref is not None:
+            keys.add(("reference", events[ref].name))
         if c.episode:
-            keys.add(("direct", c.episode))
+            keys.add(("direct", c.player, c.actor, c.episode))
         if not keys:
             continue
-        matched = next((i for i, (anchor, _) in enumerate(identities) if anchor & keys), None)
-        if matched is None:
-            identities.append((keys, 1))
-        else:
-            anchor, n = identities[matched]
-            identities[matched] = (anchor, n + 1)
-    sizes = [n for _, n in identities]
+        # At most five cards. Merge all linked groups, including bridges
+        # established by a direct event shared by two different questions.
+        size = 1
+        rest = []
+        for anchor, n in groups:
+            if keys & anchor:
+                keys.update(anchor)
+                size += n
+            else:
+                rest.append((anchor, n))
+        groups = [*rest, (keys, size)]
+    sizes = [n for _, n in groups]
     return dict(
         duplicate_slots=ratio(sum(n - 1 for n in sizes), len(picks)),
         multi_slot_events=ratio(sum(n > 1 for n in sizes), len(sizes)),
@@ -144,7 +168,7 @@ def measure(picks, eligible, events, coverage, insufficient, breaks):
         window_iou=ratio(round(sum(overlaps), 9), len(overlaps)),
         unsupported=safety(insufficient, shown),
         interrupted=safety(breaks, shown),
-        **_occupancy(picks, events),
+        **_occupancy(picks, events, choices),
     )
 
 

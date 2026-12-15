@@ -10,6 +10,8 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 
 打开[连续五分钟](http://127.0.0.1:18773/continuous/)，选择 301 场，拖到 10:13 后点“定位”，自己估清野和回程时间。再从 13:10 看同一营地的两次进出。也可回到[单点练习](http://127.0.0.1:18773/)比较 201 场的 11:55 和 13:05。[操作与恢复](docs/carry-integration.md#连续五分钟练习) · [片段筛选对照](docs/carry-transition.md#四种筛选方法怎样比较) · [真实验证准备](docs/carry-transition.md#三场证据覆盖演练) · [模型能判断什么](docs/review-742a-study.md#短序列能否随局势改变路线排序)
 
+想检查估时对应哪一站，可在 301 场选 [12:26 的两座营地](docs/carry-transition.md#估时和接线如何核到同一对象)。填清野 6 秒、回程 4 秒。看完操作与结果，点开估时表中的入营时刻，对照地图和事件里的营地号。另见[八个未进前五的例子](docs/carry-transition.md#哪些片段没有进入前五)。
+
 **[本机复盘先选哪个入口](docs/carry-integration.md#本机复盘先选哪个入口)**　开局可从四图示例看同一只兵，中期用分步复盘册。只有公开仓库时，可直接[复核交汇指标](docs/wave-state-ablation.md#公开汇总可以复核哪些指标)。
 
 主线为一号位赛后决策复盘。开局研究把下一波交汇、接线和出刀时序分别核对，再通过地图返回同一只兵。原 140 场开发资料与另选的 30 场职业赛分开，原 60 场独立验收继续封存。

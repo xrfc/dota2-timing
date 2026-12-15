@@ -37,7 +37,7 @@ function inject() {
 }
 
 async function journey({send,run,until,paths,failures},width,height) {
-  const mobile=width<600, extensive=width===1440 || width===390;
+  const mobile=width<=768;
   for(const d of ["Page","Network","Runtime"]) await send(d+".enable");
   await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile});
   if(mobile) await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
@@ -214,11 +214,9 @@ async function journey({send,run,until,paths,failures},width,height) {
   await waitTime("10:15");
   assert.match(await body("#view"),/夜魇.*经济角色未知/);
   await snap("dire");
-  if (extensive) {
-    await topics();
-    await allCases();
-    await historyAndRecovery();
-  }
+  await topics();
+  await allCases();
+  await historyAndRecovery();
   await privacy();
   assert.deepEqual(failures,[]);
   console.log(width+"×"+height+" center walkthrough and "+postLog().length+" isolated POSTs passed");
@@ -333,7 +331,13 @@ async function journey({send,run,until,paths,failures},width,height) {
             ["清后回线","9.3",onTime ? "10" : "未确认"],["后续兵群",onTime ? "12.0" : "6.0",onTime ? "12" : "6"]
           ]);
           await run(()=>document.querySelector(".timing-check").scrollIntoView({block:"center"}));
+          assert(!await run(()=>!!document.querySelector(".timing-links :disabled")));
           await snap("timing-"+id.replace(":",""));
+          const link=".timing-links [data-witness-kind=camp_clear]";
+          const claimed=await run(s=>document.querySelector(s).dataset.witness,link);
+          await activate(link);
+          assert.equal(await body(".witness code"),claimed);
+          assert.match(await body(".witness"),onTime?/12:02/:/13:14/);
         } else assert.equal(await run(()=>document.querySelectorAll(".timing-check").length),0);
         await click("#next");
         await step(6);
@@ -449,5 +453,5 @@ async function journey({send,run,until,paths,failures},width,height) {
 }
 
 (async()=>{
-  for(const [w,h] of [[1440,900],[390,844],[320,720],[816,920]]) await scenario(journey,w,h,posts);
+  for(const [w,h] of [[1440,960],[1280,900],[768,1024],[390,844],[320,740],[816,920]]) await scenario(journey,w,h,posts);
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,5 +1,18 @@
 # 阶段总结索引与完整性
 
+## 12 月 15 日独立反例与证据下界
+
+[重复款、代次、代表段与争野秒桶](carry-transition.md#能证明到哪一步)在 `27f5696` 复现。[新分母](carry-transition.md#完整观察与足够证据)分开记录肯定、否定、未知和冲突，保留 [002 捕获](acceptance/decision-feasibility-synthetic-002.json)。[验收](validation-and-delivery.md#中心第二版证据验收)与[用户决定](decisions/2026-12-15-carry-public-progression.md)另列，未验证真实覆盖。
+
+## 12 月 15 日一号位复盘证据和连续行为
+
+| 阶段 | 成果与复核入口 | 局限和接续条件 |
+|---|---|---|
+| 证据关联 | [目标营、接线、断点与末帧](carry-transition.md#估时和接线如何核到同一对象)，含 900 个起点和截止时间正反例 | 估时只比可连续核到的首次目标营访问，不能恢复缺帧内走位 |
+| 选例评价 | [逐题追溯和漏例](carry-transition.md#哪些片段没有进入前五)，[补充占位协议](validation-and-delivery.md#连续筛选的占位修正与独立回归设计) | 10/18 是开发参照召回，新增回归不计入原分数 |
+| 验证准备 | [名单预登记](carry-transition.md#三场来源怎样提前锁定)、[逐项证据](carry-transition.md#十二条规则逐项还缺什么)、[金额和分母](carry-transition.md#收入为何对不上) | 合成 9000 玩家秒无法判定任何完整规则，[真实范围](carry-transition.md#真实前三场只读验证的授权提案)待决定 |
+| 交互与交付 | [跨营练习路径](carry-integration.md#连续五分钟练习)、[独立浏览器与串行检查](validation-and-delivery.md#一号位证据与连续行为复验) | 浏览器模拟触控。没有检验实体手机或学习效果 |
+
 ## 12 月 15 日复盘中心集成
 
 [#166 的审查与复验](carry-integration.md#组合验收记录)覆盖连续与单点练习。[操作结束后的反例](carry-transition.md#操作记录先结束时还能确认接线吗)补查线区边界、再次进营和迟到确认。[验收依据](validation-and-delivery.md#复盘中心集成复验)包括合成请求、浏览器和公开复算。原参照未重写，真实覆盖和学习效果仍待单独验证。[本轮决定](decisions/2026-12-15-review-center-integration.md) · [学习记录](../learning/docs/project-ml-notes.md#动作日志结束后还知道什么)

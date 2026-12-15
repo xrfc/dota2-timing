@@ -3,13 +3,12 @@
 from dataclasses import asdict, dataclass
 from itertools import pairwise
 from math import dist
-from statistics import fmean
 
 from dota_items.contracts.decision_trace import ACTION_SIGNALS, Signal, Trace
 from dota_items.contracts.review_study_versions import protocol_digest
 from dota_items.contracts.transition_player import PlayerSample
 
-from .decision_trips import WAVE_RADIUS, confirmed_returns
+from .decision_trips import WAVE_RADIUS, confirmed_returns, wave_center
 from .decision_windows import life, motion_step
 
 VERSION = "synthetic-contact/1"
@@ -86,16 +85,6 @@ class _Journal:
         return self.events
 
 
-def _wave_center(point, origin):
-    # Keep the original membership fixed. A smaller surviving subset would move the centroid.
-    if not origin.wave:
-        return None
-    positions = [u.position for u in point.units if u.target in origin.wave]
-    if len(positions) != len(origin.wave):
-        return None
-    return tuple(fmean(coords) for coords in zip(*positions, strict=True))
-
-
 @dataclass
 class _Movement:
     previous_direction: str | None = None
@@ -125,7 +114,7 @@ def _wave(journal, state, left, right, *, continuous):
         previous = current = journal.lane
     else:
         source = "wave"
-        previous, current = _wave_center(left, journal.origin), _wave_center(right, journal.origin)
+        previous, current = wave_center(left, journal.origin), wave_center(right, journal.origin)
     if current is None or previous is None or not continuous:
         if previous is not None and current is None:
             journal.add(
