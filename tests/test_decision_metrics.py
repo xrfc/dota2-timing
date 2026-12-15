@@ -172,4 +172,4 @@ def test_distinct_allocations_do_not_share_a_slot_just_because_intervals_overlap
     items = (cue(610, "tower"), cue(612, "support"))
     m = measure(items, 2, (common, early), {610: True, 612: True}, [], [])
     assert m["precision_at_5"]["n"] == 2
-    assert m["duplicate_slots"] == m["multi_slot_events"] == dict(n=0,d=2,rate=0)
+    assert m["duplicate_slots"] == m["multi_slot_events"] == dict(n=0, d=2, rate=0)

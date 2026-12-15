@@ -205,6 +205,7 @@ MODULES = {
     "data.transition_resources": ("awareness", "active"),
     "data.decision_case": ("awareness", "active"),
     "data.decision_events": ("awareness", "active"),
+    "data.decision_flow": ("awareness", "active"),
     "data.decision_highlights": ("awareness", "active"),
     "data.decision_income": ("awareness", "active"),
     "data.decision_metrics": ("awareness", "active"),

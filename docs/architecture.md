@@ -13,7 +13,7 @@
 | [workflow.decision_world](../src/dota_items/workflow/decision_world.py)、[decision_stream](../src/dota_items/workflow/decision_stream.py) | 三条 600–899 秒确定性轨迹。分别投影事前观察、操作和结果，注入同一 `PracticeBook` | 事前只看己方视角和已有历史。分段不读取场景名或预期 |
 | [contracts.decision_trace](../src/dota_items/contracts/decision_trace.py)、[data.decision_trips](../src/dota_items/data/decision_trips.py) | `Signal` 区分发生、可选接收和确认，`Trace` 校验区域及样本。行程按发生顺序和营地访问绑定原事件键 | 固定线区为合成地图专用。相同编号的营地不等于同一次访问 |
 | [data.decision_segments](../src/dota_items/data/decision_segments.py)、`decision_highlights` | 从实际变化提取边界和代表时刻，保留初版作对照 | 仅赛后筛选，顺序和动作选项不受结果影响 |
-| [data.decision_metrics](../src/dota_items/data/decision_metrics.py)、[workflow.decision_audit](../src/dota_items/workflow/decision_audit.py) | 四种方法交出名单后才使用固定参照做一对一匹配，`continuous-audit` 输出汇总 | 与原 13 时刻的 `center-audit` 分开，无真实标签 |
+| [data.decision_metrics](../src/dota_items/data/decision_metrics.py)、[data.decision_flow](../src/dota_items/data/decision_flow.py)、[workflow.decision_audit](../src/dota_items/workflow/decision_audit.py) | 四种方法交出名单后才使用固定参照做一对一匹配，`continuous-audit` 输出汇总。`continuous-trace` 核对每层筛选、计时与争野，`--details` 按场列出每条原始提示的去向 | 与原 13 时刻的 `center-audit` 分开，无真实标签 |
 | [contracts.decision_pilot](../src/dota_items/contracts/decision_pilot.py)、[data.decision_pilot](../src/dota_items/data/decision_pilot.py)、[workflow.decision_pilot](../src/dota_items/workflow/decision_pilot.py) | 三份顺序来源、每场十个槽位、额度、原时钟和接收账本核验。仅 `decision_pilot_fixture` 构造内存来源 | `feasibility-empty`、`feasibility-synthetic` 无目录参数，不枚举开发名单。只输出匿名计数 |
 | [decision-trips.js](../src/dota_items/workflow/review_casebook_ui/decision-trips.js)、[center-trips.js](../src/dota_items/workflow/review_casebook_ui/center-trips.js)、[center-timeline.js](../src/dota_items/workflow/review_casebook_ui/center-timeline.js) | 原七例和中心共用消费端的行程边界。中心再核对目标、时钟和事后摘要，按秒及事件浏览 | `/continuous/` 和短练习各有独立目录、请求和票据。浏览器不接收评分参照，不提交回答 |
 
@@ -153,7 +153,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 248 / 3 | 140 |
+| `awareness` | 路线B 意识决策 | 249 / 3 | 140 |
 <!-- /track-table -->
 
 依赖规则：

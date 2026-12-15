@@ -13,6 +13,7 @@ class Segment:
     last: int
     aim: int
     promotable: bool = True
+    exclusion: str | None = None
 
     def __post_init__(self):
         if (
@@ -22,6 +23,9 @@ class Segment:
             or any(type(x) is not int for x in (self.first, self.last, self.aim))
             or self.last < self.first
             or type(self.promotable) is not bool
+            or self.exclusion not in (None, "open_visit", "interrupted")
+            or self.promotable
+            and self.exclusion is not None
         ):
             raise ValueError("Invalid behaviour span")
 
@@ -160,10 +164,11 @@ def segment(point, setting, action, outcome, facts, kind, target, incident):
     uninterrupted = all(
         r["connection"] == "continuous" for r in action["positions"][1 : t - now + 1]
     )
-    return Segment(family, key, t, t, t - 1, promotable and uninterrupted)
+    reason = "interrupted" if not uninterrupted else None if promotable else "open_visit"
+    return Segment(family, key, t, t, t - 1, promotable and uninterrupted, reason)
 
 
-def representatives(candidates, priority):
+def behaviour_groups(candidates, priority):
     """Merge only actual overlapping spans of one behaviour with the same subject.
 
     Never chain overlapping *review windows*. Reversals, different enemies,
@@ -186,14 +191,19 @@ def representatives(candidates, priority):
             # one common (index, serial) throughout, not a chain of overlaps.
             members = set(span.subject[0]) if span.family == "lane" else set()
             if pending and (span.first > through or members and shared.isdisjoint(members)):
-                yield _represent(pending, priority)
+                yield _represent(pending, priority), tuple(pending)
                 pending = []
                 through = -1
             shared = shared & members if pending else members
             pending.append(c)
             through = max(through, span.last)
         if pending:
-            yield _represent(pending, priority)
+            yield _represent(pending, priority), tuple(pending)
+
+
+def representatives(candidates, priority):
+    for representative, _ in behaviour_groups(candidates, priority):
+        yield representative
 
 
 def _represent(items, priority):

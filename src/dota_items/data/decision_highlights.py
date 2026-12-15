@@ -8,7 +8,7 @@ from dota_items.contracts.decision_trace import HORIZONS
 from dota_items.contracts.review_study_versions import protocol_digest, require_digest
 from dota_items.contracts.transition_player import START, STOP, PlayerKey
 
-from .decision_segments import Segment, representatives, segment
+from .decision_segments import Segment, behaviour_groups, segment
 from .decision_trips import unconfirmed_entry
 
 # Policy and all thresholds are confined to QA examples. The score is not shown as a probability.
@@ -282,31 +282,50 @@ def _quota(unique):
     return tuple(unique[:5]), len(unique)
 
 
-def shortlist(player, candidates):
-    """Rank independent behaviour segments. Preserve v1 for unannotated external cues."""
+@dataclass(frozen=True, slots=True)
+class SelectionSteps:
+    groups: tuple[tuple[Cue, tuple[Cue, ...]], ...]
+    suppressed: tuple[tuple[Cue, Cue, str], ...]
+    ranked: tuple[Cue, ...]
+    shown: tuple[Cue, ...]
+
+
+def selection_steps(player, candidates):
+    """Keep each suppression witness without consulting any scoring references."""
     originals = _groups(player, candidates)
-    if all(c.segment is None for c in candidates):
-        return legacy_shortlist(player, candidates)
     if any(c.segment is None for c in candidates):
         raise ValueError("Incompatible cue sources")
-    ranked = sorted(representatives(candidates, _key), key=_key)
-    unique = []
+    groups = tuple(sorted(behaviour_groups(candidates, _key), key=lambda g: _key(g[0])))
+    unique, suppressed = [], []
     evidence = {g[0].case_id: {c.episode for c in g if c.episode} for g in originals}
-    for c in ranked:
-        if any(
-            c.case_id == a.case_id
-            or c.actor == a.actor
-            and c.episode
-            and (
-                c.episode == a.episode
-                or c.episode in evidence[a.case_id]
-                and abs(a.segment.first - c.segment.first) <= 6
-            )
-            for a in unique
-        ):
-            continue
-        unique.append(c)
-    return _quota(unique)
+    for c, _ in groups:
+        for a in unique:
+            if c.case_id == a.case_id:
+                suppressed.append((c, a, "same_second"))
+                break
+            if (
+                c.actor == a.actor
+                and c.episode
+                and (
+                    c.episode == a.episode
+                    or c.episode in evidence[a.case_id]
+                    and abs(a.segment.first - c.segment.first) <= 6
+                )
+            ):
+                suppressed.append((c, a, "same_source"))
+                break
+        else:
+            unique.append(c)
+    shown, _ = _quota(unique)
+    return SelectionSteps(groups, tuple(suppressed), tuple(unique), shown)
+
+
+def shortlist(player, candidates):
+    """Rank independent behaviour segments. Preserve v1 for unannotated external cues."""
+    if type(candidates) is tuple and all(type(c) is Cue and c.segment is None for c in candidates):
+        return legacy_shortlist(player, candidates)
+    steps = selection_steps(player, candidates)
+    return steps.shown, len(steps.ranked)
 
 
 def _fraction(n, d):
