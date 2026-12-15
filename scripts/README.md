@@ -1,17 +1,32 @@
 # 脚本职责导航
 
+[按对局进程](../docs/carry-integration.md#沿一局从接线走到回守)与单点、连续练习共用 `center`。默认只用公开源码。`/match/` 走独立合成协议。验收时只给浏览器专项设置回环调试端口，命令行报告不用浏览器、录像或第三方包。
+
+```bash
+export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
+.venv/bin/python -B -S scripts/review_casebook.py center --port 18773
+# 在另一终端使用同一环境，复算 160 题和本场至多五条重点
+.venv/bin/python -B -S scripts/review_casebook.py match-audit
+.venv/bin/python -B -S scripts/review_casebook.py match-audit --details
+```
+
+报告两份输入均须保留[登记摘要](../src/dota_items/workflow/decision_match_audit.py)。明细是合成观察，不接受文件路径、用户答案或新数据。遇到错误先核对检出版本、端口、浏览器缓存的页面和参照，禁止略过校验。
+
 [复盘中心](../docs/carry-integration.md#打开一号位复盘中心)用 [review_casebook.py](review_casebook.py) 的 `center --port 18773` 可打开[三场连续五分钟](../docs/carry-integration.md#连续五分钟练习)和原两场 13 个单点练习。Windows 可双击 [open_review_center.cmd](open_review_center.cmd)。只有显式给 `center` 加 `--with-local` 才尝试同时挂接既有验签四图和中期册。中心不接收自定义资料目录。旧 `synthetic`、`view`、`serve` 和 [review_carry_maps.py](review_carry_maps.py) 各自保留。
 
 在仓库根目录执行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py`，末尾加下表中的一个子命令。以下命令均向标准输出写入 JSON，不需要录像或本机档案。
 
 | 子命令 | 可以核对什么 |
 |---|---|
+| `match-audit` | 六段练习的 [160 个合成起点和两个对照](../docs/acceptance/decision-progression-001.json)。加 `--details` 查看四窗证据、逐条线索去向与错题。可按[指纹](../docs/acceptance/decision-progression-20261215-001/manifest.json)复核 |
 | `center-audit` | 原两场 [13 个单点练习](../docs/acceptance/decision-center-synthetic-002.json)，[旧版](../docs/acceptance/decision-center-synthetic-001.json)仍保留 |
 | `evidence-audit` | [已证下界、完整性、窗口和独立回执](../docs/carry-transition.md#完整观察与足够证据) |
 | `continuous-audit` | 三场 900 秒的[四种筛选方法](../docs/carry-transition.md#四种筛选方法怎样比较)和[第二轮结果](../docs/acceptance/decision-continuous-synthetic-002.json) |
 | `continuous-trace` | [357 条提示各层去向](../docs/carry-transition.md#哪些片段没有进入前五)、争野跨断点分母和首次访问。加 `--details` 展开按场逐条记录 |
 | `feasibility-empty` | 空输入的场表为空，分母为零的比率保持未知。加 `--details` 查看新版空表 |
 | `feasibility-synthetic` | [三份模拟采样的覆盖与缺口](../docs/carry-transition.md#三场证据覆盖演练)，共 9000 个合成玩家秒。加 `--details` 输出[来源矩阵与按场核账](../docs/acceptance/decision-feasibility-synthetic-002.json)。均无目录或真实读取入口 |
+
+下列涉及本机档案的历史研究入口不在公开练习验收内。需按当前用途单独核准。
 
 在原 140 场档案上运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `directions --verify`，[核对方向配对与保持比例](../docs/wave-geometry.md#传播在哪些方向多答对了)。
 

@@ -1,10 +1,12 @@
 # 文档索引
 
+**按对局进程练习**　[六段逐题指引](carry-integration.md#六段练习逐题核对) · [预判和筛选](carry-integration.md#先锁问题再看结果) · [协议](acceptance/decision-progression-plan-001.json) · [实测简表](acceptance/decision-progression-001.json) · [工程复验](validation-and-delivery.md#六段公开练习验收)
+
 **证据反例**　[同兵收款、代次与连续动作](carry-transition.md#能证明到哪一步) · [触发与完整观察](carry-transition.md#完整观察与足够证据) · [合成回执](acceptance/decision-evidence-001.json)
 
 **复盘证据核查**　[12:26 的两个营地](carry-transition.md#估时和接线如何核到同一对象) · [八个漏例](carry-transition.md#哪些片段没有进入前五) · [逐层筛选结果](acceptance/decision-continuous-trace-001.json) · [五档交互与回归](validation-and-delivery.md#一号位证据与连续行为复验) · [学习笔记](../learning/docs/project-ml-notes.md#为什么还要真的点开证据)
 
-**三场验证准备**　[有序身份](carry-transition.md#三场来源怎样提前锁定) · [逐项证据矩阵](carry-transition.md#十二条规则逐项还缺什么) · [第二版合成演练](acceptance/decision-feasibility-synthetic-002.json) · [真实只读范围待决定](carry-transition.md#真实前三场只读验证的授权提案)
+**三场覆盖核对**　[有序身份](carry-transition.md#三场来源怎样提前锁定) · [逐项证据矩阵](carry-transition.md#十二条规则逐项还缺什么) · [第二版合成演练](acceptance/decision-feasibility-synthetic-002.json) · [本机覆盖范围](carry-transition.md#一次受限的真实覆盖核验) · [首场清单停止点](carry-motion.md#需要重新解析时的最小方案) · [研究待决项](carry-transition.md#哪些决定还会影响这项工作)
 
 **连续五分钟练习**　[启动和选秒](carry-integration.md#连续五分钟练习) · [三场示例](carry-transition.md#连续五分钟的决策和证据) · [四种筛选方法](carry-transition.md#四种筛选方法怎样比较) · [第二轮合成结果](acceptance/decision-continuous-synthetic-002.json) · [复验命令](validation-and-delivery.md#连续决策的工程复验)
 

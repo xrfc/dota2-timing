@@ -1,7 +1,13 @@
 # 变更记录
 
+## 2026-12-15 有限的覆盖核验
+
+- 原序身份通过后，按[独立授权](docs/decisions/2026-12-15-carry-public-progression.md)完成一次本机匿名计数。受限适配和结果不随仓库发布。没有开放真实查询、训练或逐例展示。另批的[首场清单核对](docs/carry-motion.md#需要重新解析时的最小方案)已在清单处停止，未读取录像或重解析。
+
 ## 2026-12-15 沿一局练习
 
+- 复盘中心新增[按对局进程](docs/carry-integration.md#沿一局从接线走到回守)。同一视角练六个问题，支持相邻秒、估时、事件定位、回看和本场总结。保留空场。
+- 新增 `match-audit` 和 `--details`。预排 160 个起点，分别核验四档证据与赛后筛选。预判 74/116，低于同题全猜是。前五 22/43，低于均匀 25/43。与真实核验分开。[固定简表](docs/acceptance/decision-progression-001.json)和[复算指纹](docs/acceptance/decision-progression-20261215-001/manifest.json)配套保存。
 - 一号位公开练习先登记[六段协议和手写核对表](docs/carry-integration.md#六段练习的事前核对表)，独立于原 13 题与三场连续练习。
 
 ## 2026-12-15 复盘证据反例与合成读入
@@ -13,7 +19,7 @@
 
 - 修复[跨营估时、操作截尾影响接线和缺帧误接争野](docs/carry-transition.md#估时和接线如何核到同一对象)。核到同代同站和原始时钟，单条事实仍可定位。补充[六步交互与异常恢复](docs/validation-and-delivery.md#一号位证据与连续行为复验)。
 - 新增 [`continuous-trace`](docs/acceptance/decision-continuous-trace-001.json) 追溯 357 条提示和八个漏例。修复重叠参照的占位统计，保留同源重复与身份未知的区别。原答案、筛选顺序、展示上限和旧报告不动。
-- 为 [`feasibility-synthetic --details`](docs/acceptance/decision-feasibility-synthetic-002.json) 独立登记名单顺序与来源摘要，按场列观察、规则证据和收款失败原因。新输出只对空输入和合成来源开放。[真实三场](docs/carry-transition.md#真实前三场只读验证的授权提案)仅提案。
+- 为 [`feasibility-synthetic --details`](docs/acceptance/decision-feasibility-synthetic-002.json) 独立登记名单顺序与来源摘要，按场列观察、规则证据和收款失败原因。新输出只对空输入和合成来源开放。[真实三场](docs/carry-transition.md#真实前三场只读验证的授权提案)在当时仅为提案，后续见上方有限核验。
 
 ## 2026-12-15 一号位复盘中心集成与文档核对
 

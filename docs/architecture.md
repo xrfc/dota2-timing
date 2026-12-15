@@ -1,5 +1,24 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-15）
 
+## 同一场的分步揭晓
+
+[六段协议](acceptance/decision-progression-plan-001.json)走路线 B，使用 `carry-journey/1` 与 `carry-journey-report/1`。保留原中心、连续练习和 600–899 秒捕获协议。独立合成来源的三个时钟只按登记校准，不能外推到其他录像。
+
+| 层 | 可以读到什么 | 边界与验证 |
+|---|---|---|
+| [标准库契约](../src/dota_items/contracts/decision_match.py) | 观察者与来源、章节、绝对起点、目标、批次、英雄实体与生命段、发生／接收／可确认时钟 | 题号绑定来源与版本，事件键跨相邻起点不变。暂停只推进包时钟。同包不编造先后 |
+| [世界与采样](../src/dota_items/workflow/decision_match_world.py) | 目录只含预排身份和时刻。首看取本人和可见单位、过去露头、资源和条件。指令和结果各有读取入口 | [离路来源](../src/dota_items/workflow/decision_match_exit.py)由[桥接器](../src/dota_items/workflow/decision_match_bridge.py)按原 DecisionCase 与 PracticeBook 验签，首看不取后窗。世界按绝对时刻生成一次，重叠只作裁切 |
+| [纯数据](../src/dota_items/data/decision_match.py) | 首看试判只接状态。[状态](../src/dota_items/data/decision_match_state.py)、[跨窗核对](../src/dota_items/data/decision_match_continuity.py)和[账本](../src/dota_items/data/decision_match_ledger.py)先验字段与时钟，行动最晚 +10，结果 +30 | 6/8/20/30 秒窗按最早能确认时刻截断，事实先后看发生时钟。只有完整封口且无中断才用缺席作否定。[离路九问](../src/dota_items/data/decision_match_return.py)按同一趟核。缺动作、结果、完整性分别处理 |
+| [分步服务](../src/dota_items/workflow/decision_match.py) | 沿用[单次票据](../src/dota_items/workflow/decision_case.py)的页签、递增版本和选择。每步验证后才换票 | 预排起点 → 观察 → 指令 → 结果。赛后单独请求本场重点或含全场依据的总结。答案不在请求契约中。配套[命令入口](../scripts/review_casebook.py) |
+| [浏览器](../src/dota_items/workflow/review_casebook_ui/match.js) | 控制当前题与已揭晓层。map、guide、view 只用已放行的层 | checks、outcomes、review 独立重算四窗、证据键与排序，不能只验传输摘要。简版重点只给定位，不从单一时刻推断结论。总结含全场三层明细 |
+| [离线评估](../src/dota_items/workflow/decision_match_audit.py) | 只给事前状态与全部预排问题上锁，再开放后窗。按本场[排序](../src/dota_items/data/decision_match_ranking.py)，最后读手写核对表[评分](../src/dota_items/data/decision_match_scores.py) | 核验登记内容、首看、全体证据和排序摘要。只读工程核对表，真实资料不在输入内 |
+
+开局只比较两人起始和当前的位置。目标在视野中时，单位类型、阵营和兵批应符合题意。只见到另一代不能替代当前目标。对重复收款，先在同题、同人同代、同一生命段和已确认范围按目标实体及代次分组，再查地点、兵批与先后。杂项标签不准掩盖第二笔款。金额仍合计。核对单发致死收款还须确认收款所在秒的观察已收齐。支援参与须核实际伤害且已排除更早的结束记录。后段缺口不抹去早先已足够的证据。
+
+赛后选例先核本人指令是否对应这道题，再核能否连接到具体事件。相邻问题可以共用一条记录。总结带回 16 个预排起点的三层依据，前端复算时间交集、关联和入选顺序。只请求重点时仅返回时刻和对应排名，不能代替完整总结复核。作答仅保存在当前题的页面内存中。只有题目标识可进入地址，切换后清空选择、估时和理由。
+
+界面、契约及对应校验一起发布。[公开源码及命令指纹](acceptance/decision-progression-20261215-001/manifest.json)列出这一版本的边界。故障降级到原入口的命令见[交付与恢复](validation-and-delivery.md#六段公开练习验收)。
+
 [中心投影第二版](carry-transition.md#能证明到哪一步)将旧单点来源身份与页面版本分开。结果层增加可见单位与阈值证据。[decision_sufficiency](../src/dota_items/data/decision_sufficiency.py)判断两档伤害及正补不变，[decision_evidence](../src/dota_items/workflow/decision_evidence.py)分开核对练习与捕获。[decision_pilot_projection](../src/dota_items/data/decision_pilot_projection.py)只在内存按名单选取观察和回执字段，先校验原始内容。无真实读取入口。
 
 ## 复盘中心的读写边界
@@ -156,7 +175,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 253 / 3 | 140 |
+| `awareness` | 路线B 意识决策 | 266 / 3 | 140 |
 <!-- /track-table -->
 
 依赖规则：
