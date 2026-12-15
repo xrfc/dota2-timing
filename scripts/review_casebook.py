@@ -326,6 +326,7 @@ def main():
             "synthetic",
             "center",
             "center-audit",
+            "evidence-audit",
             "continuous-audit",
             "continuous-trace",
             "feasibility-empty",
@@ -356,6 +357,7 @@ def main():
             "synthetic",
             "center",
             "center-audit",
+            "evidence-audit",
             "continuous-audit",
             "continuous-trace",
             "feasibility-empty",
@@ -370,6 +372,11 @@ def main():
         sys.stdout.buffer.write(
             rehearsal(empty=args.command == "feasibility-empty", details=args.details)
         )
+        return
+    if args.command == "evidence-audit":
+        from dota_items.workflow.decision_evidence import evidence_audit
+
+        sys.stdout.buffer.write(json_bytes(evidence_audit()))
         return
     if args.command == "center-audit":
         sys.stdout.buffer.write(json_bytes(practice_audit()))

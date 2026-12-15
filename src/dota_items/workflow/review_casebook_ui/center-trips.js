@@ -62,6 +62,24 @@ const CenterTrips=(()=>{
         ? [{site:v.site,trip:i+1,visit:j+1}] : []));
   }
 
+  // An old generation may return to sight, but cannot return after another
+  // generation was positively observed on the same index. End at occurrence.
+  function replacement(frames,target,first,last) {
+    const initial=frames.find(r=>r.units.some(u=>same(u.target,target)));
+    const begin=Math.min(first,initial?.second??first);
+    return frames.find(r=>r.second>=begin && r.second<=last && r.units.some(u=>
+      u.target.entity[0]===target.entity[0] && u.target.entity[1]!==target.entity[1]));
+  }
+  function changedUnit(action,target,frame) {
+    return frame && action.events.find(e=>e.kind==="neutral_observed" &&
+      e.end.second===frame.second && e.target.entity[0]===target.entity[0]);
+  }
+  function paymentIssue(e,body,f) {
+    const rows=body.events.filter(r=>r.kind.endsWith("_gold") && eq(r.target.entity,e.target.entity));
+    const frame=replacement(f.observations,e.target,e.end.second,e.end.second);
+    return rows.length!==1 || frame ? {rows,frame} : null;
+  }
+
   function validate(f,point,action,body) {
     const all=visitEvents(action,body);
     const events=new Map(all.map(e=>[e.event_id,e]));
@@ -71,6 +89,8 @@ const CenterTrips=(()=>{
     // breaks the link even when no action event can describe it.
     const lane=point.practice.timeline?.lane ?? actor.position;
     const camps=[point.camp,...(point.practice.timeline?.camps ?? [])].filter(Boolean);
+    const credits=body.events.filter(e=>e.kind==="lane_gold" && !paymentIssue(e,body,f))
+      .sort((a,b)=>a.end.tick-b.end.tick || a.ordinal-b.ordinal);
     function originalWave(second) {
       if (point.practice.timeline?.lane || !point.wave.length) return null;
       const units=f.observations[second-actor.second].units.filter(u=>point.wave.some(t=>same(t,u.target)));
@@ -91,9 +111,9 @@ const CenterTrips=(()=>{
       if (!w || !trip.depart || !eq(events.get(trip.depart).entity,actor.entity)) continue;
       const back=events.get(trip.stop);
       const credit=back?.kind==="return_to_wave" && back.end.second<=w.first && w.credited &&
-        body.events.find(e=>{
+        credits.find(e=>{
           const t=e.end.second;
-          if (e.kind!=="lane_gold" || !eq(e.entity,actor.entity) || t<w.first || t>w.last ||
+          if (!eq(e.entity,actor.entity) || t<w.first || t>w.last ||
             interrupted(back.end.second,t) ||
             f.wave_contacts.filter(r=>r.second>=w.first && r.second<=t && r.units.some(u=>
               Math.hypot(u.position[0]-lane[0],u.position[1]-lane[1])<=500)).length!==t-w.first+1 ||
@@ -116,7 +136,7 @@ const CenterTrips=(()=>{
           if (!credit || v!==trip.visits.at(-1) || trip.catch.length || c.known.tick>=back.end.tick) continue;
           for (const p of rows) {
             if (p.kind!=="neutral_gold" || p.end.tick>c.end.tick || p.known.tick>back.end.tick) continue;
-            if (body.events.filter(e=>e.kind==="neutral_gold" && same(e.target,p.target)).length!==1) continue;
+            if (paymentIssue(p,body,f)) continue;
             const hit=rows.find(e=>e.kind==="attack_neutral" && same(e.target,p.target) &&
               e.end.tick<p.end.tick && e.known.tick<=back.end.tick);
             if (hit) {
@@ -141,9 +161,11 @@ const CenterTrips=(()=>{
         if (!same(shot.target,r.target) || Math.abs(at.second-shot.end.second)>6 ||
           !withinAction(at,action.positions.at(-1))) continue;
         const [a,b]=[at,shot.end].sort((x,y)=>x.tick-y.tick);
+        const changed=replacement(f.observations,shot.target,a.second,b.second);
         const boundary=boundaries.find(({end:t})=>t.tick===null ? a.second<=t.second && t.second<=b.second :
-          a.tick<=t.tick && t.tick<=b.tick)?.event_id??null;
-        const joined=boundary===null && action.positions.slice(a.second-point.actor.second,b.second-point.actor.second+1)
+          a.tick<=t.tick && t.tick<=b.tick)?.event_id??changedUnit(action,shot.target,changed)?.event_id??null;
+        const joined=!changed && boundary===null && b.second<=f.observations.at(-1).second &&
+          action.positions.slice(a.second-point.actor.second,b.second-point.actor.second+1)
           .every((s,i)=>s.position && eq(s.entity,shot.entity) && (!i || s.connection==="continuous"));
         pairs.push({shot:shot.event_id,rival:r.event_id??r.id,boundary,joined});
       }
@@ -173,11 +195,25 @@ const CenterTrips=(()=>{
         }) && list(r.wave,(t,j)=>target(t) && ["lane","siege"].includes(t.kind) && t.team!==team &&
           r.units.some(u=>same(u.target,t)) && (!j || r.wave[j-1].entity[0]<t.entity[0])));
       if (!i) check(equal(r.units,p.units) && equal(r.wave,p.wave) && r.unit_feed===p.unit_feed);
+      if (a.source_present && i<a.positions.length) {
+        for (const u of r.units.filter(u=>u.target.kind==="neutral")) {
+          const observed=a.events.some(e=>e.kind==="neutral_observed" && e.end.second===r.second &&
+            same(e.target,u.target));
+          check(observed===!frames[i-1]?.units.some(v=>same(v.target,u.target)));
+        }
+      }
       if (i && p.wave.length && p.actor.position && r.wave.length &&
           r.wave.every(t=>p.wave.every(y=>!same(y,t))))
         contacts.push({second:r.second,units:r.units.filter(u=>r.wave.some(t=>same(u.target,t)))});
       return true;
     }) && frames.length===o.samples.length && equal(contacts,f.wave_contacts));
+    for (const r of o.attack_income?.records??[]) {
+      if (!r.target) continue;
+      const last=frames.findLast(row=>row.units.some(u=>same(u.target,r.target)));
+      if (!last) continue;
+      check(!replacement(frames,r.target,last.second,last.second));
+      if (r.kind==="death") check(o.samples[last.second-p.actor.second].tick<=r.at.tick);
+    }
     for (const e of [...a.events,...o.events]) {
       const frame=frames[e.end.second-p.actor.second];
       if (!frame && e.end.second>o.samples.at(-1).second) continue;
@@ -195,6 +231,7 @@ const CenterTrips=(()=>{
       if (e.contributor) check(frame.units.some(u=>same(u.target,e.contributor)));
     }
   }
-  return {validate,equal,competition,observations,targetVisit,cueClear,unconfirmedVisits};
+  return {validate,equal,competition,observations,targetVisit,cueClear,unconfirmedVisits,
+    paymentIssue,changedUnit,replacement};
 })();
 if (typeof module!=="undefined") module.exports=CenterTrips;

@@ -1,8 +1,7 @@
 """Evidence spans for retrospective selection. No example keys, labels or scores."""
 
 from dataclasses import dataclass
-from itertools import pairwise
-from math import dist
+from math import isfinite, sqrt
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,26 +29,37 @@ class Segment:
             raise ValueError("Invalid behaviour span")
 
 
-def _advance(kind, setting, rows, context):
-    """Find a run of actual distance changes, not the lookahead that first saw one."""
-    direction = -1 if kind == "withdraw" else 1
-    runs = []
-    left = None
-    for a, b in pairwise(rows[:5]):
-        if b["connection"] != "continuous":
+def tower_path(tower, rows):
+    """Distances at continuous samples from the decision through at most +4s."""
+    path = []
+    for row in rows[:5]:
+        if not tower or not row["position"] or row["connection"] not in ("initial", "continuous"):
             break
-        delta = direction * (
-            dist(a["position"], setting.tower) - dist(b["position"], setting.tower)
-        )
-        if delta <= 0:
-            left = None
-        elif left is None:
-            runs.append([a["second"], b["second"], delta])
-            left = a
-        else:
-            runs[-1][1] = b["second"]
-            runs[-1][2] += delta
-    begin, end, _ = max(runs, key=lambda r: r[2])
+        # Use the same binary64 operations as the browser at threshold ties.
+        x, y = row["position"]
+        dx, dy = float(x) - tower[0], float(y) - tower[1]
+        distance = sqrt(dx * dx + dy * dy)
+        if not isfinite(distance):
+            raise ValueError("Unrepresentable tower distance")
+        path.append(distance)
+    return path
+
+
+def _advance(kind, setting, rows, context):
+    """Choose the largest qualifying continuous run, breaking ties by onset."""
+    direction, required = (-1, 500) if kind == "withdraw" else (1, 150)
+    path = tower_path(setting.tower, rows)
+    left = best = 0
+    for right in range(1, len(path)):
+        if direction * (path[right - 1] - path[right]) <= 0:
+            left = right
+            continue
+        change = direction * (path[left] - path[right])
+        if change >= required and min(path[left], path[right]) <= 850 and change > best:
+            best = change
+            begin, end = rows[left]["second"], rows[right]["second"]
+    if not best:
+        return None
     if direction < 0:
         # A newly visible threat during a retreat is useful context. Only a
         # change of motion, not another second still pulling away, reopens it.

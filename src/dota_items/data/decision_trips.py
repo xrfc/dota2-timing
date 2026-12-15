@@ -187,7 +187,42 @@ def _between(stamp, first, last):
     return first["tick"] <= stamp["tick"] <= last["tick"]
 
 
-def contest_pairs(attacks, rivals, action, outcome):
+def _replacement(observations, target, first, last):
+    """The target may leave sight. An observed successor retires its old serial.
+
+    A recorded hit can precede the first sighting. Use that endpoint, or an
+    earlier sighting of this exact life, as the start of the identity check.
+    Never extend it through a delayed confirmation.
+    """
+    index, serial = target["entity"]
+    seen = False
+    for frame in observations:
+        if frame["second"] > last:
+            break
+        for unit in frame["units"]:
+            other, generation = unit["target"]["entity"]
+            if other != index:
+                continue
+            if generation == serial:
+                seen = True
+            elif seen or frame["second"] >= first:
+                return frame["second"]
+    return None
+
+
+def payment_witnesses(events, observations):
+    """Unique, uncontradicted payments in the revealed log. Totals keep every row."""
+    payments = [e for e in events if e["kind"] in ("lane_gold", "neutral_gold")]
+    counts = Counter(tuple(e["target"]["entity"]) for e in payments)
+    return {
+        e["event_id"]
+        for e in payments
+        if counts[tuple(e["target"]["entity"])] == 1
+        and _replacement(observations, e["target"], e["end"]["second"], e["end"]["second"]) is None
+    }
+
+
+def contest_pairs(attacks, rivals, action, outcome, observations):
     """Keep both references, including rejected links, for the independent gap audit."""
     positions = action["positions"]
     rivals = tuple(rivals)
@@ -214,8 +249,22 @@ def contest_pairs(attacks, rivals, action, outcome):
             boundary = next(
                 (e["event_id"] for e in breaks if _between(e["end"], first, last)), None
             )
+            changed = _replacement(observations, shot["target"], first["second"], last["second"])
+            if boundary is None and changed is not None:
+                boundary = next(
+                    (
+                        e["event_id"]
+                        for e in action["events"]
+                        if e["kind"] == "neutral_observed"
+                        and e["end"]["second"] == changed
+                        and e["target"]["entity"][0] == shot["target"]["entity"][0]
+                    ),
+                    None,
+                )
             joined = (
                 boundary is None
+                and changed is None
+                and last["second"] <= observations[-1]["second"]
                 and all(s["position"] and s["entity"] == shot["entity"] for s in samples)
                 and all(s["connection"] == "continuous" for s in samples[1:])
             )
@@ -227,10 +276,11 @@ def contest_pairs(attacks, rivals, action, outcome):
             )
 
 
-def competing_shots(attacks, rivals, action, outcome):
+def competing_shots(attacks, rivals, action, outcome, observations):
     """Two sources observed on the same neutral during one uninterrupted encounter."""
     attacks = tuple(attacks)
-    joined = {p["shot"] for p in contest_pairs(attacks, rivals, action, outcome) if p["joined"]}
+    pairs = contest_pairs(attacks, rivals, action, outcome, observations)
+    joined = {p["shot"] for p in pairs if p["joined"]}
     yield from (shot for shot in attacks if shot["event_id"] in joined)
 
 
@@ -281,7 +331,7 @@ def _lane_interruption(trace, outcome, back, at):
     return False
 
 
-def _next_credit(trip, actor, wave, contacts, outcome, events, trace):
+def _next_credit(trip, actor, wave, contacts, outcome, events, trace, payments):
     """Do not borrow a receipt from a later outing or another cohort."""
     back = events.get(trip["stop"])
     if (
@@ -291,10 +341,11 @@ def _next_credit(trip, actor, wave, contacts, outcome, events, trace):
         or not wave["credited"]
     ):
         return None
-    for row in outcome["events"]:
+    credits = [e for e in outcome["events"] if e["kind"] == "lane_gold"]
+    for row in sorted(credits, key=lambda e: (e["end"]["tick"], e["ordinal"])):
         t = row["end"]["second"]
         if (
-            row["kind"] != "lane_gold"
+            row["event_id"] not in payments
             or row["entity"] != actor.entity
             or not wave["first"] <= t <= wave["last"]
             or _lane_interruption(trace, outcome, back["end"]["second"], t)
@@ -340,7 +391,7 @@ def _catch(trip, visit, rows, clear, back, credit, payments):
     for paid in rows:
         if (
             paid["kind"] != "neutral_gold"
-            or payments[tuple(paid["target"]["entity"])] != 1
+            or paid["event_id"] not in payments
             or paid["end"]["tick"] > clear["end"]["tick"]
             or paid["known"]["tick"] > back["end"]["tick"]
         ):
@@ -364,7 +415,7 @@ def _catch(trip, visit, rows, clear, back, credit, payments):
     return []
 
 
-def excursions(case, action, outcome, wave, contacts):
+def excursions(case, action, outcome, wave, contacts, payments):
     """Expose only references to already revealed case events and samples."""
     events = {e["event_id"]: e for e in chain(action["events"], outcome["events"])}
     # A result event remains visible when the action trace has already ended,
@@ -377,15 +428,14 @@ def excursions(case, action, outcome, wave, contacts):
     if not wave or not case.results or not trips:
         return trips
     actor = case.point.actor
-    payments = Counter(
-        tuple(e["target"]["entity"]) for e in outcome["events"] if e["kind"] == "neutral_gold"
-    )
     middle = outcome["windows"][2]
     for trip in trips:
         if not trip["depart"] or events[trip["depart"]]["entity"] != actor.entity:
             continue
         back = events.get(trip["stop"])
-        credit = _next_credit(trip, actor, wave, contacts, outcome, events, case.results.trace)
+        credit = _next_credit(
+            trip, actor, wave, contacts, outcome, events, case.results.trace, payments
+        )
         for visit in trip["visits"]:
             rows = [events[k] for k in visit["events"]]
             for clear in rows:

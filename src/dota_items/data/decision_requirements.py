@@ -185,6 +185,11 @@ def paths(rule):
     return tuple(COMMON + required for required in rule.paths)
 
 
+def material(kind, present):
+    """Which registered *full* alternatives are observed on a single start?"""
+    return tuple(i for i, path in enumerate(paths(RULES[kind])) if present.issuperset(path))
+
+
 def record(counts, available):
     """Count intersections on the same player-second, never minima of marginal rates."""
     if available.keys() != BOUND.keys() or any(type(v) is not bool for v in available.values()):
@@ -197,7 +202,7 @@ def record(counts, available):
         counts["partial"][kind] += any(
             all(k in present for k in path if k in BOUND) for path in alternatives
         )
-        counts["assessable"][kind] += any(all(k in present for k in path) for path in alternatives)
+        counts["assessable"][kind] += bool(material(kind, present))
 
 
 def verify(counts, scheduled):

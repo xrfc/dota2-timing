@@ -8,7 +8,9 @@ from .numeric import number
 from .review_study_versions import require_digest
 from .transition_player import START, STOP
 
-CENTER = "synthetic-review-center/1"
+# The original synthetic observer is sealed independently of the UI projection.
+PRACTICE_SOURCE = "synthetic-review-center/1"
+CENTER = "synthetic-review-center/2"
 
 
 @dataclass(frozen=True, slots=True)

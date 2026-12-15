@@ -120,6 +120,7 @@ const CenterRecords = (() => {
     const first=passages[0].second, last=passages.at(-1).second;
     const complete=last-first+1===passages.length && continuous(last);
     const credited=body.events.some(e=>e.kind==="lane_gold" && eq(e.entity,a.entity) &&
+      !trips.paymentIssue(e,body,f) &&
       passages.some(s=>s.second===e.end.second && s.units.some(u=>recordsSame(u.target,e.target))));
     check(exact(w,"first last observations close credited targets") &&
       w.first===first && w.last===last && w.observations===passages.length &&
@@ -127,12 +128,67 @@ const CenterRecords = (() => {
       list(w.targets,t=>entity(t) && ids.delete(t.join("/"))) && !ids.size);
   }
 
+  function towerPath(point,action) {
+    const tower=point.practice.situation.tower, path=[];
+    for (const r of action.positions.slice(0,5)) {
+      if (!tower || !r.position || !["initial","continuous"].includes(r.connection)) break;
+      const x=r.position[0]-tower[0],y=r.position[1]-tower[1];
+      const d=Math.sqrt(x*x+y*y);
+      check(Number.isFinite(d));
+      path.push(d);
+    }
+    return path;
+  }
+  // Exhaustively test the ten possible subintervals using the raw coordinates.
+  // Stop or reversal within a candidate invalidates that interval.
+  function towerRun(path,origin,family) {
+    const ahead=family==="advance";
+    let best=null;
+    for (let i=0;i<path.length;i++) for (let j=i+1;j<path.length;j++) {
+      const change=ahead?path[i]-path[j]:path[j]-path[i];
+      if (change<(ahead?150:500) || (ahead?path[j]:path[i])>850 ||
+          best && change<=best.change) continue;
+      if (path.slice(i,j).every((d,k)=>ahead?d>path[i+k+1]:d<path[i+k+1]))
+        best={family,first:origin+i,last:origin+j,start:path[i],end:path[j],change};
+    }
+    return best;
+  }
+  function towerMotions(point,action,outcome) {
+    const path=towerPath(point,action), {cues}=outcome.practice;
+    const families=[];
+    if (cues.includes("tower") || cues.includes("support")) families.push("advance");
+    if (cues.includes("withdraw")) families.push("withdraw");
+    return families.map(f=>towerRun(path,point.actor.second,f)).sort((a,b)=>a.first-b.first);
+  }
+  // Re-derive these three claims from the validated windows. Provenance
+  // (a complete feed) and sufficiency to decide the threshold are distinct.
+  function verifyThresholds(info,body) {
+    const [short,eight]=body.windows, data=info.thresholds;
+    check(exact(data,"received_300 received_200 zero_hits"));
+    const claim=(key,value,complete,status)=>{
+      const row=data[key];
+      check(exact(row,"value complete status") && row.value===value &&
+        row.complete===complete && row.status===status);
+    };
+    const damage=short.amounts.damage_received;
+    const closed=short.continuous_positions && damage.complete;
+    for (const threshold of [200,300]) {
+      const above=short.continuous_positions && damage.value!==null && damage.value>=threshold;
+      claim("received_"+threshold,damage.value,closed,above?"yes":closed?"no":"unknown");
+    }
+    const observed=body.samples.slice(0,9).filter(s=>s.last_hits!==null);
+    // Regressions and cross-actor deltas have already been checked in DecisionRecords.
+    const anyGain=observed.length>1 && observed[0].last_hits<observed.at(-1).last_hits;
+    claim("zero_hits",eight.last_hit_delta,eight.continuous_positions && observed.length===9,
+      !eight.continuous_positions?"unknown":anyGain?"no":eight.last_hit_delta===0?"yes":"unknown");
+  }
+
   function hindsight(body,info,point,action) {
     const f=info.facts;
-    check(exact(info,"schema case_id facts cues unknown") &&
+    check(exact(info,"schema case_id facts cues unknown thresholds") &&
       list(info.cues,k=>known(kinds,k)) && distinct(info.cues) &&
       Array.isArray(info.unknown) && exact(f,"case_id wave_contacts next_wave trips camp_timing contest_pairs fountain_after_death other_area tower competition contest_shots neutral_damage camp_entered attack_observed clear_confirmed return_after_clear exit_safe"+
-        ((point.practice.timeline?.lane || f.next_wave) && body.source_present?" observations":"")) &&
+        (body.source_present?" observations":"")) &&
       f.case_id===point.case_id && f.exit_safe===null);
     const event = kind=>action.events.find(e=>e.kind===kind)?.end.second ?? null;
     check(f.camp_entered===event("enter_camp_area") && f.attack_observed===event("attack_neutral") &&
@@ -153,16 +209,9 @@ const CenterRecords = (() => {
     check(trips.equal(f.contest_shots,shots.map(e=>e.event_id)));
     const competition=new Set(shots.map(e=>e.target.entity.join("/")));
     check(list(f.competition,t=>entity(t) && competition.delete(t.join("/"))) && !competition.size);
-    const tower=point.practice.situation.tower, path=[];
-    for (const r of action.positions.slice(0,5)) {
-      if (!tower || !r.position || !["initial","continuous"].includes(r.connection)) break;
-      path.push(distance(r.position,tower));
-    }
+    const path=towerPath(point,action);
     check(path.length<=1 ? f.tower===null : exact(f.tower,"start closest end") &&
-      [path[0],Math.min(...path),path.at(-1)].every((v,i)=>{
-        const reported=f.tower[["start","closest","end"][i]];
-        return count(reported) && Math.abs(v-reported)<=0.5;
-      }));
+      f.tower.start===path[0] && f.tower.closest===Math.min(...path) && f.tower.end===path.at(-1));
     const missing=action.source_present ? [] : ["no_activity"];
     missing.push(...(body.source_present ? body.windows.at(-1).missing : ["no_outcome"]));
     trips.validate(f,point,action,body);
@@ -172,22 +221,24 @@ const CenterRecords = (() => {
     check(missing.length===info.unknown.length && missing.every((k,i)=>info.unknown[i]===k));
     // The server alone ranks clips. A single revealed exercise must carry
     // exactly the explanations warranted by its evidence, including cutoffs.
+    verifyThresholds(info,body);
     const [short,eight,middle]=body.windows;
     const zero=(w,k)=>w.amounts[k].complete && w.amounts[k].value===0;
     const s=point.practice.situation;
     const focus=point.units.find(u=>recordsSame(u.target,point.focus));
     const observed=point.actor.second, hurt=short.continuous_positions && short.amounts.damage_received.value;
     const edge=body.samples[short.span]?.tick;
-    const forward=f.tower && f.tower.closest<=850 && f.tower.start-f.tower.closest>=150;
+    const forward=towerRun(path,observed,"advance");
     const left=event("leave_wave_area");
     const warrants={
       survival:()=>body.windows.some(w=>w.death_evidence==="confirmed" &&
         body.samples.slice(1,w.first_confirmed_death.second-observed).every(r=>r.connection==="continuous")) || hurt>=300,
       costly_hit:()=>focus && hurt>=200 && body.events.some(e=>e.kind==="lane_gold" &&
+        eq(e.entity,point.actor.entity) && !trips.paymentIssue(e,body,f) &&
         recordsSame(e.target,point.focus) && (e.known.second<short.end ||
         e.known.second===short.end && edge!=null && e.known.tick<=edge)),
       clear_and_catch:()=>f.trips.some(trip=>trip.catch.length),
-      withdraw:()=>f.tower && f.tower.start<=850 && f.tower.end-f.tower.start>=500 && eight.continuous_positions &&
+      withdraw:()=>towerRun(path,observed,"withdraw") && eight.continuous_positions &&
         eight.death_evidence==="none_recorded" && zero(eight,"damage_received"),
       contest:()=>f.competition.length,
       late_wave:()=>f.trips.some(trip=>trip.overlap.length),
@@ -210,7 +261,7 @@ const CenterRecords = (() => {
     } else {
       const {practice,...core}=data;
       records.validate(core,stage,item,point,action);
-      check(practice?.schema==="synthetic-review-center/1" && practice.case_id===core.case_id);
+      check(practice?.schema==="synthetic-review-center/2" && practice.case_id===core.case_id);
       if (stage==="observation") situation(core,practice,guide);
       else hindsight(core,practice,point,action);
     }
@@ -253,6 +304,6 @@ const CenterRecords = (() => {
       data.clips.length===Math.min(5,data.eligible) && distinct(data.clips.map(c=>c.selection_id)));
     return data;
   }
-  return {layer,library,highlights,kinds,names,gear};
+  return {layer,library,highlights,kinds,names,gear,towerMotions};
 })();
 if (typeof module!=="undefined") module.exports=CenterRecords;

@@ -34,11 +34,24 @@ def contest_probes(action, outcome, facts):
             ):
                 continue
             joined = links.pop((shot["event_id"], row["event_id"]))
-            # Independently inspect the result samples, not the trip boundaries.
+            # Independently inspect samples and visible identities, not the
+            # producer's boundary reference. A new life on a different index or
+            # after the two hits cannot split this pair.
             samples = [s for s in outcome["samples"] if a <= s["second"] <= b]
             if len(samples) != b - a + 1:
                 raise ValueError("Incomplete competition sample grid")
-            crosses = any(
+            index, serial = shot["target"]["entity"]
+            history = [
+                u["target"]["entity"][1]
+                for frame in facts["observations"]
+                if frame["second"] <= b
+                for u in frame["units"]
+                if u["target"]["entity"][0] == index
+            ]
+            if serial not in history:
+                raise ValueError("Missing competition target")
+            replaced = any(v != serial for v in history[history.index(serial) + 1 :])
+            crosses = replaced or any(
                 s["position"] is None
                 or s["entity"] != shot["entity"]
                 or i > 0

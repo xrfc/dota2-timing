@@ -14,6 +14,7 @@ from dota_items.contracts.transition_player import SLOTS, START, STOP, UNLOCATED
 from . import decision_requirements as requirements
 from .decision_case import decision_at
 from .decision_highlights import CUE_KINDS
+from .decision_pilot_projection import restricted_frames, restricted_receipts
 from .decision_windows import motion_step
 from .transition_player import observe, slot_counts
 from .transition_receipts import (
@@ -44,6 +45,7 @@ V1_NEEDS = {
 }
 PROBES = ("low_lane_counter", "observed_death_transition", "camp_entry")
 LEDGERS = {"creep_6s": 6, "neutral_6s": 6, "creep_8s": 8}
+SOURCE_ROWS = ("qualified_damage", "positive_payments")
 FEATURES = (
     "selected_entity",
     "located",
@@ -66,20 +68,9 @@ FEATURES = (
 
 
 def _observations(players, frames, points):
-    """Read each buffer before advancing the iterator. No outcome log is in scope."""
+    """Exhaust the integrity-checked iterator before observing the restricted copy."""
     last_hits = {}
-    for frame in frames:
-        if frame["t"] < START:
-            continue
-        if frame["status"] == "observed":
-            heroes = frame.get("heroes")
-            if type(heroes) is not list or any(
-                type(h) is not dict
-                or type(h.get("player_slot")) is not int
-                or h["player_slot"] not in players
-                for h in heroes
-            ):
-                raise ValueError("Unregistered player in the pilot frame")
+    for frame in tuple(restricted_frames(players, frames)):
         for slot, (player, index) in players.items():
             sample = observe(player, frame, resource_index=index)
             if sample.last_hits is not None:
@@ -93,13 +84,27 @@ def _observations(players, frames, points):
         yield frame
 
 
-def _ledger(counts, rows, boxes, slot, i, kind, span):
-    receipts = [boxes.get((slot, kind, r.actor.second), Receipts()) for r in rows[i : i + span]]
+def _count_sources(counts, key, box):
+    counts[key + "_qualified_damage"] += len(box.damage)
+    counts[key + "_positive_payments"] += len(box.payments)
+
+
+def _ledger(counts, rows, boxes, slot, i, kind, span, included):
+    seconds = [r.actor.second for r in rows[i : i + span]]
+    receipts = [boxes.get((slot, kind, t), Receipts()) for t in seconds]
     out = Counter()
     count_window(out, rows[i : i + span + 1], receipts, kind, span)
-    totals = counts[f"{kind}_{span}s"]
+    ledger = f"{kind}_{span}s"
+    totals = counts[ledger]
     for key in WINDOW_COUNTS:
         totals[key] += out[key]
+    if out["joint"]:
+        # A joint window includes all its receipt buckets in full. Count each
+        # bucket once per slot and ledger, keeping even identical same-tick rows.
+        for second, box in zip(seconds, receipts, strict=True):
+            if second not in included[ledger]:
+                included[ledger].add(second)
+                _count_sources(counts["sources"], ledger, box)
     return out
 
 
@@ -113,6 +118,7 @@ def _measure_slot(counts, rows, points, boxes):
     counts["edges"].update(steps)
     evidence = counts["features"]
     previous_flag = {}
+    included = defaultdict(set)
 
     def probe(name, ready, subject=None):
         counts["ready"][name] += int(ready)
@@ -166,7 +172,7 @@ def _measure_slot(counts, rows, points, boxes):
             if span != 30:
                 available[f"continuous_{span}s"] = continuous[span]
         for kind in RESOURCES:
-            c = _ledger(counts, rows, boxes, slot, i, kind, 6)
+            c = _ledger(counts, rows, boxes, slot, i, kind, 6, included)
             evidence[kind + "_counter_reconciled_6s"] += c["matched"] + c["zero_no_positive_packet"]
             evidence[kind + "_positive_matched_6s"] += c["matched"]
             evidence[kind + "_qualified_damage_packet_6s"] += c["damage_qualified"]
@@ -188,7 +194,7 @@ def _measure_slot(counts, rows, points, boxes):
         probe("camp_entry", area, "entry" if area and not row.in_area and after.in_area else None)
 
         focus = next((u for u in point.units if u.target == point.focus), None) if point else None
-        lane = _ledger(counts, rows, boxes, slot, i, "creep", 8)
+        lane = _ledger(counts, rows, boxes, slot, i, "creep", 8, included)
         available["focus"] = focus is not None
         available["adjacent"] = bool(after and steps[i] == "continuous")
         available["last_hits_8s"] = continuous[8] and all(
@@ -216,15 +222,26 @@ def _measure_slot(counts, rows, points, boxes):
 def measure(players, frames, events, post_game_tick, *, check=None):
     if (
         players.keys() != SLOTS
-        or any(p.player_slot != slot for slot, (p, _) in players.items())
+        or any(type(slot) is not int or p.player_slot != slot for slot, (p, _) in players.items())
         or len({(p.match_id, p.source_identity) for p, _ in players.values()}) != 1
+        or any(type(index) is not int or not 0 <= index < 30 for _, index in players.values())
         or len({index for _, index in players.values()}) != len(SLOTS)
     ):
         raise ValueError("Expected all ten pilot observers")
     points = defaultdict(dict)
     projected = tuple(observe_resources(players, _observations(players, frames, points)))
-    boxes, _ = group_receipts(events, players, post_game_tick)
+    receipts = restricted_receipts(players, events, post_game_tick)
+    boxes, packets = group_receipts(receipts, players, post_game_tick)
     counts = {key: Counter() for key in SECTIONS}
+    counts["sources"].update(dict.fromkeys(SECTIONS["sources"], 0))
+    for (_, kind, _), box in boxes.items():
+        _count_sources(counts["sources"], kind, box)
+    for kind in RESOURCES:
+        if (
+            counts["sources"][kind + "_qualified_damage"] != packets[kind + "_damage"]["qualified"]
+            or counts["sources"][kind + "_positive_payments"] != packets[kind + "_gold"]["positive"]
+        ):
+            raise ValueError("Receipt buckets differ from the classified packets")
     for key in ("flags", "ready", "episodes"):
         counts[key].update(dict.fromkeys(PROBES, 0))
     counts["bindings"].update(dict.fromkeys(requirements.BOUND, 0))
@@ -240,6 +257,7 @@ def measure(players, frames, events, post_game_tick, *, check=None):
 
 SECTIONS = {
     "combinations": None,  # internal histogram, verified separately and never published
+    "sources": {f"{k}_{suffix}" for k in (*RESOURCES, *LEDGERS) for suffix in SOURCE_ROWS},
     "statuses": UNOBSERVED | UNLOCATED | {"located"},
     "edges": {"continuous", "entity_changed", "jump", "gap"},
     "features": set(FEATURES),
@@ -266,10 +284,26 @@ def _check_game(game):
             type(rows) is not Counter
             or (fields is not None and not rows.keys() <= fields)
             or (fields is not None and name not in ("statuses", "edges") and rows.keys() != fields)
-            or any(type(v) is not int or not 0 <= v <= PER_GAME for v in rows.values())
+            or any(
+                type(v) is not int or v < 0 or (name != "sources" and v > PER_GAME)
+                for v in rows.values()
+            )
         ):
             raise ValueError("Invalid anonymous inventory counters")
     requirements.verify(game, PER_GAME)
+    for ledger, span in LEDGERS.items():
+        resource = ledger.split("_")[0]
+        joint = game[ledger]["joint"]
+        for suffix, metric in zip(SOURCE_ROWS, ("damage_qualified", "matched"), strict=True):
+            available = game["sources"][resource + "_" + suffix]
+            participating = game["sources"][ledger + "_" + suffix]
+            if (
+                participating > available
+                or bool(participating) != bool(joint)
+                or joint > participating * span
+                or game[ledger][metric] > available * span
+            ):
+                raise ValueError("Unreconciled source and window counts")
     status, edges, features, bound = (
         game["statuses"],
         game["edges"],
@@ -389,3 +423,26 @@ def summarize(games, *, details=False):
     if details:
         report["evidence_matrix"] = matrix
     return dict(**report, matches=matches)
+
+
+def summarize_evidence(games):
+    """A narrow view for the evidence audit. Keep both published reports unchanged."""
+    summary = summarize(games, details=True)
+
+    def section(row, counts):
+        def sources(key):
+            return {suffix: counts[key + "_" + suffix] for suffix in SOURCE_ROWS}
+
+        result = {k: row[k] for k in ("scheduled", "full_rules", "questions", "receipts")}
+        result["sources"] = {
+            **{kind: sources(kind) for kind in RESOURCES},
+            "joint": {ledger: sources(ledger) for ledger in LEDGERS},
+        }
+        return result
+
+    total = Counter()
+    matches = []
+    for row, game in zip(summary["matches"], games, strict=True):
+        total.update(game["sources"])
+        matches.append(dict(ordinal=row["ordinal"], **section(row, game["sources"])))
+    return dict(matches=matches, **section(summary, total))

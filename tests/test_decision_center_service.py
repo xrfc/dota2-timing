@@ -271,6 +271,9 @@ def test_optional_archives_are_pinned_independently(
         ["center", "--directory", "."],
         ["center-audit", "--directory", "."],
         ["center-audit", "--with-local"],
+        ["evidence-audit", "--directory", "."],
+        ["evidence-audit", "--with-local"],
+        ["evidence-audit", "--details"],
         ["synthetic", "--with-local"],
         ["view", "--open-windows"],
     ],
@@ -322,7 +325,10 @@ def test_report_regenerated_without_archives(monkeypatch, capsysbinary):
     cli.main()
     report = capsysbinary.readouterr().out
     assert report == json_bytes(practice_audit())
-    assert report == (ROOT / "docs/acceptance/decision-center-synthetic-001.json").read_bytes()
+    previous = (ROOT / "docs/acceptance/decision-center-synthetic-001.json").read_bytes()
+    assert report == (ROOT / "docs/acceptance/decision-center-synthetic-002.json").read_bytes()
+    # This projection revision must not change the original 13 scores or identities.
+    assert json.loads(previous)["matches"] == json.loads(report)["matches"]
 
 
 def test_public_checkout_alone_can_host_and_recompute_without_site_packages(tmp_path):

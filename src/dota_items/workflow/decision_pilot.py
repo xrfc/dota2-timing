@@ -1,6 +1,7 @@
 """Rehearse a bounded, anonymous pilot. The command has no real study reader."""
 
 from hashlib import sha256
+from json import loads
 from time import monotonic
 
 from dota_items.contracts.decision_pilot import (
@@ -15,7 +16,7 @@ from dota_items.contracts.decision_pilot import (
     require_prefix,
 )
 from dota_items.contracts.transition_player import SLOTS, START, STOP
-from dota_items.data.decision_pilot import measure, summarize
+from dota_items.data.decision_pilot import measure, summarize, summarize_evidence
 from dota_items.data.review_study_projection import CAPTURE_SCHEMA
 from dota_items.storage import digest, json_bytes
 
@@ -72,34 +73,24 @@ def _measure(pin, inputs, check):
                 yield frame
         if hashed.hexdigest() != pin.window_sha256:
             raise ValueError("Different in-scope pilot observations")
+        if digest([capture, manifest, registry]) != pin.source_sha256:
+            raise ValueError("Changed pilot source during frame iteration")
+
+    def events():
+        # Read from the authenticated header after the frame iterator has
+        # finished. Do not retain another alias to an earlier event list.
+        yield from capture["events"]
 
     return measure(
         players,
         verified(),
-        capture["events"],
+        events(),
         capture["parser_evidence"]["post_game_tick"],
         check=check,
     )
 
 
-def rehearsal(*, empty=False, details=False):
-    """All or nothing. Generate one capture at a time; no slot-level data is emitted."""
-    if type(empty) is not bool or type(details) is not bool:
-        raise ValueError("Choose empty or synthetic rehearsal")
-    start = monotonic()
-
-    def check():
-        if monotonic() - start >= MAX_SECONDS:
-            raise TimeoutError("Pilot time limit reached")
-
-    games = []
-    if not empty:
-        for pin in require_prefix(
-            REHEARSAL, sample_matches=SAMPLE_MATCHES, registration=REGISTRATION
-        ):
-            check()
-            games.append(_measure(pin, rehearsal_source(pin.match), check))
-            check()
+def _legacy_report(games, mode, details):
     summary = summarize(games, details=details)
     if details:
         summary["verified"] = dict(
@@ -109,31 +100,94 @@ def rehearsal(*, empty=False, details=False):
             window_digests=len(games),
             bound_observers=len(games) * len(SLOTS),
         )
-    report = json_bytes(
-        dict(
-            schema=INVENTORY if details else PILOT,
-            mode="empty" if empty else "synthetic",
-            real_matches=0,
-            real_fits=0,
-            role_inference=False,
-            source="invented-capture/3",
-            patch="7.42a",
-            build=6999,
-            start=START,
-            stop_exclusive=STOP,
-            event_time_basis="reception_tick",
-            design=dict(
-                games=GAMES,
-                slots_per_game=len(SLOTS),
-                scheduled=PER_GAME * GAMES,
-                workers=1,
-                max_elapsed_seconds=MAX_SECONDS,
-                max_output_bytes=MAX_BYTES,
-            ),
-            **summary,
-        )
+    return dict(
+        schema=INVENTORY if details else PILOT,
+        mode=mode,
+        real_matches=0,
+        real_fits=0,
+        role_inference=False,
+        source="invented-capture/3",
+        patch="7.42a",
+        build=6999,
+        start=START,
+        stop_exclusive=STOP,
+        event_time_basis="reception_tick",
+        design=dict(
+            games=GAMES,
+            slots_per_game=len(SLOTS),
+            scheduled=PER_GAME * GAMES,
+            workers=1,
+            max_elapsed_seconds=MAX_SECONDS,
+            max_output_bytes=MAX_BYTES,
+        ),
+        **summary,
     )
-    check()
-    if len(report) > MAX_BYTES:
-        raise ValueError("Pilot output limit reached")
-    return report
+
+
+def _batch(*, empty, details, evidence):
+    """The only permitted readers are no reader and the fixed in-memory fixture."""
+    if type(empty) is not bool or type(details) is not bool:
+        raise ValueError("Choose empty or synthetic rehearsal")
+    mode = "empty" if empty else "synthetic"
+
+    def check():
+        nonlocal previous
+        now = monotonic()
+        if not previous <= now < start + MAX_SECONDS:
+            raise TimeoutError("Pilot time limit reached")
+        previous = now
+
+    stage = "timer"
+    try:
+        start = previous = monotonic()
+        stage = "registration"
+        games = []
+        if not empty:
+            for pin in require_prefix(
+                REHEARSAL, sample_matches=SAMPLE_MATCHES, registration=REGISTRATION
+            ):
+                check()
+                stage = "fixture"
+                inputs = rehearsal_source(pin.match)
+                stage = "source verification and measurement"
+                games.append(_measure(pin, inputs, check))
+                del inputs
+                check()
+        stage = "aggregation"
+        payload = (
+            dict(mode=mode, **summarize_evidence(games))
+            if evidence
+            else _legacy_report(games, mode, details)
+        )
+        # Stage a single immutable document in memory. No files, progress
+        # events, exception payloads or intermediate match reports are output.
+        stage = "publication"
+        report = json_bytes(payload)
+        if len(report) > MAX_BYTES:
+            stage = "output limit"
+            raise ValueError
+        if type(report) is not bytes or sha256(report).hexdigest() != digest(payload):
+            raise ValueError("Incomplete rehearsal buffer")
+        check()
+        return report
+    except TimeoutError:
+        failure = TimeoutError("Pilot time limit reached")
+    except KeyboardInterrupt:
+        failure = KeyboardInterrupt("Pilot interrupted")
+    except SystemExit:
+        failure = SystemExit("Pilot interrupted")
+    except Exception:
+        failure = ValueError(f"Pilot stopped at {stage}")
+    # Leave the except block before raising, discarding even the implicit
+    # exception context. A third-party diagnostic could carry source details.
+    raise failure
+
+
+def rehearsal(*, empty=False, details=False):
+    """Return the fixed /1 or /2 report as an entire document."""
+    return _batch(empty=empty, details=details, evidence=False)
+
+
+def rehearsal_evidence(*, empty=False):
+    """Expose verified anonymous counts only, including distinct receipt rows."""
+    return loads(_batch(empty=empty, details=True, evidence=True))

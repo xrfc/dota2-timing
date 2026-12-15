@@ -14,6 +14,7 @@ from dota_items.data.decision_highlights import (
 )
 from dota_items.data.decision_options import options
 from dota_items.data.decision_review import review_facts
+from dota_items.data.decision_sufficiency import assess_thresholds
 from dota_items.data.decision_trips import unconfirmed_entry
 
 from . import decision_practice as practice
@@ -101,7 +102,12 @@ class PracticeBook(DecisionBook):
                 extra["timeline"] = self._source.timeline(case.point)
         else:
             facts, signals, unknown = _review(case, body, setting)
-            extra = dict(facts=facts, cues=[c.kind for c in signals], unknown=unknown)
+            extra = dict(
+                facts=facts,
+                cues=[c.kind for c in signals],
+                unknown=unknown,
+                thresholds=assess_thresholds(body),
+            )
         return {**body, "practice": dict(schema=CENTER, case_id=case.point.case_id, **extra)}
 
     def _clips(self, player):
