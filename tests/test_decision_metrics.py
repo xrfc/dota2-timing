@@ -164,3 +164,12 @@ def test_a_wave_may_lose_members_but_cannot_chain_into_disjoint_generations():
     assert shortlist(PLAYER, (first, lane(611, (b,)))) == ((first,), 1)
     assert shortlist(PLAYER, (first, lane(611, ((300, 2), (301, 2)))))[1] == 2
     assert shortlist(PLAYER, (first, lane(612, (a, b))))[1] == 2
+
+
+def test_distinct_allocations_do_not_share_a_slot_just_because_intervals_overlap():
+    common = Reference("a", 610, 612, 615, "lane", "risk", ("tower", "support"))
+    early = Reference("b", 610, 610, 611, "other", "question", ("tower",))
+    items = (cue(610, "tower"), cue(612, "support"))
+    m = measure(items, 2, (common, early), {610: True, 612: True}, [], [])
+    assert m["precision_at_5"]["n"] == 2
+    assert m["duplicate_slots"] == m["multi_slot_events"] == dict(n=0,d=2,rate=0)
