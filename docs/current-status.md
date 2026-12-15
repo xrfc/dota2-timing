@@ -2,9 +2,9 @@
 
 **先试[一号位复盘中心](carry-integration.md#连续五分钟练习)。** 本工作站可双击 [Windows 启动器](../scripts/open_review_center.cmd)，或运行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773`。在“连续五分钟”里逐秒选 301 场 10:13 与 13:10，分趟核对出手、实收、清营和返线。三场合成练习共 900 个决策秒，另保留原 13 个单点练习。默认不探测档案，未开放个人录像导入、行为留档或实战辅助。
 
-[复盘中心集成记录](carry-integration.md#组合验收记录)涵盖 [#166](https://github.com/xrfc/dota2-timing/pull/166)。单点练习里，即使操作记录先结束，也会[核对收款前是否再次离线](carry-transition.md#操作记录先结束时还能确认接线吗)。真实复盘仍处于验证准备阶段。
+**[合并后独立验收](carry-transition.md#合并后独立验收)**　[复盘中心集成](carry-integration.md#组合验收记录)已进入主线。301 场 12:25–12:29 的估时对照可能引用另一营地，请按逐站记录核对。另有三项构造反例待修。[验收回执](validation-and-delivery.md#合并后复验记录) · [详细开发 Prompt](handoff/decision-evidence-next.md)
 
-[连续筛选](carry-transition.md#四种筛选方法怎样比较)在 18 个开发者参照中命中 10 个，风险 5/8、正面 4/4，平稳场未选例。已在同一批场景上迭代，有设计偏差。[三场空输入与合成演练](carry-transition.md#三场证据覆盖演练)只验证核验程序。下一步建议先判断既有捕获能支持哪些复盘事实，真实用途和人工复核仍待另批。
+[连续筛选](carry-transition.md#四种筛选方法怎样比较)在 18 个开发者参照中命中 10 个，风险 5/8、正面 4/4，平稳场未选例。已在同一批场景上迭代，有设计偏差。[三场空输入与合成演练](carry-transition.md#三场证据覆盖演练)只验证核验程序。真实用途和人工复核仍待另批。开发建议以[计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)首项为准。
 
 [受伤消息新适配器](attack-arrival.md#从收到受伤事件到能够确认)已用真实类型的合成消息核验，保留原生产者。原短序列对[单项收入的路线排序无法随局势反转](review-742a-study.md#短序列能否随局势改变路线排序)。[旧 PR 的处理](carry-integration.md#组合验收记录) · [当前工作与待决定事项](development-plan-2026-10-30.md#7-状态表唯一进度来源)
 

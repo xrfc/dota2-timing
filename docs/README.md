@@ -1,5 +1,7 @@
 # 文档索引
 
+[复盘中心合并后独立验收](carry-transition.md#合并后独立验收) · [开发 Prompt 与回归条件](handoff/decision-evidence-next.md) · [本机复验记录](validation-and-delivery.md#合并后复验记录)
+
 **连续五分钟练习**　[启动和选秒](carry-integration.md#连续五分钟练习) · [三场示例](carry-transition.md#连续五分钟的决策和证据) · [四种筛选方法](carry-transition.md#四种筛选方法怎样比较) · [第二轮合成结果](acceptance/decision-continuous-synthetic-002.json) · [复验命令](validation-and-delivery.md#连续决策的工程复验)
 
 [空输入与三场合成覆盖演练](carry-transition.md#三场证据覆盖演练) · [演练计数](acceptance/decision-feasibility-synthetic-001.json) · [真实验证边界](decisions/2026-12-14-decision-center.md#连续决策阶段) · [七条研究思路](review-742a-study.md#连续复盘对下一种模型提出了什么要求) · [连续判断学习笔记](../learning/docs/project-ml-notes.md#连续五分钟里什么算一次判断)

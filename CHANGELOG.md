@@ -1,5 +1,10 @@
 # 变更记录
 
+## 2026-12-15 一号位复盘合并后验收与开发交接
+
+- 在 `9c8029d` 上[复验浏览器、公开和合成结果](docs/validation-and-delivery.md#合并后复验记录)，分解[八个漏例](docs/carry-transition.md#哪些片段没有进入前五)，修正六秒内收款与伤害共现的说明。
+- 登记[跨营地估时、操作截止秒、无时钟断帧与参照重叠](docs/carry-transition.md#本次发现的四个边界)的复现方法和[下一轮开发 Prompt](docs/handoff/decision-evidence-next.md)。未修运行代码，未变更参照、合成报告或真实研究。
+
 ## 2026-12-15 一号位复盘中心集成与文档核对
 
 - 审查 [#166](https://github.com/xrfc/dota2-timing/pull/166) 时发现，操作记录先结束会漏掉再次离线。[行程和浏览器核对](docs/carry-transition.md#操作记录先结束时还能确认接线吗)现在检查收款前的剩余位置，保留独立实收，避免把下一趟收入并入上一趟。
