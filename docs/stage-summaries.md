@@ -1,5 +1,9 @@
 # 阶段总结索引与完整性
 
+## 12 月 15 日六段预排
+
+[2026-12-15 六段练习事前核对](carry-integration.md#六段练习的事前核对表)。固定 160 个决策起点和 31 个赛后参照，开发验收另记。
+
 ## 12 月 15 日独立反例与证据下界
 
 [重复款、代次、代表段与争野秒桶](carry-transition.md#能证明到哪一步)在 `27f5696` 复现。[新分母](carry-transition.md#完整观察与足够证据)分开记录肯定、否定、未知和冲突，保留 [002 捕获](acceptance/decision-feasibility-synthetic-002.json)。[验收](validation-and-delivery.md#中心第二版证据验收)与[用户决定](decisions/2026-12-15-carry-public-progression.md)另列，未验证真实覆盖。

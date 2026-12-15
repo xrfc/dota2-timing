@@ -413,6 +413,8 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ### 2026-12-15 从开局接线到后期回守
 
+
+**2026-12-15 公开对局练习。** 依赖 [#168](https://github.com/xrfc/dota2-timing/pull/168) 的证据修复。按[工程协议及手写核对表](carry-integration.md#六段练习的事前核对表)先锁 10 场 160 个合成决策，再做六段入口、赛后追溯和自动核验。原窗、行动、参照不改，真实身份待决定。
 本轮先在草稿 [#168](https://github.com/xrfc/dota2-timing/pull/168) 的 `27f5696` 复现重复收款、跨代误接和前压代表段错误。保留 [#167](https://github.com/xrfc/dota2-timing/pull/167) 记录的主线旧问题及 [#168 修复依据](carry-transition.md#估时和接线如何核到同一对象)。先校正证据和合成演练，再按[对局顺序](#一号位按对局进程开发)另建贯穿六个局面的公开练习，评估与盲看分离。[本轮证据与受限合成读入](carry-transition.md#能证明到哪一步)已修复，[专项与浏览器](validation-and-delivery.md#中心第二版证据验收)通过。整库验收随提交登记，六段路径另验。
 
 [真实身份预登记](carry-transition.md#真实前三场只读验证的授权提案)已提请单独决定，未收到明确许可不查找名单或真实来源。后续受限适配和一次统计仍须另批。个人复盘、原八例试读、重解析、路线 A、模型研究及独立 60 场均未启动。
