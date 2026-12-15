@@ -61,6 +61,10 @@ lines.on("line",line=>{
     assert.equal(o.practice.cues.includes("contest"),value.joined,value.probe);
     const pair=o.practice.facts.contest_pairs[0];
     if (pair) {
+      const boundary=pair.boundary;
+      pair.boundary=boundary===null?pair.shot:null;
+      assert.throws(()=>verify([p,a,o],item));
+      pair.boundary=boundary;
       pair.joined=!pair.joined;
       o.practice.facts.contest_shots=pair.joined?[pair.shot]:[];
       o.practice.facts.competition=pair.joined?[a.events.find(e=>e.event_id===pair.shot).target.entity]:[];

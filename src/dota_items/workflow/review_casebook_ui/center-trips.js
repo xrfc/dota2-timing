@@ -10,10 +10,12 @@ const CenterTrips=(()=>{
     Array.isArray(a)===Array.isArray(b) && Object.keys(a).length===Object.keys(b).length &&
     Object.entries(a).every(([key,v])=>Object.hasOwn(b,key) && equal(v,b[key]));
 
+  const withinAction=(at,last)=>at.second<last.second || (at.second===last.second &&
+    at.tick!=null && last.tick!=null && at.tick<=last.tick);
   function visitEvents(action,body) {
-    const last=action.positions.at(-1).second;
+    const last=action.positions.at(-1);
     return [...action.events,...(body?.events??[]).filter(e=>
-      e.site==null || e.end.second<=last)].sort(byTime);
+      e.site==null || withinAction(e.end,last))].sort(byTime);
   }
 
   // Choose the first comparable visit from the observation, never from the outcome.
@@ -35,7 +37,7 @@ const CenterTrips=(()=>{
       Object.assign(result,{status:entry.kind==="camp_at_start"?"inside":"entered",
         trip:i+1,visit:j+1,entry:visit.enter});
       const clear=visit.events.map(k=>events.get(k)).find(e=>e.kind==="camp_clear" &&
-        eq(e.entity,point.actor.entity) && e.end.second<=action.positions.at(-1).second);
+        eq(e.entity,point.actor.entity) && withinAction(e.end,action.positions.at(-1)));
       if (clear) {
         result.clear=clear.event_id;
         if (body.episodes.some(p=>p.phase==="return_after_clear" &&
@@ -44,6 +46,20 @@ const CenterTrips=(()=>{
       return result;
     }
     return result;
+  }
+
+  // A retrospective cue may be about a later visit than the player's estimate.
+  function cueClear(trips,kind) {
+    if (kind==="clear_and_catch") return trips.find(t=>t.catch.length)?.catch[4];
+    if (kind==="late_wave") return trips.find(t=>t.overlap.length)?.overlap[2];
+  }
+
+  function unconfirmedVisits(trips,activity) {
+    const entries=new Set(activity.filter(e=>e.kind==="enter_camp_area").map(e=>e.event_id));
+    const shots=new Set(activity.filter(e=>e.kind==="attack_neutral").map(e=>e.event_id));
+    return trips.flatMap((trip,i)=>trip.visits.flatMap((v,j)=>
+      entries.has(v.enter) && !v.approach.length && !v.events.some(id=>shots.has(id))
+        ? [{site:v.site,trip:i+1,visit:j+1}] : []));
   }
 
   function validate(f,point,action,body) {
@@ -117,19 +133,19 @@ const CenterTrips=(()=>{
     const rivals=records.filter(r=>(r.kind==="damage" || body.attack_income.targets.some(t=>t.credit_id===r.id)) &&
       !eq(r.hero.entity,point.actor.entity)).concat(body.events.filter(e=>e.kind==="competing_damage"));
     const boundaries=[...action.events,...body.events].filter(e=>
-      [...breaks,"leave_camp_area","return_to_wave","enter_wave_area"].includes(e.kind));
+      [...breaks,"leave_camp_area","return_to_wave","enter_wave_area"].includes(e.kind)).sort(byTime);
     const pairs=[];
     for (const shot of action.events.filter(e=>e.kind==="attack_neutral")) {
       for (const r of rivals) {
         const at=r.at??r.end;
         if (!same(shot.target,r.target) || Math.abs(at.second-shot.end.second)>6 ||
-          at.second>action.positions.at(-1).second) continue;
+          !withinAction(at,action.positions.at(-1))) continue;
         const [a,b]=[at,shot.end].sort((x,y)=>x.tick-y.tick);
-        const joined=action.positions.slice(a.second-point.actor.second,b.second-point.actor.second+1)
-          .every((s,i)=>s.position && eq(s.entity,shot.entity) && (!i || s.connection==="continuous")) &&
-          !boundaries.some(({end:t})=>t.tick===null ? a.second<=t.second && t.second<=b.second :
-            a.tick<=t.tick && t.tick<=b.tick);
-        pairs.push({shot:shot.event_id,rival:r.event_id??r.id,joined});
+        const boundary=boundaries.find(({end:t})=>t.tick===null ? a.second<=t.second && t.second<=b.second :
+          a.tick<=t.tick && t.tick<=b.tick)?.event_id??null;
+        const joined=boundary===null && action.positions.slice(a.second-point.actor.second,b.second-point.actor.second+1)
+          .every((s,i)=>s.position && eq(s.entity,shot.entity) && (!i || s.connection==="continuous"));
+        pairs.push({shot:shot.event_id,rival:r.event_id??r.id,boundary,joined});
       }
     }
     check(equal(f.contest_pairs,pairs));
@@ -179,6 +195,6 @@ const CenterTrips=(()=>{
       if (e.contributor) check(frame.units.some(u=>same(u.target,e.contributor)));
     }
   }
-  return {validate,equal,competition,observations,targetVisit};
+  return {validate,equal,competition,observations,targetVisit,cueClear,unconfirmedVisits};
 })();
 if (typeof module!=="undefined") module.exports=CenterTrips;

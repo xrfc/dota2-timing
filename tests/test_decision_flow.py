@@ -7,7 +7,7 @@ from itertools import permutations
 
 import pytest
 from test_decision_highlights import PLAYER, cue
-from test_decision_stream import CONTEST_CASES, contest_case
+from test_decision_stream import CONTEST_CASES, contest_at_cutoff, contest_case
 from test_review_casebook import cli
 
 from dota_items.data.decision_flow import contest_probes
@@ -109,6 +109,18 @@ def test_contest_probes_count_pairs_not_excursions_and_detect_splices():
             facts["contest_pairs"][0]["joined"] = True
             assert contest_probes(a, o, facts)["false_join"] == 1
     assert total == Counter(pairs=11, joined=7, crossing=3, false_join=0)
+
+
+@pytest.mark.parametrize("offset", [0, 1])
+def test_rival_at_the_last_position_tick_and_afterwards(offset):
+    s, case = contest_at_cutoff(offset)
+    _, a, o = PracticeBook(decision_stream)._witnesses(s, case)
+    facts = o["practice"]["facts"]
+    rival = next(e for e in o["events"] if e["kind"] == "competing_damage")
+    assert rival["amount"] == 86 and rival["end"]["tick"] == a["positions"][-1]["tick"] + offset
+    assert rival["known"]["tick"] > a["positions"][-1]["tick"]
+    assert ("contest" in o["practice"]["cues"]) == (offset == 0)
+    assert contest_probes(a, o, facts)["pairs"] == int(offset == 0)
 
 
 def test_selection_ledger_closes_on_every_rule_match_and_reference():

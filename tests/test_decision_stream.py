@@ -1,6 +1,7 @@
 """Physics, clocks, visibility, target lifetime and cross-language checks on every second."""
 
 import json
+import os
 import shutil
 import subprocess
 from collections import Counter
@@ -145,7 +146,7 @@ def test_each_subwindow_agrees_with_the_next_including_delays_and_cutoffs(match)
     assert len(last.action.trace.frames) == 1 and not last.results.trace.complete_channels
 
 
-def test_all_projections_validate_in_javascript(tmp_path):
+def test_all_projections_validate_in_javascript(tmp_path, monkeypatch):
     if not shutil.which("node"):
         pytest.skip("JS consumer requires Node.js")
     book = PracticeBook(stream)
@@ -168,6 +169,11 @@ def test_all_projections_validate_in_javascript(tmp_path):
         for status, joined in CONTEST_CASES.items():
             s, case = contest_case(status)
             write(dict(probe=status, joined=joined, layers=book._witnesses(s, case)))
+        for offset in (0, 1):
+            s, case = contest_at_cutoff(offset)
+            write(
+                dict(probe=f"cutoff-{offset}", joined=offset == 0, layers=book._witnesses(s, case))
+            )
         for s in book._schedule:
             case = DecisionCase(stream.observation(s), stream.activity(s), stream.results(s))
             write(book._witnesses(s, case))
@@ -178,6 +184,19 @@ def test_all_projections_validate_in_javascript(tmp_path):
             check=True,
             timeout=35,
         )
+    if port := os.environ.get("DECISION_TEST_CDP_PORT"):
+        from test_decision_center_service import cli, isolate, running_service
+
+        isolate(monkeypatch)
+        server = cli.make_center_server(0)
+        script = Path(__file__).with_name("decision_links_browser.cjs")
+        with running_service(server), dest.open("rb") as payload:
+            subprocess.run(
+                ["node", script, str(server.server_port), port],
+                stdin=payload,
+                check=True,
+                timeout=180,
+            )
 
 
 def evidence(match, t):
@@ -352,6 +371,15 @@ def contest_case(status="continuous"):
     return s, DecisionCase(frames[0], action, result)
 
 
+def contest_at_cutoff(offset):
+    s, case = contest_case()
+    a, b = case.action.trace, case.results.trace
+    action = replace(case.action, trace=replace(a, frames=a.frames[:4]))
+    rival = replace(b.signals[0], occurred=stream._clock(739, offset))
+    results = replace(case.results, trace=replace(b, signals=(rival,)))
+    return s, replace(case, action=action, results=results)
+
+
 CONTEST_CASES = {
     "continuous": True,
     "visibility_unknown": False,
@@ -389,6 +417,13 @@ def test_contest_cannot_join_independent_hits_across_gaps(status):
         assert pairs[0]["rival"] == next(
             e["event_id"] for e in o["events"] if e["kind"] == "competing_damage"
         )
+        if CONTEST_CASES[status]:
+            assert pairs[0]["boundary"] is None
+        else:
+            boundary = next(e for e in a["events"] if e["event_id"] == pairs[0]["boundary"])
+            expected = {"serial": "entity_changed", "leave": "leave_camp_area"}
+            assert boundary["kind"] == expected.get(status, "position_lost")
+            assert boundary["end"]["second"] == 738
 
 
 @pytest.mark.parametrize("t", range(745, 750))

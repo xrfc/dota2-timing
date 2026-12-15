@@ -119,6 +119,13 @@ def unconfirmed_entry(trips, activity):
     )
 
 
+def _within_action(at, last):
+    """The last position covers that instant, not the rest of its second."""
+    if at["second"] != last["second"]:
+        return at["second"] < last["second"]
+    return at["tick"] is not None and last["tick"] is not None and at["tick"] <= last["tick"]
+
+
 def camp_timing(point, trips, action, outcome):
     """Freeze the observed site, then take its first visit without looking at rewards."""
     actor = point.actor
@@ -159,7 +166,7 @@ def camp_timing(point, trips, action, outcome):
                 if (
                     clear["kind"] != "camp_clear"
                     or clear["entity"] != actor.entity
-                    or clear["end"]["second"] > action["positions"][-1]["second"]
+                    or not _within_action(clear["end"], action["positions"][-1])
                 ):
                     continue
                 result["clear"] = ref
@@ -183,12 +190,16 @@ def _between(stamp, first, last):
 def contest_pairs(attacks, rivals, action, outcome):
     """Keep both references, including rejected links, for the independent gap audit."""
     positions = action["positions"]
+    rivals = tuple(rivals)
     start = positions[0]["second"]
-    breaks = [
-        e["end"]
-        for e in chain(action["events"], outcome["events"])
-        if e["kind"] in _BREAKS | {"leave_camp_area", "return_to_wave", "enter_wave_area"}
-    ]
+    breaks = sorted(
+        (
+            e
+            for e in chain(action["events"], outcome["events"])
+            if e["kind"] in _BREAKS | {"leave_camp_area", "return_to_wave", "enter_wave_area"}
+        ),
+        key=_order,
+    )
     for shot in attacks:
         for row in rivals:
             if row["target"] != shot["target"]:
@@ -196,17 +207,23 @@ def contest_pairs(attacks, rivals, action, outcome):
             at = row.get("at", row.get("end"))
             if abs(at["second"] - shot["end"]["second"]) > 6:
                 continue
-            if at["second"] > positions[-1]["second"]:
+            if not _within_action(at, positions[-1]):
                 continue
             first, last = sorted((at, shot["end"]), key=lambda stamp: stamp["tick"])
             samples = positions[first["second"] - start : last["second"] - start + 1]
+            boundary = next(
+                (e["event_id"] for e in breaks if _between(e["end"], first, last)), None
+            )
             joined = (
-                all(s["position"] and s["entity"] == shot["entity"] for s in samples)
+                boundary is None
+                and all(s["position"] and s["entity"] == shot["entity"] for s in samples)
                 and all(s["connection"] == "continuous" for s in samples[1:])
-                and not any(_between(t, first, last) for t in breaks)
             )
             yield dict(
-                shot=shot["event_id"], rival=row.get("event_id", row.get("id")), joined=joined
+                shot=shot["event_id"],
+                rival=row.get("event_id", row.get("id")),
+                boundary=boundary,
+                joined=joined,
             )
 
 
@@ -355,7 +372,7 @@ def excursions(case, action, outcome, wave, contacts):
     trips = _outings(
         e
         for e in events.values()
-        if e["kind"] not in _VISIT or e["end"]["second"] <= action["positions"][-1]["second"]
+        if e["kind"] not in _VISIT or _within_action(e["end"], action["positions"][-1])
     )
     if not wave or not case.results or not trips:
         return trips

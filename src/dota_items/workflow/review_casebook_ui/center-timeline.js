@@ -202,6 +202,7 @@ const CenterTimeline=(()=>{
       stamp("接收",e?.received??r?.at);
       stamp("最早可确认",e?.known);
       box.append(times);
+      if (e?.end.tick===null) box.append(el("p","只能定位到采样秒，秒内时刻和先后未知。","note"));
       if (r) box.append(el("p","此处只标出记录时钟，不能据此倒推出实际发生时刻。","note"));
     }
     if (current?.units) box.append(el("p","兵群实体 "+current.units.map(t=>t.join("/")).join("、"),"note"));
@@ -216,20 +217,22 @@ const CenterTimeline=(()=>{
     return box;
   }
 
+  function link(label,e,confirmation=false) {
+    if (!e) return el("span",label+" 未知","visit-unknown");
+    const stamp=confirmation ? e.known : (e.end??e.at);
+    const button=el("button",label+" "+time(stamp.second),"visit-link");
+    button.type="button";
+    button.dataset.witness=e.event_id??"记录 "+e.id;
+    button.dataset.witnessKind=e.kind;
+    if (confirmation) button.dataset.confirm="true";
+    button.title="在时间线上核对"+label+"的依据";
+    return button;
+  }
+
   function visitSummary(s) {
     const facts=s.outcome.practice.facts,box=el("section",undefined,"visit-overview");
     const events=new Map([...s.action.events,...s.outcome.events].map(e=>[e.event_id,e]));
     if (!s.point.practice.timeline || !facts.trips.some(t=>t.visits.length)) return null;
-    function link(label,e,confirmation=false) {
-      if (!e) return el("span",label+" 未知","visit-unknown");
-      const stamp=confirmation ? e.known : e.end;
-      const button=el("button",label+" "+time(stamp.second),"visit-link");
-      button.type="button";
-      button.dataset.witness=e.event_id;
-      if (confirmation) button.dataset.confirm="true";
-      button.title="在时间线上核对"+label+"的依据";
-      return button;
-    }
     for (const [i,t] of facts.trips.entries()) {
       if (!t.visits.length) continue;
       const left=events.get(t.depart),stop=events.get(t.stop);
@@ -335,7 +338,7 @@ const CenterTimeline=(()=>{
       const li=el("li"),b=press("",()=>choose(item.t,item),"event-jump "+(item.e?tag(item.e):""));
       if (item.e) b.dataset.kind=item.e.kind;
       const site=item.site??item.e?.site;
-      const suffix=[item.n?"第 "+item.n+" 趟":"",site!=null?"营 "+site:"",item.visit>1?"第 "+item.visit+" 次":""].filter(Boolean);
+      const suffix=[item.n?"第 "+item.n+" 趟":"",site!=null?"营 "+site:"",item.visit>1?"第 "+item.visit+" 站":""].filter(Boolean);
       b.append(el("time",time(item.t)),el("span",item.name),el("small",suffix.join(" · ")));
       buttons.set(item,b);
       li.append(b);
@@ -368,5 +371,5 @@ const CenterTimeline=(()=>{
     }
     selectTrip(0);
   }
-  return {navigate,show,visitSummary};
+  return {navigate,show,visitSummary,link};
 })();

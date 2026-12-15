@@ -25,7 +25,13 @@ def contest_probes(action, outcome, facts):
             if shot["target"] != row["target"]:
                 continue
             a, b = sorted((shot["end"]["second"], row["end"]["second"]))
-            if b - a > 6 or b > action["positions"][-1]["second"]:
+            end = action["positions"][-1]
+            if (
+                b - a > 6
+                or b > end["second"]
+                or b == end["second"]
+                and (end["tick"] is None or row["end"]["tick"] > end["tick"])
+            ):
                 continue
             joined = links.pop((shot["event_id"], row["event_id"]))
             # Independently inspect the result samples, not the trip boundaries.

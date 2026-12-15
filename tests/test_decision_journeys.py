@@ -531,3 +531,33 @@ def test_truncated_activity_cannot_attach_a_clear_to_an_open_visit():
     assert facts["camp_timing"]["entry"] and not facts["camp_timing"]["clear"]
     assert facts["clear_confirmed"] == 722
     assert not any(row["catch"] for row in facts["trips"])
+
+
+def clear_at_cutoff(offset):
+    case = evidence(715)
+    early = replace(
+        case.action, trace=Trace(case.action.trace.frames[:8], case.action.trace.signals[:2])
+    )
+    paid, clear, lane = case.results.trace.signals
+    assert clear.kind == "camp_clear" and clear.occurred == Moment.at(early.trace.frames[-1].actor)
+    t = clear.occurred
+    changed = replace(
+        clear,
+        occurred=replace(t, tick=t.tick + offset, net_tick=t.net_tick + offset),
+        known=replace(t, tick=t.tick + 29, net_tick=t.net_tick + 29),
+    )
+    trace = replace(case.results.trace, signals=(paid, changed, lane))
+    return replace(case, action=early, results=replace(case.results, trace=trace))
+
+
+@pytest.mark.parametrize("offset", [0, 1, 29])
+def test_visit_ends_at_last_action_tick_even_if_clear_is_confirmed_later(offset):
+    case = clear_at_cutoff(offset)
+    motion = action_view(DecisionCase(case.point, case.action))
+    out = outcome_view(case)
+    facts = review_facts(case, practice.situation(case.point), motion, out)
+    clear = next(e for e in out["events"] if e["kind"] == "camp_clear")
+    assert facts["clear_confirmed"] == 722
+    assert clear["known"]["tick"] == 21690 and clear["end"]["tick"] == 21661 + offset
+    assert (clear["event_id"] in facts["trips"][0]["visits"][0]["events"]) == (offset == 0)
+    assert facts["camp_timing"]["clear"] == (clear["event_id"] if offset == 0 else None)

@@ -14,6 +14,7 @@ from test_decision_browser import rows
 from test_decision_journeys import (
     ANOTHER_VISIT,
     HOLD_LANE,
+    clear_at_cutoff,
     late_lane_credit,
     missing_original_wave,
     paid_before_detour,
@@ -105,6 +106,7 @@ def test_center_consumes_exact_stage_projections():
         return dict(index=i - 1, layers=rows(changed, i))
 
     payload = dict(
+        endpoints=[dict(offset=i, **projected(clear_at_cutoff(i))) for i in (0, 1, 29)],
         cutoffs=[
             dict(linked=distance == 500, **projected(missing_original_wave(end, distance)))
             for end in (10, 11, 12)

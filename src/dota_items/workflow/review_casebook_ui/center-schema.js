@@ -166,9 +166,7 @@ const CenterRecords = (() => {
     const missing=action.source_present ? [] : ["no_activity"];
     missing.push(...(body.source_present ? body.windows.at(-1).missing : ["no_outcome"]));
     trips.validate(f,point,action,body);
-    const entries=action.events.filter(e=>e.kind==="enter_camp_area").map(e=>e.event_id);
-    if (f.trips.some(t=>t.visits.some(v=>entries.includes(v.enter) && !v.approach.length && !action.events.some(e=>e.kind==="attack_neutral" &&
-      v.events.includes(e.event_id))))) missing.push("unconfirmed_attack");
+    if (trips.unconfirmedVisits(f.trips,action.events).length) missing.push("unconfirmed_attack");
     if (f.attack_observed!==null && f.neutral_damage===null) missing.push("no_neutral_damage");
     if (body.attack_income?.targets.some(t=>t.credited_sequence===null && t.gold!==null)) missing.push("unlinked_shot");
     check(missing.length===info.unknown.length && missing.every((k,i)=>info.unknown[i]===k));
@@ -226,7 +224,7 @@ const CenterRecords = (() => {
     layer(a,"action",item,p,null,guide);
     layer(o,"outcome",item,p,a,guide);
     const {facts:f,cues}=o.practice, [short,,mid]=o.windows;
-    const ref=f.trips.find(t=>t.catch.length)?.catch[4] ?? f.trips.find(t=>t.overlap.length)?.overlap[2];
+    const ref=trips.cueClear(f.trips,"clear_and_catch")??trips.cueClear(f.trips,"late_wave");
     const clear=o.events.find(e=>e.event_id===ref);
     const expected={
       start:short.start, damage_6:short.amounts.damage_received,

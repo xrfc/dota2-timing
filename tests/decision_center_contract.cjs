@@ -32,6 +32,15 @@ for (const {index,layers,forbidden} of input.alternatives) {
   layers[2].practice.cues.push(forbidden);
   expectReject(()=>verify(layers,index));
 }
+for (const {index,layers,offset} of input.endpoints) {
+  verify(layers,index);
+  const o=layers[2],f=o.practice.facts;
+  const id=o.events.find(e=>e.kind==="camp_clear").event_id;
+  assert.equal(f.clear_confirmed,722);
+  assert.equal(f.camp_timing.clear,offset===0?id:null);
+  f.camp_timing.clear=offset===0?null:id;
+  expectReject(()=>verify(layers,index));
+}
 for (const {index,layers,linked} of input.cutoffs) {
   verify(layers,index);
   const review=layers[2].practice;
