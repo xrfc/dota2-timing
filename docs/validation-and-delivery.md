@@ -543,14 +543,14 @@ git diff --check
 - Chrome 158 原组合 179 项通过，147.34 秒，含原单点 816×920、900 个连续起点、3583 个异常连续投影、314 个异常单点投影、3367 次链接核查、120 次额外运动端点点击及独立变体的 96 次链接核查。附加组 93 项通过，55.34 秒。五个尺寸各走完六题、两处复习和 38 次操作或结果定位，另核空场、跳回、总结、换场、刷新、前进后退、断连与恢复。4 类迟到、8 类错误响应和 5 组只改未来的对照均通过，检查首看文本、顺序、业务字段、地图和完整无障碍树。
 - `release-center` 和 `release-match` 各留 274 和 160 张图及其摘要。抽看桌面、816、390、320 宽度的地图、换线、收款、回撤和总结。键盘和模拟触控均用临时配置，两个调试端口皆已关闭。浏览器未能枚举 IndexedDB，监测到零次尝试打开，不能据此声称枚举成功。没有在真机或非 Chromium 浏览器验收。
 
-**独立复算。** 在仓库根使用 Bash，沿用上文代理设置，另建本机目录，不改 Git 工作区与已有验收件。脚本通过相对路径找随附的输入。归档中的 `src/dota_items` 覆盖服务、前端及标准库依赖。以下命令不依赖仓库内的报告目录内容。
+**独立复算。** 在仓库根使用 Bash，沿用上文代理设置，另建本机目录，不改 Git 工作区与已有验收件。脚本通过相对路径找随附的输入。归档中的 `src/dota_items` 覆盖服务、前端及标准库依赖。以下命令不依赖仓库内的报告目录内容。使用[跨平台补修](#公开命令在-windows-与-wsl-的复验)的 `3faba71`。复现第一版时可将提交换成 `cfe29e0`，该版的合成捕获复算需要 Unix 文件锁模块。
 
 ```bash
 set -euo pipefail
 root="$PWD"
 mkdir -p "$root/reports"
 copy=$(mktemp -d "$root/reports/decision-public.XXXXXXXX")
-git archive cfe29e0 src/dota_items scripts/review_casebook.py tests/test_decision_public_delivery.py \
+git archive 3faba71 src/dota_items scripts/review_casebook.py tests/test_decision_public_delivery.py \
   docs/acceptance/decision-{continuous-reference,progression-plan,progression-reference}-001.json \
   | tar -x -C "$copy"
 (
@@ -574,6 +574,31 @@ git archive cfe29e0 src/dota_items scripts/review_casebook.py tests/test_decisio
 **启动示例复验。** `bc6355c` 首轮整库 pytest 有 9658 项通过、1 项失败。文档在解释器和脚本之间插入了标准库复验用的 `-B -S`，不符合入口命令检查。单跑 `tests/test_carry_command_examples.py` 复现 1 失败、1 通过。将[首个启动示例](carry-integration.md#沿一局从接线走到回守)与 README 统一后，原测试 2 项通过。按原文在 18773 端口启动，三个目录各取到 13、900、160 个起点，两个本机档案入口均关闭，退出后没有监听。隔离验收仍使用 `-B -S`。首轮清单与日志在 `progression-full/`，重跑另存 `progression-full-b/`。
 
 **恢复。** 工作站留证在未跟踪的 `reports/decision-longrun-20261215-02/`，各轮用不同文件，保留未通过日志。回退时在项目内新隔离目录用 `git archive 1af633d src scripts/review_casebook.py docs/acceptance/decision-continuous-reference-001.json` 导出配套旧版，仍可独立启动 `center` 与原报告。服务和页面不可混用不同检出，不能绕过摘要验证。
+
+### 公开命令在 Windows 与 WSL 的复验
+
+`c91c6cb` 的整库 pytest 9659 项通过，用时 547.92 秒，前后 10948 个文件和 Git 状态一致。unittest 两组分别 10、12 项，Node 19 组共 412 项通过。该提交的[分支检查](https://github.com/xrfc/dota2-timing/actions/runs/49496357171)和[草稿检查](https://github.com/xrfc/dota2-timing/actions/runs/49496408316)均通过。当时的 Windows 流程没有执行合成覆盖命令。
+
+**实际失败。** 原包在 WSL 通过 11 份合成报告及全部 HTTP 检查。换到原生 Windows Python 3.12.0，服务、三个目录和前四份报告均可运行，`evidence-audit` 经 `decision_pilot` 导入了档案注册表，因缺少 Unix 的 `fcntl` 退出。随即在隔离进程中禁止导入档案模块和文件锁，连 `feasibility-empty` 也能复现。服务启动不能代替逐条命令复验。
+
+**共用验证。** `3faba71` 将校时、前缀帧和槽位核对放入 [transition_validation](../src/dota_items/workflow/transition_validation.py)。原档案入口复用同一组函数，仍须认证原件。对比改动前后的函数语法树，除改用契约中的同值前缀常量外，三个函数的逻辑及其余十六个函数一致。[无档案回归](../tests/test_decision_public_delivery.py)固定空输入、合成明细与证据报告三个输出摘要。首轮专项中 494 项通过、1 项指出架构数量表未更新。按登记重算后 495 项通过。[现有工作流](../.github/workflows/ci.yml)的 Linux 整库检查包含这组回归。原生 Windows 的标准库测试在本机运行。当前推送凭据无权更新工作流，已从未推送的两个提交中撤回额外的 Windows 步骤，远端 Windows 作业仍按原范围执行。原来只有 Linux 或 WSL 支持的档案操作、训练入口和历史复核脚本均未扩大范围。
+
+**版本与命令。** [002 清单](acceptance/decision-progression-20261215-002/manifest.json)登记 142 个源码、界面与测试文件，三份公开输入、七份固定输出和十一条命令的摘要。[001 清单](acceptance/decision-progression-20261215-001/manifest.json)仍绑定原代码。公开副本 566 个文件，所有十一种合成输出与第一版按字节一致。两份本机评审附件、原连续练习 900 个起点及三种 `verify_carry_public.py` 输出也同前一版。Windows 安装了 Python 3.12 时可在仓库根用 PowerShell 复验。
+
+```powershell
+$env:PYTHONPATH = "src"
+py -3 -B -S tests/test_decision_public_delivery.py
+py -3 -B -S scripts/review_casebook.py evidence-audit
+py -3 -B -S scripts/review_casebook.py match-audit
+```
+
+**实际解压。** 从 `3faba71` 的公开副本收集这十一条命令和中心服务用到的模块、页面、入口、验收代码、三份登记，加上许可证、说明与摘要清单，共 102 个文件。包内没有原档案模块或受限资料。在空目录解压，以 WSL 系统 Python 3.12.3 和 Windows 本机 Python 3.12.0 各自禁用 site、启动服务、读取三个目录、核对 11 份字节摘要。再以 HTTP 实走 13、900、160 个起点的每一层，15 场各取重点与总结，展示分别为 7、10、43。每轮都验证服务退出和文件不变。首次包的 Windows 失败日志保留。
+
+**实包页面。** 在 Windows 的独立进程启动同一份解压代码，用回环 Chrome 158 依次核对五档、六题、两处复习、空场、总结、迟到、异常和断连恢复，每档核查 38 个操作和证据链接。每轮有 155 张图与前述仓库版对应。首次补修后 150 张逐字节相同，按 `3faba71` 重新打包复验后 152 张相同。两轮的差异都只在模拟触控时最右边的四列滚动条像素。专属服务和浏览器均已关闭。原有 IndexedDB 枚举和真机限制仍在。
+
+**示例检查。** 增加 PowerShell 代码块后，原测试会把它的结束标记当成新代码块的开头，误读正文，漏读下一段 Bash。组合首轮 74 项通过、1 项失败，另构造短文档复现。现在先匹配完整代码块，并分别核对两类参数。保留错误解释器的反例，四项入口测试都通过。[新进程和依赖边界的学习记录](../learning/docs/project-ml-notes.md#启动成功以后还要验什么)解释这两种核对的区别。
+
+**再次集成。** 从上方 Bash 代码块实际执行 `git archive 3faba71`，重算十一条输出并与 002 清单核对，全部一致。组合使用上方 pytest 命令再加 `tests/test_docs_links.py tests/test_task_contracts.py tests/test_carry_command_examples.py`，1510 项通过，137.47 秒。`pip check` 通过。本机 `progression-full-c/` 是撤回额外工作流步骤之前的记录，pytest 9663 项通过，569.83 秒，前后 10950 个文件和 Git 状态一致。提交重新绑定后，复核了 002 清单的每个文件。本次交付的整库验收单独执行，见 [#169](https://github.com/xrfc/dota2-timing/pull/169) 和本机 `progression-full-d/` 的两份清单。专项、浏览器与整库的计数不能相加。
 
 ## 中心第二版证据验收
 

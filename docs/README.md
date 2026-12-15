@@ -2,6 +2,8 @@
 
 **按对局进程练习**　[六段逐题指引](carry-integration.md#六段练习逐题核对) · [预判和筛选](carry-integration.md#先锁问题再看结果) · [协议](acceptance/decision-progression-plan-001.json) · [实测简表](acceptance/decision-progression-001.json) · [工程复验](validation-and-delivery.md#六段公开练习验收)
 
+**无需本机档案**　[Windows 与 WSL 命令](carry-integration.md#沿一局从接线走到回守) · [跨平台验收与失败对照](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验) · [十一种输出摘要](acceptance/decision-progression-20261215-002/manifest.json)
+
 **证据反例**　[同兵收款、代次与连续动作](carry-transition.md#能证明到哪一步) · [触发与完整观察](carry-transition.md#完整观察与足够证据) · [合成回执](acceptance/decision-evidence-001.json)
 
 **复盘证据核查**　[12:26 的两个营地](carry-transition.md#估时和接线如何核到同一对象) · [八个漏例](carry-transition.md#哪些片段没有进入前五) · [逐层筛选结果](acceptance/decision-continuous-trace-001.json) · [五档交互与回归](validation-and-delivery.md#一号位证据与连续行为复验) · [学习笔记](../learning/docs/project-ml-notes.md#为什么还要真的点开证据)

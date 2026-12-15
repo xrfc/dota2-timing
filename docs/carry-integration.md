@@ -8,7 +8,14 @@
 PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 ```
 
-只有源码时，见[系统 Python 启动方法和原单点、连续练习](#打开一号位复盘中心)。开发复验另见[隔离环境下的标准库命令](validation-and-delivery.md#六段公开练习验收)。
+只有源码时，Linux 或 WSL 可用 `PYTHONPATH=src python3 -B -S scripts/review_casebook.py center --port 18773`。Windows 本机已安装 Python 3.11 或 3.12 时，在 PowerShell 中运行下面两行即可。保持终端打开，练完按 Ctrl+C 停止。
+
+```powershell
+$env:PYTHONPATH = "src"
+py -3 -B -S scripts/review_casebook.py center --port 18773
+```
+
+点开[原单点与连续练习](#打开一号位复盘中心)可对照更细的接线和离路问题。开发复验另见[标准库隔离与跨平台验收](validation-and-delivery.md#六段公开练习验收)。
 
 这是预设一号位的独立合成练习 `carry-journey/1`。用同一名练习者、同一支队伍和同一场的事件串题。所有距离、兵批、技能、经济、可见性和时间都是演练设定。每场只有八处问题，每处提供本秒和下一秒。可观察结果窗从起点后到最晚 30 秒，已知的本人操作到 10 秒。跳过的比赛时间没有轨迹。先看具体事件，再用分钟导航。404 场镜像到夜魇。403 场缺观察，仍有全部 16 个起点。不要把不同练习场接成一个人的经历。
 
@@ -67,7 +74,7 @@ export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
 .venv/bin/python -m pytest -q tests/test_decision_match*.py
 ```
 
-[固定简表](acceptance/decision-progression-001.json)保留逐场、各目标和两个基线的比较。[源码及登记摘要](acceptance/decision-progression-20261215-001/manifest.json)把提交、三份输入、简表和明细命令的输出分别绑定。明细另给预排起点、窗口、事件键、漏例与逐层去向。[验收与恢复](validation-and-delivery.md#六段公开练习验收)分列首次失败和复验。旧材料只沿用已公开的能力边界。[491 段对线](carry-case-links.md)中 156 段连整波、45 段同秒同兵、3 段对上到达分析原生时刻，登记兵批且完整八秒为 0。[2074 个中期时点](review-q17.md)从 15:00 起，留线 757、转野 180、走法未知 1137，后者有 1116 个可核两档实收与生死。没有据此新筛样本、从分钟反推角色或读取旧档案。[另批的本机匿名覆盖](carry-transition.md#一次受限的真实覆盖核验)与本节分开。真实选例与学习迁移仍待验证。
+[固定简表](acceptance/decision-progression-001.json)保留逐场、各目标和两个基线的比较。[源码及登记摘要](acceptance/decision-progression-20261215-002/manifest.json)把提交、三份输入、简表和明细命令的输出分别绑定。明细另给预排起点、窗口、事件键、漏例与逐层去向。[验收与恢复](validation-and-delivery.md#六段公开练习验收)分列首次失败和复验。旧材料只沿用已公开的能力边界。[491 段对线](carry-case-links.md)中 156 段连整波、45 段同秒同兵、3 段对上到达分析原生时刻，登记兵批且完整八秒为 0。[2074 个中期时点](review-q17.md)从 15:00 起，留线 757、转野 180、走法未知 1137，后者有 1116 个可核两档实收与生死。没有据此新筛样本、从分钟反推角色或读取旧档案。[另批的本机匿名覆盖](carry-transition.md#一次受限的真实覆盖核验)与本节分开。真实选例与学习迁移仍待验证。
 
 ## 六段练习的事前核对表
 

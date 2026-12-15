@@ -6,6 +6,8 @@
 
 ## 12 月 15 日一号位六段练习
 
+[跨平台补修](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验)从原生 Windows 已能启动但无法复算合成覆盖的反例入手。使用[相同入口](carry-integration.md#沿一局从接线走到回守)，命令与三层交付由[标准库脚本](../tests/test_decision_public_delivery.py)检查。保留原始输出和档案读入边界。
+
 [六段逐题总结](carry-integration.md#六段练习逐题核对)列 401 场从接线、一刀、整波、离路、支援到推进的入口、证据、单条件对照与退路。[事前核验](carry-integration.md#先锁问题再看结果) 74/116，低于同题全猜是 78/116。[赛后选例](carry-integration.md#赛后重点能找回多少参照)前五匹配 22/43，均匀 25/43。仅合成工程。[首次失败、实测、复算与恢复](validation-and-delivery.md#六段公开练习验收)，各组独立记数。
 
 ## 12 月 15 日六段预排

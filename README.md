@@ -1,12 +1,16 @@
 # Dota 2 离线分析与机器学习实践
 
-**[一号位复盘中心](docs/carry-integration.md#打开一号位复盘中心)** 支持三场连续五分钟练习，也保留两场 13 个单点练习。先判断，再看操作、时间线和实收。可主动查看本场重点和总结。全部为合成场景，不需要录像，不记录作答。当前未提供个人录像导入或实时辅助。
+**[一号位复盘中心](docs/carry-integration.md#沿一局从接线走到回守)** 从同一局的第一波兵练到后期回守。先做判断和估时，再看操作、结果与事件依据。也可主动打开赛后重点或本场总结。三个公开入口都用合成场景，不需要录像，不保存作答。当前未提供个人录像导入或实时辅助。
 
-在本工作站可双击 [Windows 启动器](scripts/open_review_center.cmd)，在自动打开的本机临时端口点“连续五分钟”。要使用下方固定端口的链接，可在仓库根目录运行
+本工作站可双击 [Windows 启动器](scripts/open_review_center.cmd)，在打开的本机页面点“按对局进程”。使用下方固定端口时，在仓库根目录运行
 
 ```bash
 PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 ```
+
+只有源码时也能用[系统 Python 或 Windows PowerShell 启动](docs/carry-integration.md#沿一局从接线走到回守)。打开[按对局进程](http://127.0.0.1:18773/match/)，走完 [401 场六段练习](docs/carry-integration.md#六段练习逐题核对)。换 402 场只改一个前提，试 403 场的缺证与空场，最后在 410 场看回守。十场共 160 个起点，另有 03:08 的支援和 35:40 的整波。[复算与对照](docs/carry-integration.md#先锁问题再看结果)保留了预判和选例未胜过简单办法的结果。
+
+原有三场连续练习和两场 13 个单点仍可独立操作。
 
 打开[连续五分钟](http://127.0.0.1:18773/continuous/)，选择 301 场，拖到 10:13 后点“定位”，自己估清野和回程时间。再从 13:10 看同一营地的两次进出。也可回到[单点练习](http://127.0.0.1:18773/)比较 201 场的 11:55 和 13:05。[操作与恢复](docs/carry-integration.md#连续五分钟练习) · [片段筛选对照](docs/carry-transition.md#四种筛选方法怎样比较) · [真实验证准备](docs/carry-transition.md#三场证据覆盖演练) · [模型能判断什么](docs/review-742a-study.md#短序列能否随局势改变路线排序)
 

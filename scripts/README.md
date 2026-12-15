@@ -12,13 +12,15 @@ export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
 
 报告两份输入均须保留[登记摘要](../src/dota_items/workflow/decision_match_audit.py)。明细是合成观察，不接受文件路径、用户答案或新数据。遇到错误先核对检出版本、端口、浏览器缓存的页面和参照，禁止略过校验。
 
+公开命令支持[原生 Windows 的启动方式](../docs/carry-integration.md#沿一局从接线走到回守)。在仓库根用 PowerShell 设置 `$env:PYTHONPATH = "src"` 后执行 `py -3 -B -S tests/test_decision_public_delivery.py`。它会在没有原档案模块和 Unix 文件锁的进程里核对三份输出，再逐个起点检查 HTTP 交付。此范围不含 `--with-local`、原研究档案、正式发布和 `verify_carry_public.py`。
+
 [复盘中心](../docs/carry-integration.md#打开一号位复盘中心)用 [review_casebook.py](review_casebook.py) 的 `center --port 18773` 可打开[三场连续五分钟](../docs/carry-integration.md#连续五分钟练习)和原两场 13 个单点练习。Windows 可双击 [open_review_center.cmd](open_review_center.cmd)。只有显式给 `center` 加 `--with-local` 才尝试同时挂接既有验签四图和中期册。中心不接收自定义资料目录。旧 `synthetic`、`view`、`serve` 和 [review_carry_maps.py](review_carry_maps.py) 各自保留。
 
 在仓库根目录执行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py`，末尾加下表中的一个子命令。以下命令均向标准输出写入 JSON，不需要录像或本机档案。
 
 | 子命令 | 可以核对什么 |
 |---|---|
-| `match-audit` | 六段练习的 [160 个合成起点和两个对照](../docs/acceptance/decision-progression-001.json)。加 `--details` 查看四窗证据、逐条线索去向与错题。可按[指纹](../docs/acceptance/decision-progression-20261215-001/manifest.json)复核 |
+| `match-audit` | 六段练习的 [160 个合成起点和两个对照](../docs/acceptance/decision-progression-001.json)。加 `--details` 查看四窗证据、逐条线索去向与错题。可按[指纹](../docs/acceptance/decision-progression-20261215-002/manifest.json)复核 |
 | `center-audit` | 原两场 [13 个单点练习](../docs/acceptance/decision-center-synthetic-002.json)，[旧版](../docs/acceptance/decision-center-synthetic-001.json)仍保留 |
 | `evidence-audit` | [已证下界、完整性、窗口和独立回执](../docs/carry-transition.md#完整观察与足够证据) |
 | `continuous-audit` | 三场 900 秒的[四种筛选方法](../docs/carry-transition.md#四种筛选方法怎样比较)和[第二轮结果](../docs/acceptance/decision-continuous-synthetic-002.json) |

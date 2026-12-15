@@ -421,6 +421,8 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 整库首次运行查到主入口示例与 README 的解释器参数不一致。已统一示例，按原文实测三个目录并关闭服务。复验命令与初次失败见[六段验收](validation-and-delivery.md#六段公开练习验收)。
 
+公开练习交付到 [#169](https://github.com/xrfc/dota2-timing/pull/169)，依赖 [#168](https://github.com/xrfc/dota2-timing/pull/168)，两者均未合并。`c91c6cb` 整库通过后，额外的原生 Windows 验证发现合成覆盖命令会导入 Unix 档案锁。`3faba71` 共用原内存校验，新增[跨平台复验](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验)与[002 清单](acceptance/decision-progression-20261215-002/manifest.json)，旧清单与失败记录保留。此处不再读取任何真实资料。
+
 ### 2026-12-15 一号位证据关联、连续筛选和只读验证准备
 
 依据[本轮要求及边界](decisions/2026-12-15-decision-reliability.md)，由 `9c8029d` 开功能分支 `codex/decision-reliability-20261215`。任务书取自 `39532f1`，未合并文档 PR。路线 B 仍面向一号位赛后复盘。按[12:26 的两个营地、返线后的轨迹、争野断点](carry-transition.md#估时和接线如何核到同一对象)先复现再修复，统一操作、结果、估时、提示和摘要，补测同秒末帧、晚到确认和重入。保留原 13 个单点例、三场 900 个连续起点、六步揭晓与本场五条上限。

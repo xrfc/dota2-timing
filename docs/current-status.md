@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+**公开练习的启动方式。** [仓库与 Windows 命令](carry-integration.md#沿一局从接线走到回守)使用本机 Python。原生 Windows 复算合成捕获会导入 Unix 文件锁的问题由 `3faba71` 修正，原协议和输出未改变。[失败记录与标准库复验](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验)只涉及合成入口，未增加档案权限。
+
 **从开局一路练到回守。** 运行 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py center --port 18773`，打开[按对局进程](http://127.0.0.1:18773/match/)。从[401 场的六个问题](carry-integration.md#六段练习逐题核对)开始，换 402 比较一个前提，再看 403 的缺证退路。10 场共 160 个合成起点，另有提前的支援与后期的整波。命令 `match-audit --details` 分开核验事前试判和事后选例。两项各有[未胜过简单对照的结果](carry-integration.md#先锁问题再看结果)。真实覆盖仅做了下述一次受限核验，尚无真实选例质量或学习效果实证。
 
 **本轮独立复核。** [重复收款、换代与前压](carry-transition.md#能证明到哪一步)三组反例已修正。新命令 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py evidence-audit` 区分证据下界、完整观察和同一回执落入几个窗口。当前范围见[计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。
