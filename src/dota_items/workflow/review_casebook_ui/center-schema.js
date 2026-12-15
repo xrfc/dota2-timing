@@ -131,8 +131,8 @@ const CenterRecords = (() => {
     const f=info.facts;
     check(exact(info,"schema case_id facts cues unknown") &&
       list(info.cues,k=>known(kinds,k)) && distinct(info.cues) &&
-      Array.isArray(info.unknown) && exact(f,"case_id wave_contacts next_wave trips fountain_after_death other_area tower competition contest_shots neutral_damage camp_entered attack_observed clear_confirmed return_after_clear exit_safe"+
-        (point.practice.timeline?.lane && body.source_present?" observations":"")) &&
+      Array.isArray(info.unknown) && exact(f,"case_id wave_contacts next_wave trips camp_timing contest_pairs fountain_after_death other_area tower competition contest_shots neutral_damage camp_entered attack_observed clear_confirmed return_after_clear exit_safe"+
+        ((point.practice.timeline?.lane || f.next_wave) && body.source_present?" observations":"")) &&
       f.case_id===point.case_id && f.exit_safe===null);
     const event = kind=>action.events.find(e=>e.kind===kind)?.end.second ?? null;
     check(f.camp_entered===event("enter_camp_area") && f.attack_observed===event("attack_neutral") &&
@@ -149,7 +149,7 @@ const CenterRecords = (() => {
       .concat(body.events.filter(e=>e.kind==="neutral_damage"))
       .reduce((sum,r)=>sum+r.amount,0);
     check(f.neutral_damage===(damage || null));
-    const shots=trips.competition(records,point,action,body);
+    const shots=trips.competition(records,point,action,body,f);
     check(trips.equal(f.contest_shots,shots.map(e=>e.event_id)));
     const competition=new Set(shots.map(e=>e.target.entity.join("/")));
     check(list(f.competition,t=>entity(t) && competition.delete(t.join("/"))) && !competition.size);
@@ -227,12 +227,13 @@ const CenterRecords = (() => {
     layer(o,"outcome",item,p,a,guide);
     const {facts:f,cues}=o.practice, [short,,mid]=o.windows;
     const ref=f.trips.find(t=>t.catch.length)?.catch[4] ?? f.trips.find(t=>t.overlap.length)?.overlap[2];
+    const clear=o.events.find(e=>e.event_id===ref);
     const expected={
       start:short.start, damage_6:short.amounts.damage_received,
       lane_20:mid.amounts.lane_gold,neutral_20:mid.amounts.neutral_gold,
       verified_20:o.attack_income?.windows.find(w=>w.span===20)?.confirmed_gold??null,
       death:o.windows.find(w=>w.death_evidence==="confirmed")?.first_confirmed_death.second??null,
-      cleared:o.events.find(e=>e.event_id===ref)?.known.second??null,
+      cleared:clear?.known.second??null, clear_site:clear?.site??null, clear_event:ref??null,
       wave:f.next_wave?.first??null
     };
     check(trips.equal(expected,clip.figures) && cues.includes(clip.kind) &&

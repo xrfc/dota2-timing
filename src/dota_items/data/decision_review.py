@@ -6,7 +6,7 @@ from math import dist
 from dota_items.contracts.decision_context import Situation
 from dota_items.contracts.decision_trace import DecisionCase
 
-from .decision_trips import WAVE_RADIUS, competing_shots, excursions
+from .decision_trips import WAVE_RADIUS, camp_timing, contest_pairs, excursions
 
 # Registered only for the invented practice map. A circle does not imply path access.
 _FOUNTAINS = {2: (-6750, -6450), 3: (6750, 6450)}
@@ -156,12 +156,15 @@ def review_facts(case: DecisionCase, situation: Situation, action, outcome):
     attacks = [e for e in events if e["kind"] == "attack_neutral"]
     observed_damage = [e for e in after if e["kind"] == "neutral_damage"]
     rivals.extend(e for e in after if e["kind"] == "competing_damage")
-    shots = list(competing_shots(attacks, rivals, action, outcome))
+    pairs = list(contest_pairs(attacks, rivals, action, outcome))
+    joined = {p["shot"] for p in pairs if p["joined"]}
+    shots = [e for e in attacks if e["event_id"] in joined]
+    trips = excursions(case, action, outcome, new_wave, sightings)
     contested = {tuple(e["target"]["entity"]) for e in shots}
-    # Full sampled unit witnesses are post-game only. In continuous mode the
+    # Full sampled unit witnesses are post-game only. For each possible catch the
     # consumer can independently bind a site and a participating hero at each tick.
     observed = {}
-    if case.results and case.results.trace.lane_center is not None:
+    if case.results and (case.results.trace.lane_center is not None or new_wave):
         observed["observations"] = [
             dict(
                 second=p.actor.second,
@@ -176,7 +179,9 @@ def review_facts(case: DecisionCase, situation: Situation, action, outcome):
         case_id=p.case_id,
         wave_contacts=sightings,
         next_wave=new_wave,
-        trips=excursions(case, action, outcome, new_wave, sightings),
+        trips=trips,
+        camp_timing=camp_timing(p, trips, action, outcome),
+        contest_pairs=pairs,
         fountain_after_death=home,
         other_area=other,
         tower=tower_change,

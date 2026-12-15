@@ -77,6 +77,8 @@ def _figures(facts, outcome):
         verified_20=next((w["confirmed_gold"] for w in paid if w["span"] == 20), None),
         death=death,
         cleared=relevant["known"]["second"] if relevant else None,
+        clear_event=relevant["event_id"] if relevant else None,
+        clear_site=relevant["site"] if relevant else None,
         wave=facts["next_wave"]["first"] if facts["next_wave"] else None,
     )
 

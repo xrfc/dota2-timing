@@ -170,6 +170,32 @@ async function review({send,run,until,failures},width,height) {
   await at("10:13");
   assert(await run(()=>!document.querySelector(".witness,.windows")));
 
+  for (const code of ["clear","enter"]) {
+    if (code==="clear") await seek(746);
+    else {await activate("#reset");await at("12:26");}
+    await activate("#next");await waitStep(2);
+    await activate('.action-option[value="'+code+'"]');
+    await run(()=>{
+      for (const [k,v] of [["clearing",6],["returning",4]]) {
+        const input=document.getElementById(k);
+        input.value=v;
+        input.dispatchEvent(new Event("input"));
+      }
+    });
+    await activate("#next");await waitStep(3);
+    assert(!await run(()=>!!document.querySelector(".timing-check,[data-kind=camp_clear]")));
+    await activate("#next");await waitStep(4);
+    assert.match(await text(".visit-overview"),/营 10.*清营 12:29.*营 9.*入营 12:31/);
+    await screenshot("visits-"+code,".visit-overview");
+    await activate("#next");await waitStep(5);
+    await screenshot("target-"+code,".timing-check");
+    const rows=await run(()=>[...document.querySelectorAll(".timing-check tbody tr")]
+      .map(r=>[...r.cells].map(c=>c.textContent)));
+    assert.deepEqual(rows.slice(0,3),[
+      ["进入营地","1.1","5"],["确认清营","7.1","未确认"],["清后回线","11.1","未确认"]]);
+    assert.match(await text(".timing-check caption"),/营地 9.*第 1 趟.*第 2 站/);
+    await activate("#next");await waitStep(6);
+  }
   if (full) {
     await seek(790);
     await reveal();

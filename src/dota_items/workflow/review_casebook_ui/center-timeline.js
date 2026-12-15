@@ -190,7 +190,7 @@ const CenterTimeline=(()=>{
     const contributor=opponent?" · 来源或收款方 "+opponent.entity.join("/")+
       (opponent.team===point.actor.player.observer_team?"（本方）":"（敌方）"):"";
     const ref=who?" · 目标 "+who.entity.join("/"):"";
-    box.append(el("p",position+ref+contributor,"note"));
+    box.append(el("p",position+(e?.site!=null?" · 营地 "+e.site:"")+ref+contributor,"note"));
     if (e || r) {
       const times=el("dl",undefined,"clocks");
       const stamp=(name,t)=>{

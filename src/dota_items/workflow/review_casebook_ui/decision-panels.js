@@ -272,7 +272,7 @@ const DecisionPanels = (() => {
   const breaks = {initial:"起点",continuous:"相邻可比",gap:"位置缺口",jump:"坐标跳变",entity_changed:"实体更换"};
   const fixedLabels={approach_wave:"接近线区",move_away_from_wave:"远离线区",leave_wave_area:"离开线区",
     enter_wave_area:"进入线区",return_to_wave:"返回线区"};
-  const eventName=e=>e.source==="lane" ? fixedLabels[e.kind] : eventNames[e.kind];
+  const eventName=e=>e.source==="lane" ? fixedLabels[e.kind] : eventNames[e.kind]+(e.site!=null?" · 营地 "+e.site:"");
   const phaseName=(e,rows)=>rows.some(r=>r.source==="lane") ?
     ({left_wave:"离开线区",back_to_wave:"回到线区"}[e.phase]??phaseNames[e.phase]) : phaseNames[e.phase];
   const interval = (a,b) => a === b ? time(a) : time(a)+" – "+time(b);
@@ -709,7 +709,7 @@ const DecisionPanels = (() => {
       panel.append(el("p",sequence.join(" → "),"phases"));
     for (const p of o.episodes.filter(p=>p.phase==="return_after_clear")) {
       const clear = o.events.find(e=>e.event_id===p.evidence[0]);
-      panel.append(el("p",time(clear.known.second)+" 有独立清营记录，"+time(p.known.second)+
+      panel.append(el("p","营地 "+clear.site+" · "+time(clear.known.second)+" 有独立清营记录，"+time(p.known.second)+
         (prior.events.some(e=>e.source==="lane")?" 回到线区。":" 回到原兵群附近。")+"接线收益和沿途安全需分别核对。"));
     }
     const attack = prior.events.find(e=>e.kind==="attack_neutral");

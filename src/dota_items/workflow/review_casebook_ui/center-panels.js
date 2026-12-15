@@ -123,7 +123,7 @@ const CenterPanels = (() => {
       "本方看到 "+o.candidate_actions[1].resource_entities.length+" 只，抵达时库存未知" :
       "上次见到野怪在 "+time(s.camp_seen)+"，当前库存未知";
     const eta=v=>v===null ? "未知" : "约 "+v+" 秒";
-    $("context").replaceChildren(line("接应",support),line("营地",stock),line("下波估计",eta(s.next_wave_eta)+
+    $("context").replaceChildren(line("接应",support),line(o.camp?"营地 "+o.camp.site:"营地",stock),line("下波估计",eta(s.next_wave_eta)+
       "　·　刷新估计 "+eta(s.refresh_eta)));
     if (o.practice.timeline?.lane) {
       $("context").append(line("位置参照","离开或返回按固定线区半径 500 单位计。估时指营地 "+o.camp.site+"。"));
@@ -210,7 +210,7 @@ const CenterPanels = (() => {
       fields.append(label);
     }
     card.append(el("h3","赶得上下波吗？（选填）"),
-      el("p","下波估计 "+eta+" 秒，先扣直走进营的 "+walk+" 秒。","note"),
+      el("p","目标营地 "+state.point.camp.site+"。下波估计 "+eta+" 秒，先扣直走进营的 "+walk+" 秒。","note"),
       fields,feedback,el("p","只做时间估算。绕路、交战和下一批兵能否补到都要另查。","note"));
     update();
     return card;
@@ -271,10 +271,21 @@ const CenterPanels = (() => {
     const first=(...kinds)=>action.events.find(e=>kinds.includes(e.kind));
     const lane=first("attack_lane_creep","leave_wave_area","wave_moved_out");
     const clash=first("attack_hero","cast");
-    const neutral=first("attack_neutral");
+    if (["enter","clear"].includes(choice.code) && state.point.camp) {
+      const target=CenterTrips.targetVisit(state.point,action);
+      const entry=action.events.find(e=>e.event_id===target.entry);
+      const label="营地 "+target.site+" · ";
+      if (!entry) return label+(target.status==="interrupted" ?
+        "观察中断，无法确定首次访问。" : "在这段操作中未确认进入，其他营地另看。");
+      const trip=DecisionTrips.replay([...action.events].sort(DecisionTrips.byTime))[target.trip-1];
+      const visit=trip.visits[target.visit-1];
+      const shot=action.events.find(e=>e.kind==="attack_neutral" && visit.events.includes(e.event_id));
+      return label+(target.status==="inside"?"起点已在营内，入营时间未知":time(entry.end.second)+" 进入范围")+
+        (shot?"。"+time(shot.end.second)+" 在该站出手，伤害和实收待核。":"。这次访问尚未核到在营内出手。");
+    }
     const marked={
       last_hit:lane,hold:lane,push:lane,trade:clash,assist:clash,cover:clash,
-      enter:first("enter_camp_area","attack_neutral"),clear:neutral,return:first("return_to_wave"),
+      return:first("return_to_wave"),
       retreat:first("leave_wave_area"),rotate:first("leave_wave_area"),base:first("leave_wave_area")
     }[choice.code];
     const evidence={
@@ -320,14 +331,16 @@ const CenterPanels = (() => {
   function timingWitnesses(state) {
     const f=state.outcome.practice.facts;
     const events=new Map([...state.action.events,...state.outcome.events].map(r=>[r.event_id,r]));
-    const trip=f.trips.find(t=>t.visits.length);
-    const visit=trip?.visits[0],back=events.get(trip?.stop);
-    const clear=visit?.events.map(k=>events.get(k)).find(e=>e.kind==="camp_clear");
+    const target=f.camp_timing;
+    const entry=events.get(target.entry),clear=events.get(target.clear),back=events.get(target.back);
+    const location=target.entry?"第 "+target.trip+" 趟 · 第 "+target.visit+" 站":
+      target.status==="interrupted"?"观察中断，首次访问未知":"未核到访问";
     return {
-      entered:events.get(visit?.enter)?.kind==="enter_camp_area"?events.get(visit.enter).end.second:null,
+      label:"目标营地 "+target.site+" · "+location,
+      entry,clear,back,
+      entered:target.status==="entered"?entry.end.second:null,
       confirmed:clear?.known.second,
-      returned:clear && trip.depart && trip.visits.length===1 && back?.kind==="return_to_wave" &&
-        clear.known.tick<back.end.tick ? back.end.second : null,
+      returned:back?.end.second,
       multiple:f.trips.reduce((n,t)=>n+t.visits.length,0)>1
     };
   }
@@ -361,11 +374,18 @@ const CenterPanels = (() => {
           panel.append(el("p","有实收未能归到具体出手。下方可逐只核对野怪的伤害、击杀者和收款。","note"));
       }
       if (f.neutral_damage!==null) panel.append(line("本人伤害","逐只记录至少 "+f.neutral_damage+" 点野怪伤害"));
-      if (f.camp_entered!==null || f.attack_observed!==null) {
+      for (const pair of f.contest_pairs) {
+        const shot=state.action.events.find(e=>e.event_id===pair.shot);
+        const rival=o.events.find(e=>e.event_id===pair.rival)??o.attack_income?.records.find(r=>r.id===pair.rival);
+        panel.append(line("野怪 "+shot.target.entity.join("/"),time(shot.end.second)+" 本人出手，"+
+          time((rival.end??rival.at).second)+" 其他玩家"+(rival.kind==="credit"?"归属":"伤害")+
+          (pair.joined?"。可核为同一次争夺。":"。中途离开或观察不连续，不能确认同一次争夺。")));
+      }
+      if (f.camp_entered!==null || f.attack_observed!==null || timing.entry) {
         if (f.neutral_damage===null && f.attack_observed!==null)
           panel.append(line("命中证据","有出手记录，缺少逐只伤害证据"));
-        panel.append(line("撤离条件",(timing.multiple?"分趟查看清营记录":timing.confirmed==null ? "是否清空未知" : time(timing.confirmed)+" 确认清营")+
-          "，能否安全撤出未知"));
+        panel.append(line("撤离条件",timing.label+"。"+(timing.confirmed==null ?
+          "目标营清空未确认" : time(timing.confirmed)+" 确认清营")+"，能否安全撤出未知。"));
       }
       if (f.tower) panel.append(line("距敌塔","起点约 "+f.tower.start+" → 最接近时约 "+
         f.tower.closest+" → 末点约 "+f.tower.end+" 单位（起点起最多 4 秒）"));
@@ -410,12 +430,12 @@ const CenterPanels = (() => {
       balance(eta,walk,clearing,returning));
     // Separate offsets from the same origin. Never subtract records across
     // episodes or impute a return from a later sighting or receipt.
-    if (timing.entered==null && timing.confirmed==null && !f.next_wave) {
-      note.append(el("p","没有相应的时刻可供比较。","note"));
+    if (!timing.entry && !f.next_wave) {
+      note.append(el("p",timing.label+"，没有相应的时刻可供比较。","note"));
       return note;
     }
     const table=el("table",undefined,"timing-check");
-    table.createCaption().textContent="从 "+time(point.actor.second)+" 起经过的秒数";
+    table.createCaption().textContent=timing.label+" · 从 "+time(point.actor.second)+" 起经过的秒数";
     const head=table.createTHead().insertRow();
     for (const title of ["观察点","当时估计","事后记录"]) head.append(el("th",title));
     const body=table.createTBody();
@@ -430,8 +450,16 @@ const CenterPanels = (() => {
       row.append(header,el("td",Number.isFinite(estimate) ? estimate.toFixed(1) : "超出范围"),
         el("td",at==null ? "未确认" : String(at-point.actor.second)));
     }
-    note.append(table,el("p",(timing.multiple?"多次进营，只对照第一次。":"")+
-      "回线按清营确认后返回"+(point.practice.timeline?.lane?"登记线区":"原兵群附近")+
+    note.append(table);
+    const stamp=t=>time(t.second)+"（tick "+t.tick+"）";
+    const clocks=[];
+    if (timing.entry) clocks.push(timing.entered==null ? "起点已在营内，入营时间未知" :
+      "入营按位置采样 "+stamp(timing.entry.end));
+    if (timing.clear) clocks.push("清营发生 "+stamp(timing.clear.end)+"，表中用确认时刻 "+stamp(timing.clear.known));
+    if (timing.back) clocks.push("返线按位置采样 "+stamp(timing.back.end));
+    if (clocks.length) note.append(el("p",clocks.join("。")+"。","note"));
+    note.append(el("p","只对照起点后可连续核实的首次目标营访问。"+
+      "回线按同一趟、最后一站清营确认后返回"+(point.practice.timeline?.lane?"登记线区":"原兵群附近")+
       "记。后续兵群另按首次看见记，采样和回执都可能晚于实际发生。","note"));
     return note;
   }
@@ -488,7 +516,7 @@ const CenterPanels = (() => {
     if (hurt.value!==null) recorded.push("6 秒承伤 "+(hurt.complete ? "" : "至少 ")+hurt.value+" 点");
     if (f.death!==null) recorded.push(time(f.death)+" 死亡");
     if (recorded.length) box.append(el("p",recorded.join(" · ")));
-    if (f.cleared!==null && f.wave!==null) box.append(el("p",time(f.cleared)+" 确认清营 · "+
+    if (f.cleared!==null && f.wave!==null) box.append(el("p","营地 "+f.clear_site+" · "+time(f.cleared)+" 确认清营 · "+
       time(f.wave)+" 看到后续兵群"));
     box.append(el("p","20 秒实收 · 线兵 "+money(f.lane_20)+" · 野怪 "+money(f.neutral_20)));
     if (f.verified_20!==null) box.append(el("p","其中逐只已核 "+f.verified_20+" 金，不能填作总额。"));
