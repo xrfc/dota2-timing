@@ -35,7 +35,7 @@ v2生成页首屏只展示决策秒及之前证据，允许“证据不足”；
 
 分组使用决策秒的四类证据：队友距离、可见近敌或多名敌人失踪、队友受击支援线索、检测到的就绪保命手段。先取片段最多的一组，再优先覆盖尚未出现的证据取值；分数相同优先片段多的组，再按报告顺序。选组不会读取后续动作、结果或评审答案。五组是本次实现的工作量默认值，同组仍可能有不同的正确选择。
 
-点击“直接看分析”后，该片段退出个人盲评候选，系统会找同组的其他片段。离线页面按本机保存的首次意见计数；邀请页面以当前评审人已提交的独立首次意见计数，未提交的判断会优先重新打开。本轮不回写历史报告或替换其资源；工作台以当前页面查看原报告，历史SHA保持不变。进度显示已覆盖的情景组数，用于发现解释缺口；估计整体准确率仍需要单独设计的抽样。
+点击“直接看分析”后，该片段退出个人盲评候选，系统会找同组的其他片段。离线页面按本机保存的首次意见计数。原邀请页面曾按每位评审人的独立首次意见计数，该入口已停用。本轮不回写历史报告或替换其资源；工作台以当前页面查看原报告，历史SHA保持不变。进度显示已覆盖的情景组数，用于发现解释缺口；估计整体准确率仍需要单独设计的抽样。
 
 ## 取样与判断
 
@@ -92,15 +92,11 @@ PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py --root data/d
 
 行动比较使用同一决策秒。支援估算比较立即出发与多刷六秒，列出固定目的地下直线和多绕三成两种距离情景；有明确位移资料或可用卷轴与己方塔时另列条件。敌方接触按最近露头及简化移动情景，列明可见装备与己方应对。发育以此前二十秒补刀、己方兵线和附近营地描述可能去向。营地存量、下件装备目标、每刀金币与击杀概率仍缺少依据。队友后续受击、实际补刀只在结果中揭示，最近受击秒不能独立确定交战结束。
 
-## 邀请朋友在线评审
+## 原邀请评审已停用
 
-在本机以 scripts/friend_review_server.py 启动独立门户。三个 action-comparison 报告目录名使用生成版本 -001；部署时将 scripts/lane_decision_assets 中的 HTML、JS 和 CSS 同步至三个站点。服务只监听回环地址，通过能保留 Host 的 HTTPS 反向代理转发门户端口。每位朋友单独分发一个邀请码；重复使用同一码会进入同一评审身份。点击提交后保存到服务端，受邀者只能读取自己的记录。数据库与邀请码只放在忽略版本控制的私有目录。
+2026 年 11 月 22 日，按[本地评审决定](decisions/2026-11-22-local-review.md)移除邀请码和公网访问。原[邀请流程](https://github.com/xrfc/dota2-timing/blob/57cd407d6a19aad10f6ac03d68ebd7c6ea78bc01/docs/lane-decision-review.md#邀请朋友在线评审)仅作历史记录。保留的[本机工具](../scripts/decision_review_handoff.py)使用[单人回环服务](../scripts/local_review_server.py)。同日 [U191](decisions/2026-11-22-no-human-review.md)取消了人工评审门槛，原记录保留。现在可以直接打开[合成复盘中心](carry-integration.md#连续五分钟练习)，无需邀请码，也不记录练习答案。
 
-```bash
-.venv/bin/python scripts/friend_review_server.py --db reports/friend-review-private/reviews.sqlite3 --port 8798 serve
-.venv/bin/python scripts/friend_review_server.py --db reports/friend-review-private/reviews.sqlite3 issue
-.venv/bin/python scripts/friend_review_server.py --db reports/friend-review-private/reviews.sqlite3 export
-```
+## 旧版步行耗时与视野核验
 
 步行耗时核验可运行 PYTHONPATH=src .venv/bin/python scripts/check_support_travel.py。固定八秒终点的 119 段中，39 段落入直线与多绕三成之间。按每段实际终点回看，只校验移动尺度。结果阶段另列玩家是否靠近决策秒的队友位置。
 
@@ -110,7 +106,7 @@ PYTHONPATH=src .venv/bin/python scripts/lane_decision_review_v2.py --root data/d
 
 7.41f 的回城卷轴消耗 75 魔法。支援估算只在当前魔法足够时给出立即传送时间；魔法缺失时页面提示待确认。
 
-在线页面按评审者和片段在当前浏览器保存首次选择与提前看过分析的标记，刷新后可继续编辑当前意见。点击“提交本段评审”才会写入服务端。
+原邀请页面曾按评审者和片段在浏览器保存首次选择与提前看过分析的标记，点击“提交本段评审”才会写入服务端。该流程已停用。
 
 ## 事后核对支援步行耗时
 

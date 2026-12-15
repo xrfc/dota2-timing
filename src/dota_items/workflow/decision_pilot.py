@@ -1,0 +1,116 @@
+"""Rehearse a bounded, anonymous pilot. The command has no real study reader."""
+
+from hashlib import sha256
+from time import monotonic
+
+from dota_items.contracts.decision_pilot import (
+    GAMES,
+    MAX_BYTES,
+    MAX_SECONDS,
+    PER_GAME,
+    PILOT,
+    WindowPin,
+    require_prefix,
+)
+from dota_items.contracts.transition_player import SLOTS, START, STOP
+from dota_items.data.decision_pilot import measure, summarize
+from dota_items.data.review_study_projection import CAPTURE_SCHEMA
+from dota_items.storage import digest, json_bytes
+
+from .decision_pilot_fixture import rehearsal_source
+from .transition_coverage import aligned_frames, transition_clock
+from .transition_player import bound_players
+
+# Independent fixture pins, never real identifiers. No discovery or fallback.
+REHEARSAL = require_prefix(
+    (
+        WindowPin(
+            100,
+            "2ac7209172be1303d1c1fa9c4a917a532d4050ebf4e7fd7adc95eb25e7539d22",
+            "f1759e9e3d622d187111f0834c1ebb9bcf4b6bd149f1658a7a1450c2ea077ab0",
+        ),
+        WindowPin(
+            101,
+            "80e1cc0ea3675c875066069891b270e31af2df8f13abbf92f44b4ebf5dbc6215",
+            "2c5e7931fe08e6d55f358779904c97109b0ee3270b17f876833896dfc8253384",
+        ),
+        WindowPin(
+            102,
+            "21404d0bdb30cfdf5cac8a00e6513dcb54cfc41567a78c6be7481cb7f5336767",
+            "f6dbf9457ef1604c1881d9a24962d89033cee6ef4abb47d06dcba1f5a47c4c03",
+        ),
+    )
+)
+
+
+def _measure(pin, inputs, check):
+    capture, manifest, registry, frames = inputs
+    if (
+        capture.get("schema") != CAPTURE_SCHEMA
+        or type(manifest.get("match_id")) is not int
+        or pin.match != manifest["match_id"]
+        or digest([capture, manifest, registry]) != pin.source_sha256
+    ):
+        raise ValueError("Unexpected source or source order")
+    players = bound_players(capture, manifest, registry, SLOTS)
+    clock = transition_clock(capture, manifest, verify_events=True)
+
+    def verified():
+        hashed = sha256()
+        for frame in aligned_frames(frames, clock, stop_exclusive=STOP):
+            check()
+            if frame["t"] >= START:
+                hashed.update(json_bytes(frame))
+                yield frame
+        if hashed.hexdigest() != pin.window_sha256:
+            raise ValueError("Different in-scope pilot observations")
+
+    return measure(
+        players, verified(), capture["events"], capture["parser_evidence"]["post_game_tick"]
+    )
+
+
+def rehearsal(*, empty=False):
+    """All or nothing. Generate one capture at a time; no slot-level data is emitted."""
+    if type(empty) is not bool:
+        raise ValueError("Choose empty or synthetic rehearsal")
+    start = monotonic()
+
+    def check():
+        if monotonic() - start >= MAX_SECONDS:
+            raise TimeoutError("Pilot time limit reached")
+
+    games = []
+    if not empty:
+        for pin in require_prefix(REHEARSAL):
+            check()
+            games.append(_measure(pin, rehearsal_source(pin.match), check))
+            check()
+    report = json_bytes(
+        dict(
+            schema=PILOT,
+            mode="empty" if empty else "synthetic",
+            real_matches=0,
+            real_fits=0,
+            role_inference=False,
+            source="invented-capture/3",
+            patch="7.42a",
+            build=6999,
+            start=START,
+            stop_exclusive=STOP,
+            event_time_basis="reception_tick",
+            design=dict(
+                games=GAMES,
+                slots_per_game=len(SLOTS),
+                scheduled=PER_GAME * GAMES,
+                workers=1,
+                max_elapsed_seconds=MAX_SECONDS,
+                max_output_bytes=MAX_BYTES,
+            ),
+            **summarize(games),
+        )
+    )
+    check()
+    if len(report) > MAX_BYTES:
+        raise ValueError("Pilot output limit reached")
+    return report

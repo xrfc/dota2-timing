@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Dota 2 复盘中心</title>
+  <link rel="stylesheet" href="/decision.css">
+  <link rel="stylesheet" href="/center.css">
+  <link rel="stylesheet" href="/center-timeline.css">
+  <script src="/decision-income.js" defer></script>
+  <script src="/decision-trips.js" defer></script>
+  <script src="/decision-schema.js" defer></script>
+  <script src="/decision-panels.js" defer></script>
+  <script src="/center-trips.js" defer></script>
+  <script src="/center-schema.js" defer></script>
+  <script src="/center-timeline.js" defer></script>
+  <script src="/center-panels.js" defer></script>
+  <script src="/center.js" defer></script>
+</head>
+<body>
+  <a class="jump" href="#practice">跳到决策练习</a>
+  <header class="top">
+    <div class="shell">
+      <svg class="brand" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M6 19A14.5 14.5 0 1 1 10 31M6 10v10h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        <path d="m15 12 13 8-13 8z" fill="currentColor"/>
+      </svg>
+      <strong>Dota 2 <span>复盘中心</span></strong>
+      <span class="badge">合成练习</span>
+      <span class="local">本机离线 · 赛后复盘</span>
+    </div>
+  </header>
+  <div class="shell layout">
+    <aside>
+      <nav class="practice-mode" aria-label="练习模式">
+        <a href="/">单点练习</a><a href="/continuous/">连续五分钟</a>
+      </nav>
+      <label for="match">选择比赛</label>
+      <select id="match" disabled></select>
+      <nav id="sections" aria-label="本场复盘"></nav>
+      <div class="side-info">
+        <b>一号位练习</b>
+        <p>先看当时能掌握的信息，做出选择后分步揭晓。</p>
+        <p>不保存作答记录</p>
+      </div>
+    </aside>
+    <main id="practice" tabindex="-1">
+      <div class="heading">
+        <div><p class="kicker" id="section-caption">一号位 · 过渡期</p><h1 id="section-title">离线与转野</h1></div>
+        <button id="reset" type="button" class="quiet" hidden>重新盲看</button>
+      </div>
+      <div id="notice" role="status">正在读取合成比赛…</div>
+      <div id="fault" role="alert" hidden><span id="fault-text"></span><button id="retry" type="button">重试</button></div>
+      <div id="overview" hidden></div>
+      <section id="session" aria-label="分步练习" hidden>
+        <p id="selection-origin" class="origin-note" hidden></p>
+        <nav id="moments" aria-label="按时间选择决策时刻"></nav>
+        <div id="scene" hidden>
+          <nav id="progress" aria-label="复盘步骤"></nav>
+          <div class="workspace">
+            <section class="map-card" id="map-card" tabindex="-1" aria-label="当时局面">
+              <div id="journey" hidden></div>
+              <div id="decision-map">
+              <div class="idrow">
+                <div><span id="view"></span><h2 id="hero"></h2></div>
+                <div class="clock"><time id="time"></time><small>决策时刻</small></div>
+              </div>
+              <div class="playfield">
+                <svg id="map" viewBox="0 0 680 360" role="img" aria-labelledby="map-description">
+                  <title id="map-description"></title>
+                  <defs>
+                    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                      <path d="M24 0H0V24" fill="none" stroke="#9cdbc6" stroke-opacity=".12"/>
+                    </pattern>
+                    <radialGradient id="ground">
+                      <stop offset="0%" stop-color="#254842"/>
+                      <stop offset="100%" stop-color="#132b2b"/>
+                    </radialGradient>
+                    <pattern id="woods" patternUnits="userSpaceOnUse" width="50" height="38">
+                      <path d="M14 5l9 14h-5l8 9H2l8-9H5zm23 6 8 12h-4l5 7H28l6-7h-4z"
+                        fill="none" stroke="#76b6a6" stroke-opacity=".14"/>
+                    </pattern>
+                  </defs>
+                  <rect width="680" height="360" fill="url(#ground)"/>
+                  <g fill="none" stroke="#71bdb2" stroke-opacity=".11" stroke-width="2">
+                    <path d="M-4 70Q60 38 97 49C190 80 225 73 285 27S415 4 479 34S618 49 697 5M-6 40Q90 8 155 33T284 0M-10 278Q150 241 249 310T503 304T710 292M-10 310Q146 265 250 345T510 333T710 326M-10 343Q90 313 167 361"/>
+                  </g>
+                  <rect width="680" height="360" fill="url(#grid)"/>
+                  <g id="terrain"><path d="M0 0H250Q194 43 184 82T78 141L0 183Z" fill="url(#woods)"/></g>
+                  <g class="north" aria-hidden="true"><path d="M641 25l7 19-7-4-7 4z" fill="currentColor"/><text x="633" y="65">北</text></g>
+                  <g class="scale" aria-hidden="true">
+                    <path d="M526 326v8h120v-8" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <text x="586" y="318" text-anchor="middle" fill="currentColor">500 单位</text>
+                  </g>
+                  <g id="markers"></g>
+                  <g id="history" visibility="hidden"></g>
+                </svg>
+              </div>
+              <div class="legend" aria-label="地图图例">
+                <span class="self">本人</span><span class="ally">友方</span><span class="enemy">敌方</span>
+                <span class="focus">目标兵</span><span class="camp">营地</span><span class="neutral" id="neutral-label">野怪</span>
+              </div>
+              <dl class="stats">
+                <div><dt>生命</dt><dd id="hp"></dd></div>
+                <div><dt>魔法</dt><dd id="mana"></dd></div>
+                <div><dt>正补</dt><dd id="hits"></dd></div>
+              </dl>
+              <button type="button" id="go-step" class="compact-link"></button>
+              <button type="button" id="show-history" aria-pressed="false" hidden>标出上次露头</button>
+              <p id="sighting" class="note" hidden></p>
+              <p id="readiness"></p>
+              <p id="gear"></p>
+              <p class="note scope">本方可见的局部示意，地形仅作装饰。玩家当时是否注意到这些信息未知。</p>
+              <details id="conditions"><summary>留线和转野的前提</summary><div id="premises"></div></details>
+              <details id="evidence"><summary>逐个单位、来源与时钟</summary><dl id="trace"></dl></details>
+              </div>
+            </section>
+            <section class="coach" id="guide" tabindex="-1" aria-label="当前步骤">
+              <div class="coach-head"><div id="step-name" class="kicker"></div>
+                <button type="button" class="compact-link" id="go-map">回看地图 ↑</button></div>
+              <section id="observation">
+                <h2 id="question"></h2>
+                <div id="facts"></div>
+                <div id="context"></div>
+                <div id="uncertain" class="uncertain"></div>
+              </section>
+              <div id="step-content"></div>
+              <div class="commands">
+                <button id="skip" type="button" class="quiet" hidden>跳过</button>
+                <button id="next" type="button" class="primary">做出判断</button>
+              </div>
+              <p id="hint" class="note"></p>
+            </section>
+          </div>
+          <div id="revealed"></div>
+        </div>
+      </section>
+      <footer>合成练习仅用于核对证据和训练观察习惯。未建模另一种选择的后果。</footer>
+    </main>
+  </div>
+</body>
+</html>

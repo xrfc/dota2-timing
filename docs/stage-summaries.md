@@ -1,5 +1,35 @@
 # 阶段总结索引与完整性
 
+## 12 月 15 日复盘中心集成
+
+[#166 的审查与复验](carry-integration.md#组合验收记录)覆盖连续与单点练习。[操作结束后的反例](carry-transition.md#操作记录先结束时还能确认接线吗)补查线区边界、再次进营和迟到确认。[验收依据](validation-and-delivery.md#复盘中心集成复验)包括合成请求、浏览器和公开复算。原参照未重写，真实覆盖和学习效果仍待单独验证。[本轮决定](decisions/2026-12-15-review-center-integration.md) · [学习记录](../learning/docs/project-ml-notes.md#动作日志结束后还知道什么)
+
+## 12 月 14 日连续决策与行为证据
+
+| 阶段 | 可重做的结果 | 局限和接续条件 |
+|---|---|---|
+| 绑定原始事实 | [分趟、分营地、分时钟](carry-transition.md#行程怎样绑定到原始记录)，[原始名称与实体更新冲突](attack-arrival.md#从收到受伤事件到能够确认) | 来自合成轨迹及内存消息，缺原件或更新冲突时不能确认归属 |
+| 连续五分钟 | [三场 900 秒](carry-transition.md#连续五分钟的决策和证据)，[四种方法及两轮误差](carry-transition.md#四种筛选方法怎样比较) | 开发者参照 10/18，遗漏对线和节奏，须独立找片验证 |
+| 交互 | [六步练习、按秒定位、赛后来源与恢复](carry-integration.md#连续五分钟练习)，[本机浏览器复验与交付回执](validation-and-delivery.md#连续决策的工程复验) | 未验证实体手机或玩家学习效果 |
+| 研究准备 | [七类方案和反事实反例](review-742a-study.md#连续复盘对下一种模型提出了什么要求)，[空输入与合成 9000 玩家秒](carry-transition.md#三场证据覆盖演练) | 真实逐例用途、人工核对及研究选择待用户决定。未执行 |
+
+[本轮决定](decisions/2026-12-14-decision-center.md#连续决策阶段) · [学习记录](../learning/docs/project-ml-notes.md#连续五分钟里什么算一次判断) · [当前进度](development-plan-2026-10-30.md#7-状态表唯一进度来源)
+
+## 12 月 14 日过渡期复盘中心
+
+| 阶段 | 实际交付与证据 | 仍不能确认 |
+|---|---|---|
+| 起步和修复 | [旧 PR 审查与组合](carry-integration.md#组合验收记录)、[Gem 同包顺序](attack-arrival.md#原生包的六种先后关系)、[分类实收](review-q17.md#同起点的两档金币怎样核对)、[逐只归属](carry-transition.md#多人争夺同一只野怪)、[视野对照](review-742a-study.md#同一帧为什么会有两种最近距离) | 原生发次能否贯通真实事件 |
+| 统一案例 | [决策的七类信息](decision-framework.md#一次决定的七类信息)与[13 项选择](carry-transition.md#当时知道多少) | 未选行动后果、正式角色 |
+| 离线与接线 | [两次估时](carry-transition.md#两场过渡期练习)、[轨迹与后续兵群](carry-transition.md#什么才算清完又接线) | 真实路线可达性、撤退安全 |
+| 每场筛选 | [去重及逐场验收](carry-transition.md#合成筛选验收)，[可再生成的证据](acceptance/decision-center-synthetic-001.json) | 真实逐场命中和英雄差异 |
+| 玩家入口与验证 | [六步练习、浏览器、启动和恢复](carry-integration.md#打开一号位复盘中心) | 个人录像导入与玩家学习效果 |
+| 研究复审 | [单项收入排序和九个对照](review-742a-study.md#短序列能否随局势改变路线排序)、[真实片段验证提案](carry-transition.md#如何检验真实片段的学习价值) | 没有新训练或独立验收 |
+
+[分阶段十一问](../learning/docs/project-ml-notes.md#从复盘中心学会核对自己的判断) · [用户决定与实现选择](decisions/2026-12-14-decision-center.md) · [计划 §7 与交付记录](development-plan-2026-10-30.md#7-状态表唯一进度来源)
+
+## 既有主题总结
+
 12 月 14 日[多人争夺同一只野怪](carry-transition.md#多人争夺同一只野怪)复核敌方抢到、技能致死、同秒多笔及缺失引用。服务与浏览器共用合成反例，真实争夺覆盖未知。
 
 12 月 14 日[#163、#164 组合验收](carry-integration.md#组合验收记录)登记保留的分支、提交、验收与历史兼容范围。[从出手核对到逐只实收](carry-transition.md#从出手核对到逐只实收)记录第七个合成片段和反例。[原生消息与归档审查](carry-motion.md#现有录像能核到哪一步)分开说明哪些字段可读、哪些已丢失、哪些只能另行核实。[授权边界](decisions/2026-12-14-attack-attribution.md) · [为什么同一输入不能恢复不同真值](../learning/docs/project-ml-notes.md#2026-12-14-两条不同的攻击为什么会留下同一行记录) [开局回调对照](attack-arrival.md#同一条受伤消息在两个入口有何不同)记录旧接口缺陷、合成转换验证和不改写旧产物的原因。

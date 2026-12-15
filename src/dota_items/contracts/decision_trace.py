@@ -2,11 +2,14 @@
 
 from dataclasses import dataclass, field
 from itertools import chain
+from math import dist
 
 from .decision_case import (
+    Camp,
     DecisionPoint,
     Entity,
     EvidenceLink,
+    Position,
     RecordedOrder,
     Target,
     require_consistent_clocks,
@@ -17,9 +20,11 @@ from .transition_player import START, STOP, PlayerKey, PlayerSample
 
 HORIZONS = (6, 8, 20, 30)
 ACTION_SPAN = 12
-ACTION_SIGNALS = frozenset(("attack", "cast"))
+ACTION_SIGNALS = frozenset(("attack", "cast", "attack_cancelled"))
 AMOUNTS = frozenset(("lane_gold", "neutral_gold", "damage_dealt", "damage_received"))
-OUTCOME_SIGNALS = AMOUNTS | {"death", "camp_clear"}
+NEUTRAL_DAMAGE = frozenset(("neutral_damage", "competing_damage"))
+SITE_OBSERVATIONS = frozenset(("camp_clear", "camp_empty"))
+OUTCOME_SIGNALS = AMOUNTS | SITE_OBSERVATIONS | NEUTRAL_DAMAGE | {"death"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +91,8 @@ class Signal:
     amount: float | None = None
     camp_site: int | None = None
     attack: AttackWitness | None = None
+    received: Moment | None = None
+    contributor: Target | None = None
 
     def __post_init__(self):
         if not (
@@ -102,6 +109,21 @@ class Signal:
             and self.kind in ACTION_SIGNALS | OUTCOME_SIGNALS
         ):
             raise ValueError("Invalid event identity or observation time")
+        if self.received is not None and not (
+            type(self.received) is Moment
+            and (self.occurred == self.received or self.occurred.precedes(self.received))
+            and (self.received == self.known or self.received.precedes(self.known))
+        ):
+            raise ValueError("Receipt outside occurrence and confirmation")
+        if self.kind == "competing_damage":
+            if (
+                type(self.contributor) is not Target
+                or self.contributor.kind != "hero"
+                or self.contributor.entity[0] == self.entity[0]
+            ):
+                raise ValueError("Missing independent damage source")
+        elif self.contributor is not None:
+            raise ValueError("Unexpected damage source")
         if self.attack is not None and not (
             type(self.attack) is AttackWitness
             and self.kind == "attack"
@@ -110,17 +132,21 @@ class Signal:
             and _index(self.ordinal)
         ):
             raise ValueError("Invalid attack witness")
-        if self.kind in AMOUNTS:
+        if self.kind in AMOUNTS | NEUTRAL_DAMAGE:
             if not number(self.amount) or self.amount <= 0:
                 raise ValueError("Expected a positive attributed amount")
+            if self.kind.endswith("_gold") and (
+                type(self.amount) is not int or self.amount >= 2**53
+            ):
+                raise ValueError("Expected whole recorded gold")
         elif self.amount is not None:
             raise ValueError("Unexpected event amount")
-        if self.kind == "camp_clear":
+        if self.kind in SITE_OBSERVATIONS:
             if type(self.camp_site) is not int or self.camp_site < 0:
                 raise ValueError("A clear observation needs its own camp evidence")
         elif self.camp_site is not None:
             raise ValueError("Unexpected camp attribution")
-        if self.kind in {"cast", "death", "camp_clear"}:
+        if self.kind in {"cast", "death"} | SITE_OBSERVATIONS:
             if self.target is not None:
                 raise ValueError("Unexpected event target")
         elif (
@@ -128,7 +154,7 @@ class Signal:
             or self.target.team == self.player.observer_team
             or self.kind == "lane_gold"
             and self.target.kind not in ("lane", "siege")
-            or self.kind == "neutral_gold"
+            or self.kind in {"neutral_gold"} | NEUTRAL_DAMAGE
             and self.target.kind != "neutral"
             or self.kind.startswith("damage_")
             and self.target.kind != "hero"
@@ -165,6 +191,13 @@ class Trace:
     frames: tuple[DecisionPoint, ...]
     signals: tuple[Signal, ...] = ()
     complete_channels: frozenset[tuple[int, str]] = frozenset()
+    extra_camps: tuple[Camp, ...] = ()
+    lane_center: Position | None = None
+
+    @property
+    def camps(self):
+        main = self.frames[0].camp
+        return ((main,) if main else ()) + self.extra_camps
 
     def __post_init__(self):
         if not (
@@ -187,6 +220,25 @@ class Trace:
         ):
             raise ValueError("Invalid trace or log coverage")
         first = self.frames[0]
+        if self.lane_center is not None and not (
+            type(self.lane_center) is tuple
+            and len(self.lane_center) == 2
+            and all(number(v) for v in self.lane_center)
+        ):
+            raise ValueError("Expected an explicitly registered lane center")
+        if (
+            type(self.extra_camps) is not tuple
+            or any(type(c) is not Camp for c in self.extra_camps)
+            or self.extra_camps
+            and first.camp is None
+            or len({c.site for c in self.camps}) != len(self.camps)
+            or any(
+                dist(c.center, d.center) <= c.radius + d.radius
+                for i, c in enumerate(self.camps)
+                for d in self.camps[i + 1 :]
+            )
+        ):
+            raise ValueError("Duplicate or overlapping camp areas")
         previous = None
         hits = None
         for i, point in enumerate(self.frames):
@@ -215,14 +267,31 @@ class Trace:
         for signal in self.signals:
             moment = _verify_time(self.frames, signal.occurred)
             _verify_time(self.frames, signal.known)
+            if signal.received is not None:
+                _verify_time(self.frames, signal.received)
+            if signal.contributor is not None and not any(
+                u.target == signal.contributor for u in moment.units
+            ):
+                raise ValueError("Missing competitor in the bound observation")
+            if signal.kind == "camp_empty" and (
+                not moment.unit_feed
+                or any(
+                    u.target.kind == "neutral"
+                    and c.site == signal.camp_site
+                    and dist(u.position, c.center) <= c.radius
+                    for c in self.camps
+                    for u in moment.units
+                )
+            ):
+                raise ValueError("Observed stock conflicts with empty camp")
             if (
                 signal.player != first.actor.player
                 or signal.entity != moment.actor.entity
                 or not Moment.at(first.actor).precedes(signal.occurred)
                 or signal.target is not None
                 and not any(u.target == signal.target for u in moment.units)
-                or signal.kind == "camp_clear"
-                and (first.camp is None or signal.camp_site != first.camp.site)
+                or signal.kind in SITE_OBSERVATIONS
+                and not any(c.site == signal.camp_site for c in self.camps)
             ):
                 raise ValueError("Event does not match the observed actor, clock or visible target")
             if any(
@@ -239,6 +308,8 @@ class Trace:
             yield from point.last_seen
         for signal in self.signals:
             yield signal.occurred
+            if signal.received is not None:
+                yield signal.received
             yield signal.known
 
 
@@ -270,11 +341,14 @@ class Activity:
 
     trace: Trace
     order: RecordedOrder | None = None
+    span: int = ACTION_SPAN
 
     def __post_init__(self):
         if (
             type(self.trace) is not Trace
-            or len(self.trace.frames) > ACTION_SPAN + 1
+            or type(self.span) is not int
+            or self.span not in (ACTION_SPAN, max(HORIZONS))
+            or len(self.trace.frames) > self.span + 1
             or self.trace.complete_channels
             or any(s.kind not in ACTION_SIGNALS for s in self.trace.signals)
             or (self.order is not None and type(self.order) is not RecordedOrder)
@@ -499,6 +573,8 @@ class Results:
         ):
             raise ValueError("Unexpected outcome source")
         if self.neutral_records:
+            if any(e.kind in NEUTRAL_DAMAGE for e in self.trace.signals):
+                raise ValueError("Overlapping neutral damage sources")
             self._verify_records()
         if self.neutral_intervals or self.neutral_records:
             self._verify_neutral()
@@ -589,6 +665,10 @@ class DecisionCase:
             ):
                 raise ValueError("Mismatched decision context")
         if self.action and self.results:
+            if self.action.trace.lane_center != self.results.trace.lane_center:
+                raise ValueError("Conflicting lane anchors")
+            if self.action.trace.camps != self.results.trace.camps:
+                raise ValueError("Conflicting camp registry across layers")
             for left, right in zip(
                 self.action.trace.frames, self.results.trace.frames, strict=False
             ):

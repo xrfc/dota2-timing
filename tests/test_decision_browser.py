@@ -10,7 +10,7 @@ from pathlib import Path
 from threading import Thread
 
 import pytest
-from test_decision_income import contested_results
+from test_decision_income import conflicting_credit, conflicting_payment, contested_results
 from test_decision_service import request, ticket
 from test_decision_trace import point, signal
 from test_review_casebook import cli
@@ -105,6 +105,16 @@ def evidence_cases():
     )
     for known in (4, 8):
         yield projection(frames, (signal(frames, 4, "camp_clear", site=9, known=known),))
+    # The hero left and returned but stayed out of the camp that was cleared.
+    outside = tuple(
+        point(i, x, start=selection.second) for i, x in enumerate((0, 400, 650, 720, 720, 680, 250))
+    )
+    yield projection(outside, (signal(outside, 4, "camp_clear", site=9),))
+    # A delayed death log cuts the *first* excursion at event time. A log
+    # predating the departure must not invalidate this return on arrival.
+    clear = signal(frames, 4, "camp_clear", site=9)
+    for when in (3, 1):
+        yield projection(frames, (clear, signal(frames, when, "death", known=8)))
 
     dead = tuple(point(i, start=selection.second, life="dead") for i in range(9))
     evidence = signal(dead, 0, "death")
@@ -208,6 +218,10 @@ def income_cases():
     yield view(result=replace(outcome, neutral_records=ally))
     for contested in contested_results():
         yield view(result=contested)
+    for delta in (0, 1, 2):
+        yield view(result=conflicting_payment(delta))
+    for parent in (13, 997):
+        yield view(result=conflicting_credit(parent=parent))
     for kind in ("damage", "death", "credit", "payment"):
         yield view(
             result=replace(outcome, neutral_records=tuple(r for r in original if r.kind != kind))

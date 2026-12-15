@@ -155,6 +155,8 @@ function describeSituation(c) {
 function clarifyMap(c) {
   const map = byId("decision-map");
   if (!map) return;
+  byId("contact-window").textContent +=
+    " 最后露头取最近一次己方能定位的存活记录。可见标记本身不能证明敌人存活，也无法判断玩家是否注意到。";
   const visible = c.enemy_contacts.enemies.filter(e => e.visibility === "visible");
   const uncertain = visible.filter(e => e.life === "unknown").length;
   const unlocated = visible.filter(e => e.life === "alive" && e.last_seen?.age_seconds !== 0).length;
@@ -217,6 +219,8 @@ function showEvidence(c) {
   }
   estimates.append(grid, el("p",
     "模型用这批开发比赛训练，未逐场留出。即使两路都显示金币数，同一局面改走另一条路能多拿多少仍未知。野怪收入和按局面估计的死亡风险均未达到开发门槛。两条走法各自的安全性也未知。",
+    "note"), el("p",
+    "地图只画己方能定位的存活队友。旧模型计算最近队友距离时没有要求可见，敌人最近十秒的可见标记也可能来自死亡状态。请用地图上的当时记录核对接应和敌情。",
     "note"));
 }
 
@@ -266,7 +270,7 @@ function checkWindows(rows) {
       if (row.missing_reason !== "truncated" && !(risk && row.missing_reason === "event_state_conflict")) {
         throw new ViewerError("实况记录未能核对缺失原因。");
       }
-    } else if (row.missing_reason !== null || !Number.isFinite(row.value) || row.value < 0 ||
+    } else if (row.missing_reason !== null || !Number.isSafeInteger(row.value) || row.value < 0 ||
                (risk && row.value !== 0 && row.value !== 1)) {
       throw new ViewerError("实况数值与记录状态不符。");
     }
@@ -276,6 +280,12 @@ function checkWindows(rows) {
     rows.filter(row => row.task.endsWith("_" + seconds) && row.missing_reason === "truncated").length);
   if (cuts.some(n => n !== 0 && n !== 3) || (cuts[0] && !cuts[1])) {
     throw new ViewerError("两段实况的观察时长无法核对。");
+  }
+  if (!cuts[1]) {
+    for (const kind of ["income_creep_", "income_neutral_"]) {
+      const [short, long] = horizons.map(h => rows.find(row => row.task === kind + h).value);
+      if (long < short) throw new ViewerError("同一类别的 30 秒累计实收低于 20 秒，无法核对。");
+    }
   }
   const death = seconds => rows.find(row => row.task === "risk_death_" + seconds).value;
   if (death(30) === 0 && death(20) !== 0) {

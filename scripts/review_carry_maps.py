@@ -3,12 +3,10 @@
 import argparse
 import json
 import re
-import secrets
 import subprocess
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from dota_items.data.source_io import parse_source_json, read_source_bytes
@@ -16,6 +14,7 @@ from dota_items.workflow import attack_arrival_book as arrival
 from dota_items.workflow import last_hit_book as window
 from dota_items.workflow import whole_wave_book as wave
 from dota_items.workflow.carry_map_views import VIEWS, presentation
+from dota_items.workflow.review_windows import open_windows
 
 AUDIT_SHA = "d7ced9da0afed6b30244b956c85994aff55941cfb75ad1509840c3381afd68ad"
 ARRIVAL_SHA = "fe3ad4761047bb3417ba9a5c534f68024bb7c2565463e9bef1704069aedd41f6"
@@ -26,36 +25,6 @@ RELEASES = {
 }
 NAV = wave.UI.parent / "carry_map_ui" / "navigation.js"
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png"}
-
-
-WINDOWS_PROBE = r"""
-$ErrorActionPreference='Stop'
-$url='http://127.0.0.1:{PORT}/single/'
-for ($i=0; $i -lt 6; $i++) {
-    $request=[Net.WebRequest]::Create($url)
-    $request.Method='HEAD'
-    $request.Proxy=$null
-    $request.AllowAutoRedirect=$false
-    $request.Timeout=2000
-    try {
-        $response=$request.GetResponse()
-    } catch [Net.WebException] {
-        if ($_.Exception.Status -notin @([Net.WebExceptionStatus]::ConnectFailure,
-                                        [Net.WebExceptionStatus]::Timeout)) { exit 1 }
-        Start-Sleep -Milliseconds 300
-        continue
-    }
-    try {
-        if ([int]$response.StatusCode -ne 200 -or
-            $response.Headers['X-Review-Instance'] -cne '{INSTANCE}') { exit 1 }
-    } finally {
-        $response.Close()
-    }
-    Start-Process -FilePath $url
-    exit 0
-}
-exit 1
-"""
 
 
 def case_index(catalog, *, single=False):
@@ -294,6 +263,12 @@ def _views(books, catalogs, review):
 
 
 def make_server(books, catalogs, links, port, *, review=None):
+    handler = map_handler(books, catalogs, links, review=review)
+    return ThreadingHTTPServer(("127.0.0.1", port), handler)
+
+
+def map_handler(books, catalogs, links, *, review=None):
+    """The standalone entry and the optional center mount use identical checks."""
     opening = catalogs["arrival"]["opening"]["id"]
     books, cases, displays, navigation = _views(books, catalogs, review)
     lookup = review[2] if review is not None else None
@@ -405,41 +380,11 @@ def make_server(books, catalogs, links, port, *, review=None):
             if not head:
                 self.wfile.write(body)
 
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    return Handler
 
 
 def _open_windows(server):
-    """Open this instance through Windows loopback, then keep it in the foreground."""
-    # The marker distinguishes another local service on a colliding Windows port.
-    # It is public and is not an access credential.
-    marker = secrets.token_hex(16)
-    server.review_instance = marker
-    command = WINDOWS_PROBE.replace("{PORT}", str(server.server_port)).replace("{INSTANCE}", marker)
-    worker = Thread(target=server.serve_forever, daemon=True)
-    worker.start()
-    try:
-        try:
-            subprocess.run(
-                [
-                    "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
-                    "-NoProfile",
-                    "-NonInteractive",
-                    "-Command",
-                    command,
-                ],
-                timeout=20,
-                check=True,
-            )
-        except (OSError, subprocess.SubprocessError) as error:
-            raise ValueError("Windows 未确认本次四图服务或无法打开浏览器。") from error
-        print("复盘已就绪。保留此窗口，结束时按 Ctrl+C。", flush=True)
-        while worker.is_alive():
-            worker.join(1)
-        raise ValueError("四图服务意外停止。")
-    finally:
-        if worker.is_alive():
-            server.shutdown()
-            worker.join()
+    open_windows(server, entry="/single/", announce=print, run=subprocess.run)
 
 
 def main():

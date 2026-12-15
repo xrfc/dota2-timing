@@ -223,6 +223,39 @@ def test_workflow_joins_exactly_the_authenticated_files(monkeypatch):
     assert book.audit_coverage(None)["groups"] == audit.summarize(records, coverage)["groups"]
 
 
+def test_public_distance_gap_uses_all_decisions_and_partitions_missingness():
+    groups = public("carry-route-coverage-001")["groups"]
+    distance = public("review-camp-distance-20261210")
+    assert distance["holdout_payloads_read"] == distance["new_fits"] == 0
+    coverage = distance["metrics"]["coverage"]
+    population, near, far = (coverage[k] for k in ("all", "near", "far"))
+    assert population["distance_missing"]["cases"] == 0
+    assert near["cases"] + far["cases"] == population["cases"] == groups["all"]["total"]["cases"]
+    assert population["recognized"] == groups["known_route"]["total"]
+    assert population["known_income"] == groups["known_route"]["30"]["income_available"]
+    assert population["routes"]["unknown"] == groups["unknown_route"]["total"]
+    assert (
+        population["income_missing"]["unknown_action"]
+        == groups["unknown_route"]["30"]["income_available"]
+    )
+    assert population["truncated"] == groups["all"]["30"]["truncated"]
+    gap = 100 * (near["route_recognition_rate"] - far["route_recognition_rate"])
+    differences = {}
+    for reason in audit.UNKNOWN:
+        assert population["unknown_route_reasons"][reason] == groups[reason]["total"]
+        n, f = (g["unknown_route_reasons"][reason]["cases"] for g in (near, far))
+        assert n + f == groups[reason]["total"]["cases"]
+        differences[reason] = 100 * (f / far["cases"] - n / near["cases"])
+    # The identity follows from exhaustive reasons. It says nothing causal.
+    assert sum(differences.values()) == pytest.approx(gap)
+    assert round(gap, 4) == 7.9101
+    assert {k: round(v, 4) for k, v in differences.items()} == {
+        "ambiguous_geometry": 7.5427,
+        "jump_before_commitment": 0.0115,
+        "interrupted_before_commitment": 0.3558,
+    }
+
+
 def test_public_casebook_and_two_experiments_reconcile_without_local_data():
     result = public("carry-route-coverage-001")
     anchor = public("review-casebook-enemy-context-20261210")
@@ -309,6 +342,7 @@ def test_frozen_route_reasons_are_not_synonyms_for_missing_frames(mode):
 
 
 MATRIX = json.loads((ROOT / "tests/fixtures/review_death_windows.json").read_bytes())
+INCOME = json.loads((ROOT / "tests/fixtures/review_income_windows.json").read_bytes())
 
 
 def _synthetic_rows(short, long):
@@ -321,6 +355,36 @@ def _synthetic_rows(short, long):
                 missing_reason=status if type(status) is str else None,
             )
     return rows
+
+
+@pytest.mark.parametrize("name,a,b,c,d,accepted", INCOME["cases"])
+def test_joint_income_contract_uses_the_original_counters(name, a, b, c, d, accepted):
+    sample = record(route="ambiguous_geometry")
+    rows = sample[-1]["observations"]
+    values = dict(zip(INCOME["columns"][1:-1], (a, b, c, d), strict=True))
+    for row in rows:
+        key = row["task"].removeprefix("income_")
+        h = key.split("_")[-1]
+        cut = all(values[f"{kind}_{h}"] is None for kind in ("creep", "neutral"))
+        value = values.get(key, None if cut else 0)
+        row.update(value=value, missing_reason="truncated" if value is None else None)
+    original = json.dumps(rows)
+    if accepted:
+        expected = tuple(audit.TRUNCATED if x is None else audit.AVAILABLE for x in (a, c))
+        assert audit.validate_outcome(sample[-1]) == expected, name
+        assert audit._record(*sample)[1] == ("ambiguous_geometry", *expected)
+    else:
+        with pytest.raises(ValueError):
+            audit.validate_outcome(sample[-1])
+    assert json.dumps(rows) == original
+
+
+def test_every_adjacent_cumulative_pair_is_checked_in_duration_order():
+    rows = _synthetic_rows(0, audit.CONFLICT)
+    extension = [dict(r, task=r["task"][:-2] + "40") for r in rows if r["task"].endswith("_30")]
+    next(row for row in rows if row["task"] == "income_neutral_30")["value"] = 1
+    with pytest.raises(ValueError, match="income"):
+        audit.observation_windows(extension + rows, horizons=(20, 30, 40))
 
 
 def test_matrix_covers_decisions_for_all_pairs():

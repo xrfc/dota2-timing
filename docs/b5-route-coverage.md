@@ -1,6 +1,6 @@
 # B5 收线／转野的开发覆盖盘点
 
-2026-11-25，按[用户本次决定](decisions/2026-11-25-route-focus.md)推进[计划第③步](development-plan-2026-10-30.md#b5-决策自评与迭代)。本轮先确认两个动作是否有开发数据支持，不训练、不输出收益优劣。
+2026-11-25，按[用户本次决定](decisions/2026-11-25-route-focus.md)推进[11 月 25 日版计划第③步](https://github.com/xrfc/dota2-timing/blob/6461dfe1c6a3528dd135f521a2a6c205a8e757ed/docs/development-plan-2026-10-30.md#b5-决策自评与迭代)。本轮先确认两个动作是否有开发数据支持，不训练、不输出收益优劣。
 
 ## 研究口径与证据身份
 

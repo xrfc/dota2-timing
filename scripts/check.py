@@ -15,6 +15,7 @@ MODEL_TESTS = {
     "test_lane_forecast_models.py",
     "test_lane_forecast_warnings.py",
     "test_review_camp_distance_metrics.py",
+    "test_review_sequence_routes.py",
     "test_review_study_candidates.py",
     "test_review_study_inference.py",
     "test_review_study_training.py",
@@ -178,6 +179,9 @@ def main() -> int:
             # Each UI suite runs in its own Node process, as before.
             scripts = sorted((ROOT / "scripts").glob("*_assets/*.js"))
             scripts += sorted((ROOT / "scripts/acceptance").glob("*.cjs"))
+            scripts += sorted((ROOT / "src/dota_items/workflow/review_casebook_ui").glob("*.js"))
+            scripts += sorted((ROOT / "tests").glob("casebook*.cjs"))
+            scripts += sorted((ROOT / "tests").glob("decision*.cjs"))
             commands.extend([node, "--check", str(path)] for path in scripts)
             commands.extend(
                 [node, "--test", str(path)] for path in sorted((ROOT / "tests").glob("test_*.cjs"))

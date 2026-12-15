@@ -65,7 +65,7 @@ async function checkAttribution(run) {
   assert.match(card("missing_payment"),/本人实收待核 · 第 2 发.*未找到直接引用/);
   assert.match(card("missing_counter"),/本人实收待核 · 第 2 发.*缺少累计/);
   assert.match(card("counter_mismatch"),/本人实收待核 · 第 2 发.*累计增量不同/);
-  assert(rows.some(r=>/实收 26 金 · 致死一击待核.*来自技能/.test(r.cards[0])));
+  assert(rows.some(r=>/实收 26 金 · 本人技能致死.*来自技能/.test(r.cards[0])));
   assert.match(rows.at(-1).windows[0],/已核野怪金币26其中可追到出手26/);
   assert.match(rows.at(-1).windows[1],/已核野怪金币44其中可追到出手26/);
   assert.doesNotMatch(JSON.stringify(rows),/undefined|NaN|Infinity/);
@@ -185,7 +185,8 @@ async function journey({send,run,until,paths,failures},width,height) {
   await ready(1,2);
   assert.deepEqual(business(),posts);
   assert.match(await body(),/42 金币/);
-  assert.match(await body(),/10:22 收到记录/);
+  assert.match(await body(),/接收时间未知 · 10:22 最早可确认/);
+  assert.doesNotMatch(await body(),/10:22 收到记录/);
   assert.equal(await run(()=>location.href),first);
   assert.deepEqual(await run(()=>window.calls),[
     {route:"/catalog.json",fields:[]},
@@ -274,6 +275,7 @@ async function journey({send,run,until,paths,failures},width,height) {
     .filter(row=>row.cells[0].textContent==="本方看到中立单位")
     .map(row=>row.cells[2].textContent)),["401 / 3","402 / 3"]);
   assert.doesNotMatch(await body(),/攻击野怪|核实到账/);
+  assert.match(await body(),/操作窗内未确认对野怪出手/);
   await run(()=>{window.inject={route:"/outcome",wrongLedger:true};});
   await advance();
   await error();
@@ -350,7 +352,7 @@ async function journey({send,run,until,paths,failures},width,height) {
   const victims = await run(()=>[...document.querySelectorAll(".victims li")].map(row=>row.textContent));
   assert.equal(victims.length,2);
   assert.match(victims[0],/野怪 A.*实收 26 金 · 第 2 发.*第 1 发造成 48 点.*第 2 发造成 32 点伤害，完成击杀/);
-  assert.match(victims[1],/野怪 B.*实收 18 金 · 致死一击待核.*41 点伤害无法对应到具体普攻/);
+  assert.match(victims[1],/野怪 B.*实收 18 金 · 具体出手待核.*41 点伤害无法对应到具体普攻/);
   assert(await run(()=>[...document.querySelectorAll(".window")].every(
     c=>/已核野怪金币44其中可追到出手26全窗野怪金币未知/.test(c.textContent))));
   assert.match(await body(),/有 1 笔能追到具体出手/);

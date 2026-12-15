@@ -1,0 +1,23 @@
+{
+  "columns": ["case", "creep_20", "neutral_20", "creep_30", "neutral_30", "accepted"],
+  "cases": [
+    ["zero", 0, 0, 0, 0, true],
+    ["exact integer value", 1.0, -0.0, 1e1, 2.0, true],
+    ["fraction just above integer", 1.0000000000000002, 0, 2, 0, false],
+    ["one category unchanged", 10, 0, 10, 36, true],
+    ["both increase", 1, 2, 8, 9, true],
+    ["long cut", 0, 21, null, null, true],
+    ["both cut", null, null, null, null, true],
+    ["creep falls despite larger total", 25, 0, 24, 99, false],
+    ["neutral falls despite larger total", 0, 34, 88, 33, false],
+    ["negative", -1, 0, 2, 0, false],
+    ["fraction", 0, 0.25, 0, 1, false],
+    ["boolean", false, 0, 1, 0, false],
+    ["string", 0, 0, "18", 0, false],
+    ["unsafe integer", 0, 0, 0, 9007199254740992, false],
+    ["largest safe integer", 0, 0, 0, 9007199254740991, true],
+    ["resumed", null, null, 0, 0, false],
+    ["single category cut", 0, 0, null, 0, false],
+    ["missing and zero", null, 0, 0, 0, false]
+  ]
+}

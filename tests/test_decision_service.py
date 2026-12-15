@@ -3,6 +3,7 @@
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import replace
 from http.client import HTTPConnection
 from threading import Thread
@@ -585,9 +586,15 @@ def test_separately_known_clock_must_agree_with_other_layers_too():
 @pytest.fixture
 def service(monkeypatch):
     # The synthetic entry must never discover or serve a local casebook.
-    for name in ("read_book", "prepare_book", "read_viewer", "audit_coverage"):
-        monkeypatch.setattr(cli, name, _forbidden)
-    with cli.make_synthetic_server(0) as server:
+    monkeypatch.setattr(cli, "_archive", _forbidden)
+    with running_service(cli.make_synthetic_server(0)) as fetch:
+        yield fetch
+
+
+@contextmanager
+def running_service(server):
+    """Exercise either synthetic entry through an ephemeral loopback listener."""
+    with server:
         worker = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
         worker.start()
 
