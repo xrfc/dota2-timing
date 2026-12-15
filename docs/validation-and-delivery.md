@@ -484,6 +484,20 @@ PR目标：[现有PR #7](https://github.com/xrfc/dota2-timing/pull/7)，`feat/pu
 - 未做浏览器视觉验收、真实训练、新采集、依赖安装、提交或推送。既有业务脚本下沉和修复资源接入是后续工作，不冒称本轮完成。
 
 
+## 合并后复验记录
+
+2026 年 12 月 15 日。在 `9c8029d8a919413299357f6852b84648db376070` 上验收[连续练习](carry-integration.md#连续五分钟练习)。本机 WSL，Python 3.12.3 复用现有环境、Node 24.22.1、Chrome 158.0.8127.108。只读源码、工程夹具和已公开的汇总。以下各项有重叠，不合并计数。
+
+| 检查 | 复验结果 |
+|---|---|
+| 串行全库 | 按[计划 §0](development-plan-2026-10-30.md#0-接手须知任何模型开发者先读本节)清除代理，执行 `scripts/check.py --scope all`。Ruff 通过，6914 个文件格式符合要求。pytest 8991 项、unittest 22 项、Node 412 项通过。`pip check` 通过 |
+| 输入稳定性 | 按路径排序 `git ls-files --cached --others --exclude-standard -z` 的去重清单，逐文件计算 SHA-256，再对包含路径的 `sha256sum` 输出计算 SHA-256。10877 份文件前后一致，`fca0856f37fd0c6cb8fa39b18200a78b23887517c8e1fcf7c6cd1228444c5db3`。HEAD、索引与工作区状态均保持一致。此回执在本次文档变更前取得，文档另查差异、链接和锚点 |
+| 浏览器 | 独立 Chrome 配置运行[下方五个文件](#连续决策的工程复验)，120 项通过。连续入口用键盘验证 1440 和 1280 宽，用触控模拟验证 768、390 和 320 宽。另在 1440 宽重走 301 场 12:26，确认估时表引用其他营地。未验证实体手机或学习效果 |
+| 七份输出 | 按[复验命令](#连续决策的工程复验)重跑。`center-audit`、`continuous-audit`、`feasibility-synthetic` 逐字节等于已登记的单点 001、连续 002、演练 001。`feasibility-empty` 为空分母，四条合成命令再以 `-S` 运行，逐字节一致。三条 `verify_carry_public.py` 输出摘要与上轮一致 |
+| 另构造的反例 | [四个问题及复现条件](carry-transition.md#本次发现的四个边界)仍未解决。已登记的双行程误拼和持续前压重复已修复，不能据此推广到所有新的边界。未用真实资料测量覆盖、重解析或训练 |
+
+本机忽略目录 `reports/review-acceptance-20261215-01/` 保存 `check.log`、`before.txt`、`after.txt`、`browser.log`、`browser-746.log` 和 `screens/`。截图与临时浏览器配置不发布。复核时重开独立实例，按[交接任务](handoff/decision-evidence-next.md)中的操作顺序比对，勿覆盖旧验收文件。
+
 ## 复盘中心集成复验
 
 2026 年 12 月 15 日，[#166](https://github.com/xrfc/dota2-timing/pull/166) 的修正提交为 `1a6d761`。下表与上一日 `d0ec8c5` 的首次交付回执分开。不同检查之间有重叠，不相加。

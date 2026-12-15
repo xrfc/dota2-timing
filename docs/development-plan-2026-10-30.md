@@ -411,6 +411,14 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-15 合并后复验与后续建议
+
+以 `9c8029d` 为验收对象。[本机复验](validation-and-delivery.md#合并后复验记录)和[八个漏例的分解](carry-transition.md#哪些片段没有进入前五)已登记。此次只维护文档。原有合成场景和参照保持不变。
+
+**建议下一项**　按[开发任务书](handoff/decision-evidence-next.md)先复现并修复 301 场 12:26 的跨营地估时，补返线后截断和缺 tick 争夺的双端回归，再核对重叠参照占位与三场演练的名单、来源和失败分母。四项问题均未关闭。以上是开发建议，未新增研究决定。
+
+**待决定**　[真实三场只读统计](carry-transition.md#读取真实资料前还差什么)仍需明确名单依据、字段用途、匿名输出与保留方式。人工阅读、重解析、训练及独立验收另议。路线 A 暂缓。
+
 ### 2026-12-15 一号位复盘中心集成
 
 本轮按[补充授权](decisions/2026-12-15-review-center-integration.md)审查唯一开放的 [#166](https://github.com/xrfc/dota2-timing/pull/166)。[修正操作记录结束后误拼接线的问题](carry-transition.md#操作记录先结束时还能确认接线吗)，复验单点与连续两种入口。七份公开与合成输出保持一致。已同步入口、测试与学习笔记，修复 B5 历史计划链接并标明已停用的邀请门户。[组合验收记录](carry-integration.md#组合验收记录) · [检查与合并记录](https://github.com/xrfc/dota2-timing/pull/166)

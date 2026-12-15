@@ -1,5 +1,9 @@
 # 阶段总结索引与完整性
 
+## 12 月 15 日合并后独立验收
+
+[主线复验](validation-and-delivery.md#合并后复验记录)复跑独立浏览器与合成、公开报告。[逐层核对](carry-transition.md#哪些片段没有进入前五)解释 8 个漏例。[四项未结问题](carry-transition.md#本次发现的四个边界)包括当前练习可重现的跨营估时和三项构造反例。本次只更新文档。未启动真实查验或模型实验。[学习记录](../learning/docs/project-ml-notes.md#怎样解释一次漏选) · [开发任务书](handoff/decision-evidence-next.md) · [计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)
+
 ## 12 月 15 日复盘中心集成
 
 [#166 的审查与复验](carry-integration.md#组合验收记录)覆盖连续与单点练习。[操作结束后的反例](carry-transition.md#操作记录先结束时还能确认接线吗)补查线区边界、再次进营和迟到确认。[验收依据](validation-and-delivery.md#复盘中心集成复验)包括合成请求、浏览器和公开复算。原参照未重写，真实覆盖和学习效果仍待单独验证。[本轮决定](decisions/2026-12-15-review-center-integration.md) · [学习记录](../learning/docs/project-ml-notes.md#动作日志结束后还知道什么)
