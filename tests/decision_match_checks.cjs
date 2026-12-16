@@ -757,10 +757,13 @@ function sparseControls() {
   assert.deepEqual(failures,[],"sparse source movement, identity and chronology");
 }
 
-if (input.confirmed) {
-  for (const report of input.confirmed) {
+if (input.confirmed || input.inconsistent) {
+  for (const report of input.confirmed || input.inconsistent) {
     const item=items.find(r=>r.selection_id===report.selection_id);
-    checker.review(report,item,items,true);
+    for (const row of report.evidence) validate(row);
+    const verify=()=>checker.review(report,item,items,true);
+    if (input.inconsistent) assert.throws(verify,/Inconsistent practice summary/);
+    else verify();
   }
 } else if (sparse) sparseControls();
 else if (rows) individual();

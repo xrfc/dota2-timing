@@ -32,8 +32,6 @@ const MatchReview=(()=>{
     if (item.topic==="exit" && previous?.item.index===item.index) departureFrame(p,known);
     for (const e of known) {
       if (e.kind==="death" && e.life===state.life) check(state.status!=="alive");
-      if (e.kind==="hits" && e.life===state.life && state.hits!==null)
-        check(at(e)===now?e.value===state.hits:e.value<=state.hits);
       if (e.kind==="lethal") check(!state.units.some(u=>same(e.target,u.entity)));
       if (e.kind==="spot") {
         const seen=state.seen.find(u=>same(e.target,u.entity));
@@ -41,6 +39,22 @@ const MatchReview=(()=>{
           check(seen || state.units.some(u=>same(e.target,u.entity)));
         if (seen) check(seen.at[1]>at(e) || seen.at[1]===at(e) && same(seen.xy,e.xy));
       }
+    }
+  }
+
+  // The caller has bound a single observer. Check all disclosed starts and
+  // unique packets in game time, including packets received out of order.
+  function cumulativeHits(evidence,results) {
+    const observations=results.filter(e=>e.kind==="hits").map(e=>[at(e),e,e.value]);
+    for (const [{state}] of evidence)
+      if (state.hits!==null) observations.push([state.clock[1],state,state.hits]);
+    const latest=new Map();
+    for (const [tick,subject,value] of observations.sort((a,b)=>a[0]-b[0])) {
+      const key=JSON.stringify([subject.actor,subject.life]);
+      const prior=latest.get(key);
+      check(Number.isSafeInteger(value) && value>=0);
+      if (prior) check(tick===prior.tick?value===prior.value:value>=prior.value);
+      latest.set(key,{tick,value});
     }
   }
 
@@ -70,6 +84,7 @@ const MatchReview=(()=>{
       }
     }
     const results=[...ledgers[2].values()];
+    cumulativeHits(evidence,results);
     for (const [index,row] of evidence.entries()) {
       earlierObservations(row,results,evidence[index-1]?.[0],coveredUntil);
       const now=row[0].state.clock[1];

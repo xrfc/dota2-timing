@@ -202,8 +202,39 @@ def _shared_departure_frame(p, events):
             raise ValueError("Inconsistent unit samples at the shared frame")
 
 
+def cumulative_hits(evidence):
+    """Merge already disclosed readouts by game tick, independent of delivery order."""
+    timelines = defaultdict(dict)
+
+    def record(observer, subject, tick, value):
+        if type(value) is not int or value < 0:
+            raise ValueError("Last-hit count must be a nonnegative integer")
+        readings = timelines[observer, tuple(subject["actor"]), subject["life"]]
+        if readings.setdefault(tick, value) != value:
+            raise ValueError("Last-hit counts differ at the same instant")
+
+    for p, _, outcome in evidence:
+        state, item = p["state"], p["item"]
+        observer = item["match_id"], item["player_slot"], state["source"]
+        if state["hits"] is not None:
+            record(observer, state, state["clock"][1], state["hits"])
+        for e in outcome["events"]:
+            if e["kind"] == "hits":
+                record(observer, e, e["occurred"][1], e["value"])
+
+    for readings in timelines.values():
+        lower = 0
+        for tick in sorted(readings):
+            value = readings[tick]
+            if value < lower:
+                raise ValueError("Last-hit count contradicts a prior observation")
+            lower = value
+
+
 def history(evidence):
     """For explicitly revealed batches only. Never read another clip on a blind request."""
+    evidence = tuple(evidence)
+    cumulative_hits(evidence)
     ledgers = defaultdict(dict)
     previous = {}
     camps = {}
@@ -229,9 +260,6 @@ def history(evidence):
         for e in known:
             if e["kind"] == "death" and e["life"] == a["life"] and a["status"] == "alive":
                 raise ValueError("A new life is required after confirmed death")
-            if e["kind"] == "hits" and e["life"] == a["life"] and a["hits"] is not None:
-                if e["value"] > a["hits"] or e["occurred"] == now and e["value"] != a["hits"]:
-                    raise ValueError("Last-hit count contradicts a prior observation")
             if e["kind"] == "lethal" and any(u["entity"] == e["target"] for u in a["units"]):
                 raise ValueError("A killed creep reappeared with the same identity")
             if e["kind"] == "spot":

@@ -14,6 +14,7 @@ from dota_items.contracts.decision_match import (
 )
 from dota_items.contracts.review_study_versions import protocol_digest
 
+from .decision_match_continuity import cumulative_hits
 from .decision_match_proof import active_channel, supported
 
 CLIP_KEYS = ("selection_id", "second", "topic", "role", "kind", "direct", "command")
@@ -104,6 +105,7 @@ def primary_supported(p, window, events):
 
 def bind(evidence):
     """Reconstruct each local slice from the union of all observed slices."""
+    evidence = tuple(evidence)
     timeline = defaultdict(dict)
     projected = Counter()
     starts = set()
@@ -136,6 +138,7 @@ def bind(evidence):
                 raise ValueError("Inconsistent views of an overlapping window")
             projected[layer["stage"]] += len(required)
             projected["withheld"] += len(possible) - len(required)
+    cumulative_hits(evidence)
     kinds = Counter(e["kind"] for rows in timeline.values() for e in rows.values())
     commands = sum(kinds[k] for k in COMMANDS)
     results = kinds.total() - commands

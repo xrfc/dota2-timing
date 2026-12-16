@@ -8,6 +8,8 @@
 
 [D3 支援](carry-integration.md#按支援先后核对到场)分开核对到场、参战和实收，兼顾重试与同刻冲突。用 `tests/test_decision_match_support.py` 从两处支援题核对合成时序，实际录像归属仍无新增证据。
 
+[D4 正补读数](carry-integration.md#核对正补读数)在已披露批次核对起始读数和事件。用 `tests/test_decision_match_counts.py` 检查同钟、乱序、缺值和跨生命段，维持单题首看边界。
+
 ## 12 月 15 日两步受限覆盖核验
 
 [用户决定](decisions/2026-12-15-carry-public-progression.md)与[范围、分母、保留和下一项研究选择](carry-transition.md#一次受限的真实覆盖核验)。身份通过后另批的统计执行一次，结果只在本机按顺位与总计交付。[系统保护和合成验收](validation-and-delivery.md#一次性适配的验收边界)可供复核。已停止，不重跑、不扩样。另经单独决定核对过一次[首场准备清单](carry-motion.md#需要重新解析时的最小方案)，缺可继续核对的原生字段登记即停。未启动录像读取和双遍重解析。
