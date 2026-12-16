@@ -229,7 +229,7 @@
 | 身份和来源（共享） | `data/source_io.py`、`patch_asset_evidence.py`、`patch_evidence_io.py`、`map_tree_probe_io.py` | 有界读取、摘要/依赖集合校验；调用方注入留出与用途门禁 |
 | 地图与机制（共享） | `data/patch_camp_semantics.py`、`patch_objective_cycles.py`、`patch_terrain.py`、`mechanics_evidence_{source,admission,projection}.py` | 候选区域、阶段、区间和带条件派生；正式知识仍7.41f |
 | 决策时视图（B） | `data/patch_decision_{source,view,context,validation}.py` | 来源→观察者/time/tick投影→静态区域组合→核验；不能注入未来动态营地状态 |
-| 编排和发布（捕获/时点属B，机制属共享） | `scripts/capture_tree_probe.py`、`capture_patch_evidence.py`、`build_patch_decision_audit.py`、`build_mechanics_evidence_assets.py` | 固定输入、调用下层、发布独立产物；目前仍有动态复用旧CLI的债务 |
+| 编排和发布（捕获/时点属B，机制属共享） | `scripts/capture_tree_probe.py`、`capture_patch_evidence.py`、`build_patch_decision_audit.py`、`build_mechanics_evidence_assets.py` | 固定输入、调用下层、发布独立产物。历史动态调用已有[合成检查](review-study-recovery.md#冻结调用与合成接口检查)，具名接口留给新生产者 |
 
 API与专项验收依次见[绑定](patch-asset-binding.md)、[行动资产](patch-review-assets.md)、[补证](patch-evidence-followup.md)、[时点接口](patch-decision-evidence.md)、[机制准入](mechanics-evidence-admission.md)、[原始探针](patch-tree-probe.md)。这些是不同能力的证据链，不能因最后一个环节通过就自动开放7.42模型。
 
