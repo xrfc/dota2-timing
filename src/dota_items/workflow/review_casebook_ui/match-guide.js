@@ -2,7 +2,8 @@
 
 // Static coaching vocabulary. This module has no access to the retrospective reader.
 const MatchGuide = (() => {
-  const route = [0,1,2,4,5,7];
+  const {route,clock:{rate,origin}} = MatchContract;
+  const nextIndex = index => route.find(n=>n>index) ?? route[0];
   const groups = [
     ["兵线处理",["last_hit","hold","push"]],
     ["发育转移",["enter","clear","return","rotate"]],
@@ -71,15 +72,33 @@ const MatchGuide = (() => {
     station:"本人站位",ally_left:"队友撤离",launch:"攻击出手",impact:"弹道命中",lethal:"致死记录",payment:"本人入账",
     hits:"正补计数",escape:"脱离位置",damage:"造成伤害",taken:"本人承伤",pulling:"原兵位置",neutral:"野怪现身",engaged:"兵与野怪交战",
     next:"兵群位置",position:"本人位置",clear:"营地清空",death:"本人阵亡",spawn:"重新出现",resupply:"补给观察",
-    rotate:"换区记录",channel:"开始传送",cancel:"传送取消",arrive:"抵达支援点",objective_end:"目标结束",
+    channel:"开始传送",cancel:"传送取消",arrive:"抵达支援点",objective_end:"目标结束",
     fight_end:"交战散去",contact:"建筑受击",defend:"回防接触",spend:"技能消耗",buyback:"敌方买活",
-    gap:"观察中断",close:"该时点的日志闭合",blind:"观察不明",away:"兵群远离"
+    gap:"观察中断",close:"该时点的日志闭合"
+  };
+  const unknownText={
+    dead:"预排时刻已经阵亡，不能向后借用复活后的行动。",
+    missing:"当前本人观察缺失。",
+    gap:"观察中断，不能跨断点补成连续行动。",
+    unsealed_credit:"已见收款。还要核对同秒是否有另一笔款，以及这一发到收款之间是否中断。",
+    incomplete:"到本窗口截止时仍缺完整依据。",
+    buyback:"对手买活没有可确认记录，不能据此判定没有买活。",
+    arrival:"同一兵的发次和到达证据不齐，只能回看出手。",
+    credit:"目标、归属或可确认回执尚未对齐。只看总金额不能证明这一笔。",
+    arrive:"缺少可核的通道或步行与落点记录，不能只按指令算到场。",
+    participate:"到场、有效伤害和此前交战是否已经结束，尚有一项没有核实。",
+    cover_first:"需要掩护与出手两个时刻，同一采样点不能判断先后。",
+    shift:"同一路的下一批双方兵没有唯一对上。",alive:"窗尾缺少完整生死记录。",
+    escape:"没有足够的撤离记录，不能靠撤退指令证明脱离。",
+    increase:"缺少能确认变化的计数。",reach:"兵批混杂或交汇时没有本人坐标。",
+    pull:"原兵成员没有连续对上。",fight:"缺相同成员与野怪的交战依据。",
+    catch:"同一趟的进营、回程或收款链条尚未闭合。"
   };
   const statuses = {yes:"已证实",no:"未达到",unknown:"未知",conflict:"冲突"};
   const predict = {yes:"预计能",no:"预计不能",unknown:"暂不判断"};
   const seconds = n => n===null ? "未知" : n+" 秒";
   const time = t => [Math.floor(t/60), t%60].map(x=>String(x).padStart(2,"0")).join(":");
-  const stamp = t => time(t[0])+(t[1]%30===1 ? "" : " ＋"+(t[1]-30*t[0]-1)+" 步");
+  const stamp = t => time(t[0])+(t[1]%rate===origin ? "" : " ＋"+(t[1]-rate*t[0]-origin)+" 步");
   const yes = (v,y="有",n="无")=>v===null ? "未知" : v ? y : n;
   const value = (v,suffix="")=>v===null ? "未知" : v+suffix;
   const where = xy=>xy ? "("+xy.join("，")+")" : "坐标未知";
@@ -297,5 +316,5 @@ const MatchGuide = (() => {
       ["next","spot","neutral","position"].includes(e.kind) ? e.value+" 生命" : String(e.value);
     return [kinds[e.kind] ?? e.kind,sites[e.site],suffix].filter(Boolean).join(" · ");
   }
-  return {topics,groups,route,kinds,statuses,predict,sites,factors,conditions,event,time,stamp,seconds,value,where,yes,same,age,threat};
+  return {topics,groups,route,nextIndex,kinds,statuses,unknownText,predict,sites,factors,conditions,event,time,stamp,seconds,value,where,yes,same,age,threat};
 })();

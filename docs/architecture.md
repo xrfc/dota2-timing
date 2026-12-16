@@ -2,6 +2,8 @@
 
 ## 同一场的分步揭晓
 
+[六段规则表](../src/dota_items/workflow/review_casebook_ui/match-contract-v1.json)供页面和 Node 读入，逐项对照 Python 契约。规则表只含稳定字段。分步观察、离线证据和页面结果各有独立检查。[维护与反例](carry-integration.md#核对六段协议)保留导航、输入边界及缺证说明。
+
 普通票据逐层只投影本题事件，跨题时间线只在显式总结和离线账本中展开。[离线证据复核](../src/dota_items/data/decision_match_proof.py)独立使用公开事件和本方状态，按每个截止时钟核对主问题的明确结论。它不调用生成窗口的函数、不读取手写参照。预判先冻结，证据核对后才能记分，排序内部还会独立筛去证据不符的主问题。
 
 [六段协议](acceptance/decision-progression-plan-001.json)走路线 B，使用 `carry-journey/1` 与 `carry-journey-report/1`。保留原中心、连续练习和 600–899 秒捕获协议。独立合成来源的三个时钟只按登记校准，不能外推到其他录像。

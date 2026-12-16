@@ -11,8 +11,8 @@
   const check=value=>{if(!value)throw Error("Unrecognized exercise response");};
   const main=n=>g.route.includes(n);
   const at=(m,n,t=null)=>items.find(row=>row.match_id===m && row.index===n && (t===null||row.second===t));
+  const following=i=>at(i.match_id,g.nextIndex(i.index));
   const group=i=>items.filter(r=>r.match_id===i.match_id && r.index===i.index);
-  const soon=i=>({0:1,1:2,2:4,3:4,4:5,5:7,6:7,7:0})[i];
   let serial=0, current=null, pending=null, items=[], guide=null, item=null;
   let origin=false, mode="blind";
   // Keep only public chapter keys, never answers or evidence, in this document.
@@ -105,7 +105,7 @@
   function show(n,via=null,move=true) {
     if(pending||!current)return;
     const s=current;
-    const next=at(s.item.match_id,soon(s.item.index));
+    const next=following(s.item);
     view.draw(s,n,{
       show, go:(index,m=s.item.match_id)=>navigate(at(m,index,index===s.item.index?s.item.second:null)),
       nextLabel:()=>next.index===0?"重新从接线开始 →":"下一题 · "+g.topics[next.topic].title+" →"
@@ -153,7 +153,7 @@
     const s=current;
     if(!s||pending)return;
     const n=s.step+1;
-    if (n===6)return navigate(at(item.match_id,soon(item.index)));
+    if (n===6)return navigate(following(item));
     if (n===2 && !s.a) {
       if (skip) { s.choices=[];s.reason="";s.times={}; }
       else {

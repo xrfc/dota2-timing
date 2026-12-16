@@ -5,7 +5,9 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const path=require("node:path");
 const file=path.join(__dirname,"../src/dota_items/workflow/review_casebook_ui/match-guide.js");
-const g=vm.runInNewContext(fs.readFileSync(file,"utf8")+"\nMatchGuide");
+const g=vm.runInNewContext(fs.readFileSync(file,"utf8")+"\nMatchGuide",{
+  MatchContract:require("../src/dota_items/workflow/review_casebook_ui/match-contract-v1.json")
+});
 const {rows,options}=JSON.parse(fs.readFileSync(0,"utf8"));
 const sample=(match,t)=>structuredClone(rows.find(p=>p.item.match_id===match && p.item.second===t));
 const compare=(p,code)=>g.conditions(p,options.find(o=>o.code===code));

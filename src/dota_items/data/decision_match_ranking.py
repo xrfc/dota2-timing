@@ -3,13 +3,14 @@
 from collections import Counter, defaultdict
 
 from dota_items.contracts.decision_match import (
+    ACTION_SECONDS,
     COMMANDS,
-    FACTS,
     PRIMARY,
     SCHEMA,
     SPANS,
     Start,
     clock,
+    permits,
     player,
 )
 from dota_items.contracts.review_study_versions import protocol_digest
@@ -56,9 +57,11 @@ def bound_events(p, a, o):
         ):
             raise ValueError("Mismatched practice layer")
     result = {}
-    for layer, span, kinds in ((a, 10, COMMANDS), (o, 30, FACTS)):
+    for layer, span in ((a, ACTION_SECONDS), (o, SPANS[-1])):
         end = clock(start.second + span)[1]
         for e in layer["events"]:
+            if not permits(e["index"], e["kind"], commands=layer is a):
+                raise ValueError("Event kind not permitted in this chapter or layer")
             key = e["id"]
             owner = f"{item['match_id']}.{item['player_slot']}.{e['index']}.{e['life']}."
             if not (
@@ -67,7 +70,6 @@ def bound_events(p, a, o):
                 and key[-4:].isascii()
                 and key[-4:].isdigit()
                 and key not in result
-                and e["kind"] in kinds
                 and e["actor"] == [100, 7]
                 and type(e["index"]) is int
                 and type(e["life"]) is int
@@ -126,7 +128,7 @@ def bind(evidence):
         item = p["item"]
         rows = timeline[item["match_id"]]
         now = clock(item["second"])[1]
-        for layer, duration in ((a, 10), (o, 30)):
+        for layer, duration in ((a, ACTION_SECONDS), (o, SPANS[-1])):
             end = clock(item["second"] + duration)[1]
             possible = {
                 k: e["known"][1]
@@ -192,11 +194,11 @@ def _cues(p, o, facts):
         role = "positive" if verdict["status"] == "yes" else "risk"
         yield goal, role, verdict["refs"], span
     for e in _risks(item["topic"], state, facts):
-        yield e["kind"], "risk", [e["id"]], 30
+        yield e["kind"], "risk", [e["id"]], SPANS[-1]
     for e in o["events"]:
         if e["kind"] == "gap" and e["index"] == item["index"] and e["life"] == state["life"]:
             # Include the source's observation failure even if no actor was located.
-            yield "gap", "unknown", [e["id"]], 30
+            yield "gap", "unknown", [e["id"]], SPANS[-1]
 
 
 _ORDER_SITES = {

@@ -3,18 +3,8 @@
 // packet delay and the synthetic pause never extend a decision horizon.
 "use strict";
 const MatchOutcomes=(()=>{
-  const primary={
-    opening:["contact",20],hit:["credit",8],wave:["reach",30],
-    exit:["catch",30],support:["participate",20],siege:["escape",30]
-  };
-  const questions={
-    opening:"sighting meeting contact departure",
-    hit:"launch arrival credit increase cover_first escape alive",
-    wave:"pull fight shift reach credit",
-    exit:"leave enter clear return next_wave catch fountain resupply rotate",
-    support:"channel arrive participate credit ally_left objective_end",
-    siege:"contact defend spend escape alive buyback"
-  };
+  const contract=typeof module!=="undefined"?require("./match-contract-v1.json"):MatchContract;
+  const {primary,goals:questions,spans,clock:{rate},unknown}=contract;
   const same=(u,v)=>u && v && u[0]===v[0] && u[1]===v[1];
   const at=e=>e.occurred[1];
   const near=(a,b,r)=>a && b && (a[0]-b[0])**2+(a[1]-b[1])**2<=r*r;
@@ -355,8 +345,8 @@ const MatchOutcomes=(()=>{
       const start=trips.find(e=>{
         const elapsed=at(landing)-at(e);
         if (elapsed<=0 || !f.linked(e,landing)) return false;
-        if (e.kind==="walk") return speed!==null && travel*30<=speed*elapsed;
-        if (minimum===null || elapsed<30*minimum) return false;
+        if (e.kind==="walk") return speed!==null && travel*rate<=speed*elapsed;
+        if (minimum===null || elapsed<rate*minimum) return false;
         const interrupted=cancels.find(r=>at(e)<=at(r) && at(r)<=at(landing));
         if (interrupted && arrive.status!=="conflict") arrive=conflict(interrupted,landing);
         return !interrupted;
@@ -403,8 +393,8 @@ const MatchOutcomes=(()=>{
     const {state,item}=p;
     const events=[...a.events,...o.events].filter(e=>e.index===item.index && e.life===state.life &&
       same(e.actor,state.actor)).sort(order);
-    return [6,8,20,30].map(span=>{
-      const end=state.clock[1]+span*30;
+    return spans.map(span=>{
+      const end=state.clock[1]+span*rate;
       const f=frame(item,state,events.filter(e=>e.known[1]<=end),end);
       // Reappearance alone is allowed to cite the next life. Later position,
       // damage and resources must stay outside the old life.
@@ -412,7 +402,7 @@ const MatchOutcomes=(()=>{
         same(e.actor,state.actor) && e.life===state.life+1 && e.kind==="spawn" && e.known[1]<=end);
       const goals=state.status==="alive" && state.batch!==null?
         ({opening,hit,wave,exit:departure,support,siege})[item.topic](f):
-        Object.fromEntries(questions[item.topic].split(" ").map(k=>[k,unsure(f.gap)]));
+        Object.fromEntries(questions[item.topic].map(k=>[k,unsure(f.gap)]));
       const payments=f.all("payment",e=>e.value);
       const cash=payments.length || f.complete?payments.reduce((n,e)=>n+e.value,0):null;
       const samples=f.all("hits",e=>at(e)===end && e.value!==null);
@@ -420,6 +410,15 @@ const MatchOutcomes=(()=>{
       return {span,goals,complete:f.complete,cash,receipts:payments.map(e=>e.id),hit_delta:delta>=0?delta:null};
     });
   }
-  return {primary,windows};
+  function unresolved(p,key,verdict,rows) {
+    if (verdict.status!=="unknown") return null;
+    if (p.state.status!=="alive") return p.state.status;
+    const evidence=new Set(rows.filter(e=>verdict.refs.includes(e.id)).map(e=>e.kind));
+    if (evidence.has("gap")) return "gap";
+    if (key==="credit" && p.item.topic==="hit" && !evidence.has("close") &&
+        ["payment","lethal","impact"].every(k=>evidence.has(k))) return "unsealed_credit";
+    return unknown.specific.includes(key)?key:"incomplete";
+  }
+  return {contract,primary,windows,unresolved};
 })();
 if (typeof module!=="undefined") module.exports=MatchOutcomes;

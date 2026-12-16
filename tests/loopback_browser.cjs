@@ -28,8 +28,10 @@ async function connect(tab,posts) {
       clearTimeout(job.timer);
       if (error) job.reject(Error(error.message));
       else job.resolve(result);
-    } else if (method==="Runtime.exceptionThrown") failures.push(params.exceptionDetails.text);
-    else if (method==="Network.requestWillBeSent") {
+    } else if (method==="Runtime.exceptionThrown") {
+      const info=params.exceptionDetails;
+      failures.push(info.exception?.description || info.text);
+    } else if (method==="Network.requestWillBeSent") {
       const url = new URL(params.request.url);
       const expected = posts.includes(url.pathname) ? "POST" : "GET";
       if (url.origin!==host || params.request.method!==expected) failures.push("unexpected request");
@@ -49,7 +51,7 @@ async function connect(tab,posts) {
   async function run(fn,arg) {
     const expression = "("+fn+")("+JSON.stringify(arg)+")";
     const result = await send("Runtime.evaluate",{expression,returnByValue:true});
-    assert(!result.exceptionDetails,"Error in browser check");
+    assert(!result.exceptionDetails,result.exceptionDetails?.exception?.description || "Error in browser check");
     return result.result.value;
   }
   async function until(fn,arg) {

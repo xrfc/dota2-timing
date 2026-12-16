@@ -3,6 +3,8 @@
 // Present evidence only at the step it belongs to. A choice never enters a request.
 const MatchView=(()=>{
   const g=MatchGuide, $=id=>document.getElementById(id);
+  const {actionSeconds,spans,clock:{rate}}=MatchContract;
+  const fullSpan=spans.at(-1);
   const steps=["看局面","做判断","看操作","核结果","找依据","下一局"];
   const commands=["做出判断 →","确认选择，看操作 →","揭晓实际结果 →","逐条找依据 →","带到下一局 →","下一题 →"];
   const hints=[
@@ -186,7 +188,7 @@ const MatchView=(()=>{
   function action(s) {
     panel().append(choice(s));
     const list=el("ol",undefined,"commands");
-    const {locate}=locator(s,orderEvents(s),10);
+    const {locate}=locator(s,orderEvents(s),actionSeconds);
     locate(0);
     for (const e of orderEvents(s)) {
       const row=el("li");
@@ -197,34 +199,15 @@ const MatchView=(()=>{
       row.append(el("p","最早确认 "+g.stamp(e.known)+" · "+e.id,"note"));
       list.append(row);
     }
-    panel().append(list.children.length?list:fact("动作未知","本题前 10 秒没有可确认的本人指令。",true));
-    panel().append(el("p","这里只核对本人前 10 秒内可确认的本题操作。指令本身不能证明执行成功。","note"));
+    panel().append(list.children.length?list:fact("动作未知","本题前 "+actionSeconds+" 秒没有可确认的本人指令。",true));
+    panel().append(el("p","这里只核对本人前 "+actionSeconds+" 秒内可确认的本题操作。指令本身不能证明执行成功。","note"));
   }
   const color=status=>({yes:"good",no:"warm",conflict:"bad",unknown:"silent"})[status];
   const unknownReason=(s,key,v)=>{
     if(v.status==="conflict")return "证据互相冲突，需先检查实体代次、来源或重复支付。";
     if(v.status!=="unknown")return "";
-    if(s.p.state.status==="dead")return "预排时刻已经阵亡，不能向后借用复活后的行动。";
-    if(s.p.state.status==="missing")return "当前本人观察缺失。";
-    const rows=timeline(s).filter(e=>v.refs.includes(e.id));
-    if(rows.some(e=>e.kind==="gap"))return "观察中断，不能跨断点补成连续行动。";
-    if(key==="credit" && s.item.topic==="hit" && rows.some(e=>e.kind==="payment") &&
-       rows.some(e=>e.kind==="lethal") && rows.some(e=>e.kind==="impact") &&
-       !rows.some(e=>e.kind==="close"))
-      return "已见收款。还要核对同秒是否有另一笔款，以及这一发到收款之间是否中断。";
-    return ({
-      buyback:"对手买活没有可确认记录，不能据此判定没有买活。",
-      arrival:"同一兵的发次和到达证据不齐，只能回看出手。",
-      credit:"目标、归属或可确认回执尚未对齐。只看总金额不能证明这一笔。",
-      arrive:"缺少可核的通道或步行与落点记录，不能只按指令算到场。",
-      participate:"到场、有效伤害和此前交战是否已经结束，尚有一项没有核实。",
-      cover_first:"需要掩护与出手两个时刻，同一采样点不能判断先后。",
-      shift:"同一路的下一批双方兵没有唯一对上。",alive:"窗尾缺少完整生死记录。",
-      escape:"没有足够的撤离记录，不能靠撤退指令证明脱离。",
-      increase:"缺少能确认变化的计数。",reach:"兵批混杂或交汇时没有本人坐标。",
-      pull:"原兵成员没有连续对上。",fight:"缺相同成员与野怪的交战依据。",
-      catch:"同一趟的进营、回程或收款链条尚未闭合。"
-    })[key] || "到本窗口截止时仍缺完整依据。";
+    const reason=MatchOutcomes.unresolved(s.p,key,v,timeline(s));
+    return g.unknownText[reason];
   };
   function proof(s,goal,v,jump) {
     const section=el("div"), row=el("div",undefined,"result-row");
@@ -243,9 +226,9 @@ const MatchView=(()=>{
   function compare(s,jump) {
     const box=el("section",undefined,"card compare"), list=timeline(s);
     const w=s.o.windows.at(-1), scope=w.span+" 秒全窗";
-    const deadline=s.p.state.clock[1]+30*s.span;
+    const deadline=s.p.state.clock[1]+rate*s.span;
     box.append(el("h2","你的估时与可确认时刻 · "+scope),
-      el("p","上方按 "+s.span+" 秒核对。这里从起点看满 "+w.span+" 秒，每秒 30 个模拟步。点检查点查看全窗依据。","note"));
+      el("p","上方按 "+s.span+" 秒核对。这里从起点看满 "+w.span+" 秒，每秒 "+rate+" 个模拟步。点检查点查看全窗依据。","note"));
     function row(values,cls="") {
       const r=el("div",undefined,"comparison "+cls);
       for(const v of values)r.append(typeof v==="string"?el("span",v):v);
@@ -271,7 +254,7 @@ const MatchView=(()=>{
   }
   function outcome(s,jump) {
     const f=s.p.forecast, verdict=s.o.windows.find(w=>w.span===f.span).goals[f.goal];
-    const {locate}=locator(s,timeline(s),30);
+    const {locate}=locator(s,timeline(s),fullSpan);
     locate(0);
     const factBox=el("div",undefined,"fact");
     factBox.append(el("b","事前条件检查 · "+s.topic.goals[f.goal]),
@@ -353,11 +336,11 @@ const MatchView=(()=>{
   function evidence(s,via,back) {
     const all=timeline(s);
     const key=via?.goal;
-    const span=via?.span??s.span??30;
+    const span=via?.span??s.span??fullSpan;
     const v=key ? s.o.windows.find(w=>w.span===span).goals[key] : null;
     const refs=all.filter(e=>v?.refs.includes(e.id));
     const list=el("div"); list.id="records";
-    const {locate,points}=locator(s,all,30);
+    const {locate,points}=locator(s,all,fullSpan);
     function entry(e,host) {
       const b=button("",()=>locate(e.occurred[0]-s.item.second,e.id,true),"trace-btn");
       b.dataset.event=e.id;
@@ -380,7 +363,7 @@ const MatchView=(()=>{
     locate(first?first.occurred[0]-s.item.second:0,first?.id);
   }
   function lesson(s,go) {
-    const {locate}=locator(s,timeline(s),30);
+    const {locate}=locator(s,timeline(s),fullSpan);
     locate(0);
     panel().append(choice(s),fact("下局只盯这一件事",s.topic.next),
       el("p",unchosen,"practice-input"));

@@ -8,8 +8,17 @@ from dataclasses import replace
 from math import dist
 
 from dota_items.contracts.decision_case import Camp
-from dota_items.contracts.decision_match import CHAPTERS, SITES, Event, Start, clock, site
-from dota_items.contracts.decision_trace import AMOUNTS, HORIZONS, DecisionCase
+from dota_items.contracts.decision_match import (
+    CHAPTERS,
+    CUTS,
+    SITES,
+    SPANS,
+    Event,
+    Start,
+    clock,
+    site,
+)
+from dota_items.contracts.decision_trace import AMOUNTS, DecisionCase
 from dota_items.data.decision_case import order_view
 from dota_items.data.decision_conditions import skill_state
 
@@ -18,7 +27,6 @@ from .decision_case import Selection
 
 _INDEX = 4
 _ANCHOR = CHAPTERS[_INDEX][1]
-_CUTS = frozenset(h + d for h in HORIZONS for d in (0, 1))
 # Explicit exercise rosters. A serial number alone never identifies a wave.
 _COHORTS = {
     **{(i, 100): ("lane", 100) for i in (341, 342, 343, 345, 346)},
@@ -264,7 +272,7 @@ def _sample(frame, life, born, following):
     if a.position:
         place = _landmark(p, a.position)
         yield fact(0, "position", place, a.position, a.health)
-        if offset in _CUTS and a.last_hits is not None:
+        if offset in CUTS and a.last_hits is not None:
             yield fact(1, "hits", place, a.position, a.last_hits)
         if born:
             yield fact(2, "spawn", place, a.position, None)
@@ -298,7 +306,7 @@ def _sample(frame, life, born, following):
 
 def _seals(p, sources, rows):
     for i, layer in enumerate(sources):
-        for span in HORIZONS:
+        for span in SPANS:
             offset = span + i
             end = clock(_ANCHOR + offset)
             if not all((span, k) in layer.trace.complete_channels for k in AMOUNTS | {"death"}):

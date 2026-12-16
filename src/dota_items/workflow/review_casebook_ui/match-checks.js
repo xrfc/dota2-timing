@@ -5,27 +5,14 @@
 const MatchChecks=(()=>{
   const outcomes=typeof module!=="undefined"?require("./match-outcomes.js"):MatchOutcomes;
   const reviewChecks=typeof module!=="undefined"?require("./match-review.js"):MatchReview;
-  const schema="carry-journey/1";
-  const topics=["opening","hit","wave","support","exit","support","wave","siege"];
-  const anchors=[18,41,46,188,715,1140,2140,2290];
-  const cohorts=[1,1,1,80,100,120,140,160];
+  const {schema,matches,dire,chapters,offsets,clock:sourceClock,spans,actionSeconds,
+    commands,results,common,directed,measured}=outcomes.contract;
+  const topics=chapters.map(row=>row[0]), anchors=chapters.map(row=>row[1]);
+  const cohorts=chapters.map(row=>row[2]), starts=chapters.length*offsets.length;
+  const seals=spans.flatMap(span=>offsets.map(shift=>span+shift));
   const sites="lane front flank tower retreat camp lotus other base support objective high home river";
   const numbers="health mana hits gold speed attack_range camp_seen wave_eta ally_eta objective_eta tp_min respawn allies enemies";
   const flags="tower ready skill route tp landing buyback";
-  const commands={
-    opening:"move", hit:"cast attack", wave:"hold withdraw move",
-    exit:"move attack", support:"walk teleport", siege:"push guard withdraw"
-  };
-  const results={
-    opening:"join opposing station ally_left", hit:"launch impact lethal escape",
-    wave:"pulling neutral engaged join opposing position",
-    exit:"neutral next position clear resupply", support:"channel cancel arrive ally_left objective_end fight_end",
-    siege:"contact defend spend escape buyback"
-  };
-  const common="spot damage taken payment hits death spawn gap close".split(" ");
-  const directed=("cast attack teleport walk push spot join opposing ally_left launch impact lethal payment "+
-    "damage taken pulling neutral engaged next channel cancel arrive objective_end fight_end contact defend buyback").split(" ");
-  const measured="cast launch impact lethal payment damage taken hits engaged next resupply contact defend spend".split(" ");
   const base="schema stage number selection_id case_id ";
   const check=value=>{if (!value) throw new Error("Invalid practice record");};
   const exact=(v,fields)=>v && typeof v==="object" && !Array.isArray(v) &&
@@ -38,26 +25,28 @@ const MatchChecks=(()=>{
   const same=(a,b)=>a===b || (a && b && typeof a==="object" && typeof b==="object" &&
     Array.isArray(a)===Array.isArray(b) && Object.keys(a).length===Object.keys(b).length &&
     Object.keys(a).every(k=>Object.hasOwn(b,k) && same(a[k],b[k])));
-  const tick=second=>second*30+1;
+  const tick=second=>second*sourceClock.rate+sourceClock.origin;
   function stamp(v,atStart=false) {
     if (!Array.isArray(v) || v.length!==3 || !v.every(n=>count(n))) return false;
     const [second,simulation,network]=v;
     const step=simulation-tick(second);
     // Only this synthetic source has a declared 30-tick clock and 90 paused ticks.
-    return count(step,atStart?0:29) && network===simulation+2984+(second>=1143?90:0);
+    const {rate,networkOffset,pauseAt,pauseTicks}=sourceClock;
+    return count(step,atStart?0:rate-1) &&
+      network===simulation+networkOffset+(second>=pauseAt?pauseTicks:0);
   }
 
   function scheduled(item,number) {
-    const n=number-1, match=401+Math.floor(n/16), index=Math.floor(n%16/2);
+    const n=number-1, match=matches[Math.floor(n/starts)], index=Math.floor(n%starts/offsets.length);
     check(exact(item,"number selection_id match_id player_slot hero_id team index second topic") &&
-      count(n,159) && item.number===number && digest(item.selection_id) && item.match_id===match &&
-      item.player_slot===(match===404?128:0) && item.hero_id===6 && item.team===(match===404?3:2) &&
-      item.index===index && item.topic===topics[index] && item.second===anchors[index]+n%2);
+      count(n,starts*matches.length-1) && item.number===number && digest(item.selection_id) && item.match_id===match &&
+      item.player_slot===(match===dire?128:0) && item.hero_id===6 && item.team===(match===dire?3:2) &&
+      item.index===index && item.topic===topics[index] && item.second===anchors[index]+offsets[n%offsets.length]);
   }
 
   function catalog(data) {
     check(exact(data,"schema items") && data.schema===schema && Array.isArray(data.items) &&
-      data.items.length===160);
+      data.items.length===matches.length*starts);
     const ids=new Set();
     for (const [i,item] of data.items.entries()) {
       scheduled(item,i+1);
@@ -131,14 +120,14 @@ const MatchChecks=(()=>{
 
   function eventShape(e,item,action) {
     check(exact(e,"id index actor life kind occurred received known target site batch value xy") &&
-      count(e.index,7) && count(e.life,99) && e.life>0 && actor(e.actor) &&
+      count(e.index,chapters.length-1) && count(e.life,99) && e.life>0 && actor(e.actor) &&
       typeof e.id==="string" && /^[0-9]{4}$/.test(e.id.slice(-4)) &&
       e.id===[item.match_id,item.player_slot,e.index,e.life,e.id.slice(-4)].join(".") &&
       (e.target===null || unit(e.target)) && (e.site===null || sites.split(" ").includes(e.site)) &&
       (e.batch===null || count(e.batch,9999)) && (e.value===null || count(e.value)) &&
       (e.xy===null || pos(e.xy)) && stamp(e.occurred) && stamp(e.received) && stamp(e.known));
-    const start=anchors[e.index], span=action?10:30, topic=topics[e.index];
-    const permitted=(action?commands:results)[topic].split(" ");
+    const start=anchors[e.index], span=action?actionSeconds:spans.at(-1), topic=topics[e.index];
+    const permitted=(action?commands:results)[topic];
     check(permitted.includes(e.kind) || !action && common.includes(e.kind));
     if (directed.includes(e.kind)) check(e.target);
     if (action && e.kind!=="cast") check(e.value===null);
@@ -154,12 +143,12 @@ const MatchChecks=(()=>{
     if (action || !["gap","hits","spot","position","close","death"].includes(e.kind)) check(e.site);
     if (!["gap","close","hits","death","attack"].includes(e.kind)) check(e.xy);
     if (e.kind==="close") {
-      check([6,7,8,9,20,21,30,31].includes(e.occurred[0]-start) && stamp(e.occurred,true) &&
+      check(seals.includes(e.occurred[0]-start) && stamp(e.occurred,true) &&
         same(e.known,e.occurred) && [e.target,e.site,e.value,e.xy].every(x=>x===null));
     }
     check(e.occurred[1]>tick(Math.max(start,item.second)) &&
       e.occurred[1]<=e.received[1] && e.received[1]<=e.known[1] &&
-      e.known[1]<=tick(Math.min(start+1,item.second)+span));
+      e.known[1]<=tick(Math.min(start+offsets.at(-1),item.second)+span));
   }
 
   function stream(events,item,action,prior=[]) {
@@ -363,7 +352,7 @@ const MatchChecks=(()=>{
 
   function review(body,item,items,summary) {
     const group=items.filter(r=>r.match_id===item.match_id);
-    check(group.length===16 && same(item,items[item.number-1]) && typeof summary==="boolean" &&
+    check(group.length===starts && same(item,items[item.number-1]) && typeof summary==="boolean" &&
       exact(body,"schema purpose selection_id match_id scheduled clips"+(summary?" evidence":" positions")) &&
       body.schema===schema && body.purpose===(summary?"post_game_summary":"post_game_highlights") &&
       body.match_id===item.match_id && body.selection_id===item.selection_id && body.scheduled===group.length &&

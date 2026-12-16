@@ -3,6 +3,8 @@
 "use strict";
 const MatchReview=(()=>{
   const outcomes=typeof module!=="undefined"?require("./match-outcomes.js"):MatchOutcomes;
+  const {clock:{rate},actionSeconds,spans}=outcomes.contract;
+  const full=spans.at(-1);
   const check=v=>{if (!v) throw new Error("Inconsistent practice summary");};
   const same=(a,b)=>a && b && a[0]===b[0] && a[1]===b[1];
   const ascii=(a,b)=>a===b?0:a<b?-1:1;
@@ -74,7 +76,7 @@ const MatchReview=(()=>{
         camps.set(camp,p.state.camp_seen);
       }
       for (const [stage,layer] of [[1,a],[2,o]]) for (const e of layer.events) {
-        if(stage===2 && e.kind==="spot")coveredUntil.set(e.id,p.item.second+30);
+        if(stage===2 && e.kind==="spot")coveredUntil.set(e.id,p.item.second+full);
         const wire=JSON.stringify(e,Object.keys(e).sort());
         if (ids.has(e.id)) check(ids.get(e.id)===wire && ledgers[stage].has(e.id));
         else {
@@ -88,10 +90,10 @@ const MatchReview=(()=>{
     for (const [index,row] of evidence.entries()) {
       earlierObservations(row,results,evidence[index-1]?.[0],coveredUntil);
       const now=row[0].state.clock[1];
-      for (const [stage,seconds] of [[1,10],[2,30]]) {
+      for (const [stage,seconds] of [[1,actionSeconds],[2,full]]) {
         const actual=new Set(row[stage].events.map(e=>e.id));
         for (const e of ledgers[stage].values())
-          check(actual.has(e.id)===(at(e)>now && e.known[1]<=now+30*seconds));
+          check(actual.has(e.id)===(at(e)>now && e.known[1]<=now+rate*seconds));
       }
     }
   }
@@ -145,7 +147,7 @@ const MatchReview=(()=>{
             e.kind==="channel" && at(cast)<=at(e) && at(e)<at(start) ||
             e.kind==="cancel" && e!==direct && at(cast)<=at(e) && at(e)<=at(direct) ||
             e.kind==="arrive" && state.tp_min!==null && at(start)<at(e) &&
-              at(e)-at(start)>=30*state.tp_min && at(e)<at(direct));
+              at(e)-at(start)>=rate*state.tp_min && at(e)<at(direct));
         });
       }
       if (direct.kind==="payment" && refs.some(e=>e.kind==="payment" &&
@@ -177,7 +179,7 @@ const MatchReview=(()=>{
     }
     function propose(direct,kind,role) {
       const main=kind===goal;
-      const limit=state.clock[1]+30*(main?span:30);
+      const limit=state.clock[1]+rate*(main?span:full);
       const commands=orders.filter(e=>e.known[1]<=limit);
       const first=commands[0];
       if (!first || !direct || at(direct)<at(first) || (!main && at(direct)===at(first)) ||

@@ -101,6 +101,12 @@ def make_center_server(port, *, with_local=False, book=None, journey=None):
         "decision.css",
     )
     files = {"/" + name: read_source_bytes(UI / name) for name in names}
+    # Node reads the same static JSON. Serve only re-serialized data on a
+    # fixed script path so the browser can load it before the validators.
+    contract = json.loads(read_source_bytes(UI / "match-contract-v1.json"))
+    files["/match-contract.js"] = (
+        b'"use strict";\nconst MatchContract=Object.freeze(' + json_bytes(contract) + b");\n"
+    )
     files["/catalog.json"] = json_bytes(book.catalog())
     library = {"maps": "disabled", "viewer": "disabled"}
     maps_handler = None

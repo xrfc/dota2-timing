@@ -8,9 +8,13 @@ combat result, hidden enemy or later ability use.
 from functools import cache
 
 from dota_items.contracts.decision_match import (
+    ACTION_SECONDS,
     CHAPTERS,
+    CUTS,
     MATCHES,
+    OFFSETS,
     SITES,
+    SPANS,
     Event,
     Start,
     _flip,
@@ -31,7 +35,7 @@ def schedule():
         Start(player(m), index, at + shift)
         for m in MATCHES
         for index, (_, at) in enumerate(CHAPTERS)
-        for shift in (0, 1)
+        for shift in OFFSETS
     )
 
 
@@ -440,7 +444,7 @@ def _effects(log, flags):
     dict(opening=_opening, hit=_hit, wave=_wave, support=_support, siege=_siege)[topic](log, flags)
     # These are explicit synthetic stream seals at registered frame cutoffs.
     # A gap invalidates completeness even when another channel has a seal.
-    for offset in sorted({h + d for h in (6, 8, 20, 30) for d in (0, 1)}):
+    for offset in sorted(CUTS):
         if any(
             e.occurred[0] <= log.at + offset
             and (e.kind == "gap" or e.known[1] > clock(log.at + offset)[1] >= e.occurred[1])
@@ -465,7 +469,7 @@ def _chapter(p, index, commands):
 
 
 def _read(s, commands):
-    stop = s.second + (10 if commands else 30)
+    stop = s.second + (ACTION_SECONDS if commands else SPANS[-1])
     events = (
         row
         for i, (_, at) in enumerate(CHAPTERS)

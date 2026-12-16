@@ -2,57 +2,36 @@
 
 from collections import defaultdict
 
-from dota_items.contracts.decision_match import CHAPTERS, SPANS, Event, clock
+from dota_items.contracts.decision_match import (
+    ACTION_SECONDS,
+    CHAPTERS,
+    CUTS,
+    DIRECTED,
+    MEASURED,
+    OFFSETS,
+    SPANS,
+    Event,
+    clock,
+    permits,
+)
 
-_ACTIONS = {
-    "opening": "move",
-    "hit": "cast attack",
-    "wave": "hold withdraw move",
-    "exit": "move attack",
-    "support": "teleport walk",
-    "siege": "push guard withdraw",
-}
-_OUTCOMES = {
-    "opening": "join opposing station ally_left",
-    "hit": "launch impact lethal escape",
-    "wave": "pulling neutral engaged join opposing position",
-    "exit": "neutral next position clear resupply",
-    "support": "channel cancel arrive ally_left objective_end fight_end",
-    "siege": "contact defend spend escape buyback",
-}
-_COMMON = set("spot damage taken payment hits death spawn gap close".split())
-_TARGET = set(
-    (
-        "cast attack teleport walk push spot join opposing ally_left launch impact lethal "
-        "payment damage taken pulling neutral engaged next channel cancel arrive "
-        "objective_end fight_end contact defend buyback"
-    ).split()
-)
-_VALUE = set(
-    (
-        "cast launch impact lethal payment damage taken hits "
-        "engaged next resupply contact defend spend"
-    ).split()
-)
 _FRAMES = set("position hits spawn resupply neutral next spot".split())
-_CUTS = {h + d for h in SPANS for d in (0, 1)}
 
 
 def _valid(s, e, commands):
     topic, start = CHAPTERS[e.index]
-    span = 10 if commands else 30
-    allowed = (_ACTIONS if commands else _OUTCOMES)[topic].split()
+    span = ACTION_SECONDS if commands else SPANS[-1]
     if not (
         e.player == s.player
         and e.actor == (100, 7)
-        and (e.kind in allowed or not commands and e.kind in _COMMON)
+        and permits(e.index, e.kind, commands=commands)
         and clock(max(start, s.second))
         < e.occurred
         <= e.known
-        <= clock(min(start + 1, s.second) + span)
+        <= clock(min(start + OFFSETS[-1], s.second) + span)
         and (e.batch is not None or e.kind == "gap")
-        and (e.kind not in _TARGET or e.target)
-        and (e.kind not in _VALUE or e.value is not None)
+        and (e.kind not in DIRECTED or e.target)
+        and (e.kind not in MEASURED or e.value is not None)
         and (e.kind not in ("launch", "impact", "lethal", "payment") or e.value)
         and (e.kind in ("gap", "hits", "spot", "position", "close", "death") or e.site)
         and (e.kind in ("gap", "close", "hits", "death", "attack") or e.xy)
@@ -60,7 +39,7 @@ def _valid(s, e, commands):
         return False
     if e.kind == "close":
         return (
-            e.occurred[0] - start in _CUTS
+            e.occurred[0] - start in CUTS
             and e.occurred == clock(e.occurred[0]) == e.known
             and e.xy is e.target is e.value is e.site is None
         )

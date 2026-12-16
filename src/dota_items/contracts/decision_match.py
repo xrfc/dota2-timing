@@ -20,6 +20,9 @@ CHAPTERS = (
 )
 ROUTE = (0, 1, 2, 4, 5, 7)
 SPANS = HORIZONS
+ACTION_SECONDS = 10
+OFFSETS = (0, 1)
+CUTS = frozenset(span + offset for span in SPANS for offset in OFFSETS)
 PRIMARY = {
     "opening": ("contact", 20),
     "hit": ("credit", 8),
@@ -84,7 +87,7 @@ class Start:
             and type(self.index) is int
             and 0 <= self.index < len(CHAPTERS)
             and type(self.second) is int
-            and self.second - self.anchor in (0, 1)
+            and self.second - self.anchor in OFFSETS
         ):
             raise ValueError("Unscheduled observer or moment")
 
@@ -138,15 +141,50 @@ def _pair(xy):
     )
 
 
-COMMANDS = frozenset(
-    ("move", "attack", "cast", "teleport", "withdraw", "hold", "walk", "push", "guard")
+# Episode-specific names, independent of the display labels or choice vocabulary.
+ACTION_KINDS = {
+    "opening": frozenset({"move"}),
+    "hit": frozenset("cast attack".split()),
+    "wave": frozenset("hold withdraw move".split()),
+    "exit": frozenset("move attack".split()),
+    "support": frozenset("teleport walk".split()),
+    "siege": frozenset("push guard withdraw".split()),
+}
+RESULT_KINDS = {
+    "opening": frozenset("join opposing station ally_left".split()),
+    "hit": frozenset("launch impact lethal escape".split()),
+    "wave": frozenset("pulling neutral engaged join opposing position".split()),
+    "exit": frozenset("neutral next position clear resupply".split()),
+    "support": frozenset("channel cancel arrive ally_left objective_end fight_end".split()),
+    "siege": frozenset("contact defend spend escape buyback".split()),
+}
+COMMON_RESULTS = frozenset("spot damage taken payment hits death spawn gap close".split())
+DIRECTED = frozenset(
+    (
+        "cast attack teleport walk push spot join opposing ally_left launch impact lethal "
+        "payment damage taken pulling neutral engaged next channel cancel arrive "
+        "objective_end fight_end contact defend buyback"
+    ).split()
 )
-FACTS = frozenset(
-    "spot join opposing station ally_left launch impact lethal payment hits escape damage taken "
-    "pulling neutral engaged next position clear death spawn resupply rotate "
-    "channel cancel arrive objective_end fight_end contact defend spend buyback "
-    "gap close blind away".split()
+MEASURED = frozenset(
+    (
+        "cast launch impact lethal payment damage taken hits "
+        "engaged next resupply contact defend spend"
+    ).split()
 )
+COMMANDS = frozenset().union(*ACTION_KINDS.values())
+FACTS = COMMON_RESULTS.union(*RESULT_KINDS.values())
+
+
+def permits(index: int, kind: str, *, commands: bool) -> bool:
+    if type(index) is not int or not 0 <= index < len(CHAPTERS) or type(kind) is not str:
+        return False
+    topic = CHAPTERS[index][0]
+    if commands:
+        return kind in ACTION_KINDS[topic]
+    return kind in RESULT_KINDS[topic] or kind in COMMON_RESULTS
+
+
 # Coordinates are only exercise geometry. No passability or real-map claim.
 _SITES = {
     "lane": (0, -4300),

@@ -6,7 +6,7 @@ payload; it cannot prove that a later observation agrees with an earlier one.
 
 from collections import defaultdict
 
-from dota_items.contracts.decision_match import CHAPTERS, COMMANDS, cohort
+from dota_items.contracts.decision_match import CHAPTERS, COMMANDS, SPANS, cohort
 
 
 def provenance(state, e):
@@ -276,7 +276,7 @@ def history(evidence):
                         raise ValueError("Earlier sighting contradicts an observed location")
         for r in outcome["events"]:
             if r["kind"] == "spot":
-                covered_until[r["id"]] = now[0] + 30
+                covered_until[r["id"]] = now[0] + SPANS[-1]
             if events.setdefault(r["id"], r) != r:
                 raise ValueError("An event changed inside an overlapping result")
         previous[m] = p
