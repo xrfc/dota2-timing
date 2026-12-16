@@ -417,7 +417,7 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 1. `9376d79` 在实现前登记[对照方案](acceptance/decision-coaching-plan-001.json)，`0d63500` 交付[六道题的预判、计时和主窗证据](carry-integration.md#先猜结果再改等待时间)。不改变原问题、实况和 31 项手写参照。
 2. [配对结果](carry-integration.md#两种预判在哪些题上不同)的净增加集中于 402 场。分题前五和原顺序都命中 22/43，风险从 10/11 降到 8/11。分题只供切换，保留原顺序和时间均匀对照。详见[同分时换掉的案例](carry-integration.md#换一种顺序复习)。
-3. `caf1b39` 登记 [007](acceptance/decision-progression-20261216-007/manifest.json)。当前目录、登记提交和解压包可复算 13 条命令及三个入口。浏览器专项、兼容试验和限制见[交付记录](validation-and-delivery.md#预判与分题复习验收)。整库检查在最终提交上串行运行，结果随本轮 PR 记录。
+3. `caf1b39` 登记 [007](acceptance/decision-progression-20261216-007/manifest.json)。`ba974db` 修正独立包的测试发现范围和架构统计。当前目录、登记提交和解压包可复算 13 条命令及三个入口。浏览器专项、兼容试验和限制见[交付记录](validation-and-delivery.md#预判与分题复习验收)。整库检查在最终提交上串行运行，结果随本轮 PR 记录。
 
 **下一项建议。** 新增判断规则前，先在独立编写、事前封存的合成对局检验跨场稳定性。特别核对 402 类条件缺一项仍成功、407 类整波误判及 405 类支援风险漏选。每场等权和相邻秒去重提前约定。若要讨论真人教学或真实选例，需要另行明确数据用途、样本及授权。既有一次性核验均已结束，真实逐例、独立 60 场、研究划分和训练保持原边界。
 

@@ -8,7 +8,7 @@
 |---|---|---|
 | 事前判断 | [同题对照](carry-integration.md#两种预判在哪些题上不同)在 112 个共同起点上答对 82 个，原条件 72 个。时间假设的 18 组条件中 9 组有相反结果 | 只在 402 场净增加，407 场减少。未作独立验证 |
 | 赛后复习 | [分题顺序](carry-integration.md#换一种顺序复习)用同一批 61 条去重候选。前五共同命中 13 条，另各命中 9 条 | 两者均未胜过均匀对照，保持原顺序。未验证教学效果 |
-| 公开交付 | [007 清单](acceptance/decision-progression-20261216-007/manifest.json)与[本机指引](acceptance/decision-progression-20261216-007/START.txt)可重建独立包。四项浏览器测试在解压后实跑 | 本次只在 Linux 验证。单次真实核验未续用 |
+| 公开交付 | [007 清单](acceptance/decision-progression-20261216-007/manifest.json)与[本机指引](acceptance/decision-progression-20261216-007/START.txt)可重建独立包。包内 566 项通过，另有 4 项浏览器实跑。补回独立测试范围，完整仓库的 8 份测试仍保留 | 本次只在 Linux 验证。单次真实核验未续用 |
 
 ## 12 月 16 日复盘代码维护
 

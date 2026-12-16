@@ -1,6 +1,6 @@
 # 脚本职责导航
 
-公开练习 007 的三个入口、固定输入和命令输出可以用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 一起核对。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py`。默认按 007 在临时目录核验 13 条命令。追加 `--bundle dota-review-public-007.zip` 在全部检查通过后导出新的独立包，不覆盖同名文件。解压后看 `START.txt`。
+公开练习 007 的三个入口、固定输入和命令输出可以用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 一起核对。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py`。默认按 007 在临时目录核验 13 条命令。追加 `--bundle dota-review-public-007.zip` 在全部检查通过后导出新的独立包，不覆盖同名文件。解压后看 `START.txt`。 如已安装 pytest 和 Node，可在解压目录运行 `python -m pytest -q` 做公开专项。独立包的 `pytest.ini` 只收集六段练习、专用浏览器验收及标准库交付测试。
 
 [verify_decision_delivery.py](verify_decision_delivery.py) 在空目录核对[公开交付](../docs/carry-integration.md#复算已登记的公开交付)。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded` 从本机 Git 取 003 的指定文件。把版本换成 002、004、005 或 006 可按相同方式核对其他登记。省略 `--recorded` 会严格核对当前目录，已维护的文件与旧版不同时会失败。命令清单仅用于比对，实际执行参数在脚本中列明。
 
