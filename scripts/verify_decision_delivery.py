@@ -6,8 +6,10 @@ import os
 import subprocess
 import sys
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 # Manifest bytes and the independently pinned set of paths and command labels.
@@ -37,6 +39,11 @@ EDITIONS = {
         "23ea7822fe94c52646e1987542213d2846de037feb49c143320823b4a6a7d2cf",
         "a153a534ebff0dc6785a1e49b6845a8c5f32ccc61b22f77b6ade2960a75b3286",
     ),
+    "007": (
+        "decision-progression-20261216-007",
+        "a9f3d833e62c56cfef5dfe191e68658ef76b7550b4518aa616747617d93620a1",
+        "5daf4d9e0e845aa513dc44d8dde421f934ba00185590aeb550dbca207fb040ab",
+    ),
 }
 FILES = ("sources", "inputs", "outputs")
 LABEL = "PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py "
@@ -54,6 +61,11 @@ COMMANDS = (
     "match-audit",
     "match-audit --details",
 )
+COACHING = ("coaching-audit", "coaching-audit --details")
+
+
+def commands_for(edition):
+    return COMMANDS + COACHING if edition == "007" else COMMANDS
 
 
 class Mismatch(ValueError):
@@ -78,13 +90,15 @@ def manifest(data, edition):
     body = json.loads(data)
     groups = (*FILES, "commands")
     metadata = {"schema", "purpose", "base", "code", "preregistration"}
+    if edition == "007":
+        metadata.add("coaching_preregistration")
     if (
         type(body) is not dict
         or set(body) != metadata.union(groups)
         or body["schema"] != "public-exercise-manifest/1"
         or body["purpose"] != "invented_only"
         or any(type(body[key]) is not dict for key in groups)
-        or set(body["commands"]) != {LABEL + c for c in COMMANDS}
+        or set(body["commands"]) != {LABEL + c for c in commands_for(edition)}
     ):
         raise Mismatch("changed manifest scope, purpose or commands")
     names = json.dumps({k: sorted(body[k]) for k in groups}, sort_keys=True, separators=(",", ":"))
@@ -165,9 +179,40 @@ def run(directory, *args):
     return result.stdout
 
 
-def verify(edition, use_recorded, root=ROOT):
+def _bundle(copy, manifest_path, data, body, target):
+    """Export only registered bytes from the verified copy. Never walk the checkout."""
+    files = {}
+    for group in FILES:
+        for name, expected in body[group].items():
+            content = local(copy, name)
+            compare(name, content, expected)
+            files[name] = content
+    verifier = "scripts/verify_decision_delivery.py"
+    files[verifier] = local(ROOT, verifier)
+    files[manifest_path] = data
+    files["START.txt"] = files[manifest_path.removesuffix("manifest.json") + "START.txt"]
+    files["pytest.ini"] = b"[pytest]\npythonpath = src\n"
+    buffer = BytesIO()
+    # Use stored entries and a fixed date, without host-dependent compression or mtimes.
+    with ZipFile(buffer, "w") as archive:
+        for name, content in sorted(files.items()):
+            info = ZipInfo(name)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, content)
+    raw = buffer.getvalue()
+    with target.open("xb") as stream:
+        stream.write(raw)
+    print(f"bundle {target} files={len(files)} sha256={digest(raw)}")
+
+
+def verify(edition, use_recorded, root=ROOT, *, bundle=None):
+    if bundle is not None and (edition != "007" or bundle.suffix.lower() != ".zip"):
+        raise Mismatch("--bundle requires release 007 and a new .zip path")
     path = "docs/acceptance/" + EDITIONS[edition][0] + "/manifest.json"
-    body = manifest(local(root, path), edition)
+    data = local(root, path)
+    body = manifest(data, edition)
+    commands = commands_for(edition)
     print(f"{sys.platform} python={sys.version.split()[0]} release={edition} code={body['code']}")
 
     def read(name):
@@ -176,25 +221,33 @@ def verify(edition, use_recorded, root=ROOT):
         return local(root, name)
 
     with TemporaryDirectory(prefix="public-review-") as folder:
-        copy = Path(folder)
+        copy = Path(folder).resolve()
         prepare(body, copy, read)
-        for args in COMMANDS:
+        for args in commands:
             output = run(copy, "scripts/review_casebook.py", *args.split())
             compare(args, output, body["commands"][LABEL + args])
             print(f"matched {args} {digest(output)}", flush=True)
         print(run(copy, "tests/test_decision_public_delivery.py").decode().strip())
-        print(f"verified {len(COMMANDS)} commands and all three loopback routes")
+        print(f"verified {len(commands)} commands and all three loopback routes")
+        if bundle is not None:
+            _bundle(copy, path, data, body, bundle)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", choices=sorted(EDITIONS), default=max(EDITIONS))
     parser.add_argument(
+        "--bundle",
+        type=Path,
+        metavar="NEW.zip",
+        help="After verification, export a portable public copy of release 007 without overwriting",
+    )
+    parser.add_argument(
         "--recorded", action="store_true", help="Read public blobs at the pinned Git commit"
     )
     args = parser.parse_args()
     try:
-        verify(args.release, args.recorded)
+        verify(args.release, args.recorded, bundle=args.bundle)
     except (ValueError, OSError, subprocess.TimeoutExpired) as error:
         print(f"verification failed on {sys.platform}: {error}", file=sys.stderr)
         return 1

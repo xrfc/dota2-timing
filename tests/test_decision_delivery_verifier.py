@@ -3,6 +3,7 @@
 import importlib.util
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -23,6 +24,28 @@ def test_manifests_bind_original_inputs_fixed_outputs_and_the_same_eleven_comman
     reference = delivery.manifest(raw("002"), "002")
     body = delivery.manifest(raw(edition), edition)
     assert len(body["sources"]) >= 142
+    if edition == "007":
+        assert len(body["sources"]) == 164
+        assert body["coaching_preregistration"] == "9376d792e6c36b18029078bb53e457f4394c0b97"
+        assert delivery.commands_for(edition) == (
+            *delivery.COMMANDS,
+            "coaching-audit",
+            "coaching-audit --details",
+        )
+        assert len(body["commands"]) == 13
+        for group, filename in (
+            ("inputs", "decision-coaching-plan-001.json"),
+            ("outputs", "decision-coaching-001.json"),
+        ):
+            path = "docs/acceptance/" + filename
+            digest = body[group].pop(path)
+            assert digest == delivery.digest(delivery.local(ROOT, path))
+            if group == "outputs":
+                assert digest == body["commands"][delivery.LABEL + "coaching-audit"]
+        for command in delivery.COACHING:
+            assert len(body["commands"].pop(delivery.LABEL + command)) == 64
+    else:
+        assert delivery.commands_for(edition) == delivery.COMMANDS
     assert len(body["commands"]) == len(delivery.COMMANDS) == 11
     assert body["commands"] == reference["commands"]
     assert body["preregistration"] == reference["preregistration"]
@@ -34,11 +57,12 @@ def test_manifests_bind_original_inputs_fixed_outputs_and_the_same_eleven_comman
                 assert expected in body["commands"].values()
 
 
+@pytest.mark.parametrize("edition", ["002", "007"])
 @pytest.mark.parametrize(
     "change", ["purpose", "command", "path", "fewer", "edit", "revision", "line"]
 )
-def test_fail_before_resolving_any_unregistered_path_or_running_a_command(change):
-    content = raw("002")
+def test_fail_before_resolving_any_unregistered_path_or_running_a_command(change, edition):
+    content = raw(edition)
     body = json.loads(content)
     error = "scope"
     if change == "purpose":
@@ -59,7 +83,7 @@ def test_fail_before_resolving_any_unregistered_path_or_running_a_command(change
         error = "platform line endings"
     data = content.replace(b"\n", b"\r\n") if change == "line" else json.dumps(body).encode()
     with pytest.raises(delivery.Mismatch, match=error):
-        delivery.manifest(data, "002")
+        delivery.manifest(data, edition)
 
 
 def test_missing_and_changed_files_are_reported_without_executing_the_copy(tmp_path, monkeypatch):
@@ -97,3 +121,80 @@ def test_commands_only_see_copied_public_files_and_run_without_site_packages(tmp
         encoding="utf-8",
     )
     assert delivery.run(tmp_path, "probe.py").strip() == b"ok"
+
+
+def _fake_run(copy, *args):
+    # Include an unregistered file in the verified directory to check the export boundary.
+    (copy / "do-not-bundle.local").write_bytes(b"unused")
+    return b""
+
+
+@pytest.fixture
+def snapshot(tmp_path, monkeypatch):
+    # Keep the real path and command allowlists. Use independent test blobs so
+    # later releases can edit their working copy without invalidating this test.
+    folder, _, scope = delivery.EDITIONS["007"]
+    body = json.loads(raw("007"))
+    for group in delivery.FILES:
+        body[group] = {name: delivery.digest(name.encode()) for name in body[group]}
+    body["commands"] = dict.fromkeys(body["commands"], delivery.digest(b""))
+    data = json.dumps(body).encode()
+    manifest = tmp_path / "docs/acceptance" / folder / "manifest.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_bytes(data)
+    monkeypatch.setitem(delivery.EDITIONS, "007", (folder, delivery.digest(data), scope))
+    monkeypatch.setattr(delivery, "recorded", lambda root, revision, name: name.encode())
+    monkeypatch.setattr(delivery, "run", _fake_run)
+    return data
+
+
+def test_bundle_is_deterministic_has_an_exact_file_set_and_will_not_overwrite(tmp_path, snapshot):
+    a, b = tmp_path / "first.zip", tmp_path / "second.zip"
+    for path in (a, b):
+        delivery.verify("007", True, root=tmp_path, bundle=path)
+    assert a.read_bytes() == b.read_bytes()
+    with pytest.raises(FileExistsError):
+        delivery.verify("007", True, root=tmp_path, bundle=b)
+    assert a.read_bytes() == b.read_bytes()
+    with ZipFile(a) as archive:
+        body = delivery.manifest(snapshot, "007")
+        folder = "docs/acceptance/" + delivery.EDITIONS["007"][0] + "/"
+        expected = {
+            "START.txt",
+            "pytest.ini",
+            folder + "manifest.json",
+            "scripts/verify_decision_delivery.py",
+        }
+        for group in delivery.FILES:
+            for name, digest in body[group].items():
+                expected.add(name)
+                assert delivery.digest(archive.read(name)) == digest
+        assert archive.namelist() == sorted(expected)
+        assert archive.read(folder + "manifest.json") == snapshot
+        assert archive.read("START.txt") == archive.read(folder + "START.txt")
+        assert all(n.date_time == (1980, 1, 1, 0, 0, 0) for n in archive.infolist())
+
+
+def test_no_bundle_on_failure_or_postcheck_change(tmp_path, snapshot, monkeypatch):
+    target = tmp_path / "unchecked.zip"
+    monkeypatch.setattr(delivery, "run", lambda *_: b"unexpected command output")
+    with pytest.raises(delivery.Mismatch, match="center-audit"):
+        delivery.verify("007", True, root=tmp_path, bundle=target)
+    assert not target.exists()
+
+    def tamper(copy, *args):
+        if args[0].startswith("tests/"):
+            (copy / "scripts/review_casebook.py").write_bytes(b"unexpected change")
+        return b""
+
+    monkeypatch.setattr(delivery, "run", tamper)
+    with pytest.raises(delivery.Mismatch, match="changed bytes: scripts/review_casebook"):
+        delivery.verify("007", True, root=tmp_path, bundle=target)
+    assert not target.exists()
+
+
+@pytest.mark.parametrize(("edition", "name"), [("006", "old.zip"), ("007", "artifact.txt")])
+def test_rejects_unregistered_exports(edition, name, tmp_path):
+    with pytest.raises(delivery.Mismatch, match="--bundle"):
+        delivery.verify(edition, False, bundle=tmp_path / name)
+    assert not list(tmp_path.iterdir())
