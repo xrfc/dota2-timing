@@ -18,11 +18,13 @@
 
 [Windows 公开发布测试](validation-and-delivery.md#复盘代码维护验证)已在专用端口由原生 Python 和 Node 实跑 4 项。Linux 的独立进程检查会在收集阶段发现归档耦合。复跑命令为 `py -3 -B tests/decision_cdp.py`。未扩大旧归档支持范围。
 
-[D7 公开交付](carry-integration.md#复算已登记的公开交付)已从原提交在空目录核对 002 的 11 条命令和全部起点。使用校验器的 `--release 002 --recorded`，直接以工作区复算旧清单会暴露实际改动。当前维护版将在稳定字段对照完成后单独登记。
+[D7 公开交付](carry-integration.md#复算已登记的公开交付)已从原提交在空目录核对 002 的 11 条命令和全部起点。使用校验器的 `--release 002 --recorded`，直接以工作区复算旧清单会暴露实际改动。后续登记见下文。
 
 [D8 协议](carry-integration.md#核对六段协议)已对照八个节点、模拟时钟、窗口、目标、事件和 19 类未知说明。运行 `tests/test_decision_match_protocol.py` 及 D6 实走。页面与离线判定保留独立实现，真实语义仍待对应来源。
 
-[003 维护版](acceptance/decision-progression-20261216-003/manifest.json) 固定 D1–D8 的实现。Windows 本机和 WSL 已按登记重算。可用 `scripts/verify_decision_delivery.py` 复核当前副本。仅证明工程可重复，研究效果仍待验证。
+[003 维护版](acceptance/decision-progression-20261216-003/manifest.json) 固定 D1–D8 的实现。Windows 本机和 WSL 已按登记重算。可用 `scripts/verify_decision_delivery.py --release 003 --recorded` 复核历史副本。仅证明工程可重复，研究效果仍待验证。
+
+[004 试包](acceptance/decision-progression-20261216-004/manifest.json)的 11 条命令通过，Windows 测试仍发现连接中止。修复后连续 3,000 次应拒请求均收到 403，原票据仍可用。[005 维护版](acceptance/decision-progression-20261216-005/manifest.json)已在 Windows 和 WSL 从独立副本复算 11 条命令，复核 13、900、160 个起点，保留原有成绩。执行 `python -B -S scripts/verify_decision_delivery.py` 核对当前版本。包内测试范围和完整工程分别见[维护验证](validation-and-delivery.md#复盘代码维护验证)。
 
 ## 12 月 15 日两步受限覆盖核验
 

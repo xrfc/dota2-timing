@@ -23,7 +23,7 @@
 
 赛后选例先核本人指令是否对应这道题，再核能否连接到具体事件。相邻问题可以共用一条记录。总结带回 16 个预排起点的三层依据，前端复算时间交集、关联和入选顺序。只请求重点时仅返回时刻和对应排名，不能代替完整总结复核。作答仅保存在当前题的页面内存中。只有题目标识可进入地址，切换后清空选择、估时和理由。
 
-界面、契约及对应校验一起发布。[公开源码及命令指纹](acceptance/decision-progression-20261215-002/manifest.json)列出这一版本的边界，之前的[初版指纹](acceptance/decision-progression-20261215-001/manifest.json)仍可对照。故障降级到原入口的命令见[交付与恢复](validation-and-delivery.md#六段公开练习验收)。
+界面、契约及对应校验一起发布。[公开源码及命令指纹](acceptance/decision-progression-20261216-005/manifest.json)列出 005 的边界。此前的 [004](acceptance/decision-progression-20261216-004/manifest.json)、[003](acceptance/decision-progression-20261216-003/manifest.json)、[002](acceptance/decision-progression-20261215-002/manifest.json) 和[初版](acceptance/decision-progression-20261215-001/manifest.json)仍可对照。故障降级到原入口的命令见[交付与恢复](validation-and-delivery.md#六段公开练习验收)。
 
 [中心投影第二版](carry-transition.md#能证明到哪一步)将旧单点来源身份与页面版本分开。结果层增加可见单位与阈值证据。[decision_sufficiency](../src/dota_items/data/decision_sufficiency.py)判断两档伤害及正补不变，[decision_evidence](../src/dota_items/workflow/decision_evidence.py)分开核对练习与捕获。[decision_pilot_projection](../src/dota_items/data/decision_pilot_projection.py)只在内存按名单选取观察和回执字段，先校验原始内容。无真实读取入口。
 
