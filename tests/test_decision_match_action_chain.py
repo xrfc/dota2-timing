@@ -71,6 +71,12 @@ def _variants(source):
     seals = {e["id"] for e in o["events"] if e["kind"] == "close"}
     proof["refs"] = [k for k in proof["refs"] if k not in seals]
     yield "no proof that the payment second is closed", [p, a, o], []
+    for t in (41, 42):
+        p, a, o = sample(t, 410)
+        impact = _find(o, "impact")
+        o["events"].append(dict(impact, id=impact["id"][:-4] + "0767"))
+        yield f"disputed impact is not a closed miss {t}", [p, a, o], []
+
     for t, site in ((41, "front"), (715, "camp"), (715, "lane")):
         p, a, o = sample(t)
         extra = next(e for e in o["events"] if e["kind"] == "payment" and e["site"] == site)
@@ -111,9 +117,26 @@ def _variants(source):
         proof["refs"] = [k for k in proof["refs"] if k not in seals]
         yield f"participation without a seal {t}", [p, a, o], []
 
+        # Both alternatives tie the walk to the ally's departure. Only
+        # the first preserves enough time to walk to the recorded arrival.
+        p, a, o = sample(t, 409)
+        _retime(_find(o, "ally_left"), t + 2)
+        yield f"ordered when ally left {t}", [p, a, o], ["participate"]
+
         p, a, o = sample(t, 409)
         _retime(_find(a, "walk"), t + 4)
-        yield f"ordered when ally left {t}", [p, a, o], ["participate"]
+        yield f"insufficient walk time {t}", [p, a, o], []
+
+    p, a, o = sample(715)
+    w, proof = primary(p, o)
+    seal = next(e for e in o["events"] if e["kind"] == "close" and e["occurred"][0] == 745)
+    w["goals"]["clear"].update(status="no", refs=[seal["id"]])
+    proof.update(status="no", refs=[seal["id"]])
+    yield "erased visit despite a complete trajectory", [p, a, o], []
+
+    p, a, o = sample(715)
+    o["events"].remove(_find(o, "position"))
+    yield "missing position before entry", [p, a, o], []
 
     p, a, o = sample(715)
     _find(a, "attack")["target"] = [412, 100]

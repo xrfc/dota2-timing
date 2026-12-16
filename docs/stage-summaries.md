@@ -6,6 +6,8 @@
 
 [D2 离线验据](carry-integration.md#怎样复核窗口结论)从主问题确认证据反查结论，保留原有主张和失败对照。可运行 `PYTHONPATH=src .venv/bin/python -m pytest tests/test_decision_match_proof.py`。验证范围限合成输入。
 
+[D2、D3 联动反例](carry-integration.md#同时核对过程和结果)同时改写清营和最终结论，首次能进入完整报告。现按窗口核对行程与最早抵达，收款要求出手与命中可唯一归属。运行 `tests/test_decision_match_{proof,action_chain}.py`，独立变体和[两端对照](validation-and-delivery.md#复盘代码维护验证)已通过。仅对公开练习有效。
+
 [D3 支援](carry-integration.md#按支援先后核对到场)分开核对到场、参战和实收，兼顾重试与同刻冲突。用 `tests/test_decision_match_support.py` 从两处支援题核对合成时序，实际录像归属仍无新增证据。
 
 [D4 正补读数](carry-integration.md#核对正补读数)在已披露批次核对起始读数和事件。用 `tests/test_decision_match_counts.py` 检查同钟、乱序、缺值和跨生命段，维持单题首看边界。
