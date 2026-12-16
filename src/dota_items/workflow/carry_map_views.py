@@ -1,12 +1,14 @@
 """Serve corrected assets only for the corresponding verified map publication.
 
-The caller must still verify every archived asset on each request. These
-replacements are in memory only and never become part of published receipts.
+Each book supplies the verifier for its own publication. Replacements are
+in memory only and never become part of published receipts.
 """
 
 from dataclasses import dataclass
 from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from dota_items.data.source_io import parse_source_json, read_source_bytes
 
@@ -86,3 +88,85 @@ def presentation(name, directory, files, *, original=False):
             raise ValueError("Map entry differs from the registered publication")
         result["index.html"] = _checked(view.folder / "index.html", new)
     return result
+
+
+MEDIA_TYPES = {
+    ".html": "text/html",
+    ".css": "text/css",
+    ".js": "text/javascript",
+    ".png": "image/png",
+}
+
+
+def _local_request(headers, port, path):
+    host = headers.get("Host")
+    if host not in (f"127.0.0.1:{port}", f"localhost:{port}") or headers.get_all("Host") != [host]:
+        return False
+    if headers.get("Origin") not in (None, "http://" + host):
+        return False
+    if any(
+        name.lower().startswith("x-forwarded-") or name.lower() == "forwarded" for name in headers
+    ):
+        return False
+    # A bookmark may arrive from another site. Only the landing document is eligible.
+    return headers.get("Sec-Fetch-Site") in (None, "none", "same-origin") or (
+        path == "/"
+        and headers.get("Sec-Fetch-Mode") == "navigate"
+        and headers.get("Sec-Fetch-Dest") == "document"
+    )
+
+
+def _asset_name(route, files, case_folder):
+    if route.scheme or route.netloc or route.fragment:
+        return None
+    if route.query:
+        if route.path != "/" or not route.query.startswith("case="):
+            return None
+        key = route.query.removeprefix("case=")
+        if f"{case_folder}/{key}.json" not in files:
+            return None
+    name = "index.html" if route.path == "/" else route.path.removeprefix("/")
+    return name if name in files else None
+
+
+def map_server(port, *, files, case_folder, read_verified, display):
+    """Serve a book's allowlist on loopback. Recheck the original even for HEAD and UI overrides."""
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def serve_file(self, head=False):
+            route = urlsplit(self.path)
+            if not _local_request(self.headers, self.server.server_port, route.path):
+                return self.send_error(403)
+            name = _asset_name(route, files, case_folder)
+            if name is None:
+                return self.send_error(404)
+            try:
+                original = read_verified(name)
+                payload = display.get(name, original)
+            except (ValueError, OSError):
+                return self.send_error(409)
+            self.send_response(200)
+            self.send_header("Content-Type", MEDIA_TYPES.get(Path(name).suffix, "application/json"))
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'self'; frame-ancestors 'none'; object-src 'none'; "
+                "base-uri 'none'; form-action 'none'",
+            )
+            self.end_headers()
+            if not head:
+                self.wfile.write(payload)
+
+        def do_GET(self):
+            self.serve_file()
+
+        def do_HEAD(self):
+            self.serve_file(head=True)
+
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)

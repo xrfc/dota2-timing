@@ -111,6 +111,8 @@
 
 12 月 13 日[历史书签的案例切换](carry-integration.md#手工定位地图后浏览器切回旧例)登记核对方法、适用范围与局限。
 
+12 月 16 日 D9 [三个独立地图入口的交付和揭晓](carry-integration.md#三个独立地图入口的交付和揭晓)。复核合成请求与响应，整波、出刀等用户揭晓后才取实况，攻击到达保留事后回看。原件和修订分开核验，未读真实档案。
+
 12 月 13 日[四图合成回归](carry-integration.md#没有本机档案时怎样检查跨图浏览)登记核对方法、适用范围与局限。[八秒计数 #148](https://github.com/xrfc/dota2-timing/pull/148)
 
 12 月 13 日[八秒窗末计数与伤害证据](lane-decision-assessment.md#窗末未存活与未检出的伤害)登记核对方法、适用范围与局限。[交汇方向取整 #147](https://github.com/xrfc/dota2-timing/pull/147)

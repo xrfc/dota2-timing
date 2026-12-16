@@ -80,6 +80,8 @@
 
 路线 B 的 `workflow.carry_map_views` 为[八秒判断](lane-decision-assessment.md#新旧页面对照)、整波、出刀和到达核对原始发布回执与[修订展示资源](carry-integration.md#采样区间和事件位置)。每次请求仍须校验原件。跨图入口使用对应的当前脚本。
 
+该模块的 [map_server](carry-integration.md#三个独立地图入口的交付和揭晓) 仅服务整波、出刀和攻击到达三个旧地图入口。命令保留各自的发布识别和权限判断，按请求提供原册校验函数。各页面继续决定何时请求事后记录。研究报告留在原登记路径。
+
 路线 B 的 [audit_lane_events.py](../scripts/audit_lane_events.py) 使用登记的 `workflow.lane_forecast_inputs.knife` 读取原册，`data.lane_event_audit` 复现原评分、比对两册共同计数并汇总[事件证据](lane-decision-assessment.md#伤害记录和施法记录各在数什么)。
 
 路线 B 的 `data.wave_access` 在原开局结果绑定后核对[接线与位移证据](wave-geometry.md#本人会不会接到下一波)。`workflow.wave_geometry.access` 复用原历史复验，未来位置仅用于事后复核。
