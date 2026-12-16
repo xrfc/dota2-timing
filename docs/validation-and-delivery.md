@@ -44,10 +44,24 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 
 **D8**　先在支援题加入 `blind`、`away`、`rotate` 或 `escape`，JS 拒绝而离线评分接收，修正后四种均拒绝，同目标取消仍允许。逐项比对显示文字又发现首版表格漏列 `reach`，现有 5 种上下文和 14 种目标提示。510 项通过、3 项无端口跳过。浏览器初跑 1 失败、3 通过，原因是前进按钮仍调旧函数。统一显示和点击的去向后，发布验收 4/4 通过。手写的后发步行和正补回退序列不使用 Python 产生的答案。
 
-**005 维护版**　[登记清单](acceptance/decision-progression-20261216-005/manifest.json)绑定 `8ea3ebf`，SHA-256 为 `92518fd5660e33d55380b072bc30827f7e87b69cf934ab5837ae5b8837a59411`。与 004 比较，155 份源码、界面和测试中只改动[回环服务](../scripts/review_casebook.py)与[测试](../tests/test_decision_match_service.py)。三份输入、七份固定输出和 11 条命令摘要保留。当前源码及历史登记分开核对。
+**006 维护版**　[清单](acceptance/decision-progression-20261216-006/manifest.json)绑定 `d8b4040`，SHA-256 为 `23ea7822fe94c52646e1987542213d2846de037feb49c143320823b4a6a7d2cf`。和 005 比对，仅登记的浏览器客户端、两条练习的测试和命令测试共四份有变化。另三个仓库内的旧入口测试调用同一截图函数。服务与界面实现、公开输入、七份固定输出和 11 条命令的摘要均未改变。
+
+005 有 325 对同名截图，303 对逐字节相同，11 对只有最右侧四像素不同，另 11 对差异在步骤栏。其中 Windows 的 `target-event-enter-1440.png` 缺步骤栏文字。两端各实走三次，六次中一次刚滚动即取图也出现这项缺失。六个按钮都能命中，当前步骤均为第五步。等待字体加载及两次绘制回调后，再过 350 毫秒复查，这 12 次取图的步骤栏均可见。保留原始异常图。
+
+006 用[公共浏览器测试客户端](../tests/loopback_browser.cjs)等待字体和两帧，沿用单次命令超时。另在桌面检查按钮次序、命中位置与当前步骤。[回归](../tests/test_decision_cdp.py)检查截图必须在绘制之后，脚本异常或无确认时停止。组件专项 55 项通过、4 项浏览器另跑。无截图目录时实走五档，连续练习通过。独立反例第一次插入的元素仍是普通文档流，未遮住按钮。改用模态弹窗，验证按钮已无法命中后，测试按预期报错。
+
+当前目录和历史登记各按下列命令核对。独立包 `reports/debt-maintenance-20261216-01/dota-review-public-006.zip` 的 170 份文件含单独说明和 pytest 配置，整包 SHA-256 为 `a3b0657fb0b19124fab86c58c3bb2807a1e0225f6365c5f71a6fa21b853ec60a`。
 
 ```bash
 .venv/bin/python -B -S scripts/verify_decision_delivery.py
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 006 --recorded
+```
+
+**006 独立复验**　两份解压目录逐文件相同，重新构建的压缩包也逐字节相同。Windows 与 WSL 均通过全部 11 条命令和三个入口，测试按名称核对 516 项，各 512 通过、4 项浏览器另跑。原生 Chrome 159 通过这 4 项，两条练习各五档，共 325 张截图。小屏采用浏览器模拟。复走 006 连续练习六次，逐次核对三个时间点，六个按钮和当前步骤均正确。18 张对照图都有步骤栏。与正常对照相比，1440 宽的步骤栏像素一致，1280 宽的原生图仅 25 个像素相差一个色阶。该项只核对指定的步骤栏区域。
+
+**005 维护版**　[登记清单](acceptance/decision-progression-20261216-005/manifest.json)绑定 `8ea3ebf`，SHA-256 为 `92518fd5660e33d55380b072bc30827f7e87b69cf934ab5837ae5b8837a59411`。与 004 比较，155 份源码、界面和测试中只改动[回环服务](../scripts/review_casebook.py)与[测试](../tests/test_decision_match_service.py)。三份输入、七份固定输出和 11 条命令摘要保留。用登记提交核对这一版。
+
+```bash
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 005 --recorded
 ```
 

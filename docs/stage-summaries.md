@@ -24,7 +24,9 @@
 
 [003 维护版](acceptance/decision-progression-20261216-003/manifest.json) 固定 D1–D8 的实现。Windows 本机和 WSL 已按登记重算。可用 `scripts/verify_decision_delivery.py --release 003 --recorded` 复核历史副本。仅证明工程可重复，研究效果仍待验证。
 
-[004 试包](acceptance/decision-progression-20261216-004/manifest.json)的 11 条命令通过，Windows 测试仍发现连接中止。修复后连续 3,000 次应拒请求均收到 403，原票据仍可用。[005 维护版](acceptance/decision-progression-20261216-005/manifest.json)已在 Windows 和 WSL 从独立副本复算 11 条命令，复核 13、900、160 个起点，保留原有成绩。执行 `python -B -S scripts/verify_decision_delivery.py` 核对当前版本。包内测试范围和完整工程分别见[维护验证](validation-and-delivery.md#复盘代码维护验证)。
+[004 试包](acceptance/decision-progression-20261216-004/manifest.json)的 11 条命令通过，Windows 测试仍发现连接中止。修复后连续 3,000 次缺少来源的请求均收到 403，原票据仍可用。[005 维护版](acceptance/decision-progression-20261216-005/manifest.json)已在 Windows 和 WSL 从独立副本复算 11 条命令，复核 13、900、160 个起点，保留原有成绩。包内测试范围和完整工程分别见[维护验证](validation-and-delivery.md#复盘代码维护验证)。
+
+[006 浏览器验收](acceptance/decision-progression-20261216-006/manifest.json) 修正一次滚动后的空白步骤栏截图。检查六个步骤按钮，单独遮住按钮会令测试失败。启动方式、可用题目与评估口径不变。执行 `python -B -S scripts/verify_decision_delivery.py` 核对当前版本。
 
 ## 12 月 15 日两步受限覆盖核验
 

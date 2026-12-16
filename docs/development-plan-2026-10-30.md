@@ -435,7 +435,9 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 以 `9d684f5` 独立登记 [003 维护版](acceptance/decision-progression-20261216-003/manifest.json)。与 002 比较，153 项中沿用 114 项、改动 28 项、新增 11 项。三份输入、七份输出及十一条命令的预期字节均保留，WSL 和原生 Windows 已完整复算。
 
-[004 试包](acceptance/decision-progression-20261216-004/manifest.json)暴露原生回环连接偶发中止。保留原始失败与独立复现。仅修正拒绝请求的收尾与测试，以 `8ea3ebf` 独立登记 [005](acceptance/decision-progression-20261216-005/manifest.json)，默认核对这一版。155 份源码、界面和测试，另有 3 份输入与 7 份固定输出。WSL、Windows 已完成独立副本和 11 条命令复算。详见[维护验证与复跑方法](validation-and-delivery.md#复盘代码维护验证)。预判和前五展示仍未超过原对照。未扩大真实使用权限。
+[004 试包](acceptance/decision-progression-20261216-004/manifest.json)暴露原生回环连接偶发中止。保留原始失败与独立复现。仅修正拒绝请求的收尾与测试，以 `8ea3ebf` 独立登记 [005](acceptance/decision-progression-20261216-005/manifest.json)，用于历史对照。155 份源码、界面和测试，另有 3 份输入与 7 份固定输出。WSL、Windows 已完成独立副本和 11 条命令复算。详见[维护验证与复跑方法](validation-and-delivery.md#复盘代码维护验证)。预判和前五展示仍未超过原对照。未扩大真实使用权限。
+
+[006](acceptance/decision-progression-20261216-006/manifest.json) 绑定 `d8b4040`，默认核对这一版。005 的两端截图对照复现刚滚动时步骤栏暂缺，等待两帧后正常。浏览器测试统一等字体和绘制，另查六个按钮和当前步骤。详见[实测和边界](validation-and-delivery.md#复盘代码维护验证)。沿用原有六段、参照与 11 条命令，不扩展真实权限。
 
 ### 2026-12-15 从开局接线到后期回守
 
