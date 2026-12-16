@@ -181,7 +181,7 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 ### 2.3 工程、验收与日常操作
 
-- [验证与交付：完成标准与历史验收](validation-and-delivery.md)
+- [验证与交付的完成标准及历史验收](validation-and-delivery.md) · [标题和书签复验](validation-and-delivery.md#文档导航复验)
 - [日常操作、迁移与恢复](workflow.md)
 - [Git结构与已合并分支清理（2026-10-30）](git-maintenance-2026-10-30.md)
 - [PR #7编码修复与审查记录（2026-10-29）](pr-review-2026-10-29.md)
