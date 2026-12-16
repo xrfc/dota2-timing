@@ -3,8 +3,8 @@
 from dataclasses import replace
 
 import pytest
+from decision_loopback import request, ticket
 from test_decision_match import moment, read
-from test_decision_service import request, ticket
 
 from dota_items.contracts.decision_match import clock
 from dota_items.workflow import decision_match_world as world

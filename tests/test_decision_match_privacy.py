@@ -8,9 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 from decision_cdp import browser_port
+from decision_loopback import cli, request, running_service, ticket
 from test_decision_match import moment
-from test_decision_service import request, running_service, ticket
-from test_review_casebook import cli
 
 from dota_items.contracts.decision_match import clock
 from dota_items.workflow import decision_match_world as world

@@ -5,8 +5,7 @@ from hashlib import sha256
 
 import pytest
 from decision_cdp import browser_port, walkthrough
-from test_decision_service import request, running_service, ticket
-from test_review_casebook import cli
+from decision_loopback import cli, request, running_service, ticket
 
 from dota_items.workflow.decision_match import MatchBook
 
@@ -19,13 +18,17 @@ def checked(response):
     return json.loads(data), headers.get("X-Review-Ticket")
 
 
-@pytest.fixture
-def service(monkeypatch):
+@pytest.fixture(autouse=True)
+def no_local_archives(monkeypatch):
     def forbidden(*_):
         pytest.fail("Synthetic server tried to open archives")
 
     monkeypatch.setattr(cli, "_archive", forbidden)
     monkeypatch.setattr(cli, "_maps_module", forbidden)
+
+
+@pytest.fixture
+def service():
     with running_service(cli.make_center_server(0)) as fetch:
         yield fetch
 
@@ -100,3 +103,10 @@ def test_match_browser_recovery():
     server = cli.make_center_server(0)
     with running_service(server):
         walkthrough(server, port, "challenge")
+
+
+def test_continuous_browser_when_enabled():
+    port = browser_port()
+    server = cli.make_center_server(0)
+    with running_service(server):
+        walkthrough(server, port, "continuous")

@@ -18,7 +18,7 @@ NODES = (
     "tests/test_decision_match_service.py::test_match_browser",
     "tests/test_decision_match_service.py::test_match_browser_recovery",
     "tests/test_decision_match_privacy.py::test_first_view_text_network_map_and_accessibility_tree",
-    "tests/test_decision_center_service.py::test_continuous_browser_when_enabled",
+    "tests/test_decision_match_service.py::test_continuous_browser_when_enabled",
 )
 VIEWS = ((1440, 960), (1280, 900), (768, 1024), (390, 844), (320, 740))
 

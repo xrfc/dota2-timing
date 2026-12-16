@@ -16,6 +16,8 @@
 
 [D6 浏览器验证](carry-integration.md#浏览器验收)已把静态检查、缺端口跳过、发布实走分开。专用 Chrome 执行四项，实际视口回执和[复跑命令](validation-and-delivery.md#复盘代码维护验证)可复核。工作流权限受限，保留独立发布命令。Playwright 自动启动方式未经本机验证。
 
+[Windows 公开发布测试](validation-and-delivery.md#复盘代码维护验证)已在专用端口由原生 Python 和 Node 实跑 4 项。Linux 的独立进程检查会在收集阶段发现归档耦合。复跑命令为 `py -3 -B tests/decision_cdp.py`。未扩大旧归档支持范围。
+
 [D7 公开交付](carry-integration.md#复算已登记的公开交付)已从原提交在空目录核对 002 的 11 条命令和全部起点。使用校验器的 `--release 002 --recorded`，直接以工作区复算旧清单会暴露实际改动。当前维护版将在稳定字段对照完成后单独登记。
 
 [D8 协议](carry-integration.md#核对六段协议)已对照八个节点、模拟时钟、窗口、目标、事件和 19 类未知说明。运行 `tests/test_decision_match_protocol.py` 及 D6 实走。页面与离线判定保留独立实现，真实语义仍待对应来源。

@@ -8,7 +8,6 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
-from decision_cdp import browser_port, walkthrough
 from test_carry_chronology_routes import PARENT, SINGLE, maps
 from test_carry_chronology_routes import app as app
 from test_casebook_viewer import synthetic as synthetic
@@ -429,11 +428,3 @@ def test_continuous_practice_is_independent_and_never_serves_reference_or_answer
         == 409
     )
     assert "reference" not in summary and not short._views
-
-
-def test_continuous_browser_when_enabled(monkeypatch):
-    port = browser_port()
-    isolate(monkeypatch)
-    server = cli.make_center_server(0)
-    with running_service(server):
-        walkthrough(server, port, "continuous")

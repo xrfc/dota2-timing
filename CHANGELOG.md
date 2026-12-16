@@ -2,6 +2,8 @@
 
 ## 2026-12-16 复盘维护
 
+- Windows 直接运行[公开练习浏览器验收](docs/validation-and-delivery.md#复盘代码维护验证)时不再经旧归档测试导入文件锁。
+
 - [同时核对过程和结果](docs/carry-integration.md#同时核对过程和结果)。即使返线里的中间结论也错了，仍能通过轨迹与两笔收款独立复核。支援不能用晚到覆盖先到，重复命中不作确定未收款。
 
 - 登记[公开维护版 003](docs/acceptance/decision-progression-20261216-003/manifest.json)和 Windows 解压复验。原 001、002 保留。
