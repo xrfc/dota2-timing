@@ -46,6 +46,11 @@ def test_individual_layers_through_ticketed_reveals():
         req.update(case_id=p["case_id"], ticket=ticket)
         a, req["ticket"] = book.reveal("action", req)
         o, _ = book.reveal("outcome", req)
+        assert all(e["index"] == item["index"] for e in a["events"] + o["events"])
+        ids = {e["id"] for e in a["events"] + o["events"]}
+        for window in o["windows"]:
+            assert set(window["receipts"]) <= ids
+            assert all(set(g["refs"]) <= ids for g in window["goals"].values())
         rows.append([p, a, o])
     assert len(rows) == 160
     consume(catalog=catalog, rows=rows)

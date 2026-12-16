@@ -15,9 +15,10 @@
   const soon=i=>({0:1,1:2,2:4,3:4,4:5,5:7,6:7,7:0})[i];
   let serial=0, current=null, pending=null, items=[], guide=null, item=null;
   let origin=false, mode="blind";
-  // Only the public keys of explicit post-game requests live here. No
-  // answers, observations or outcome payloads survive a navigation.
+  // Keep only public chapter keys, never answers or evidence, in this document.
   const revealedLists=new Map();
+  const seen=new Map();
+  const chapter=i=>i.match_id+"."+i.index;
   function canon(x) {
     if(Array.isArray(x))return x.map(canon);
     if(x && typeof x==="object")return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])]));
@@ -123,14 +124,19 @@
     const req={tab,number:i.number,selection_id:i.selection_id,revision:generation};
     try {
       const {data:p,ticket}=await request("observation",signal,req);
-      MatchChecks.layer(p,i,"observation");
+      MatchChecks.practice(p,i,"observation");
       await identity(p);
       check(/^[a-f0-9]{64}$/.test(ticket));
       if(generation!==serial)return;
       current={p,a:null,o:null,req,ticket,item:i,step:0,furthest:0,topic:g.topics[i.topic],labels:guide,
         choices:[],times:{},reason:"",cursor:null,span:null};
       ready();
-      $("origin").hidden=!post;
+      const revisiting=seen.get(chapter(i));
+      $("origin").hidden=!(post || revisiting);
+      $("origin").textContent=post ? "来自赛后选例 · 已清空作答，从当时视角复习" :
+        revisiting ? revisiting+" · 已清空作答，本次为复习" : "";
+      $("blind").textContent=post || revisiting ? "自由复习" : "自由盲看";
+      $("reset").textContent=post || revisiting ? "重新复习" : "重新盲看";
       $("practice").hidden=false;
       $("question").textContent=current.topic.question;
       $("times").replaceChildren(...group(i).map(sec=>{
@@ -164,9 +170,10 @@
       const body={...s.req,case_id:s.p.case_id,ticket:s.ticket};
       const {data,ticket}=await request(stage,signal,body);
       if(current!==s)return;
-      MatchChecks.layer(data,s.item,stage,s.p,s.a);
+      MatchChecks.practice(data,s.item,stage,s.p,s.a);
       check(n===2 ? /^[a-f0-9]{64}$/.test(ticket) && ticket!==s.ticket : ticket===null);
       s[n===2?"a":"o"]=data;s.ticket=ticket;
+      seen.set(chapter(s.item),"本题或相邻秒已揭晓");
       ready();$("panel").inert=false;
       show(n);
     } catch {
@@ -193,6 +200,7 @@
         throw Error("Inconsistent post-game selections");
       }
       revealedLists.set(i.match_id,ids);
+      if(summary)for(const [p] of data.evidence)seen.set(chapter(p.item),"已查看本场总结");
       ready();
       view.retrospective(data,summary,items,row=>navigate(row,true));
     } catch {
@@ -233,7 +241,7 @@
   $("map-link").onclick=()=>view.focus($("field"));
   $("back").onclick=()=>view.focus($("coach"));
   window.addEventListener("popstate",()=>items.length?restore(true):boot());
-  window.addEventListener("pagehide",()=>{revealedLists.clear();clear();});
+  window.addEventListener("pagehide",()=>{revealedLists.clear();seen.clear();clear();});
   window.addEventListener("pageshow",e=>{if(e.persisted)boot();});
   window.addEventListener("resize",()=>{
     if(!current||pending)return;

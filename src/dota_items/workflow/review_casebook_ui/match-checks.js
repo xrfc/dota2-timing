@@ -393,6 +393,11 @@ const MatchChecks=(()=>{
     }
     return body;
   }
-  return {catalog,layer,review};
+  function practice(body,item,stage,p=null,a=null) {
+    layer(body,item,stage,p,a);
+    if (stage!=="observation") check(body.events.every(e=>e.index===item.index));
+    if (stage==="outcome") check(a.events.every(e=>e.index===item.index));
+  }
+  return {catalog,layer,practice,review};
 })();
 if (typeof module!=="undefined") module.exports=MatchChecks;

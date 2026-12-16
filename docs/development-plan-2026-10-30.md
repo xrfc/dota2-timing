@@ -411,6 +411,10 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-16 复盘代码维护
+
+按[本轮决定](decisions/2026-12-16-debt-maintenance.md)从 `0f47738` 依次复现、修复并独立复核。D1–D3 先处理跨题首看、离线评分及支援到场，D4–D5 核对计数连续性与窗口标识，D6–D8 补齐浏览器、公开交付及契约验收，D9–D11 维护共用代码、登记边界和接续说明。沿用既有开发问题、旧版清单和失败对照。上次真实核验已经停止。
+
 ### 2026-12-15 从开局接线到后期回守
 
 按[本轮要求](decisions/2026-12-15-carry-public-progression.md)执行。先在 [#168](https://github.com/xrfc/dota2-timing/pull/168) 的 `27f5696` 复现重复收款、跨代误接和前压代表段错误，保留 [#167](https://github.com/xrfc/dota2-timing/pull/167) 的旧问题与 [#168 修复依据](carry-transition.md#估时和接线如何核到同一对象)。[证据修复及合成受限读入](carry-transition.md#能证明到哪一步)的全仓复验在 `1af633d` 通过，[验收记录](validation-and-delivery.md#中心第二版证据验收)保留首次失败。

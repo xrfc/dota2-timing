@@ -42,6 +42,13 @@ function individual() {
   const sample=(m,t)=>rows.find(([p])=>p.item.match_id===m && p.item.second===t);
   const first=sample(401,18), hit=sample(401,41), wave=sample(401,46);
   const support=sample(401,1140), siege=sample(401,2290);
+  for(const [p,a,o] of rows) checker.practice(o,p.item,"outcome",p,a);
+  // A valid neighboring record belongs in the explicit post-game ledger only.
+  const contaminated=structuredClone(first);
+  contaminated[2].events.push(structuredClone(event(hit,"payment")));
+  contaminated[2].events.sort(byConfirmation);
+  validate(contaminated);
+  assert.throws(()=>checker.practice(contaminated[2],first[0].item,"outcome",first[0],first[1]));
   const reject=(name,row,edit)=>bad(name,row,edit,validate);
 
   bad("extra public route",catalog,c=>c.items[0].answer="yes",checker.catalog);
@@ -277,8 +284,9 @@ function ingress(sample) {
   reject("out of reveal",hit,1,([,a])=>a.events.at(-1).known=when(51,1));
   reject("wrong observer",hit,1,([,a])=>a.events[0].actor[1]++);
   reject("wrong chapter start",first,2,([,,o])=>{
-    const e=o.events.find(r=>r.kind==="payment");
+    const e=structuredClone(event(hit,"payment"));
     e.occurred=e.received=e.known=when(40);
+    o.events.push(e);
     o.events.sort(byConfirmation);
   });
   reject("preexisting slot",hit,0,([p])=>p.state.seen[0].entity=[100,8]);

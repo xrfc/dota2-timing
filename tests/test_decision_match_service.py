@@ -81,7 +81,13 @@ def test_three_tickets_do_not_unlock_another_mode_or_post_game(service):
     full, _ = checked(service("/match/highlights", dict(r, purpose="post_game_summary")))
     assert len(full["evidence"]) == 16
     o, last = checked(service("/match/outcome", ticket(p, two, req)))
-    assert full["evidence"][0] == [p, action, o] and last is None
+    before, orders, result = full["evidence"][0]
+    assert before == p and last is None
+    assert action == orders
+    # The summary keeps the true overlap. No command, result, clock or
+    # reference from the next exercise may enter the practice responses.
+    assert any(e["kind"] == "payment" and e["index"] == 1 for e in result["events"])
+    assert o == {**result, "events": [e for e in result["events"] if e["index"] == 0]}
     assert service("/match/outcome", ticket(p, two, req))[0] == 409
 
 

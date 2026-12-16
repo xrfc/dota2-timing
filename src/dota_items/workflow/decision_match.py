@@ -56,8 +56,10 @@ class MatchBook(RevealBook):
             point, "observation", item=item, state=point.state, forecast=forecast(s, state)
         )
 
-    def _action(self, s, current):
+    def _action(self, s, current, *, overlap=False):
         events = checked(s, self._read_action(s), commands=True)
+        if not overlap:
+            events = tuple(e for e in events if e.index == s.index)
         state = current.point.state
         for event in events:
             provenance(state, event)
@@ -68,8 +70,10 @@ class MatchBook(RevealBook):
             raise ValueError("Command not attributed to the observed life")
         return events, _layer(current.point, "action", events=[r.wire() for r in events])
 
-    def _outcome(self, s, current):
+    def _outcome(self, s, current, *, overlap=False):
         outcome = checked(s, self._read_results(s), commands=False)
+        if not overlap:
+            outcome = tuple(e for e in outcome if e.index == s.index)
         report = windows(s, current.point.state, current.action, outcome)
         return _layer(current.point, "outcome", events=[r.wire() for r in outcome], windows=report)
 
@@ -103,8 +107,10 @@ class MatchBook(RevealBook):
             if pair and starting_pairs.setdefault(s.player, pair) != pair:
                 raise ValueError("Inconsistent opening history")
             partial = _Review(point)
-            events, a = self._action(s, partial)
-            o = self._outcome(s, _Review(point, events))
+            # Only explicit post-game summaries and offline evaluation need
+            # the shared ledger. A ticketed reveal never delivers other prompts.
+            events, a = self._action(s, partial, overlap=True)
+            o = self._outcome(s, _Review(point, events), overlap=True)
             rows.append([p, {**a, **binding}, {**o, **binding}])
         history(rows)
         return rows

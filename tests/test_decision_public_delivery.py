@@ -137,8 +137,16 @@ def inspect_mode(port, route, tab):
             else:
                 assert clips == brief
                 if route == "/match":
-                    # Verify every projection including non-selected starts.
-                    assert report["evidence"] == list(rows.values())
+                    # Verify all 16 starts, including those with no selected clips.
+                    # Only the explicitly requested summary includes other chapters.
+                    assert len(report["evidence"]) == len(rows)
+                    for (p, a, o), (initial, action, result) in zip(
+                        report["evidence"], rows.values(), strict=True
+                    ):
+                        assert initial == p
+                        for full, local in ((a, action), (o, result)):
+                            events = [e for e in full["events"] if e["index"] == p["item"]["index"]]
+                            assert local == dict(full, events=events)
     return count, shown
 
 

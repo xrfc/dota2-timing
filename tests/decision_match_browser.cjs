@@ -150,6 +150,8 @@ async function walk({send,run,until,failures,paths},width,height) {
   let visits=0;
   for(const [i,[at,option,goal,index,last]] of stages.entries()) {
     await first(at);
+    assert(await run(()=>document.querySelector("#origin").hidden &&
+      document.querySelector("#blind").textContent==="自由盲看"));
     assert(await run(()=>document.querySelector("#legend").children.length>=3));
     await shot("before-"+i);
     await next(2);
@@ -210,6 +212,9 @@ async function walk({send,run,until,failures,paths},width,height) {
     await click(".ticker button:last-of-type");
     await click("#steps button:nth-child(1)"); await step(1);
     await click("#steps button:nth-child(5)"); await step(5);
+    assert(await run(prefix=>document.querySelector("#records").children.length &&
+      [...document.querySelectorAll("#records [data-event]")].every(n=>n.dataset.event.startsWith(prefix)) &&
+      !document.querySelector("#shared-timeline"),prefix));
     await next(6);
     assert(await run(()=>document.querySelector(".next-options")&&document.querySelector("#panel").innerText.includes("下局")));
     await layout("next");
@@ -217,16 +222,23 @@ async function walk({send,run,until,failures,paths},width,height) {
   }
   await click("#picks");
   await until(()=>document.querySelectorAll(".clip").length===5);
-  assert(await run(()=>!document.querySelector(".clip .fact")));
+  assert(await run(()=>!document.querySelector(".clip .fact,#shared-timeline")));
   await shot("highlights");
   await click("#summary");
   await until(()=>!!document.querySelector(".clip .fact"));
   assert(await run(()=>document.querySelectorAll(".clip")[1].innerText.includes("攻击指令")));
   await shot("summary");
+  await click("#shared-timeline summary");
+  await until(()=>document.querySelector("#shared-timeline ol").innerText.includes("相邻题 · 本人入账"));
+  assert(await run(()=>document.querySelector("#shared-timeline select").options.length===16));
+  await shot("timeline","#shared-timeline");
   await click(".clip button");await first("00:18");
   assert(await run(()=>!document.querySelector("#origin").hidden));
   await click("#times button:last-child");await first("00:19");
+  assert(await run(()=>!document.querySelector("#origin").hidden &&
+    document.querySelector("#blind").textContent==="自由复习"));
   await choose("game",403);await first("00:18");
+  assert(await run(()=>document.querySelector("#origin").hidden));
   await click("#picks");await until(()=>!document.querySelector("#review").hidden);
   assert(await run(()=>!document.querySelector(".clip")&&document.querySelector("#review").innerText.includes("没有足够证据")));
   await shot("empty");
@@ -234,6 +246,9 @@ async function walk({send,run,until,failures,paths},width,height) {
   await next(2);await click("#skip");await step(3);
   await next(4);await layout("no result"); await next(5);
   assert(await run(()=>document.querySelector("#panel").innerText.includes("观察空缺")));
+  await click("#times button:last-child");await first("00:19");
+  assert(await run(()=>!document.querySelector("#origin").hidden &&
+    document.querySelector("#origin").innerText.includes("相邻秒")));
   await choose("game",408);await first("00:18");
   await click("#picks");await until(()=>document.querySelectorAll(".clip").length===3);
   await click("#blind");await first("00:18");

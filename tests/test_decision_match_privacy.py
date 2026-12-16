@@ -90,18 +90,18 @@ def test_first_view_text_network_map_and_accessibility_tree():
             subprocess.run(["node", "--check", script], check=True)
         return
 
-    def snapshots(change=None):
+    def snapshots(name, change=None):
         server = cli.make_center_server(0, journey=exercise(change))
         with running_service(server):
             output = subprocess.check_output(
-                ["node", script, str(server.server_port), port, change or "base"], timeout=100
+                ["node", script, str(server.server_port), port, name], timeout=100
             )
         return json.loads(output)
 
-    original = snapshots()
     for name in CHANGES:
-        pair = snapshots(name)
-        first, second = original[name], pair[name]
+        # Death and buyback share a chapter. Each control must start in
+        # a fresh tab, or a previous reveal correctly marks it as revision.
+        first, second = snapshots(name)[name], snapshots(name, name)[name]
         assert set(first) == {
             "before",
             "decision",

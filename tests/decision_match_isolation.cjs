@@ -41,7 +41,7 @@ async function runPairs({send,run,until,paths,failures}) {
     return labels;
   }
   for(const [label,index] of Object.entries(cases)) {
-    if(label!==variant&&variant!=="base") continue;
+    if(label!==variant) continue;
     await run(n=>{
       window.receipts.length=0;
       document.querySelector('[data-index="'+n+'"]').click();
@@ -71,6 +71,7 @@ async function runPairs({send,run,until,paths,failures}) {
     await step(4);
     const result=await run(()=>window.receipts[2]);
     assert.equal(result.path,posts[2]);
+    assert(action.data.events.concat(result.data.events).every(e=>e.index===index));
     stamps[label]={catalog:hash(catalog),before:hash(before),map:hash(map),ax:hash([ax1,ax2]),
       network:hash(network),decision:hash(decision),order:hash(order),action:hash(action),result:hash(result)};
   }

@@ -356,7 +356,6 @@ const MatchView=(()=>{
       const b=button("",()=>locate(e.occurred[0]-s.item.second,e.id,true),"trace-btn");
       b.dataset.event=e.id;
       b.append(el("time",g.stamp(e.occurred),"numeric"),g.event(e));
-      if(e.index!==s.item.index)b.append(el("small"," · 相邻题"));
       points.push([b,e.id]);host.append(b);
     }
     if (key) {
@@ -365,9 +364,9 @@ const MatchView=(()=>{
       panel().append(intro);
     }
     panel().append(button("定位决策原站",()=>locate(0,null,true),"text"));
-    const full=details("展开全部 "+all.length+" 条原始记录","evidence");
+    const full=details("本题共 "+all.length+" 条原始记录","evidence");
     all.forEach(e=>entry(e,list));full.append(list);full.open=!key;
-    panel().append(full);
+    panel().append(full,el("p","跨题时间线在本场总结中，会揭晓后题。","note"));
     if (!all.some(e=>!["gap","close"].includes(e.kind)))panel().append(fact("观察空缺","没有可核实的指令或结果。可逐秒查看缺口，也可换相邻起点。",true));
     const first=via?.id?all.find(e=>e.id===via.id):refs[0];
     locate(first?first.occurred[0]-s.item.second:0,first?.id);
@@ -399,7 +398,7 @@ const MatchView=(()=>{
     $("skip").hidden=n!==1||!!s.a;
     $("next").disabled=false;
     $("next").textContent=n===5?api.nextLabel():commands[n];
-    $("hint").textContent=(n<2&&s.a)?"本题已揭晓，可回看已解锁步骤。重新盲看会清除作答。":hints[n];
+    $("hint").textContent=(n<2&&s.a)?"本题已揭晓，可回看已解锁步骤。重开会清除作答。":hints[n];
     observation(s);
     const jump=(id,goal,span=s.span)=>api.show(4,{id,goal,span});
     if(n===0)start(s);
@@ -412,6 +411,27 @@ const MatchView=(()=>{
     if(n===4 && via?.id)focus($("witness"),phone()?$("map"):$("field"));
     else if(!n)focus($("question"));
     else focus($("coach"),phone()?$("coach"):$("steps"));
+  }
+  function sharedTimeline(evidence) {
+    const box=details("核对跨题时间线 · 含相邻题操作与后果","card evidence");
+    box.id="shared-timeline";
+    const select=el("select"), rows=el("ol");
+    select.setAttribute("aria-label","跨题时间线起点");
+    for (const [p] of evidence) select.add(new Option(g.time(p.item.second)+" · "+g.topics[p.item.topic].title));
+    function drawRows() {
+      const [p,a,o]=evidence[select.selectedIndex];
+      const events=timeline({a,o});
+      rows.replaceChildren(...events.map(e=>{
+        const source=e.index===p.item.index?"本题":"相邻题";
+        return el("li",source+" · "+g.event(e)+" · 发生 "+g.stamp(e.occurred)+
+          "，接收 "+g.stamp(e.received)+"，确认 "+g.stamp(e.known)+" · "+e.id);
+      }));
+      if(!events.length)rows.append(el("li","这段时间没有可确认的记录。"));
+    }
+    box.append(el("p","按发生时钟排列。多个起点可能包含同一事件，核对来源编号后再计数。"),select,rows);
+    select.onchange=drawRows;
+    box.ontoggle=()=>{if(box.open)drawRows();};
+    return box;
   }
   function retrospective(data,summary,items,open) {
     const root=$("review"), title=el("h1",summary?"本场总结":"赛后重点");
@@ -452,9 +472,11 @@ const MatchView=(()=>{
           fact("可核后果",result+"，"+g.stamp(latest(linked,"known"))+" 可确认。"),
           detail,el("p",unchosen,"practice-input"),fact("下次检查",topic.next));
       }
-      box.append(button("从这里盲看 →",()=>open(item),"outline"));cards.append(box);
+      box.append(button("从这里复习 →",()=>open(item),"outline"));cards.append(box);
     }
-    root.append(cards);root.hidden=false;focus(title);
+    root.append(cards);
+    if(summary)root.append(sharedTimeline(data.evidence));
+    root.hidden=false;focus(title);
   }
   return {draw,retrospective,button,el,focus,phone};
 })();
