@@ -12,6 +12,8 @@
 
 [D5 估时与当前窗](carry-integration.md#从估时表回到原窗口)在桌面和触摸设备标明不同入口核对的时间。用 `tests/decision_match_browser.cjs` 配合专用浏览器复跑。原有估时、证据和窗口保持一致。
 
+[D6 浏览器验证](carry-integration.md#浏览器验收)已把静态检查、缺端口跳过、发布实走分开。专用 Chrome 执行四项，实际视口回执和[复跑命令](validation-and-delivery.md#复盘代码维护验证)可复核。自动启动依赖 CI 原有的 Playwright。
+
 ## 12 月 15 日两步受限覆盖核验
 
 [用户决定](decisions/2026-12-15-carry-public-progression.md)与[范围、分母、保留和下一项研究选择](carry-transition.md#一次受限的真实覆盖核验)。身份通过后另批的统计执行一次，结果只在本机按顺位与总计交付。[系统保护和合成验收](validation-and-delivery.md#一次性适配的验收边界)可供复核。已停止，不重跑、不扩样。另经单独决定核对过一次[首场准备清单](carry-motion.md#需要重新解析时的最小方案)，缺可继续核对的原生字段登记即停。未启动录像读取和双遍重解析。

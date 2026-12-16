@@ -365,6 +365,7 @@ async function review({send,run,until,failures},width,height) {
     !decodeURIComponent(location.href).includes("清不完就先回线")));
   assert.deepEqual(failures,[]);
   console.log(width+"×"+height,"continuous practice",touch?"touch":"keyboard",logs.length,"isolated requests");
+  console.log("CDP_VIEW",JSON.stringify(["continuous",...await run(()=>[innerWidth,innerHeight])]));
 }
 
 // A one-exercise test book exposes controlled failures without changing 301–303.

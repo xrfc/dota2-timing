@@ -423,6 +423,8 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 [D5 时间窗口标识](carry-integration.md#从估时表回到原窗口)经 5 档视口及全体起点的浏览器投影检查通过。
 
+[D6 浏览器验证](carry-integration.md#浏览器验收)已在专用端口实测，常规跳过数和发布实跑数分列。
+
 ### 2026-12-15 从开局接线到后期回守
 
 按[本轮要求](decisions/2026-12-15-carry-public-progression.md)执行。先在 [#168](https://github.com/xrfc/dota2-timing/pull/168) 的 `27f5696` 复现重复收款、跨代误接和前压代表段错误，保留 [#167](https://github.com/xrfc/dota2-timing/pull/167) 的旧问题与 [#168 修复依据](carry-transition.md#估时和接线如何核到同一对象)。[证据修复及合成受限读入](carry-transition.md#能证明到哪一步)的全仓复验在 `1af633d` 通过，[验收记录](validation-and-delivery.md#中心第二版证据验收)保留首次失败。

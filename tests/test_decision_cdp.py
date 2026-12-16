@@ -1,0 +1,74 @@
+"""Release-only coverage cannot be satisfied by syntax checks or skipped nodes."""
+
+import json
+from types import SimpleNamespace
+
+import decision_cdp as gate
+import pytest
+
+
+@pytest.mark.parametrize("value", ["", "0", "65536", "-1", " 9333", "127.0.0.1:9333", "３"])
+def test_release_port_is_a_single_local_port(value):
+    with pytest.raises(ValueError, match=gate.PORT):
+        gate.checked_port(value)
+
+
+def test_no_port_skips_in_pytest_and_fails_for_release(monkeypatch):
+    monkeypatch.delenv(gate.PORT, raising=False)
+    with pytest.raises(pytest.skip.Exception, match=gate.PORT):
+        gate.browser_port()
+    with pytest.raises(ValueError, match=gate.PORT):
+        gate.release("")
+
+
+@pytest.mark.parametrize("scenario", ["match", "continuous", "challenge"])
+def test_finished_viewports_are_checked_by_identity_and_count(scenario):
+    def receipt(name, w, h):
+        return "CDP_VIEW " + json.dumps([name, w, h]) + "\n"
+
+    views = ((1280, 900),) if scenario == "challenge" else gate.VIEWS
+    complete = "".join(receipt(scenario, *pair) for pair in reversed(views))
+    gate.verify_views(complete, scenario)
+    for bad in (
+        "",
+        complete + complete,
+        complete.replace(scenario, "unrelated", 1),
+        complete.replace("900", "888", 1),
+        complete.split("\n", 1)[1],
+    ):
+        with pytest.raises(RuntimeError, match="coverage"):
+            gate.verify_views(bad, scenario)
+
+
+@pytest.mark.parametrize(
+    "mutation", ["missing", "skip", "xfail", "repeat", "wrong", "version", "failed", "ok"]
+)
+def test_scenarios_must_complete_even_if_pytest_returns_zero(monkeypatch, mutation):
+    def run(args, plugins):
+        assert set(args).issuperset(gate.NODES)
+        for i, node in enumerate(gate.NODES):
+            if i == 0 and mutation == "missing":
+                continue
+            report = SimpleNamespace(when="call", passed=True, nodeid=node)
+            if not i:
+                if mutation == "skip":
+                    report.passed = False
+                elif mutation == "xfail":
+                    report.wasxfail = "conditional"
+                elif mutation == "wrong":
+                    report.nodeid = "different"
+                elif mutation == "repeat":
+                    plugins[0].pytest_runtest_logreport(report)
+            plugins[0].pytest_runtest_logreport(report)
+        return 1 if mutation == "failed" else 0
+
+    versions = iter(["Chrome/1.2", "Chrome/1.3" if mutation == "version" else "Chrome/1.2"])
+    monkeypatch.setattr(gate, "version", lambda port: next(versions))
+    monkeypatch.setattr(gate.pytest, "main", run)
+    if mutation == "failed":
+        assert gate.release("1234") == 1
+    elif mutation == "ok":
+        assert gate.release("1234") == 0
+    else:
+        with pytest.raises(RuntimeError):
+            gate.release("1234")

@@ -1,14 +1,13 @@
 """Future-only perturbations of one and the same public observer, also over CDP."""
 
 import json
-import os
-import shutil
 import subprocess
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from decision_cdp import browser_port
 from test_decision_match import moment
 from test_decision_service import request, running_service, ticket
 from test_review_casebook import cli
@@ -83,12 +82,8 @@ def test_future_changes_do_not_affect_first_identity_choices_or_commands(change)
 
 
 def test_first_view_text_network_map_and_accessibility_tree():
-    port = os.environ.get("DECISION_TEST_CDP_PORT")
+    port = browser_port()
     script = Path(__file__).with_name("decision_match_isolation.cjs")
-    if not port:
-        if shutil.which("node"):
-            subprocess.run(["node", "--check", script], check=True)
-        return
 
     def snapshots(name, change=None):
         server = cli.make_center_server(0, journey=exercise(change))
@@ -98,6 +93,7 @@ def test_first_view_text_network_map_and_accessibility_tree():
             )
         return json.loads(output)
 
+    assert set(CHANGES) == {"hidden", "money", "death", "buyback", "order"}
     for name in CHANGES:
         # Death and buyback share a chapter. Each control must start in
         # a fresh tab, or a previous reveal correctly marks it as revision.

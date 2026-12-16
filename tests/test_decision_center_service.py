@@ -2,13 +2,13 @@
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from decision_cdp import browser_port, walkthrough
 from test_carry_chronology_routes import PARENT, SINGLE, maps
 from test_carry_chronology_routes import app as app
 from test_casebook_viewer import synthetic as synthetic
@@ -432,24 +432,8 @@ def test_continuous_practice_is_independent_and_never_serves_reference_or_answer
 
 
 def test_continuous_browser_when_enabled(monkeypatch):
-    # The per-second protocol tests run even without Chromium.
+    port = browser_port()
     isolate(monkeypatch)
-    port = os.environ.get("DECISION_TEST_CDP_PORT")
-    if port:
-        server = cli.make_center_server(0)
-        with running_service(server):
-            subprocess.run(
-                [
-                    "node",
-                    Path(__file__).with_name("decision_continuous_browser.cjs"),
-                    str(server.server_port),
-                    port,
-                ],
-                check=True,
-                timeout=240,
-            )
-    elif shutil.which("node"):
-        subprocess.run(
-            ["node", "--check", Path(__file__).with_name("decision_continuous_browser.cjs")],
-            check=True,
-        )
+    server = cli.make_center_server(0)
+    with running_service(server):
+        walkthrough(server, port, "continuous")

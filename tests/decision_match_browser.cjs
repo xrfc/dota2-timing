@@ -329,6 +329,7 @@ async function walk({send,run,until,failures,paths},width,height) {
   await sleep(20);
   assert.deepEqual(failures,[]);
   console.log("journey",width,height,touch?"touch":"keyboard","6 stages, 2 returns, empty, summary & recovery",visits,"witnesses");
+  console.log("CDP_VIEW",JSON.stringify(["match",...await run(()=>[innerWidth,innerHeight])]));
 }
 async function challenge({send,run,until,failures,paths},width,height) {
   for(const api of ["Page","Network","Runtime"])await send(api+".enable");
@@ -437,6 +438,7 @@ async function challenge({send,run,until,failures,paths},width,height) {
   assert(paths.filter(p=>p.endsWith("/highlights")).length>=5);
   assert.deepEqual(failures,[]);
   console.log("CDP history, answer isolation, 4 stale layers and 8 malformed or inconsistent responses passed");
+  console.log("CDP_VIEW",JSON.stringify(["challenge",...await run(()=>[innerWidth,innerHeight])]));
 }
 
 (async()=>{

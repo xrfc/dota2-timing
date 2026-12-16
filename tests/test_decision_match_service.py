@@ -1,13 +1,10 @@
 """A sealed public entry, a hostile local client and a real Chromium walkthrough."""
 
 import json
-import os
-import shutil
-import subprocess
 from hashlib import sha256
-from pathlib import Path
 
 import pytest
+from decision_cdp import browser_port, walkthrough
 from test_decision_service import request, running_service, ticket
 from test_review_casebook import cli
 
@@ -92,26 +89,14 @@ def test_three_tickets_do_not_unlock_another_mode_or_post_game(service):
 
 
 def test_match_browser():
-    script = Path(__file__).with_name("decision_match_browser.cjs")
-    port = os.environ.get("DECISION_TEST_CDP_PORT")
-    if port:
-        server = cli.make_center_server(0)
-        with running_service(server):
-            subprocess.run(["node", script, str(server.server_port), port], check=True, timeout=360)
-    elif shutil.which("node"):
-        subprocess.run(["node", "--check", script], check=True)
+    port = browser_port()
+    server = cli.make_center_server(0)
+    with running_service(server):
+        walkthrough(server, port, "match")
 
 
 def test_match_browser_recovery():
-    script = Path(__file__).with_name("decision_match_browser.cjs")
-    port = os.environ.get("DECISION_TEST_CDP_PORT")
-    if port:
-        server = cli.make_center_server(0)
-        with running_service(server):
-            subprocess.run(
-                ["node", script, str(server.server_port), port, "challenge"],
-                check=True,
-                timeout=120,
-            )
-    elif shutil.which("node"):
-        subprocess.run(["node", "--check", script], check=True)
+    port = browser_port()
+    server = cli.make_center_server(0)
+    with running_service(server):
+        walkthrough(server, port, "challenge")
