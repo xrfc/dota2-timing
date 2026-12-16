@@ -199,8 +199,20 @@ const MatchReview=(()=>{
       pool.push({selection_id,second,topic,role,kind,direct:direct.id,command:first.id});
     }
     if (["yes","no"].includes(verdict.status)) {
-      const direct=results.find(e=>e.id===verdict.refs.at(-1));
-      propose(direct,goal,verdict.status==="yes"?"positive":"risk");
+      // Ranking can run independently of page validation. Rebuild the
+      // primary evidence even if a seal and all its IDs are present.
+      const observed=outcomes.windows(p,a,o).find(w=>w.span===span);
+      const needed=goal==="catch"?["leave","enter","clear","return","next_wave"]:
+        goal==="participate"?["arrive"]:[];
+      const supported=[goal,...needed].every(key=>{
+        const actual=observed.goals[key], claim=window.goals[key];
+        return actual.status===claim.status && actual.refs.length===claim.refs.length &&
+          actual.refs.every((id,i)=>id===claim.refs[i]);
+      });
+      if (supported) {
+        const direct=results.find(e=>e.id===verdict.refs.at(-1));
+        propose(direct,goal,verdict.status==="yes"?"positive":"risk");
+      }
     }
     const arrivals=results.filter(e=>e.kind==="arrive" && support(e));
     for (const e of results) {
