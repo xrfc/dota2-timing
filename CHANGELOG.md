@@ -2,6 +2,8 @@
 
 ## 2026-12-16 复盘维护
 
+- [维护版 006](docs/acceptance/decision-progression-20261216-006/manifest.json)在字体就绪和两次绘制回调后保存复盘测试截图。连续练习另查六个步骤按钮，未指定截图目录时也检查。练习、判定及参照未变。
+
 - [维护版 005](docs/acceptance/decision-progression-20261216-005/manifest.json)修复 Windows 有时收不到拒绝响应的问题。保留 [004 试包](docs/acceptance/decision-progression-20261216-004/manifest.json)定位中断，002 至 004 可按各自登记提交复算，11 条公开命令摘要不变。
 
 - Windows 直接运行[公开练习浏览器验收](docs/validation-and-delivery.md#复盘代码维护验证)时不再经旧归档测试导入文件锁。

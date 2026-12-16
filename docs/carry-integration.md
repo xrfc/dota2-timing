@@ -82,7 +82,9 @@ Windows 上的[公开浏览器发布命令](../tests/decision_cdp.py)只导入[�
 
 ### 复算已登记的公开交付
 
-[005 维护版](acceptance/decision-progression-20261216-005/manifest.json) 对应 `8ea3ebf`。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 默认核对当前目录与 005。若仓库以后又有维护，运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 005 --recorded` 从本地对应提交重建。将 005 换成 004 可核对[原生连接重置的试包](acceptance/decision-progression-20261216-004/manifest.json)，换成 003 可核对 [003](acceptance/decision-progression-20261216-003/manifest.json) 的原实现 `9d684f5`。005 清单覆盖 155 份源码、界面和测试，校验器独立保管清单摘要。后续发版先核旧版，再提交新实现，最后另存新清单并登记范围与字节指纹。
+[006 维护版](acceptance/decision-progression-20261216-006/manifest.json) 对应 `d8b4040`。用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 核对当前目录。用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 006 --recorded` 从本地登记提交重建。清单覆盖 155 份源码、界面和测试，校验器独立保管清单摘要。相对 005 仅修正浏览器验收中的截图时机与步骤按钮检查，原练习内容和成绩不变。
+
+将复算命令中的 006 换成 005、004 或 003，可分别复核 [005 拒绝请求修正](acceptance/decision-progression-20261216-005/manifest.json)、[004 原生连接重置试包](acceptance/decision-progression-20261216-004/manifest.json)和 [003 首轮维护](acceptance/decision-progression-20261216-003/manifest.json)。后续发版先核旧版，再提交新实现，最后另存新清单并登记范围与字节指纹。
 
 从仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 002 --recorded` 可核对 12 月 15 日的历史版。本机必须已经有清单所指的 Git 对象。省去 `--recorded` 就比较当前目录的登记路径，不会自动回退到旧文件。Windows 可以用 `py -3 -B -S` 代替解释器。
 
