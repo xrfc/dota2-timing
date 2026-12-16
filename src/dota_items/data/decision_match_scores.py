@@ -16,6 +16,7 @@ from .decision_match_ranking import (
     primary,
     primary_supported,
     same_subject,
+    spread,
 )
 from .decision_metrics import assignment, ratio
 
@@ -176,6 +177,52 @@ def _exceptions(evidence):
             refs=list(actual["refs"]),
             reason=reason,
         )
+
+
+def compare_guesses(evidence, forecasts):
+    """Decompose gains on common starts separately from gains in coverage."""
+    alternative = []
+    pairs = Counter()
+    for p, a, o in evidence:
+        f = forecasts[p["selection_id"]]
+        hypothesis = {k: f[k] for k in ("goal", "span", "prediction")}
+        alternative.append(({**p, "forecast": hypothesis}, a, o))
+        outcome = primary(p, o)[1]["status"]
+        if outcome not in _KNOWN:
+            continue
+        old, new = p["forecast"]["prediction"], f["prediction"]
+        if old in _KNOWN and new in _KNOWN:
+            pairs["both_answered"] += 1
+            pairs["yes_outcomes"] += outcome == "yes"
+            if old == new:
+                pairs["both_right" if old == outcome else "both_wrong"] += 1
+            else:
+                pairs["original_only" if old == outcome else "timing_only"] += 1
+        else:
+            pairs["only_original_answered"] += old in _KNOWN
+            pairs["only_timing_answered"] += new in _KNOWN
+            pairs["neither_answered"] += old == new == "unknown"
+
+    common = pairs["both_answered"]
+    return dict(
+        original=_claims(evidence),
+        timing=_claims(alternative),
+        common=dict(
+            evaluable=ratio(common, len(evidence)),
+            original=ratio(pairs["both_right"] + pairs["original_only"], common),
+            timing=ratio(pairs["both_right"] + pairs["timing_only"], common),
+            always_yes=ratio(pairs["yes_outcomes"], common),
+            both_right=pairs["both_right"],
+            both_wrong=pairs["both_wrong"],
+            original_only=pairs["original_only"],
+            timing_only=pairs["timing_only"],
+        ),
+        outside_common=dict(
+            original_only=pairs["only_original_answered"],
+            timing_only=pairs["only_timing_answered"],
+            neither=pairs["neither_answered"],
+        ),
+    )
 
 
 def blind_metrics(points, evidence):
@@ -346,7 +393,7 @@ def _availability(evidence, winners):
     return available
 
 
-def score(evidence, ranking, examples):
+def score(evidence, ranking, examples, *, alternative=None):
     """Only this evaluation step accepts an externally locked reference subset."""
     matches = {p["item"]["match_id"] for p, _, _ in evidence}
     if len(matches) != 1 or ranking["counts"]["scheduled"] != len(evidence):
@@ -376,6 +423,11 @@ def score(evidence, ranking, examples):
         raise ValueError("Displayed shortlist differs from the selection ledger")
     availability = _availability(evidence, candidates)
     methods = {"ranked": {}, "uniform": {}}
+    if alternative is not None:
+        if protocol_digest(alternative) != protocol_digest(spread(ranking)):
+            raise ValueError("Alternate order differs from the frozen selection")
+        alternate = [candidates[c["prior"] - 1] for c in alternative["selected"]]
+        methods["spread"] = {}
     for size in (3, LIMIT):
         choices = candidates[:size]
         cutoff = "top" + str(size)
@@ -383,6 +435,8 @@ def score(evidence, ranking, examples):
         methods["uniform"][cutoff] = _score_picks(
             _uniform(candidates, len(choices)), refs, availability
         )
+        if alternative is not None:
+            methods["spread"][cutoff] = _score_picks(alternate[:size], refs, availability)
     assigned = {
         tuple(row["reference"]) for row in methods["ranked"]["top5"]["selected"] if row["reference"]
     }
@@ -420,8 +474,13 @@ def total_scores(rows):
     """Pool actual slots and references. An empty match adds no precision trials."""
     if len({r["match_id"] for r in rows}) != len(rows):
         raise ValueError("Repeated scoring match")
+    methods = ("ranked", "uniform")
+    if rows and "spread" in rows[0]["methods"]:
+        methods = (*methods, "spread")
     counts, reasons = Counter(), Counter()
     for row in rows:
+        if row["methods"].keys() != set(methods):
+            raise ValueError("Mixed scoring protocols")
         counts.update({k: v for k, v in row["counts"].items() if k != "reasons"})
         reasons.update(row["counts"]["reasons"])
     return dict(
@@ -434,6 +493,6 @@ def total_scores(rows):
             method: {
                 size: _pool([r["methods"][method][size] for r in rows]) for size in ("top3", "top5")
             }
-            for method in ("ranked", "uniform")
+            for method in methods
         },
     )

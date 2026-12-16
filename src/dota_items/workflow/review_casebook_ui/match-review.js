@@ -225,7 +225,7 @@ const MatchReview=(()=>{
     return pool;
   }
 
-  function clips(evidence) {
+  function retained(evidence) {
     compareViews(evidence);
     const ordered=evidence.flatMap(candidates).sort((a,b)=>
       Number(b.role==="risk")-Number(a.role==="risk") || a.second-b.second ||
@@ -236,10 +236,10 @@ const MatchReview=(()=>{
       commands.add(c.command);
       if (chosen.some(r=>r.direct===c.direct || r.selection_id===c.selection_id)) continue;
       chosen.push(c);
-      if (chosen.length===5) break;
     }
     return chosen;
   }
-  return {clips};
+  const clips=evidence=>retained(evidence).slice(0,5);
+  return {clips,retained};
 })();
 if (typeof module!=="undefined") module.exports=MatchReview;

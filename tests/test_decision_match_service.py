@@ -45,7 +45,12 @@ def test_two_old_modes_link_the_public_schedule_without_future(service):
     for path in ("/match/", "/match/?case=" + item["selection_id"]):
         status, headers, data = service(path)
         assert status == 200 and b"match-checks.js" in data and b"case_id" not in data
+        assert b"/match-coach.js" in data and b"/match-coach-view.js" in data
         assert headers["Referrer-Policy"] == "no-referrer"
+    for path in ("/match-coach.js", "/match-coach-view.js"):
+        status, headers, data = service(path)
+        assert status == 200 and "javascript" in headers["Content-Type"]
+        assert "X-Review-Ticket" not in headers and b"carry-coaching-report" not in data
     for url in (
         "/match/?answer=assist",
         "/match/?case=" + item["selection_id"] + "&text=q",
@@ -53,6 +58,9 @@ def test_two_old_modes_link_the_public_schedule_without_future(service):
         "/match/results",
         "/match/../README.md",
         "/match-audit",
+        "/coaching-audit",
+        "/match/coaching-audit",
+        "/match/decision-coaching-001.json",
         "/match/reference.json",
         "/match/highlights",
         "/match/observation",

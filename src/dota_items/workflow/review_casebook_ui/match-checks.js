@@ -97,13 +97,12 @@ const MatchChecks=(()=>{
     }
   }
 
-  function forecast(item,s) {
-    const [goal,span]=outcomes.primary[item.topic];
+  function premises(item,s) {
     const ally=s.units.some(u=>u.team===item.team && u.kind==="hero");
     const wave=s.units.some(u=>u.team!==item.team && u.kind==="lane");
     const target=s.units.find(u=>same(u.entity,s.target));
     const clock=end=>end===null || s.tp_min===null?null:s.tp_min<=end;
-    const tests={
+    return {
       opening:()=>[wave,ally,s.route],
       hit:()=>[target?target.hp<=90:null,s.ready,
         !s.xy || !target || s.attack_range===null?null:
@@ -113,6 +112,10 @@ const MatchChecks=(()=>{
       exit:()=>[s.tower,s.units.some(u=>u.kind==="neutral"),s.wave_eta===null?null:true],
       siege:()=>[s.buyback,s.skill,s.route]
     }[item.topic]();
+  }
+  function forecast(item,s) {
+    const [goal,span]=outcomes.primary[item.topic];
+    const tests=premises(item,s);
     const prediction=s.status!=="alive"?"unknown":tests.includes(false)?"no":
       tests.every(v=>v===true)?"yes":"unknown";
     return {goal,span,prediction};
@@ -387,6 +390,6 @@ const MatchChecks=(()=>{
     if (stage!=="observation") check(body.events.every(e=>e.index===item.index));
     if (stage==="outcome") check(a.events.every(e=>e.index===item.index));
   }
-  return {catalog,layer,practice,review};
+  return {catalog,layer,practice,review,premises};
 })();
 if (typeof module!=="undefined") module.exports=MatchChecks;

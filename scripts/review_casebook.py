@@ -87,6 +87,8 @@ def make_center_server(port, *, with_local=False, book=None, journey=None):
         "match-checks.js",
         "match-map.js",
         "match-guide.js",
+        "match-coach.js",
+        "match-coach-view.js",
         "center.html",
         "center.js",
         "center-schema.js",
@@ -385,6 +387,7 @@ def main():
             "center",
             "center-audit",
             "match-audit",
+            "coaching-audit",
             "evidence-audit",
             "continuous-audit",
             "continuous-trace",
@@ -404,11 +407,12 @@ def main():
     args = parser.parse_args()
     if args.details and args.command not in (
         "match-audit",
+        "coaching-audit",
         "continuous-trace",
         "feasibility-empty",
         "feasibility-synthetic",
     ):
-        parser.error("--details 仅适用于对局进程、连续筛选追溯和覆盖演练。")
+        parser.error("--details 仅适用于对局进程、预判对照、连续筛选追溯和覆盖演练。")
     if args.command != "center" and (args.with_local or args.open_windows):
         parser.error("启动和挂接选项只适用于 center。")
     if (
@@ -418,6 +422,7 @@ def main():
             "center",
             "center-audit",
             "match-audit",
+            "coaching-audit",
             "evidence-audit",
             "continuous-audit",
             "continuous-trace",
@@ -433,6 +438,11 @@ def main():
         sys.stdout.buffer.write(
             rehearsal(empty=args.command == "feasibility-empty", details=args.details)
         )
+        return
+    if args.command == "coaching-audit":
+        from dota_items.workflow.decision_match_coaching import coaching_audit
+
+        sys.stdout.buffer.write(json_bytes(coaching_audit(details=args.details)))
         return
     if args.command == "match-audit":
         from dota_items.workflow.decision_match_audit import match_audit

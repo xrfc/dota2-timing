@@ -456,3 +456,75 @@ def rank(evidence):
         if show:
             clips.append({k: row[k] for k in CLIP_KEYS})
     return dict(clips=clips, trace=trace, counts=count_trace(len(evidence), trace))
+
+
+def spread(ranking):
+    """Make a second study list from the *same* pre-cap candidates.
+
+    Only clip keys survive. No score, target checklist, cash, or forecasts.
+    Retain the original tie order and account for every candidate, even at cap.
+    """
+    trace = ranking["trace"]
+    if ranking["counts"] != count_trace(ranking["counts"]["scheduled"], trace):
+        raise ValueError("Changed practice candidate counts")
+    pool = []
+    for i, row in enumerate(trace, 1):
+        if row["ordinal"] != i or (i > 1 and _order(trace[i - 2]) > _order(row)):
+            raise ValueError("Changed practice candidate order")
+        if row["ordinal"] != row["retained"]:
+            continue
+        if (
+            row["eligible"] is not True
+            or row["representative"] != row["ordinal"]
+            or row["rank"] != len(pool) + 1
+            or row["reason"] != ("shown" if len(pool) < LIMIT else "limit")
+            or not all(row[key] for key in ("command", "direct", "selection_id"))
+            or row["role"] not in ("risk", "positive")
+            or row["topic"] not in PRIMARY
+        ):
+            raise ValueError("Invalid retained practice candidate")
+        pool.append({k: row[k] for k in CLIP_KEYS})
+    if ranking["clips"] != pool[:LIMIT] or any(
+        len({c[key] for c in pool}) != len(pool) for key in ("command", "direct", "selection_id")
+    ):
+        raise ValueError("Mismatched or repeated practice candidate")
+    return arrange(pool)
+
+
+def arrange(candidates):
+    """Stable alternate order. Prefer distinct questions, then temporal separation."""
+    remaining = list(enumerate(candidates, 1))
+    selected = []
+    topics = set()
+    while remaining and len(selected) < LIMIT:
+        slot = len(selected) + 1
+        role = None
+        if slot == 2:
+            role = "risk"
+        if slot == 3 and all(c["role"] != "positive" for c in selected):
+            role = "positive"
+        eligible = [pair for pair in remaining if pair[1]["role"] == role]
+        if not eligible:
+            role, eligible = None, remaining
+
+        def separation(row):
+            return min((abs(row["second"] - c["second"]) for c in selected), default=0)
+
+        old, chosen = max(
+            eligible,
+            key=lambda pair: (pair[1]["topic"] not in topics, separation(pair[1]), -pair[0]),
+        )
+        remaining.remove((old, chosen))
+        selected.append(
+            dict(
+                **chosen,
+                prior=old,
+                rank=slot,
+                rule="first" if slot == 1 else role or "spread",
+                fresh=chosen["topic"] not in topics,
+                gap=separation(chosen) if selected else None,
+            )
+        )
+        topics.add(chosen["topic"])
+    omitted = [dict(**c, prior=i, rank=None, rule="limit") for i, c in remaining]
+    return dict(selected=selected, omitted=omitted)

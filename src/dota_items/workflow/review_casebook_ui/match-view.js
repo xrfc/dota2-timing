@@ -9,7 +9,7 @@ const MatchView=(()=>{
   const commands=["做出判断 →","确认选择，看操作 →","揭晓实际结果 →","逐条找依据 →","带到下一局 →","下一题 →"];
   const hints=[
     "只展示当时己方能看见的内容。操作与结果仍封存。",
-    "可并列选择。估时和理由可留空，切题会清除本页作答。",
+    "可以只猜结果、只选走法，或两项都选。切题会清除本页作答。",
     "指令只说明做过什么，下一步再核对是否抵达或取得收益。",
     "时间窗互相重叠，请勿累加。预估和选择都没有对错分数。",
     "点记录回看发生与确认时刻。没有观察的秒不补位置。",
@@ -45,7 +45,8 @@ const MatchView=(()=>{
   const unchosen="没走的路线缺少实际后果，只能比较条件和机会成本。";
   const panel=()=>$("panel");
   const orderEvents=s=>s.a.events.filter(e=>e.index===s.item.index && e.life===s.p.state.life);
-  const chosen=s=>s.labels.filter(o=>s.choices.includes(o.code)).map(o=>title(s,o)).join("、") || "跳过作答";
+  const chosen=s=>s.labels.filter(o=>s.choices.includes(o.code)).map(o=>title(s,o)).join("、") ||
+    (s.guess?"只预判结果":"跳过作答");
   const title=(s,o)=>s.topic.options[o.code]||o.label;
   const pts=p=>p.item.team===2?"天辉":"夜魇";
   function startingPositions(s) {
@@ -136,7 +137,7 @@ const MatchView=(()=>{
   }
   function decide(s) {
     const locked=!!s.a;
-    const lead=el("p",locked?"你的选择　"+chosen(s):"先选走法，可并列。点已选走法可取消。","note");
+    const lead=el("p",locked?"你的选择　"+chosen(s):"也可以选走法。可多选，再点取消。","note");
     const groups=el("div",undefined,"groups"), explanation=el("div"), all=[];
     const inputs=el("div");
     const estimates=el("div",undefined,"estimates");
@@ -145,7 +146,7 @@ const MatchView=(()=>{
       for(const [o,b] of all) b.setAttribute("aria-pressed",String(s.choices.includes(o.code)));
       explanation.replaceChildren(...active.map(([o])=>balance(s,o)));
       inputs.hidden=!active.length;
-      $("next").disabled=!locked && !active.length;
+      $("next").disabled=!locked && !active.length && !s.guess;
     }
     for (const [label,codes] of g.groups) {
       const group=el("div",undefined,"group");
@@ -178,7 +179,7 @@ const MatchView=(()=>{
     reason.id="reason"; reason.disabled=locked; reason.value=s.reason; reason.oninput=()=>{s.reason=reason.value;};
     why.append(reason);
     inputs.append(el("p","都从决策时刻算起，填 0 至 360 的整秒数。","practice-input"),estimates,why);
-    panel().append(lead,groups,explanation,inputs); refresh();
+    panel().append(MatchCoachView.prompt(s,refresh),lead,groups,explanation,inputs); refresh();
   }
   function choice(s) {
     const what=el("div",undefined,"facts");
@@ -256,10 +257,7 @@ const MatchView=(()=>{
     const f=s.p.forecast, verdict=s.o.windows.find(w=>w.span===f.span).goals[f.goal];
     const {locate}=locator(s,timeline(s),fullSpan);
     locate(0);
-    const factBox=el("div",undefined,"fact");
-    factBox.append(el("b","事前条件检查 · "+s.topic.goals[f.goal]),
-      el("p",g.predict[f.prediction]+"　/　"+f.span+" 秒内"+g.statuses[verdict.status]+"。"));
-    panel().append(factBox);
+    panel().append(MatchCoachView.comparison(s,verdict,jump,unknownReason(s,f.goal,verdict)));
     const pills=el("div",undefined,"pills"), body=el("div");
     pills.setAttribute("role","group");pills.setAttribute("aria-label","选择核对窗口");
     function choose(w) {
@@ -431,12 +429,13 @@ const MatchView=(()=>{
       el("p",data.scheduled+" 个预排起点 · "+data.clips.length+" 条可回看重点。最多五条，跳转后清空选择并回到首看。","intro"));
     const cards=el("div",undefined,"grid");
     if(!data.clips.length)cards.append(fact("本场没有足够证据","可以继续自由盲看，逐秒检查观察缺口。没有重点也会保留本场。"));
-    for(const clip of data.clips) {
+    function card(clip) {
       const item=items.find(row=>row.selection_id===clip.selection_id);
       const topic=g.topics[item.topic];
       const box=el("article",undefined,"card clip");
       box.append(el("span",g.time(item.second)+"　"+topic.title,"numeric"),el("h2",topic.question));
       if(summary) {
+        if(clip.rule)box.append(MatchCoachView.pickReason(clip));
         const [p,a,o]=data.evidence.find(([p])=>p.selection_id===clip.selection_id);
         const direct=o.events.find(e=>e.id===clip.direct);
         const orders=a.events.filter(e=>e.index===item.index && e.life===p.state.life)
@@ -463,8 +462,12 @@ const MatchView=(()=>{
           fact("可核后果",result+"，"+g.stamp(latest(linked,"known"))+" 可确认。"),
           detail,el("p",unchosen,"practice-input"),fact("下次检查",topic.next));
       }
-      box.append(button("从这里复习 →",()=>open(item),"outline"));cards.append(box);
+      box.append(button("从这里复习 →",()=>open(item),"outline"));
+      return box;
     }
+    if(summary && data.clips.length)
+      root.append(MatchCoachView.orders(data,choices=>cards.replaceChildren(...choices.map(card))));
+    else cards.append(...data.clips.map(card));
     root.append(cards);
     if(summary)root.append(sharedTimeline(data.evidence));
     root.hidden=false;focus(title);

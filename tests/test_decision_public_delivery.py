@@ -41,6 +41,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             "c43ec4b1157a62bb7c5077e969eaaf059709d93c1c839526040dd066927c2ab8"
         ),
         "evidence-audit": "ed53ee234d1eefd686ac6854c72877a1e92f6e60d377370bd8e1938139824003",
+        "coaching-audit": "3eb3a5ae0a3e0a7f640ce77db72104eee213c7e24ac492fc5eedfc00c1a0916c",
     }
     cli = [sys.executable, "-B", "-S", "-c", bootstrap, "scripts/review_casebook.py"]
     for command, digest in expected.items():
@@ -107,6 +108,8 @@ def inspect_mode(port, route, tab):
     page = fetch(port, route + "/")
     assets = set(re.findall(r'(?:src|href)="(/[-a-z.]+\.(?:css|js))"', page))
     assert assets
+    if route == "/match":
+        assert {"/match-coach.js", "/match-coach-view.js"} <= assets
     for name in sorted(assets):
         assert fetch(port, name).strip()
     catalog, token = fetch(port, route + "/catalog.json")

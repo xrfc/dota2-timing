@@ -68,7 +68,7 @@ async function walk({send,run,until,failures,paths},width,height) {
   }
   async function layout(label) {
     const report=await run(()=>{
-      const bad=[...document.querySelectorAll(".card,.clip,.comparison,.trace-btn,#witness,.moments dd,.group button,#steps button,.fact,#legend,.commands li,#coach,.controls")]
+      const bad=[...document.querySelectorAll(".card,.clip,.comparison,.trace-btn,#witness,.moments dd,.group button,#steps button,.fact,#legend,.commands li,#coach,.controls,.coach-switch,.coach-switch button,.guess-grid,.guess-review,.route-time,.coach-orders,.coach-orders li")]
         .filter(n=>n.offsetWidth && (n.clientWidth<n.scrollWidth-2||n.getBoundingClientRect().left< -1||
           n.getBoundingClientRect().right>innerWidth+1))
         .map(n=>[n.id,n.className,n.clientWidth,n.scrollWidth]);
@@ -117,7 +117,7 @@ async function walk({send,run,until,failures,paths},width,height) {
   async function first(at) {
     await step(1);
     assert.equal(await run(()=>document.querySelector("#times [aria-pressed=true]").textContent),at);
-    assert(await run(()=>!document.querySelector("textarea,.commands,.result-row,.clip,.trace-btn,.comparison")
+    assert(await run(()=>!document.querySelector("textarea,.commands,.result-row,.clip,.trace-btn,.comparison,[data-guess],.guess-review,.coach-orders")
       && document.querySelector("#map title").textContent.includes("决策视角")));
   }
   async function witness(id) {
@@ -158,6 +158,13 @@ async function walk({send,run,until,failures,paths},width,height) {
     assert.equal(await run(()=>document.activeElement.id),"coach");
     assert.equal(await run(()=>document.querySelectorAll("[data-option]").length),13);
     assert.equal(await run(()=>document.querySelectorAll(".group").length),5);
+    assert(await run(()=>document.querySelectorAll("[data-guess]").length===3 &&
+      !document.querySelector('[data-guess][aria-pressed=true],.guess-review,#extra-wait')));
+    await click('[data-guess="no"]');
+    assert(await run(()=>!document.getElementById("next").disabled));
+    await click('[data-guess="no"]');
+    assert(await run(()=>document.getElementById("next").disabled));
+    await click('[data-guess="yes"]');
     await click('[data-option="'+option+'"]');
     await until(()=>!document.getElementById("next").disabled);
     if(i===4) {
@@ -169,7 +176,7 @@ async function walk({send,run,until,failures,paths},width,height) {
     }));
     await shot("choose-"+i,"#coach");
     await next(3);
-    assert(await run(()=>document.querySelector(".commands")&&!document.querySelector(".result-row")));
+    assert(await run(()=>document.querySelector(".commands")&&!document.querySelector(".result-row,.guess-review,#extra-wait")));
     const commands=await run(()=>Array.from(document.querySelectorAll("[data-command]"),n=>n.dataset.command));
     const prefix="401.0."+index+".1.";
     assert.equal(commands.length,[1,2,2,2,1,2][i]);
@@ -180,6 +187,33 @@ async function walk({send,run,until,failures,paths},width,height) {
     }
     await layout("orders");
     await next(4);
+    assert(await run(()=>document.querySelector(".guess-grid b").innerText==="能"));
+    if(i===4) {
+      const calls=await run(()=>window.log.length);
+      const state=()=>[document.querySelector(".guess-head").innerText,
+        document.querySelector(".guess-grid").innerText,document.querySelector(".comparison").innerText];
+      const before=await run(state);
+      await click(".try-delay summary");
+      await until(()=>!!document.getElementById("extra-wait")?.offsetWidth);
+      assert(await run(()=>document.querySelectorAll(".route-time").length===2 &&
+        document.querySelector(".route-time").innerText.includes("差 5.5 秒") &&
+        document.querySelectorAll(".route-time")[1].innerText.includes("余 7 秒")));
+      await shot("coaching","#coach");
+      await layout("coaching");
+      await run(()=>document.getElementById("extra-wait").focus());
+      for(let key=1;key<=8;key++) {
+        for(const type of ["keyDown","keyUp"])
+          await send("Input.dispatchKeyEvent",{type,key:"ArrowRight",code:"ArrowRight",windowsVirtualKeyCode:39});
+        if(key===7)assert(await run(()=>document.querySelector(".try-delay").innerText.includes("刚好赶上")));
+      }
+      await until(()=>document.querySelector(".time-result").innerText.includes("预计不能"));
+      assert.deepEqual(await run(state),before);
+      await click(".try-delay button");
+      assert(await run(()=>document.getElementById("extra-wait").value==="0" &&
+        document.querySelector(".time-result").innerText.includes("预计能")));
+      assert.equal(await run(()=>window.log.length),calls);
+      await click(".try-delay summary");
+    }
     assert(await run(()=>document.querySelector(".comparison:not(.labels)").innerText.includes("6 秒")));
     if ([0,1,4].includes(i)) {
       const checkpoint='[data-estimate-proof="'+goal+'"]';
@@ -203,6 +237,11 @@ async function walk({send,run,until,failures,paths},width,height) {
         await layout("estimate "+span);
       }
       await shot("compare-six-"+i,".compare");
+      // The upper question keeps its own deadline even as the lower view switches.
+      await click(".guess-proof");await step(5);
+      assert(await run(t=>document.querySelector("#proof-caption").innerText.includes(t+" 秒内 · 已证实"),initial));
+      await click("#return-window");await step(4);
+      assert.equal(await run(()=>document.querySelector('[data-span][aria-pressed=true]').dataset.span),"6");
       for(const full of [false,true]) {
         const target=full?checkpoint:'[data-proof="'+goal+'"]';
         const status=full?"已证实":i===1?"未知":"未达到";
@@ -261,12 +300,27 @@ async function walk({send,run,until,failures,paths},width,height) {
   }
   await click("#picks");
   await until(()=>document.querySelectorAll(".clip").length===5);
-  assert(await run(()=>!document.querySelector(".clip .fact,#shared-timeline")));
+  assert(await run(()=>!document.querySelector(".clip .fact,#shared-timeline,[data-order]")));
   await shot("highlights");
   await click("#summary");
   await until(()=>!!document.querySelector(".clip .fact"));
   assert(await run(()=>document.querySelectorAll(".clip")[1].innerText.includes("攻击指令")));
   await shot("summary");
+  const initialList=()=>[...document.querySelectorAll(".clip .numeric")].map(n=>n.innerText);
+  const oldList=await run(initialList), requests=await run(()=>window.log.length);
+  await click('[data-order="spread"]');
+  await until(()=>document.querySelectorAll(".pick-reason").length===5);
+  const studyList=await run(initialList);
+  assert.notDeepEqual(studyList,oldList);
+  assert.equal(new Set(studyList).size,5);
+  assert.equal(studyList[0],oldList[0]);
+  await click(".coach-orders summary");
+  assert(await run(()=>document.querySelectorAll(".coach-orders li").length===8));
+  await layout("spread");
+  await shot("spread","#review");
+  await click('[data-order="original"]');
+  assert.deepEqual(await run(initialList),oldList);
+  assert.equal(await run(()=>window.log.length),requests);
   await click("#shared-timeline summary");
   await until(()=>document.querySelector("#shared-timeline ol").innerText.includes("相邻题 · 本人入账"));
   assert(await run(()=>document.querySelector("#shared-timeline select").options.length===16));
@@ -282,8 +336,11 @@ async function walk({send,run,until,failures,paths},width,height) {
   assert(await run(()=>!document.querySelector(".clip")&&document.querySelector("#review").innerText.includes("没有足够证据")));
   await shot("empty");
   await click("#blind");await first("00:18");
-  await next(2);await click("#skip");await step(3);
-  await next(4);await layout("no result"); await next(5);
+  await next(2);await click('[data-guess="unknown"]');await click("#skip");await step(3);
+  await next(4);await layout("no result");
+  assert(await run(()=>!document.querySelector("#extra-wait") &&
+    document.querySelector(".guess-grid").innerText.includes("未填写")));
+  await next(5);
   assert(await run(()=>document.querySelector("#panel").innerText.includes("观察空缺")));
   await click("#times button:last-child");await first("00:19");
   assert(await run(()=>!document.querySelector("#origin").hidden &&
@@ -302,10 +359,21 @@ async function walk({send,run,until,failures,paths},width,height) {
   await shot("swap","#map");
   await click("#opening-map");await first("00:18");
   assert.deepEqual(await run(positions),initial);
+  await next(2);await click('[data-guess="no"]');await next(3);
+  assert(await run(()=>document.querySelector("#panel").innerText.includes("只预判结果")));
+  await click("#steps button:nth-child(2)");await step(2);
+  assert(await run(()=>document.querySelector('[data-guess="no"][aria-pressed=true]').disabled &&
+    !document.querySelector("[data-guess]:enabled,[data-option]:enabled")));
+  await next(3);await next(4);
+  assert(await run(()=>document.querySelector(".guess-grid b").innerText==="不能"));
   for(const [m,goal,id] of [[405,"alive","0104"],[409,"escape","0102"],[410,"defend","0100"]]) {
     await choose("game",m);
     await choose("moment",7);await first("38:10");
     await next(2);await click("#skip");await step(3);await next(4);
+    if(m===405) {
+      assert(await run(()=>document.querySelector(".guess-review").innerText.includes("估计时间够，实际没做到")));
+      await shot("mismatch","#coach");
+    }
     await click('[data-proof="'+goal+'"]');await step(5);
     await witness(m+".0.7.1."+id);visits++;
     await shot("extra-"+m,"#map");
@@ -361,6 +429,8 @@ async function challenge({send,run,until,failures,paths},width,height) {
   }
   async function answer() {
     await click("#next");await step(2);
+    assert(await run(()=>!document.querySelector('[data-guess][aria-pressed=true]')));
+    await click('[data-guess="unknown"]');
     await click('[data-option="hold"]');
     await run(()=>{
       window.marker=crypto.randomUUID();
@@ -402,6 +472,7 @@ async function challenge({send,run,until,failures,paths},width,height) {
   await first(401,"00:41");
   await click("#next");await step(2);
   assert(await run(()=>!document.querySelector("#reason").value &&
+    !document.querySelector('[data-guess][aria-pressed="true"]') &&
     !document.querySelector('[data-option][aria-pressed="true"]') &&
     [...document.querySelectorAll("[data-estimate]")].every(n=>n.value==="")));
   await choose("moment",0);await first();

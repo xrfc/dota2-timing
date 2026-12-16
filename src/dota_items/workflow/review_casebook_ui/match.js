@@ -129,7 +129,7 @@
       check(/^[a-f0-9]{64}$/.test(ticket));
       if(generation!==serial)return;
       current={p,a:null,o:null,req,ticket,item:i,step:0,furthest:0,topic:g.topics[i.topic],labels:guide,
-        choices:[],times:{},reason:"",cursor:null,span:null};
+        timed:MatchCoach.timing(p),guess:null,choices:[],times:{},reason:"",cursor:null,span:null};
       ready();
       const revisiting=seen.get(chapter(i));
       $("origin").hidden=!(post || revisiting);
@@ -155,10 +155,11 @@
     const n=s.step+1;
     if (n===6)return navigate(following(item));
     if (n===2 && !s.a) {
-      if (skip) { s.choices=[];s.reason="";s.times={}; }
+      if (skip) { s.choices=[];s.guess=null;s.reason="";s.times={}; }
       else {
-        if(!s.choices.length)return;
-        for (const input of document.querySelectorAll("[data-estimate]"))
+        if(!s.choices.length&&!s.guess)return;
+        if(!s.choices.length){s.reason="";s.times={};}
+        else for (const input of document.querySelectorAll("[data-estimate]"))
           if(!input.reportValidity())return;
       }
     }

@@ -107,7 +107,7 @@ const MatchGuide = (() => {
   // Only shorten a lower bound for display. Compare deadlines in full precision.
   const travel = (a,to,from=a.xy)=>from && to && a.speed ? meters(from,to)/a.speed : null;
   const walk = t=>t===null ? "步行下界未知" :
-    "步行至少 "+(t<1?(Math.floor(t*100)/100).toFixed(2):(Math.floor(t*10)/10).toFixed(1))+" 秒";
+    "步行至少 "+(Math.floor(t*100)/100).toFixed(2)+" 秒";
   const eta = (a,to)=>walk(travel(a,a.sites[to]));
   const same = (a,b)=>!!a && !!b && a[0]===b[0] && a[1]===b[1];
   const ally = p=>p.state.units.find(u=>u.kind==="hero" && u.team===p.item.team);
