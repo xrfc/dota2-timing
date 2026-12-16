@@ -2,12 +2,11 @@
 
 import argparse
 import json
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from functools import partial
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from dota_items.data.source_io import parse_source_json
-from dota_items.workflow.carry_map_views import presentation
+from dota_items.workflow.carry_map_views import map_server, presentation
 from dota_items.workflow.whole_wave_book import (
     DEFAULT,
     ROOT,
@@ -17,8 +16,6 @@ from dota_items.workflow.whole_wave_book import (
     verified_file,
     verify,
 )
-
-TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png"}
 
 # These archived HTML maps fetch their own absolute routes, so keep their original ports.
 ARCHIVED_MAPS = {
@@ -50,73 +47,13 @@ def make_server(directory, frozen, port, map_name="whole", *, original_view=Fals
     view_name = "single" if map_name == "last-hit" else map_name
     display = presentation(view_name, directory, files, original=original_view)
 
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self, *_):
-            pass
-
-        def serve_file(self, head=False):
-            host = self.headers.get("Host")
-            allowed = [f"{s}:{self.server.server_port}" for s in ("127.0.0.1", "localhost")]
-            route = urlsplit(self.path)
-            landing = (
-                route.path == "/"
-                and self.headers.get("Sec-Fetch-Mode") == "navigate"
-                and self.headers.get("Sec-Fetch-Dest") == "document"
-            )
-            if (
-                host not in allowed
-                or self.headers.get_all("Host") != [host]
-                or self.headers.get("Origin") not in (None, "http://" + host)
-                or self.headers.get("Sec-Fetch-Site") not in (None, "none", "same-origin")
-                and not landing
-                or any(
-                    h.lower().startswith("x-forwarded-") or h.lower() == "forwarded"
-                    for h in self.headers
-                )
-            ):
-                return self.send_error(403)
-            name = "index.html" if route.path == "/" else route.path.removeprefix("/")
-            key = route.query.removeprefix("case=")
-            case_link = (
-                route.path == "/"
-                and route.query.startswith("case=")
-                and f"{case_folder}/{key}.json" in files
-            )
-            if (
-                (route.query and not case_link)
-                or route.scheme
-                or route.netloc
-                or route.fragment
-                or name not in files
-            ):
-                return self.send_error(404)
-            try:
-                original = verified_file(directory, files, name)
-                payload = display.get(name, original)
-            except (ValueError, OSError):
-                return self.send_error(409)
-            self.send_response(200)
-            self.send_header("Content-Type", TYPES.get(Path(name).suffix, "application/json"))
-            self.send_header("Content-Length", str(len(payload)))
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Referrer-Policy", "no-referrer")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header(
-                "Content-Security-Policy",
-                "default-src 'self'; frame-ancestors 'none'; object-src 'none'; "
-                "base-uri 'none'; form-action 'none'",
-            )
-            self.end_headers()
-            if not head:
-                self.wfile.write(payload)
-
-        def do_GET(self):
-            self.serve_file()
-
-        def do_HEAD(self):
-            self.serve_file(head=True)
-
-    return ThreadingHTTPServer(("127.0.0.1", default_port if port is None else port), Handler)
+    return map_server(
+        default_port if port is None else port,
+        files=files,
+        case_folder=case_folder,
+        read_verified=partial(verified_file, directory, files),
+        display=display,
+    )
 
 
 def main():
