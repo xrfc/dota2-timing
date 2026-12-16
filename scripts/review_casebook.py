@@ -7,6 +7,7 @@ import sys
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from time import monotonic
 from urllib.parse import urlsplit
 
 from dota_items.data.decision_options import guide
@@ -297,30 +298,54 @@ def _serve(
         def do_HEAD(self):
             self.send_file(head=True)
 
+        def post_length(self):
+            lengths = self.headers.get_all("Content-Length", [])
+            if (
+                "Transfer-Encoding" in self.headers
+                or len(lengths) != 1
+                or not re.fullmatch("[1-9][0-9]{0,3}", lengths[0])
+                or int(lengths[0]) > 1024
+            ):
+                return None
+            return int(lengths[0])
+
+        def reject_post(self, code, remaining):
+            # Closing with unread POST bytes can reset the connection on Windows.
+            # Reply first. Discard only a bounded, unambiguous body without
+            # decoding it or letting a slow sender reset the deadline.
+            self.send_error(code)
+            deadline = monotonic() + 0.25
+            try:
+                while remaining:
+                    wait = deadline - monotonic()
+                    if wait <= 0:
+                        break
+                    self.connection.settimeout(wait)
+                    chunk = self.rfile.read1(remaining)
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            except (ConnectionError, TimeoutError):
+                pass
+
         def do_POST(self):
             if book is None:
                 return self.send_error(501)
+            size = self.post_length()
             if not self.local() or self.headers.get("Origin") is None:
-                return self.send_error(403)
+                return self.reject_post(403, size)
             prefix = next((p for p in books if self.path.startswith(p + "/")), "")
             active = books.get(prefix, book)
             path = self.path.removeprefix(prefix)
             review = path == "/highlights" and retrospective is not None
             if not review and path not in ("/observation", "/action", "/outcome"):
-                return self.send_error(404)
-            lengths = self.headers.get_all("Content-Length", [])
-            if (
-                self.headers.get_all("Content-Type") != ["application/json"]
-                or "Transfer-Encoding" in self.headers
-                or len(lengths) != 1
-                or not re.fullmatch("[1-9][0-9]{0,3}", lengths[0])
-                or int(lengths[0]) > 1024
-            ):
-                return self.send_error(400)
+                return self.reject_post(404, size)
+            if self.headers.get_all("Content-Type") != ["application/json"] or size is None:
+                return self.reject_post(400, size)
             try:
                 self.connection.settimeout(5)
-                payload = self.rfile.read(int(lengths[0]))
-                if len(payload) != int(lengths[0]):
+                payload = self.rfile.read(size)
+                if len(payload) != size:
                     return self.send_error(400)
                 request = json.loads(payload.decode("utf-8"), object_pairs_hook=_fields)
             except (ValueError, OSError, RecursionError):

@@ -2,6 +2,8 @@
 
 import json
 from hashlib import sha256
+from http.client import HTTPMessage
+from types import SimpleNamespace
 
 import pytest
 from decision_cdp import browser_port, walkthrough
@@ -89,6 +91,82 @@ def test_three_tickets_do_not_unlock_another_mode_or_post_game(service):
     assert any(e["kind"] == "payment" and e["index"] == 1 for e in result["events"])
     assert o == {**result, "events": [e for e in result["events"] if e["index"] == 0]}
     assert service("/match/outcome", ticket(p, two, req))[0] == 409
+
+
+@pytest.fixture
+def rejected_post():
+    # Run the real routing and body framing with the header and body arriving
+    # separately. The dummy book has no way to grant a ticket.
+    with cli._serve(0, {}, "/unused", book=object()) as server:
+        handler = object.__new__(server.RequestHandlerClass)
+        handler.server = server
+        handler.path = "/action"
+        handler.headers = HTTPMessage()
+        handler.headers["Host"] = f"127.0.0.1:{server.server_port}"
+        handler.headers["Content-Type"] = "application/json"
+        handler.headers["Content-Length"] = "4"
+        statuses = []
+        handler.send_error = statuses.append
+        yield handler, statuses
+
+
+@pytest.mark.parametrize("code", [400, 403, 404])
+def test_rejection_precedes_bounded_discard_of_split_post(rejected_post, code):
+    handler, statuses = rejected_post
+    if code != 403:
+        handler.headers["Origin"] = "http://" + handler.headers["Host"]
+    if code == 404:
+        handler.path = "/unregistered"
+    if code == 400:
+        handler.headers.replace_header("Content-Type", "text/plain")
+    reads = []
+    waits = []
+
+    def split(size):
+        assert statuses == [code] and len(reads) < 2
+        reads.append(size)
+        return b"xx"
+
+    handler.rfile = SimpleNamespace(read1=split)
+    handler.connection = SimpleNamespace(settimeout=waits.append)
+    handler.do_POST()
+    assert statuses == [code] and reads == [4, 2]
+    assert len(waits) == 2 and 0 < waits[1] <= waits[0] <= 0.25
+
+
+@pytest.mark.parametrize("length", [None, "0", "-1", "1025", "4", "chunked"])
+def test_rejection_never_drains_an_unbounded_or_ambiguous_body(rejected_post, length):
+    handler, statuses = rejected_post
+    if length == "chunked":
+        handler.headers["Transfer-Encoding"] = length
+    else:
+        if length != "4":
+            del handler.headers["Content-Length"]
+        if length is not None:
+            handler.headers["Content-Length"] = length
+    handler.do_POST()
+    assert statuses == [403]
+
+
+@pytest.mark.parametrize("stop", ["deadline", "eof", "timeout", "reset"])
+def test_rejected_body_cannot_extend_the_wait_or_change_the_reply(rejected_post, stop, monkeypatch):
+    handler, statuses = rejected_post
+    ticks = iter([0, 0.05, 0.26])
+    monkeypatch.setattr(cli, "monotonic", lambda: next(ticks), raising=False)
+    waits = []
+
+    def interrupted(size):
+        assert statuses == [403] and size == 4
+        if stop == "deadline":
+            return b"x"
+        if stop == "eof":
+            return b""
+        raise TimeoutError if stop == "timeout" else ConnectionResetError
+
+    handler.rfile = SimpleNamespace(read1=interrupted)
+    handler.connection = SimpleNamespace(settimeout=waits.append)
+    handler.do_POST()
+    assert statuses == [403] and waits == [pytest.approx(0.2)]
 
 
 def test_match_browser():
