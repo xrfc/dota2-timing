@@ -1,6 +1,10 @@
 # 当前状态（2026-12-16）
 
-**当前公开维护版为 [006](acceptance/decision-progression-20261216-006/manifest.json)**。已补上滚动后截图和步骤栏遮挡的[回归验证](validation-and-delivery.md#复盘代码维护验证)。在 [401 场的返线和支援题](carry-integration.md#同时核对过程和结果)检查行程、最早到达和实际收款。修复过程与结果同时改错仍能通过评分的问题，原有输入和成绩保持不变。Windows 可独立运行[公开练习的浏览器验收](validation-and-delivery.md#复盘代码维护验证)。已复现并修复 004 试包的 Windows 连接重置。旧地图与完整仓库继续使用项目环境。
+**[公开练习 007](acceptance/decision-progression-20261216-007/manifest.json)**　现在能[先猜结果、推算多等几秒的影响](carry-integration.md#先猜结果再改等待时间)，在本场总结里换一种顺序复习。默认保留原排序。直接从 401 场 19:00 开始，再试 405 场 38:10。可在本机[复算并导出独立包](validation-and-delivery.md#预判与分题复习验收)。
+
+**结论限于合成练习。** [同题比较](carry-integration.md#两种预判在哪些题上不同)的 112 个共同起点里，时间估计答对 82 个，原条件 72 个，全猜能 76 个。净增加集中在 402 场。前五按分题复习换入 9 条参照，同时换出 9 条，命中总数未增加。当前接续条件在[计划 §7](development-plan-2026-10-30.md#2026-12-16-一号位预判与分题复习)。
+
+**历史维护版  [006](acceptance/decision-progression-20261216-006/manifest.json)**。已补上滚动后截图和步骤栏遮挡的[回归验证](validation-and-delivery.md#复盘代码维护验证)。在 [401 场的返线和支援题](carry-integration.md#同时核对过程和结果)检查行程、最早到达和实际收款。修复过程与结果同时改错仍能通过评分的问题，原有输入和成绩保持不变。Windows 可独立运行[公开练习的浏览器验收](validation-and-delivery.md#复盘代码维护验证)。已复现并修复 004 试包的 Windows 连接重置。旧地图与完整仓库继续使用项目环境。
 
 **历史维护版 003** 对应 `9d684f5`。[独立校验器](carry-integration.md#复算已登记的公开交付)已用 WSL 和 Windows 复算全部 11 条合成命令与三个入口。相邻题隔离、按发生时钟核对支援、同生命段累计读数及时间窗口提示均可试。每个起点的事前预测和原有失败对照保留。
 

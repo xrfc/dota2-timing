@@ -12,7 +12,11 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 
 原有三场连续练习和两场 13 个单点仍可独立操作。
 
-[维护版 006](docs/acceptance/decision-progression-20261216-006/manifest.json) 逐题隔离相邻后果，[从原始事件核对行程与收款](docs/carry-integration.md#同时核对过程和结果)，区分[当前窗口和 30 秒估时对照](docs/carry-integration.md#从估时表回到原窗口)。用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 可在空目录核对[公开副本、11 条命令和全部起点](docs/carry-integration.md#复算已登记的公开交付)。
+**[007 的预判与分题复习](docs/carry-integration.md#先猜结果再改等待时间)**　试 401 场 19:00 支援，先猜能否参战，再拖动等待时间。从 7 秒改到 8 秒，看传送估计怎样越过截止点。对照 405 场 38:10 的撤离，估时有余也会失败。做完再点“本场总结”，比较原顺序与分题复习。
+
+在仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py`，可在空目录核对[公开副本、13 条命令和全部起点](docs/carry-integration.md#复算已登记的公开交付)。加 `--bundle dota-review-public-007.zip` 可导出[仅含公开练习的离线包](docs/validation-and-delivery.md#预判与分题复习验收)。解压后先读 `START.txt`。
+
+[维护版 006](docs/acceptance/decision-progression-20261216-006/manifest.json) 逐题隔离相邻后果，[从原始事件核对行程与收款](docs/carry-integration.md#同时核对过程和结果)，区分[当前窗口和 30 秒估时对照](docs/carry-integration.md#从估时表回到原窗口)。
 
 打开[连续五分钟](http://127.0.0.1:18773/continuous/)，选择 301 场，拖到 10:13 后点“定位”，自己估清野和回程时间。再从 13:10 看同一营地的两次进出。也可回到[单点练习](http://127.0.0.1:18773/)比较 201 场的 11:55 和 13:05。[操作与恢复](docs/carry-integration.md#连续五分钟练习) · [片段筛选对照](docs/carry-transition.md#四种筛选方法怎样比较) · [真实验证准备](docs/carry-transition.md#三场证据覆盖演练) · [模型能判断什么](docs/review-742a-study.md#短序列能否随局势改变路线排序)
 

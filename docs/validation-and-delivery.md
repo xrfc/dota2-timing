@@ -1,5 +1,37 @@
 # 验证与交付
 
+## 预判与分题复习验收
+
+2026 年 12 月 16 日，按[本轮决定](decisions/2026-12-16-carry-timing-practice.md)承接 #169 的 `f3714a8`，仅使用公开合成题。没有读取真实逐例、增加数据用途或训练模型。段位、补丁筛选与研究划分未变。方案 `9376d79`、实现 `0d63500`、[007 清单](acceptance/decision-progression-20261216-007/manifest.json)及校验器 `caf1b39` 分开登记。主问题、候选和原始失败留在[主题总结](carry-integration.md#两种预判在哪些题上不同)。集成日志和截图在本机忽略目录 `reports/coaching-public-20261216/`。
+
+### 复跑 007
+
+在仓库根目录用以下命令复跑。前三行涵盖工作目录、已登记的 Git 文件和上一版。第四行使用已装有 pytest、Node 及 Playwright Chromium 的项目环境，和仅用标准库的公开校验分开。最后一行只写新文件。
+
+```bash
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 007
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 007 --recorded
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 006 --recorded
+PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py --launch
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 007 --bundle dota-review-public-007.zip
+```
+
+- 007 的 164 份登记文件中，141 份沿用 006 的字节，14 份更新，9 份新增，含授权及[启动指引](acceptance/decision-progression-20261216-007/START.txt)。另有 4 份输入和 8 份固定输出。原 3 份输入、7 份输出及 11 条命令的摘要不变。新增 [coaching-audit](acceptance/decision-coaching-001.json) 及其 `--details`。新清单 SHA-256 为 `a9f3d833e62c56cfef5dfe191e68658ef76b7550b4518aa616747617d93620a1`。
+- 在 Linux 用 Python 3.12.14 从工作目录、3.13.5 从登记提交各复算 13 条命令。独立解压后再用 3.12.14 完整复算。每次都验证单点 13 个起点、7 个展示位置，连续 900 个起点、10 个展示位置，按对局进程 160 个起点、43 个展示位置。006 在原提交也能复算 11 条命令和三个入口。无需重置工作区。旧版的 Windows 验收不能替代本轮原生验证。
+- 两次导出的 180 个 ZIP 成员及整包逐字节相同。文件 `dota-review-public-007.zip` 共 2,333,243 字节，SHA-256 为 `1222138fb1a01f969b2806ae44cf2cdae897d6eb43a77a69b2a2d4125e3fa364`。导出前复核副本，按白名单写入，另带清单、校验器、根目录的启动指引和 pytest 配置。不会扫描并打包其他目录内容。文件已经存在、命令与预期不符、清单或副本被改时，均不得生成替代包。校验依赖随代码取得的可信校验器，包外可用这里的摘要再次核对。
+
+### 007 的专项反例
+
+| 检查 | 实际结果与限制 |
+|---|---|
+| [计时边界](../tests/test_decision_match_timing.py) | 六类题各查天辉、夜魇、恰好、内外一单位、缺速和零速。另用 2,000 组几何值验证第一个能到达的十分之一秒。初版在撤路未知但确定超时的构造仍答未知，现保留撤路未知并按时间排除。零等待的汇总及全部明细逐字节未变 |
+| [双端与证据](../tests/test_decision_match_coaching.py) | Python 与 Node 核对 160 个起点的 3,920 个等待值，加 120 个独立构造的 2,904 个等待值。核对 10 场完整候选和 51 组额外排序。保持 401 的 16 个观察及操作，只改后续事件，结论可从全是变为全否，原预判未变。新增构造未并入成绩 |
+| [评分顺序](../src/dota_items/workflow/decision_match_coaching.py) | 固定观察、原证据和原排序的摘要。新估计须先于实况，分题排序须先于手写表。篡改原登记、后改估计或混用两种评分协议时拒绝。时间与评分专项 54 项、校验器专项 27 项通过，各次重跑不累加 |
+| [浏览器](../tests/decision_match_browser.cjs) | Linux HeadlessChrome 160.0.8195.19。解压副本 4 项实跑通过，两条路线均覆盖 320、390、768、1280、1440 像素宽度。核对只猜、跳过、锁定、延时 7 秒和 8 秒、主窗证据与返回、分题切换和空场。另查 5 组后窗改写、4 种失效响应和 8 种异常响应。无新增作答请求或持久存储 |
+| 并行维护兼容 | 在 `caf1b39` 上以共同基线 `9c8029d` 用 `git merge-tree` 计算 #170 `0eaa68f`、#171 `22aac4a`、#172 `c6139e7` 的组合树并单独导出。含旧地图四条浏览路径、合成接口与新练习的 198 项通过，文档链接与标题 8 项通过。未合并分支。更早的 #167 交接与该组合有 7 份文档冲突，未纳入 |
+
+整仓验收按 `.venv/bin/python scripts/check.py --scope all` 串行执行，记录前后分支、提交、索引、工作树及未跟踪源码的指纹。以本轮 PR 报告完整次数和最终提交。专项不能替代整仓验收。下一步见[计划 §7](development-plan-2026-10-30.md#2026-12-16-一号位预判与分题复习)，判读方法见[学习笔记](../learning/docs/project-ml-notes.md#多答对十题来自哪一场)。
+
 ## 复盘代码维护验证
 
 2026 年 12 月 16 日，以 `0f47738` 为维护前版本，仅运行公开练习、合成输入及工程检查。本机过程记录在忽略目录 `reports/debt-maintenance-20261216-01/`，上一轮盘点在 `reports/code-debt-20261216-01/`。阅读[六段练习](carry-integration.md#连续练习和跨题复习)后，可用仓库现有解释器从下列专项复跑。
@@ -50,10 +82,10 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 
 006 用[公共浏览器测试客户端](../tests/loopback_browser.cjs)等待字体和两帧，沿用单次命令超时。另在桌面检查按钮次序、命中位置与当前步骤。[回归](../tests/test_decision_cdp.py)检查截图必须在绘制之后，脚本异常或无确认时停止。组件专项 55 项通过、4 项浏览器另跑。无截图目录时实走五档，连续练习通过。独立反例第一次插入的元素仍是普通文档流，未遮住按钮。改用模态弹窗，验证按钮已无法命中后，测试按预期报错。
 
-当前目录和历史登记各按下列命令核对。独立包 `reports/debt-maintenance-20261216-01/dota-review-public-006.zip` 的 170 份文件含单独说明和 pytest 配置，整包 SHA-256 为 `a3b0657fb0b19124fab86c58c3bb2807a1e0225f6365c5f71a6fa21b853ec60a`。
+以下为当时的 006 源码目录和历史登记命令。更新到 007 后只需用带 `--recorded` 的命令复核 006。独立包 `reports/debt-maintenance-20261216-01/dota-review-public-006.zip` 的 170 份文件含单独说明和 pytest 配置，整包 SHA-256 为 `a3b0657fb0b19124fab86c58c3bb2807a1e0225f6365c5f71a6fa21b853ec60a`。
 
 ```bash
-.venv/bin/python -B -S scripts/verify_decision_delivery.py
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 006
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 006 --recorded
 ```
 

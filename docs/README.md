@@ -1,5 +1,7 @@
 # 文档索引
 
+**007 预判与分题复习**　[先猜结果](carry-integration.md#先猜结果再改等待时间) · [逐场核对](carry-integration.md#两种预判在哪些题上不同) · [选例的取舍](carry-integration.md#换一种顺序复习) · [独立验收和打包](validation-and-delivery.md#预判与分题复习验收)
+
 **按对局进程练习**　[六段逐题指引](carry-integration.md#六段练习逐题核对) · [预判和筛选](carry-integration.md#先锁问题再看结果) · [协议](acceptance/decision-progression-plan-001.json) · [实测简表](acceptance/decision-progression-001.json) · [工程复验](validation-and-delivery.md#六段公开练习验收)
 
 **无需本机档案**　[Windows 与 WSL 命令](carry-integration.md#沿一局从接线走到回守) · [跨平台验收与失败对照](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验) · [十一种输出摘要](acceptance/decision-progression-20261215-002/manifest.json)

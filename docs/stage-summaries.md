@@ -1,5 +1,15 @@
 # 阶段总结索引与完整性
 
+## 12 月 16 日一号位预判与分题复习
+
+[本轮要求与范围](decisions/2026-12-16-carry-timing-practice.md) · [主题总结与三道自测](carry-integration.md#先猜结果再改等待时间) · [验收及恢复](validation-and-delivery.md#预判与分题复习验收) · [学习点](../learning/docs/project-ml-notes.md#多答对十题来自哪一场) · [进度与后续](development-plan-2026-10-30.md#2026-12-16-一号位预判与分题复习)
+
+| 环节 | 可复核的结果 | 局限 |
+|---|---|---|
+| 事前判断 | [同题对照](carry-integration.md#两种预判在哪些题上不同)在 112 个共同起点上答对 82 个，原条件 72 个。时间假设的 18 组条件中 9 组有相反结果 | 只在 402 场净增加，407 场减少。未作独立验证 |
+| 赛后复习 | [分题顺序](carry-integration.md#换一种顺序复习)用同一批 61 条去重候选。前五共同命中 13 条，另各命中 9 条 | 两者均未胜过均匀对照，保持原顺序。未验证教学效果 |
+| 公开交付 | [007 清单](acceptance/decision-progression-20261216-007/manifest.json)与[本机指引](acceptance/decision-progression-20261216-007/START.txt)可重建独立包。四项浏览器测试在解压后实跑 | 本次只在 Linux 验证。单次真实核验未续用 |
+
 ## 12 月 16 日复盘代码维护
 
 按[用户决定](decisions/2026-12-16-debt-maintenance.md)分项维护，进度只见[计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。[D1 普通练习和赛后账本](carry-integration.md#连续练习和跨题复习)已分开，160 个起点逐项核对，局限和下一步命令见[验证记录](validation-and-delivery.md#复盘代码维护验证)。
