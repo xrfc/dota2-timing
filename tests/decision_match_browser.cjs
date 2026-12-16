@@ -181,6 +181,45 @@ async function walk({send,run,until,failures,paths},width,height) {
     await layout("orders");
     await next(4);
     assert(await run(()=>document.querySelector(".comparison:not(.labels)").innerText.includes("6 秒")));
+    if ([0,1,4].includes(i)) {
+      const checkpoint='[data-estimate-proof="'+goal+'"]';
+      const initial=await run(()=>document.querySelector('[data-span][aria-pressed=true]').dataset.span);
+      const requests=await run(()=>window.log.length);
+      for (const span of [30,20,8,6]) {
+        await click('[data-span="'+span+'"]');
+        await until(n=>document.querySelector('[data-span][aria-pressed=true]').dataset.span===String(n),span);
+        const late=span<(i===4?20:7);
+        const expected=late?"晚于 "+span+" 秒窗":"";
+        const shown=await run(q=>{
+          const button=document.querySelector(q);
+          return [
+            document.querySelector(".compare h2").textContent,
+            button?.getAttribute("aria-label"),button?.parentElement.querySelector(".late")?.textContent||""
+          ];
+        },checkpoint);
+        assert(shown[0].includes("30 秒全窗"),shown);
+        assert(shown[1]?.includes("30 秒全窗") && shown[1].includes(expected),shown);
+        assert.equal(shown[2],expected);
+        await layout("estimate "+span);
+      }
+      await shot("compare-six-"+i,".compare");
+      for(const full of [false,true]) {
+        const target=full?checkpoint:'[data-proof="'+goal+'"]';
+        const status=full?"已证实":i===1?"未知":"未达到";
+        const title=(full?30:6)+" 秒内";
+        assert(await run(([q,status])=>document.querySelector(q).getAttribute("aria-label").includes(status),[target,status]));
+        await click(target);await step(5);
+        const caption=await run(()=>document.querySelector("#panel h3").textContent);
+        assert(caption.includes(title) && caption.includes(status),caption);
+        assert(await run(()=>document.querySelector("#witness").getAttribute("aria-describedby")==="proof-caption"));
+        if (full) await shot("compare-proof-"+i,"#coach");
+        await click(full?"#return-window":"#steps button:nth-child(4)");await step(4);
+        assert.equal(await run(()=>document.querySelector('[data-span][aria-pressed=true]').dataset.span),"6");
+      }
+      assert.equal(await run(()=>window.log.length),requests);
+      await click('[data-span="'+initial+'"]');
+      await until(n=>document.querySelector('[data-span][aria-pressed=true]').dataset.span===n,initial);
+    }
     if(i===1) {
       const value=await run(()=>[...document.querySelectorAll(".comparison:not(.labels)")]
         .find(n=>n.innerText.includes("同兵致死并收款")).innerText);

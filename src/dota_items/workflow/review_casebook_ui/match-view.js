@@ -231,7 +231,7 @@ const MatchView=(()=>{
     const text=s.topic.goals[goal],status=g.statuses[v.status];
     row.append(el("span",text),el("strong",status,color(v.status)));
     const b=button("依据 ↗",()=>jump(v.refs.at(-1),goal),"text");
-    b.setAttribute("aria-label",text+" · "+status+" · 找依据");
+    b.setAttribute("aria-label",text+" · "+s.span+" 秒内 · "+status+" · 找依据");
     b.dataset.proof=goal;
     row.append(b);section.append(row);
     const note=unknownReason(s,goal,v);
@@ -242,24 +242,30 @@ const MatchView=(()=>{
   }
   function compare(s,jump) {
     const box=el("section",undefined,"card compare"), list=timeline(s);
-    box.append(el("h2","你的估时与可确认时刻"),el("p","从本题起点算。每秒 30 个模拟步。已发生的事件可能要等回执或观察完整后才可确认。点检查点查原始时钟。","note"));
+    const w=s.o.windows.at(-1), scope=w.span+" 秒全窗";
+    const deadline=s.p.state.clock[1]+30*s.span;
+    box.append(el("h2","你的估时与可确认时刻 · "+scope),
+      el("p","上方按 "+s.span+" 秒核对。这里从起点看满 "+w.span+" 秒，每秒 30 个模拟步。点检查点查看全窗依据。","note"));
     function row(values,cls="") {
       const r=el("div",undefined,"comparison "+cls);
       for(const v of values)r.append(typeof v==="string"?el("span",v):v);
       box.append(r);
     }
     row(["检查点","我估计","实际发生","最早确认"],"labels");
-    const w=s.o.windows.at(-1);
     for(const k of s.topic.times) {
       const v=w.goals[k];
       const refs=list.filter(e=>v.refs.includes(e.id));
       const observed=v.status==="yes" && refs.length;
       const occurrence=observed && latest(refs.filter(e=>e.kind!=="close"),"occurred");
       const known=observed && latest(refs,"known");
-      const b=button(s.topic.goals[k]+" ↗",()=>jump(v.refs.at(-1),k,30),"text");
+      const confirmation=el("span",observed?offset(s.p,known):"—");
+      const late=observed && known[1]>deadline?"晚于 "+s.span+" 秒窗":"";
+      if (late) confirmation.append(el("small",late,"late"));
+      const b=button(s.topic.goals[k]+" ↗",()=>jump(v.refs.at(-1),k,w.span),"text");
+      b.dataset.estimateProof=k;
+      b.setAttribute("aria-label",[s.topic.goals[k],scope,g.statuses[v.status],late,"找依据"].filter(Boolean).join(" · "));
       row([b,s.times[k]?s.times[k]+" 秒":"未估时",
-        observed?offset(s.p,occurrence):g.statuses[v.status],
-        observed?offset(s.p,known):"—"]);
+        observed?offset(s.p,occurrence):g.statuses[v.status],confirmation]);
     }
     return box;
   }
@@ -282,20 +288,20 @@ const MatchView=(()=>{
       body.append(el("p","本题回执合计 "+amount+" · 正补首尾变化 "+(w.hit_delta===null?"未知":"+"+w.hit_delta)+
         (w.complete?"。":"。部分记录可能晚到或缺失。"),"practice-input"));
       body.append(el("p",unchosen,"note"));
+      $("expanded").replaceChildren(compare(s,jump));
     }
     for (const w of s.o.windows) {
       const b=button(w.span+" 秒",()=>choose(w));
       b.dataset.span=w.span;pills.append(b);
     }
     panel().append(pills,body); choose(s.o.windows.find(w=>w.span===(s.span||f.span)));
-    $("expanded").append(compare(s,jump));
   }
-  function raw(s,v,key,rows) {
+  function raw(s,v,key,span) {
     const box=el("div");
-    if(key && v) {
-      const caption=s.topic.goals[key]+" · "+g.statuses[v.status];
-      box.append(el("h3",caption),el("p",unknownReason(s,key,v)||"以下记录共同支持这一项，点击后核对位置和时钟。","note"));
-    }
+    const caption=el("h3",s.topic.goals[key]+" · "+span+" 秒内 · "+g.statuses[v.status]);
+    caption.id="proof-caption";
+    $("witness").setAttribute("aria-describedby",caption.id);
+    box.append(caption,el("p",unknownReason(s,key,v)||"以下记录共同支持这一项，点击后核对位置和时钟。","note"));
     return box;
   }
   function locator(s,all,limit) {
@@ -344,7 +350,7 @@ const MatchView=(()=>{
     }
     return {locate,points};
   }
-  function evidence(s,via) {
+  function evidence(s,via,back) {
     const all=timeline(s);
     const key=via?.goal;
     const span=via?.span??s.span??30;
@@ -359,9 +365,11 @@ const MatchView=(()=>{
       points.push([b,e.id]);host.append(b);
     }
     if (key) {
-      const intro=raw(s,v,key,all);
+      const intro=raw(s,v,key,span);
       refs.forEach(e=>entry(e,intro));
-      panel().append(intro);
+      const resume=button("返回 "+s.span+" 秒结果",back,"outline");
+      resume.id="return-window";
+      panel().append(intro,resume);
     }
     panel().append(button("定位决策原站",()=>locate(0,null,true),"text"));
     const full=details("本题共 "+all.length+" 条原始记录","evidence");
@@ -405,7 +413,7 @@ const MatchView=(()=>{
     if(n===1)decide(s);
     if(n===2)action(s);
     if(n===3)outcome(s,jump);
-    if(n===4)evidence(s,via);
+    if(n===4)evidence(s,via,()=>api.show(3));
     if(n===5)lesson(s,api.go);
     if(!move)return;
     if(n===4 && via?.id)focus($("witness"),phone()?$("map"):$("field"));
