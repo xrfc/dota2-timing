@@ -179,7 +179,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 268 / 3 | 140 |
+| `awareness` | 路线B 意识决策 | 268 / 3 | 141 |
 <!-- /track-table -->
 
 依赖规则：
@@ -285,6 +285,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
+| [verify_decision_delivery.py](../scripts/verify_decision_delivery.py) | 已登记的纯合成练习 | [独立公开副本](carry-integration.md#复算已登记的公开交付)核对范围、命令输出及三条回环路径。 |
 | [build_replay_fact_report.py](../scripts/build_replay_fact_report.py) | 7.42a/6999三场事实 | 全知事实报告与严格读回。[接口](replay-fact-report.md) |
 | [build_mechanics_review.py](../scripts/build_mechanics_review.py) | 7.42a首批41行 | 按登记的证据构建审阅结果。[接口](mechanics-review-consumer.md) |
 | [build_mechanics_parameter_review.py](../scripts/build_mechanics_parameter_review.py) | 7.42a第二批21行 | 核对冷却、耗魔与原作用域。[接口](mechanics-parameter-review.md) |

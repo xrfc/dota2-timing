@@ -804,6 +804,7 @@ SCRIPTS = {
     "verify_b5_feedback": "awareness",
     "verify_carry_public": "awareness",
     "verify_context_replays": "shared",
+    "verify_decision_delivery": "awareness",
     "verify_whole_log_handoff": "recommend",
     "vision_check": "awareness",
     "vision_cliff_check": "awareness",

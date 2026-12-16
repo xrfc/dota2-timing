@@ -30,6 +30,8 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 
 [CI](../.github/workflows/ci.yml) 的 Python 3.12 任务复用原有的 Playwright 和 Chromium，执行 `python tests/decision_cdp.py --launch`，新建临时配置并在结束时关闭。本机无 Playwright，上述本机结果仅覆盖外接端口模式。
 
+**D7**　以 `3faba71` 复核 [002](acceptance/decision-progression-20261215-002/manifest.json)。初次手抄的范围摘要多一位，核验在组装前失败，改为从原清单按组排序计算。随后 142 份源码、界面与测试、3 份输入和 7 份输出全部匹配。只复制这 152 份文件到临时目录，用 `-B -S` 复跑 11 条命令，标准输出逐条按字节一致，回环通过 13、900、160 个起点。直接用当时维护目录核旧清单则只有 123/142 匹配，正确阻止执行。校验器、架构、导航及公开交付专项 55 项通过，覆盖路径替换、命令注入、换行变化、漏项、间接文件和失配不执行。
+
 ## 工程交付完成标准
 
 2026-10-28文档维护新增。适用于后续功能切片；下面的历史验收仍按各自日期解释，不追溯改写。本标准不是本轮功能验收通过的声明。
