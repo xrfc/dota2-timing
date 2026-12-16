@@ -162,5 +162,28 @@ async function journey({send,run,until,paths,failures},width,height) {
   console.log(width+"x"+height+" synthetic four-map round trip, history, failed selections and life evidence passed");
 }
 
-(async()=>{await scenario(journey,1440,900);await scenario(journey,390,844);})()
+async function standalone({send,run,until,paths,failures},width,height) {
+  const layer=process.argv[4], id="9001-2-30", retrospective=layer==="arrival";
+  assert(["wave","window","arrival"].includes(layer));
+  for(const group of ["Page","Network","Runtime"]) await send(group+".enable");
+  await send("Emulation.setDeviceMetricsOverride",{width,height,mobile:width<500,deviceScaleFactor:1});
+  await send("Page.navigate",{url:host+"/?case="+id});
+  await until(id=>document.getElementById("moment")?.value===id &&
+    document.getElementById("clip")?.offsetHeight && document.getElementById("notice").hidden,id);
+  const before="/before/"+id+".json", after="/after/"+id+".json";
+  const evidence=()=>paths.filter(p=>/^\/(before|after)\/|^\/(summary|outcome-index)\.json/.test(p)).sort();
+  if (!retrospective) {
+    assert.deepEqual(evidence(),[before]);
+    const results=layer==="window"?"result":"results";
+    assert(await run(key=>document.getElementById(key).hidden,results));
+    await run(()=>document.getElementById("reveal").click());
+    await until(key=>!document.getElementById(key).hidden,results);
+  }
+  assert.deepEqual(evidence(),[after,before]);
+  assert.deepEqual(failures,[]);
+  console.log(width+"x"+height+" "+layer+" standalone "+(retrospective?"retrospective":"explicit reveal")+" passed");
+}
+
+const walk=process.argv[4] ? standalone : journey;
+(async()=>{await scenario(walk,1440,900);await scenario(walk,390,844);})()
   .catch(error=>{console.error(error);process.exitCode=1;});
