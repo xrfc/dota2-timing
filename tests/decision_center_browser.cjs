@@ -3,7 +3,7 @@
 // Only the synthetic loopback service and a dedicated, temporary Chrome profile.
 const assert=require("node:assert/strict");
 const {writeFileSync}=require("node:fs");
-const {host,scenario}=require("./loopback_browser.cjs");
+const {host,scenario,captureFrame}=require("./loopback_browser.cjs");
 const posts=["/observation","/action","/outcome","/highlights"];
 const folder=process.env.DECISION_TEST_SCREENSHOTS;
 const privateText="仅本页的理由 <b>永不上传</b>";
@@ -77,7 +77,7 @@ async function journey({send,run,until,paths,failures},width,height) {
   async function snap(name) {
     if (!folder) return;
     await run(()=>document.body.offsetHeight);
-    const {data}=await send("Page.captureScreenshot");
+    const {data}=await captureFrame(send);
     writeFileSync(folder+"/"+name+"-"+width+".png",Buffer.from(data,"base64"));
   }
   async function step(number) {
