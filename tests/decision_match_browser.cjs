@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {writeFileSync}=require("node:fs");
-const {host,scenario,sleep}=require("./loopback_browser.cjs");
+const {host,scenario,sleep,captureFrame}=require("./loopback_browser.cjs");
 const root="/match/";
 const posts=["observation","action","outcome","highlights"].map(s=>root+s);
 const folder=process.env.DECISION_TEST_SCREENSHOTS;
@@ -104,7 +104,7 @@ async function walk({send,run,until,failures,paths},width,height) {
       if(s)document.querySelector(s).scrollIntoView({block:"start",behavior:"instant"});
       else scrollTo(0,0);
     },sel);
-    const {data}=await send("Page.captureScreenshot");
+    const {data}=await captureFrame(send);
     writeFileSync(folder+"/journey-"+name+"-"+width+".png",Buffer.from(data,"base64"));
   }
   async function choose(id,value) {

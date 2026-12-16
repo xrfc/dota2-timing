@@ -65,6 +65,17 @@ async function connect(tab,posts) {
   return {send,run,until,paths,failures,close:()=>socket.close()};
 }
 
+// An immediate capture after scrolling can miss a visible layer even when
+// layout and hit-testing are correct. Give Chromium a paint between frames.
+async function captureFrame(send) {
+  const {result,exceptionDetails}=await send("Runtime.evaluate",{
+    expression:"document.fonts.ready.then(()=>new Promise(resolve=>"+
+      "requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))",
+    awaitPromise:true,returnByValue:true});
+  assert(!exceptionDetails && result?.value===true,"Could not confirm paint before screenshot");
+  return send("Page.captureScreenshot");
+}
+
 async function scenario(journey,width,height,posts=[]) {
   const fresh=await fetch(debug+"/json/new?about:blank",{...options(),method:"PUT"});
   assert(fresh.ok);
@@ -80,4 +91,4 @@ async function scenario(journey,width,height,posts=[]) {
   }
 }
 
-module.exports={host,scenario,sleep};
+module.exports={host,scenario,sleep,captureFrame};

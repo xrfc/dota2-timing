@@ -2,7 +2,7 @@
 // The CDP profile belongs exclusively to this test. No remote resources or replays.
 const assert=require("node:assert/strict");
 const {writeFileSync}=require("node:fs");
-const {host,scenario}=require("./loopback_browser.cjs");
+const {host,scenario,captureFrame}=require("./loopback_browser.cjs");
 const folder=process.env.DECISION_TEST_SCREENSHOTS;
 const root="/continuous/";
 const posts=["observation","action","outcome","highlights"].map(p=>root+p);
@@ -72,13 +72,25 @@ async function review({send,run,until,failures},width,height) {
   }
   async function screenshot(name,target) {
     await layout(name);
-    if (!folder) return;
+    if (!folder && target!=="#progress") return;
     await run(s=>{
       if (!s) scrollTo(0,0);
       else document.querySelector(s).scrollIntoView({block:"start",behavior:"instant"});
       return document.body.offsetHeight;
     },target);
-    const {data}=await send("Page.captureScreenshot");
+    if (target==="#progress") {
+      const strip=await run(()=>[...document.querySelectorAll("#progress button")].map(b=>{
+        const r=b.getBoundingClientRect();
+        return {n:b.querySelector("b").textContent,current:b.getAttribute("aria-current")==="step",
+          visible:b.contains(document.elementFromPoint(r.left+10,r.top+r.height/2))};
+      }));
+      assert.deepEqual(strip.map(b=>b.n),["1","2","3","4","5","6"]);
+      assert(strip.every(b=>b.visible),name+" progress strip is obscured");
+      assert.equal(strip.filter(b=>b.current).length,1);
+      if (name.startsWith("target-event-")) assert(strip[4].current);
+    }
+    if (!folder) return;
+    const {data}=await captureFrame(send);
     writeFileSync(folder+"/"+name+"-"+width+".png",Buffer.from(data,"base64"));
   }
   async function at(t) {
@@ -414,7 +426,7 @@ async function counterexample({send,run,until,failures},name) {
   if (folder) {
     for (const target of lane?["#journey"]:["#journey",".contest-proof"]) {
       await run(s=>document.querySelector(s).scrollIntoView({block:"start",behavior:"instant"}),target);
-      const {data}=await send("Page.captureScreenshot");
+      const {data}=await captureFrame(send);
       const prefix=target==="#journey"?"probe-":"probe-proof-";
       writeFileSync(folder+"/"+prefix+name+"-390.png",Buffer.from(data,"base64"));
     }

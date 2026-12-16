@@ -2,7 +2,7 @@
 // Fresh, one-question exercises supplied by test_decision_target_identity.py.
 const assert=require("node:assert/strict");
 const {writeFileSync}=require("node:fs");
-const {host,scenario}=require("./loopback_browser.cjs");
+const {host,scenario,captureFrame}=require("./loopback_browser.cjs");
 const name=process.argv[4];
 const expected={
   lane:[["361/715",41],["361/715",12]],
@@ -36,7 +36,7 @@ async function inspect({send,run,until,failures},width,height) {
   const folder=process.env.DECISION_TEST_SCREENSHOTS;
   if (folder) {
     await run(s=>document.querySelector(s).scrollIntoView({block:"center",behavior:"instant"}),proof);
-    const {data}=await send("Page.captureScreenshot");
+    const {data}=await captureFrame(send);
     writeFileSync(folder+"/identity-"+name+"-"+width+".png",Buffer.from(data,"base64"));
   }
   const witnesses=await run(s=>[...document.querySelectorAll(s+" .visit-link")].map(b=>b.dataset.witness),proof);

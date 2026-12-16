@@ -11,6 +11,48 @@ import decision_cdp as gate
 import pytest
 
 
+def test_screenshot_follows_font_load_and_a_paint_opportunity():
+    # No browser here. Exercise the actual CDP expression and the error paths.
+    script = """
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const {captureFrame} = require("./tests/loopback_browser.cjs");
+process.exitCode=1;
+(async () => {
+  const seen = [];
+  const frame = await captureFrame(async (method, params) => {
+    if (method === "Page.captureScreenshot") {
+      seen.push("capture");
+      return {data:"frame"};
+    }
+    assert.equal(method,"Runtime.evaluate");
+    assert(params.awaitPromise && params.returnByValue);
+    const value = await vm.runInNewContext(params.expression, {
+      document:{fonts:{get ready(){seen.push("fonts"); return Promise.resolve();}}},
+      requestAnimationFrame(callback){setImmediate(() => {seen.push("frame");callback();});}
+    });
+    return {result:{value}};
+  });
+  assert.deepEqual(seen,["fonts","frame","frame","capture"]);
+  assert.equal(frame.data,"frame");
+  for (const reply of [{result:{value:false}}, {exceptionDetails:{},result:{value:true}}]) {
+    await assert.rejects(captureFrame(async method => {
+      assert.equal(method,"Runtime.evaluate");
+      return reply;
+    }), /paint/);
+  }
+  process.exitCode=0;
+})().catch(error => console.error(error));
+"""
+    subprocess.run(
+        ["node", "-", "1234", "5678"],
+        input=script.encode(),
+        cwd=Path(__file__).resolve().parents[1],
+        check=True,
+        timeout=15,
+    )
+
+
 def test_public_browser_nodes_collect_without_archive_fixtures():
     # An already-populated pytest session can hide an accidental import
     # of the Unix file-lock stack. Collect the exact release in a fresh one.
