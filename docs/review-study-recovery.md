@@ -76,3 +76,26 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m pytest -q tests/tes
 本机以现有 .venv 和另行下载、核对 SHA-256 后解开的公开 wheel 分别在新目录重建。两次均与冻结目录的 293 个文件逐项相等，含 manifest、190 个 Python 文件和 102 个资源。固定目录与重建目录的预检均通过。专项涵盖其他安装路径、包缺失、源码／资源／清单漂移、依赖、回调和错误 build，以及失败前后合成账本及存储计数。Linux CI 从约束安装的依赖重建到临时目录，运行同一预检及 6999 合成解码。旧固定目录在干净检出上缺失时，仅其本机专项跳过；重建分支必须通过。具体提交的 CI 结果见草稿 PR 检查。
 
 解析器和目标 build 来源可随代码重建。真实准备还依赖已授权研究目录、原登记及引用路径、对应录像、元数据和补丁快照。原研究 140 场开发已完成，60 场独立验收封存；本轮验收使用合成输入。AD5 接线基于 [AD4 草稿 #79](https://github.com/xrfc/dota2-timing/pull/79) 的原提交 `d6c1b70`。
+
+### 冻结调用与合成接口检查
+
+12 月 16 日维护 D10。这里记录旧接口的实际调用顺序，供新生产者或依赖版本出现时逐项核验。测试只创建临时合成目录和虚构实体。没有复用研究尝试、原始录像、身份凭据或开发结果。
+
+| 边界 | 当前能复验的内容 | 仍需另行处理的情况 |
+|---|---|---|
+| [旧准备函数](../scripts/capture_map_runtime.py) | 按位置返回规格、来源、地标、压缩包或原始文件路径、兼容目录、包内文件摘要、依赖版本。树探针和补丁证据脚本动态加载它，使用最后四项。用同一合成来源检验发布、读回和拒绝。 | 新生产者确需共用时再引入具名返回值和适配器，分别复核旧版身份、产物和拒绝路径。冻结文件保留。 |
+| [显式 v2](../src/dota_items/sources/gem_capture_v3_review_v2.py) | 在独立解释器导入临时复建的 Gem。用合成 tick 替代读取，调用原有实体选择和坐标换算。核对重映射的资源下标、队内槽位、非英雄句柄、同秒去重、完整坐标取整及缺坐标返回空值。 | 依赖变化时先在隔离环境复核接口语义和包身份。没有打开录像，不能声称新旧录像解析等价。 |
+| [行动模型](action-model-migration-design.md) | 用既有 M1 分层和制品测试验证按能力匹配、拒绝未登记组合。真实兼容矩阵仍为空，尚无登记可据此接入。 | 训练编排、制品迁移和应用接入按 M2–M4 分开取证。新增真实用途、训练和独立验收须另行决定。 |
+
+在仓库根目录复验。需要已有项目环境和固定的解析依赖。测试自行在临时目录重建兼容包，不安装依赖。
+
+```bash
+PYTHONPATH=src .venv/bin/python -B -m pytest -q \
+  tests/test_capture_map_runtime.py tests/test_capture_tree_probe.py \
+  tests/test_patch_evidence_io.py tests/test_patch_evidence_producers.py \
+  tests/test_patch_capture_receipt.py tests/test_review_study_environment.py \
+  tests/test_review_entrypoint_transition.py tests/test_model_action_architecture.py \
+  tests/test_artifact_versions.py tests/test_review_study_artifacts.py
+```
+
+专项从 182 项扩到 186 项，全部通过。逐对调换七个返回值，原单项测试漏掉 21 种中的 6 种，补齐断言后 21 种均能发现。补丁证据脚本在成功时可以读回合成发布物，兼容包在运行中变化或样例被截断时拒绝发布。最初夹具提前挂入实体管理器，导致回调注册失败，按注册后提供实体的顺序修正。再分别改错位置、资源下标、英雄选择和缺失值，四种错误均被新测试识别。26 份历史源码与 7 个显式入口在原路径复核摘要通过。

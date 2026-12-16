@@ -384,14 +384,14 @@ def test_larger_bounded_reader_preserves_strict_json_validation(tmp_path, monkey
 
 
 @contextmanager
-def fake_capture(monkeypatch, case, capture):
-    monkeypatch.setattr(cli, "ROOT", case.root)
-    monkeypatch.setattr(cli, "is_holdout", lambda _: False)
+def fake_capture(
+    monkeypatch, case, capture, *, runner=cli, collector="dota_items.sources.map_tree_probe"
+):
+    monkeypatch.setattr(runner, "ROOT", case.root)
+    monkeypatch.setattr(runner, "is_holdout", lambda _: False)
     monkeypatch.setattr("dota_items.data.awareness_split.is_holdout", lambda _: False)
     monkeypatch.setattr(sys, "path", list(sys.path))
-    monkeypatch.setitem(
-        sys.modules, "dota_items.sources.map_tree_probe", SimpleNamespace(capture=capture)
-    )
+    monkeypatch.setitem(sys.modules, collector, SimpleNamespace(capture=capture))
     # Other tests may have imported the optional parser. This fixture simulates
     # the CLI's required fresh process, then restores that exact module cache.
     prior = {
