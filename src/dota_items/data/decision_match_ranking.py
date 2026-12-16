@@ -14,16 +14,10 @@ from dota_items.contracts.decision_match import (
 )
 from dota_items.contracts.review_study_versions import protocol_digest
 
+from .decision_match_proof import supported
+
 CLIP_KEYS = ("selection_id", "second", "topic", "role", "kind", "direct", "command")
 LIMIT = 5
-_TERMINAL = {
-    "contact": "station",
-    "credit": "payment",
-    "reach": "position",
-    "catch": "payment",
-    "participate": "damage",
-    "escape": "escape",
-}
 
 
 def _tick(moment):
@@ -98,24 +92,14 @@ def primary(p, o):
 
 
 def primary_supported(p, window, events):
-    """A disclosed outcome needs its own terminal witness, even inside one life."""
+    """Recheck the outcome using the whole known prefix, not only the cited IDs."""
     goal, _ = PRIMARY[p["item"]["topic"]]
     verdict = window["goals"][goal]
-    status, refs = verdict["status"], verdict["refs"]
-    if status in ("unknown", "conflict"):
+    if verdict["status"] in ("unknown", "conflict"):
         return True
-    if not refs or refs[-1] not in events:
-        return False
-    last = events[refs[-1]]
-    if last["kind"] == "close":
-        return (
-            status == "no"
-            and window["complete"]
-            and last["occurred"][1] == clock(p["item"]["second"] + window["span"])[1]
-        )
-    if status == "no" and goal not in ("contact", "reach"):
-        return False
-    return last["kind"] == _TERMINAL[goal]
+    deadline = clock(p["item"]["second"] + window["span"])[1]
+    scope = [e for e in events.values() if same_subject(p, e) and e["known"][1] <= deadline]
+    return supported(p["state"], goal, window, scope, deadline)
 
 
 def bind(evidence):
@@ -365,11 +349,11 @@ def _exclusion(p, o, orders, facts, events, kind, refs, end):
     ):
         return "unbound_evidence"
     goal, _ = PRIMARY[p["item"]["topic"]]
-    if kind == goal and not primary_supported(p, primary(p, o)[0], events):
-        return "wrong_witness"
     first, last = orders[0]["occurred"], facts[refs[-1]]["occurred"]
     if last < first or kind != goal and last == first:
         return "before_command"
+    if kind == goal and not primary_supported(p, primary(p, o)[0], events):
+        return "wrong_witness"
     if any(
         e["kind"] in ("death", "gap", "spawn")
         and e["id"] != refs[-1]

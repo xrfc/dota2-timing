@@ -7,6 +7,7 @@ from math import dist
 from dota_items.contracts.decision_match import GOALS, PRIMARY, SPANS, clock
 from dota_items.contracts.review_study_versions import protocol_digest
 
+from .decision_match_proof import survival
 from .decision_match_ranking import (
     CLIP_KEYS,
     LIMIT,
@@ -76,7 +77,7 @@ def _check_windows(p, o, events):
         if window["complete"] != (sealed and not any(e["kind"] == "gap" for e in scope)):
             raise ValueError("Changed window completeness")
         if not primary_supported(p, window, events):
-            raise ValueError("Missing terminal evidence for primary goal")
+            raise ValueError("Primary verdict contradicts its confirmed evidence")
         for name, answer in goals.items():
             status, refs = answer["status"], answer["refs"]
             if (
@@ -88,6 +89,10 @@ def _check_windows(p, o, events):
                 or not _bound_answer(p, name, status, [events[k] for k in refs])
             ):
                 raise ValueError("Unsupported or prematurely confirmed result")
+            if name == "alive" and status in _KNOWN:
+                seal = next((e for e in last if e["kind"] == "close"), None)
+                if not survival(p["state"], answer, scope, seal if window["complete"] else None):
+                    raise ValueError("Survival requires a matching death or a closed window")
             if status == "yes" and name in ("credit", "catch"):
                 _check_payments(item["topic"], name, [events[k] for k in refs], scope)
         receipts = {e["id"]: e["value"] for e in scope if e["kind"] == "payment" and e["value"]}

@@ -208,6 +208,7 @@ MODULES = {
     "data.decision_match": ("awareness", "active"),
     "data.decision_match_continuity": ("awareness", "active"),
     "data.decision_match_ledger": ("awareness", "active"),
+    "data.decision_match_proof": ("awareness", "active"),
     "data.decision_match_ranking": ("awareness", "active"),
     "data.decision_match_return": ("awareness", "active"),
     "data.decision_match_scores": ("awareness", "active"),
