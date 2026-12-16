@@ -28,7 +28,7 @@ D1 复验 31 项通过，包含真实浏览器的桌面与触摸路径。行动�
 PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 ```
 
-[CI](../.github/workflows/ci.yml) 的 Python 3.12 任务复用原有的 Playwright 和 Chromium，执行 `python tests/decision_cdp.py --launch`，新建临时配置并在结束时关闭。本机无 Playwright，上述本机结果仅覆盖外接端口模式。
+已有 Playwright 和 Chromium 的环境可单独执行 `PYTHONPATH=src python tests/decision_cdp.py --launch`，新建临时配置并在结束时关闭。本机无 Playwright，实测覆盖外接端口模式。GitHub 拒绝修改工作流，当前登录缺少 `workflow` 权限。[原 CI](../.github/workflows/ci.yml) 保持不变，未接入本项。发布时须单独核对上述命令的成功记录。
 
 **D7**　以 `3faba71` 复核 [002](acceptance/decision-progression-20261215-002/manifest.json)。初次手抄的范围摘要多一位，核验在组装前失败，改为从原清单按组排序计算。随后 142 份源码、界面与测试、3 份输入和 7 份输出全部匹配。只复制这 152 份文件到临时目录，用 `-B -S` 复跑 11 条命令，标准输出逐条按字节一致，回环通过 13、900、160 个起点。直接用当时维护目录核旧清单则只有 123/142 匹配，正确阻止执行。校验器、架构、导航及公开交付专项 55 项通过，覆盖路径替换、命令注入、换行变化、漏项、间接文件和失配不执行。
 
@@ -45,6 +45,8 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 WSL Python 3.12.3 在工作区和登记提交均通过。Windows Python 3.12.0 原生解压后运行 `py -3 -B -S scripts/verify_decision_delivery.py --release 003`，同样通过。三次都核对 11 条命令及 13、900、160 个起点。另以解压包启动原生 Windows 服务，用 Chrome 159 走完五档六段，每档定位 38 次，留存 190 张截图。原组合 179 项通过，包含 816 宽度、900 个连续起点、3,583 次异常投影和 3,367 次链接检查，留存 274 张截图。触控使用桌面模拟。公开汇总原三条命令分别通过。清单登记、导航和架构等专项 105 项通过。
 
 本机包 `reports/debt-maintenance-20261216-01/dota-review-public-9d684f5.zip` 共 167 份文件，SHA-256 为 `0ef13f1a5cc2e999edef0a1c6d79992753d13457ddd01d496cf225b4b607167b`。清单记录 163 项，另附清单本身、独立校验器、说明和许可证。无私人配置、录像和用户作答。包与截图不提交。
+
+**整库记录**　推送前版本 `06f75f0` 的第一次全量将系统临时目录设在仓库内，触发 15 项机制来源检查。输入追踪看到了临时生成的输出。恢复系统默认临时目录，同一提交原样复跑这 15 项通过，随后全量通过。pytest 9,735 项通过、4 项跳过，另跑浏览器 4 项通过。unittest 两组共 22 项，Node 19 组 412 项，Ruff 与 6,967 份文件格式、依赖及差异检查通过。前后 Git 状态、索引和 10,962 份项目文件指纹一致。工作流恢复原状后的提交单独在草稿中登记。
 
 ## 工程交付完成标准
 

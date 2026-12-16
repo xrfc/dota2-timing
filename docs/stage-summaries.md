@@ -12,7 +12,7 @@
 
 [D5 估时与当前窗](carry-integration.md#从估时表回到原窗口)在桌面和触摸设备标明不同入口核对的时间。用 `tests/decision_match_browser.cjs` 配合专用浏览器复跑。原有估时、证据和窗口保持一致。
 
-[D6 浏览器验证](carry-integration.md#浏览器验收)已把静态检查、缺端口跳过、发布实走分开。专用 Chrome 执行四项，实际视口回执和[复跑命令](validation-and-delivery.md#复盘代码维护验证)可复核。自动启动依赖 CI 原有的 Playwright。
+[D6 浏览器验证](carry-integration.md#浏览器验收)已把静态检查、缺端口跳过、发布实走分开。专用 Chrome 执行四项，实际视口回执和[复跑命令](validation-and-delivery.md#复盘代码维护验证)可复核。工作流权限受限，保留独立发布命令。Playwright 自动启动方式未经本机验证。
 
 [D7 公开交付](carry-integration.md#复算已登记的公开交付)已从原提交在空目录核对 002 的 11 条命令和全部起点。使用校验器的 `--release 002 --recorded`，直接以工作区复算旧清单会暴露实际改动。当前维护版将在稳定字段对照完成后单独登记。
 
