@@ -418,7 +418,7 @@ def _wave(c):
 
 def _possible_arrival(c, first, arrival):
     a = c.state
-    if list(arrival.xy) != a["sites"]["support"]:
+    if not arrival.xy or list(arrival.xy) != a["sites"]["support"]:
         return False
     elapsed = arrival.occurred[1] - first.occurred[1]
     steps = clock(1)[1] - clock(0)[1]
@@ -427,38 +427,67 @@ def _possible_arrival(c, first, arrival):
     return a["tp_min"] is not None and a["tp_min"] * steps <= elapsed
 
 
+def _support_route(c, enemy):
+    # A cast may start one channel. A new channel after cancellation needs
+    # its own order. Do not infer that a walk cancels a teleport.
+    def here(kind):
+        return [
+            e
+            for e in c.all(kind, site="support", **enemy)
+            if e.xy and list(e.xy) == c.state["sites"]["support"]
+        ]
+
+    casts, channels, stops = here("teleport"), here("channel"), here("cancel")
+    starts = here("walk")
+    opening = None
+    previous = None
+    for channel in channels:
+        cast = _first(
+            r
+            for r in reversed(casts)
+            if r.occurred < channel.occurred and (not previous or previous.occurred < r.occurred)
+        )
+        previous = channel
+        if not cast or not c.continuous(cast, channel):
+            continue
+        if any(cast.occurred <= r.occurred < channel.occurred for r in stops):
+            continue
+        starts.append(channel)
+        opening = opening or _yes(cast, channel)
+    starts.sort(key=_order)
+    if not opening:
+        opening = _unknown(channels[0]) if channels else c.absent(_first(casts))
+    cancel = _first(stops)
+    arrivals = c.all("arrive", site="support", **enemy)
+    if not arrivals:
+        return opening, c.absent(cancel), None, cancel
+
+    # Prefer the earliest supported arrival, regardless of travel mode.
+    # A cancelled attempt cannot veto a later or independent valid journey.
+    conflict = None
+    for arrival in arrivals:
+        for start in starts:
+            if start.occurred >= arrival.occurred:
+                break
+            if not c.continuous(start, arrival) or not _possible_arrival(c, start, arrival):
+                continue
+            if start.kind == "channel":
+                stop = _first(e for e in stops if start.occurred <= e.occurred <= arrival.occurred)
+                if stop:
+                    conflict = conflict or _conflict(stop, arrival)
+                    continue
+            return opening, _yes(start, arrival), arrival, cancel
+    first = _first(e for e in starts if e.occurred < arrivals[0].occurred)
+    return opening, conflict or _unknown(first, arrivals[0]), None, cancel
+
+
 def _support(c):
     enemy = dict(target=c.target, batch=c.batch)
-    cast = c.one("teleport", site="support", **enemy)
-    walk = c.one("walk", site="support", **enemy)
-    channels = c.all("channel", site="support", **enemy)
-    arrivals = c.all("arrive", site="support", **enemy)
-    channel = _first(e for e in channels if cast and cast.occurred < e.occurred)
-    arrival = _first(arrivals)
-    cancel = c.one("cancel", site="support", **enemy)
+    opening, arrive, arrival, cancel = _support_route(c, enemy)
     ally = c.one("ally_left", target=(200, 3))
     end = c.one("objective_end", site="objective", **enemy)
     fight = c.one("fight_end", site="support", **enemy)
     paid = c.payments(c.target)
-    opening = (
-        _yes(cast, channel) if channel else _unknown(channels[0]) if channels else c.absent(cast)
-    )
-    if arrival and cancel and not walk:
-        arrive = _conflict(cancel, arrival)
-    elif arrival and (walk or channel):
-        first = walk or channel
-        arrival = _first(
-            e
-            for e in arrivals
-            if first.occurred < e.occurred
-            and c.continuous(first, e)
-            and _possible_arrival(c, first, e)
-        )
-        arrive = _yes(first, arrival) if arrival else _unknown(first, arrivals[0])
-    elif arrival:
-        arrive = _unknown(arrival)
-    else:
-        arrive = c.absent(cancel)
     stop = min((e for e in (end, ally, fight, c.death) if e), key=_order, default=None)
     damage = _first(
         e

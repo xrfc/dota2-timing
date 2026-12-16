@@ -2,6 +2,10 @@
 
 from collections import defaultdict
 
+from dota_items.contracts.decision_match import clock
+
+_SECOND = clock(1)[1] - clock(0)[1]
+
 
 def _near(a, b, limit):
     if not a["xy"] or not b["xy"]:
@@ -156,6 +160,58 @@ def _shot_miss(state, refs, scope):
     )
 
 
+def active_channel(state, local, start, end):
+    """Check that the cited channel belongs to a fresh order and is still open."""
+
+    def at_point(e):
+        return e["xy"] == state["sites"]["support"]
+
+    before, until = start["occurred"], end["occurred"]
+    if not at_point(start) or before >= until:
+        return False
+    orders = [
+        e["occurred"]
+        for e in local
+        if e["kind"] == "teleport" and at_point(e) and e["occurred"] < before
+    ]
+    if not orders:
+        return False
+    order = max(orders)
+    for event in local:
+        if not at_point(event):
+            continue
+        t = event["occurred"]
+        if event["kind"] == "channel" and order <= t < before:
+            return False
+        if event["kind"] == "cancel" and order <= t <= until and event != end:
+            return False
+        if event["kind"] == "arrive" and before < t < until and state["tp_min"] is not None:
+            if t[1] - before[1] >= state["tp_min"] * _SECOND:
+                return False
+    return True
+
+
+def _travelled(state, local, scope, start, arrival):
+    if start["xy"] != state["sites"]["support"] or any(
+        e["kind"] in ("gap", "spawn", "death")
+        and start["occurred"] <= e["occurred"] <= arrival["occurred"]
+        for e in scope
+    ):
+        return False
+    elapsed = arrival["occurred"][1] - start["occurred"][1]
+    if start["kind"] == "walk":
+        x, y = state["xy"]
+        a, b = arrival["xy"]
+        return state["speed"] is not None and (
+            ((x - a) ** 2 + (y - b) ** 2) * _SECOND**2 <= (elapsed * state["speed"]) ** 2
+        )
+    return (
+        state["tp_min"] is not None
+        and elapsed >= state["tp_min"] * _SECOND
+        and active_channel(state, local, start, arrival)
+    )
+
+
 def _participation(state, answer, scope, arrival_goal):
     # Consider only engagement at the selected site, after arrival and
     # strictly before the first exit condition. A seal is necessary as well.
@@ -173,6 +229,7 @@ def _participation(state, answer, scope, arrival_goal):
         e["kind"] in ("channel", "walk")
         and e["id"] == route[0]
         and e["occurred"] < arrival["occurred"]
+        and (answer["status"] == "no" or _travelled(state, local, scope, e, arrival))
         for e in local
     ):
         return False

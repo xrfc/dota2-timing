@@ -14,7 +14,7 @@ from dota_items.contracts.decision_match import (
 )
 from dota_items.contracts.review_study_versions import protocol_digest
 
-from .decision_match_proof import supported
+from .decision_match_proof import active_channel, supported
 
 CLIP_KEYS = ("selection_id", "second", "topic", "role", "kind", "direct", "command")
 LIMIT = 5
@@ -247,7 +247,10 @@ def _action_chain(state, orders, facts, kind, refs):
         )
 
     if kind == "cancel":
-        return support(direct) and channel_before(direct["occurred"])
+        local = [e for e in (*orders, *facts) if support(e)]
+        return support(direct) and any(
+            e["kind"] == "channel" and active_channel(state, local, e, direct) for e in local
+        )
     if direct["kind"] == "payment":
         for row in refs:
             if (

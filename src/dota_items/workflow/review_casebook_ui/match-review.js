@@ -120,7 +120,19 @@ const MatchReview=(()=>{
       const known=results.filter(e=>e.known[1]<=limit);
       const channelBefore=last=>known.some(e=>e.kind==="channel" && atPoint(e) && at(e)<at(last) &&
         commands.some(c=>c.kind==="teleport" && at(c)<at(e)));
-      if (kind==="cancel") return atPoint(direct) && channelBefore(direct);
+      if (kind==="cancel") {
+        if (!atPoint(direct)) return false;
+        const point=known.filter(atPoint);
+        return point.some(start=>{
+          if (start.kind!=="channel" || at(start)>=at(direct)) return false;
+          const cast=commands.findLast(c=>c.kind==="teleport" && at(c)<at(start));
+          return cast && !point.some(e=>
+            e.kind==="channel" && at(cast)<=at(e) && at(e)<at(start) ||
+            e.kind==="cancel" && e!==direct && at(cast)<=at(e) && at(e)<=at(direct) ||
+            e.kind==="arrive" && state.tp_min!==null && at(start)<at(e) &&
+              at(e)-at(start)>=30*state.tp_min && at(e)<at(direct));
+        });
+      }
       if (direct.kind==="payment" && refs.some(e=>e.kind==="payment" &&
           known.filter(k=>k.kind==="payment" && same(k.target,e.target)).length!==1)) return false;
       if (kind==="credit") {

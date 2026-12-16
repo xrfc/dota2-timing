@@ -325,31 +325,46 @@ const MatchOutcomes=(()=>{
   function support(f) {
     const matches=e=>same(e.target,f.state.target) && e.batch===f.state.batch;
     const local=e=>matches(e) && e.site==="support";
-    const named=k=>f.first(k,local);
-    const [cast,walk,attempt,stop,over]=
-      ["teleport","walk","channel","cancel","fight_end"].map(named);
-    const start=f.first("channel",e=>local(e) && cast && at(cast)<at(e));
+    const {sites,xy,speed,tp_min:minimum}=f.state;
+    const atPoint=e=>local(e) && same(e.xy,sites.support);
+    const casts=f.all("teleport",atPoint);
+    const attempts=f.all("channel",atPoint);
+    const cancels=f.all("cancel",atPoint);
+    const trips=f.all("walk",atPoint);
+    let channel=attempts.length?unsure(attempts[0]):f.absent(casts[0]);
+    let previous=-1;
+    for (const start of attempts) {
+      const cast=casts.findLast(e=>previous<at(e) && at(e)<at(start));
+      previous=at(start);
+      if (!cast || !f.linked(cast,start) ||
+          cancels.some(e=>at(cast)<=at(e) && at(e)<at(start))) continue;
+      if (channel.status!=="yes") channel=yes(cast,start);
+      trips.push(start);
+    }
+    trips.sort(order);
     const arrivals=f.all("arrive",local);
-    let here=arrivals[0];
     const ally=f.first("ally_left",e=>same(e.target,[200,3]));
     const end=f.first("objective_end",e=>matches(e) && e.site==="objective");
-    const cutoff=[end,over,ally,f.death].filter(Boolean).sort(order)[0];
-    const channel=start?yes(cast,start):attempt?unsure(attempt):f.absent(cast);
-    const departure=walk || start;
-    let arrive=f.absent(stop);
-    if (here) {
-      if (stop && !walk) arrive=conflict(stop,here);
-      else {
-        const {sites,xy,speed,tp_min:minimum}=f.state;
-        const travel=Math.hypot(sites.support[0]-xy[0],sites.support[1]-xy[1]);
-        const found=arrivals.find(e=>{
-          const elapsed=departure?at(e)-at(departure):0;
-          const feasible=walk?speed!==null && travel*30<=speed*elapsed:
-            minimum!==null && elapsed>=30*minimum;
-          return elapsed>0 && feasible && same(e.xy,sites.support) && f.linked(departure,e);
-        });
-        if (found) here=found;
-        arrive=found?yes(departure,found):unsure(departure,here);
+    const cutoff=[end,f.first("fight_end",local),ally,f.death].filter(Boolean).sort(order)[0];
+    const stop=cancels[0];
+    const travel=Math.hypot(sites.support[0]-xy[0],sites.support[1]-xy[1]);
+    let here, arrive=arrivals.length?
+      unsure(trips.find(e=>at(e)<at(arrivals[0])),arrivals[0]):f.absent(stop);
+    for (const landing of arrivals) {
+      if (!atPoint(landing)) continue;
+      const start=trips.find(e=>{
+        const elapsed=at(landing)-at(e);
+        if (elapsed<=0 || !f.linked(e,landing)) return false;
+        if (e.kind==="walk") return speed!==null && travel*30<=speed*elapsed;
+        if (minimum===null || elapsed<30*minimum) return false;
+        const interrupted=cancels.find(r=>at(e)<=at(r) && at(r)<=at(landing));
+        if (interrupted && arrive.status!=="conflict") arrive=conflict(interrupted,landing);
+        return !interrupted;
+      });
+      if (start) {
+        here=landing;
+        arrive=yes(start,here);
+        break;
       }
     }
     const damage=f.first("damage",e=>here && local(e) && e.value && at(here)<=at(e) &&

@@ -757,7 +757,12 @@ function sparseControls() {
   assert.deepEqual(failures,[],"sparse source movement, identity and chronology");
 }
 
-if (sparse) sparseControls();
+if (input.confirmed) {
+  for (const report of input.confirmed) {
+    const item=items.find(r=>r.selection_id===report.selection_id);
+    checker.review(report,item,items,true);
+  }
+} else if (sparse) sparseControls();
 else if (rows) individual();
 else if (variants) alteredDepartures();
 else retrospective();

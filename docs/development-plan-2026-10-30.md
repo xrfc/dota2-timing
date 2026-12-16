@@ -417,6 +417,8 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 [D1–D2 专项通过](validation-and-delivery.md#复盘代码维护验证)。按题隔离 160 个起点并标明复习。离线主问题复核拦下 122 个倒置及 80 个伪造阴性证据的结论，保留原有评分结果。全量验收在各项维护后串行进行。
 
+[D3 支援时序](carry-integration.md#按支援先后核对到场)及取消选例专项通过，先核对抵达前的行动，后续尝试独立处理。
+
 ### 2026-12-15 从开局接线到后期回守
 
 按[本轮要求](decisions/2026-12-15-carry-public-progression.md)执行。先在 [#168](https://github.com/xrfc/dota2-timing/pull/168) 的 `27f5696` 复现重复收款、跨代误接和前压代表段错误，保留 [#167](https://github.com/xrfc/dota2-timing/pull/167) 的旧问题与 [#168 修复依据](carry-transition.md#估时和接线如何核到同一对象)。[证据修复及合成受限读入](carry-transition.md#能证明到哪一步)的全仓复验在 `1af633d` 通过，[验收记录](validation-and-delivery.md#中心第二版证据验收)保留首次失败。
