@@ -2,6 +2,8 @@
 
 import importlib.util
 import json
+from configparser import ConfigParser
+from fnmatch import fnmatchcase
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -173,6 +175,30 @@ def test_bundle_is_deterministic_has_an_exact_file_set_and_will_not_overwrite(tm
         assert archive.read(folder + "manifest.json") == snapshot
         assert archive.read("START.txt") == archive.read(folder + "START.txt")
         assert all(n.date_time == (1980, 1, 1, 0, 0, 0) for n in archive.infolist())
+        config = ConfigParser()
+        config.read_string(archive.read("pytest.ini").decode("utf-8"))
+        tests = {
+            Path(n).name for n in expected if n.startswith("tests/test_") and n.endswith(".py")
+        }
+        suite = config["pytest"]
+        assert suite["testpaths"] == "tests" and suite["pythonpath"] == "src"
+        patterns = suite["python_files"].split()
+        chosen = {n for n in tests if any(fnmatchcase(n, p) for p in patterns)}
+        assert {
+            "test_decision_match_coaching.py",
+            "test_decision_cdp.py",
+            "test_decision_public_delivery.py",
+        } <= chosen
+        assert tests - chosen == {
+            "test_decision_center_service.py",
+            "test_decision_inventory.py",
+            "test_decision_pilot.py",
+            "test_decision_pilot_boundary.py",
+            "test_transition_coverage.py",
+            "test_transition_player.py",
+            "test_transition_resources.py",
+            "test_transition_resources_public.py",
+        }
 
 
 def test_no_bundle_on_failure_or_postcheck_change(tmp_path, snapshot, monkeypatch):

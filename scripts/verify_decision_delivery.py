@@ -62,6 +62,13 @@ COMMANDS = (
     "match-audit --details",
 )
 COACHING = ("coaching-audit", "coaching-audit --details")
+# Some registered tests also document the full checkout and require its
+# separate fixtures. Restrict discovery only inside the exported directory.
+PUBLIC_PYTEST = (
+    b"[pytest]\npythonpath = src\ntestpaths = tests\n"
+    b"python_files = test_decision_match*.py test_decision_cdp.py "
+    b"test_decision_public_delivery.py\n"
+)
 
 
 def commands_for(edition):
@@ -191,7 +198,7 @@ def _bundle(copy, manifest_path, data, body, target):
     files[verifier] = local(ROOT, verifier)
     files[manifest_path] = data
     files["START.txt"] = files[manifest_path.removesuffix("manifest.json") + "START.txt"]
-    files["pytest.ini"] = b"[pytest]\npythonpath = src\n"
+    files["pytest.ini"] = PUBLIC_PYTEST
     buffer = BytesIO()
     # Use stored entries and a fixed date, without host-dependent compression or mtimes.
     with ZipFile(buffer, "w") as archive:
