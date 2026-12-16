@@ -44,10 +44,22 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 
 **D8**　先在支援题加入 `blind`、`away`、`rotate` 或 `escape`，JS 拒绝而离线评分接收，修正后四种均拒绝，同目标取消仍允许。逐项比对显示文字又发现首版表格漏列 `reach`，现有 5 种上下文和 14 种目标提示。510 项通过、3 项无端口跳过。浏览器初跑 1 失败、3 通过，原因是前进按钮仍调旧函数。统一显示和点击的去向后，发布验收 4/4 通过。手写的后发步行和正补回退序列不使用 Python 产生的答案。
 
-**003 维护版**　[清单](acceptance/decision-progression-20261216-003/manifest.json)固定 `9d684f5` 实现和 153 份源码、界面与测试。三份输入、七份固定输出和十一条命令摘要与 002 一致。用下列命令分别从当前目录、登记提交复核。历史 002 仍需显式指定版本。
+**004 试验版**　[登记清单](acceptance/decision-progression-20261216-004/manifest.json)绑定 `fbd00ff`。同 003 对照，155 份源码、界面与测试中 141 份原样保留，12 份调整，新增行程复核和回环测试两份。三份输入、七份固定输出及 11 条命令摘要不变。清单 SHA-256 为 `2c72d0d10e94da3291f76594180f65c1792a8e402baa14b3599b2172dc18cf56`。WSL 复核当前目录、登记提交和独立包，Windows 原生解压复算，均逐条通过并核对 13、900、160 个起点。仓库内用以下命令复算。
 
 ```bash
 .venv/bin/python -B -S scripts/verify_decision_delivery.py
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 004 --recorded
+```
+
+本机 `reports/debt-maintenance-20261216-01/dota-review-public-004.zip` 为 170 份文件。整包 SHA-256 为 `2004f6b087521f2f78147d21ba1281425c27d2828125a7a1910b3cc73f678a9e`，重新组装逐字节一致。165 份登记文件之外有清单、校验器、许可证、说明及独立的 pytest 配置。目录内默认不依赖第三方包即可运行练习和标准库校验。测试需另有 pytest 和支持 WebSocket 的 Node。
+
+首个试包嵌在已有仓库下，pytest 继承父目录，收集的四个节点多出目录前缀。加入独立配置后指定公开练习与门禁测试通过，但直接收集整个测试目录会因未携带完整仓库依赖在 8 个文件报错。最终包按需保留这 8 份登记源码，配置列出可在包中复跑的三个范围，包含 502 个公开节点。请勿把包内专项当作全库检查。项目环境仍执行这 8 个完整仓库文件。
+
+004 的独立 WSL 测试 498 项通过、4 项浏览器另跑。原生 Windows 测试 497 项通过、4 项跳过，缺少来源的请求应收到 403，实际出现一次连接中止。单项重跑通过，连续 500 次中再次出现一次连接重置，另外 499 次为 403。并行的包内浏览器进程在连续练习前中止，未计为通过。保留 004 作为定位问题的版本。
+
+**003 维护版**　[清单](acceptance/decision-progression-20261216-003/manifest.json)固定 `9d684f5` 实现和 153 份源码、界面与测试。三份输入、七份固定输出和十一条命令摘要与 002 一致。用下列命令从登记提交复核旧版。
+
+```bash
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 002 --recorded
 ```
