@@ -1,6 +1,7 @@
 """AD5 checks use installed dependencies, temporary backports and synthetic study authorities."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -30,6 +31,22 @@ def rebuilt(tmp_path_factory):
         check=True,
     )
     return path
+
+
+def test_rebuilt_private_interfaces_with_synthetic_entities(rebuilt):
+    # Import the rebuilt package in a fresh interpreter without opening a replay.
+    env = dict(
+        os.environ,
+        PYTHONDONTWRITEBYTECODE="1",
+        PYTHONOPTIMIZE="0",
+        PYTHONPATH=os.pathsep.join(map(str, (rebuilt, environment.REPOSITORY / "src"))),
+    )
+    subprocess.run(
+        [sys.executable, "-B", Path(__file__).with_name("review_gem_probe.py"), rebuilt],
+        check=True,
+        env=env,
+        timeout=30,
+    )
 
 
 def test_standalone_cli_checks_fresh_package_without_opening_study(rebuilt):

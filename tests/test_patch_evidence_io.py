@@ -3,11 +3,13 @@ from pathlib import Path
 
 import pytest
 from test_capture_map_runtime import write
+from test_capture_tree_probe import fake_capture
+from test_capture_tree_probe import fixture as visibility_fixture
 from test_patch_capture_receipt import fresh_fixture
 
 from dota_items.data.patch_asset_evidence import EvidencePins
 from dota_items.data.patch_evidence_io import producer_files, read_evidence_capture
-from scripts.capture_patch_evidence import run
+from scripts import capture_patch_evidence as cli
 
 
 def supplementary(tmp_path, monkeypatch):
@@ -57,11 +59,53 @@ def consume(cref, rref, root, allowed=True):
     return doc
 
 
+@pytest.mark.parametrize("change", [None, "parser", "partial"])
+def test_vision_cli_rechecks_dynamic_runtime_before_publishing(tmp_path, monkeypatch, change):
+    case = visibility_fixture(tmp_path, monkeypatch)
+    for name in producer_files("vision"):
+        path = case.root / name
+        if not path.exists():
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_text("# synthetic producer\n")
+    spec = tmp_path / "vision-spec.json"
+    write(spec, dict(case.spec, schema="patch-evidence-capture-spec/1", kind="vision"))
+    output = tmp_path / "published"
+
+    def capture(path):
+        assert path == case.archive
+        if change == "parser":
+            write(case.compat / "gem/added.json", {})
+        return {
+            "schema": "map-vision-evidence/1",
+            "match_id": 123,
+            "game_build": 6993,
+            "post_game_tick": 300,
+            "coordinate_space": "world",
+            "truncated_at_tick": 210 if change == "partial" else None,
+        }
+
+    with fake_capture(
+        monkeypatch, case, capture, runner=cli, collector="dota_items.sources.map_vision_evidence"
+    ):
+        if change:
+            reason = "inventory changed" if change == "parser" else "completion differs"
+            with pytest.raises(ValueError, match=reason):
+                cli.run(spec, output)
+            assert not output.exists()
+            return
+        assert cli.run(spec, output)["kind"] == "vision"
+    pins = EvidencePins()
+    receipt = pins.track(output / "receipt.json")
+    assert pins.read(receipt)["dependencies"] == case.old["dependencies"]
+    doc = consume(pins.track(output / "capture.json"), receipt, case.root)
+    assert doc["match_id"] == 123 and doc["training_allowed"] is False
+
+
 def test_complete_supplementary_capture_and_no_overwrite(tmp_path, monkeypatch):
     c, r, root = supplementary(tmp_path, monkeypatch)
     assert consume(c, r, root)["match_id"] == 123
     with pytest.raises(ValueError, match="already exists"):
-        run(tmp_path / "absent", Path(c["path"]).parent)
+        cli.run(tmp_path / "absent", Path(c["path"]).parent)
     with pytest.raises(ValueError, match="excluded"):
         consume(c, r, root, False)
 

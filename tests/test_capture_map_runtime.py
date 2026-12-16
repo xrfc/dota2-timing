@@ -80,10 +80,15 @@ def test_prepare_keeps_pinned_source_identity_and_detects_added_runtime_resource
     tmp_path, monkeypatch
 ):
     path, spec, compat = runtime_fixture(tmp_path, monkeypatch)
-    prepared = cli.prepare(path, EvidencePins())
-    assert prepared[1].match_id == 123
-    assert prepared[3].name == "123.dem"
-    assert prepared[5] == {"__init__.py": file_hash(compat / "gem/__init__.py")}
+    pins = EvidencePins()
+    loaded, source, landmark, archive, parser, files, dependencies = cli.prepare(path, pins)
+    assert loaded == spec
+    assert (source.match_id, source.patch, source.build) == (123, "7.42", 6993)
+    assert landmark == pins.read(spec["landmarks"]["capture"])
+    assert archive == tmp_path / "123.dem" and parser == compat
+    assert files == {"__init__.py": file_hash(compat / "gem/__init__.py")}
+    assert dependencies == {"pytest": version("pytest")}
+    pins.verify()
     write(compat / "gem/new-resource.json", {})
     with pytest.raises(ValueError, match="inventory changed"):
         cli.prepare(path, EvidencePins())
