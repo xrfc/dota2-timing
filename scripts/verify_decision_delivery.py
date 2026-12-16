@@ -27,6 +27,11 @@ EDITIONS = {
         "2c72d0d10e94da3291f76594180f65c1792a8e402baa14b3599b2172dc18cf56",
         "a153a534ebff0dc6785a1e49b6845a8c5f32ccc61b22f77b6ade2960a75b3286",
     ),
+    "005": (
+        "decision-progression-20261216-005",
+        "92518fd5660e33d55380b072bc30827f7e87b69cf934ab5837ae5b8837a59411",
+        "a153a534ebff0dc6785a1e49b6845a8c5f32ccc61b22f77b6ade2960a75b3286",
+    ),
 }
 FILES = ("sources", "inputs", "outputs")
 LABEL = "PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py "

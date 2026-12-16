@@ -2,6 +2,8 @@
 
 ## 2026-12-16 复盘维护
 
+- [维护版 005](docs/acceptance/decision-progression-20261216-005/manifest.json)修复 Windows 有时收不到拒绝响应的问题。保留 [004 试包](docs/acceptance/decision-progression-20261216-004/manifest.json)定位中断，002 至 004 可按各自登记提交复算，11 条公开命令摘要不变。
+
 - Windows 直接运行[公开练习浏览器验收](docs/validation-and-delivery.md#复盘代码维护验证)时不再经旧归档测试导入文件锁。
 
 - [同时核对过程和结果](docs/carry-integration.md#同时核对过程和结果)。即使返线里的中间结论也错了，仍能通过轨迹与两笔收款独立复核。支援不能用晚到覆盖先到，重复命中不作确定未收款。
