@@ -7,6 +7,7 @@ import sys
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from time import monotonic
 from urllib.parse import urlsplit
 
 from dota_items.data.decision_options import guide
@@ -68,13 +69,24 @@ def _maps_module():
     return review_carry_maps
 
 
-def make_center_server(port, *, with_local=False, book=None):
+def make_center_server(port, *, with_local=False, book=None, journey=None):
     """Serve a fixed practice catalog. Optionally mount existing verified publications."""
     from dota_items.workflow import decision_stream
+    from dota_items.workflow.decision_match import MatchBook
 
     book = book if book is not None else PracticeBook()
     continuous = PracticeBook(decision_stream)
+    journey = MatchBook() if journey is None else journey
     names = (
+        "match.html",
+        "match.css",
+        "match.js",
+        "match-view.js",
+        "match-outcomes.js",
+        "match-review.js",
+        "match-checks.js",
+        "match-map.js",
+        "match-guide.js",
         "center.html",
         "center.js",
         "center-schema.js",
@@ -90,6 +102,12 @@ def make_center_server(port, *, with_local=False, book=None):
         "decision.css",
     )
     files = {"/" + name: read_source_bytes(UI / name) for name in names}
+    # Node reads the same static JSON. Serve only re-serialized data on a
+    # fixed script path so the browser can load it before the validators.
+    contract = json.loads(read_source_bytes(UI / "match-contract-v1.json"))
+    files["/match-contract.js"] = (
+        b'"use strict";\nconst MatchContract=Object.freeze(' + json_bytes(contract) + b");\n"
+    )
     files["/catalog.json"] = json_bytes(book.catalog())
     library = {"maps": "disabled", "viewer": "disabled"}
     maps_handler = None
@@ -130,6 +148,8 @@ def make_center_server(port, *, with_local=False, book=None):
             files.update(attach)
             library["viewer"] = "ready"
     files["/library.json"] = json_bytes(dict(archives=library, guide=guide(), topics=book.topics()))
+    files["/match/catalog.json"] = json_bytes(journey.catalog())
+    files["/match/guide.json"] = json_bytes(guide())
     files["/continuous/catalog.json"] = json_bytes(continuous.catalog())
     files["/continuous/library.json"] = json_bytes(
         dict(archives=library, guide=guide(), topics=continuous.topics())
@@ -141,6 +161,7 @@ def make_center_server(port, *, with_local=False, book=None):
         book=book,
         retrospective=book.retrospective,
         continuous=continuous,
+        journey=journey,
         maps_handler=maps_handler,
     )
 
@@ -153,9 +174,22 @@ def _fields(pairs):
 
 
 def _serve(
-    port, files, entry, *, book=None, retrospective=None, maps_handler=None, continuous=None
+    port,
+    files,
+    entry,
+    *,
+    book=None,
+    retrospective=None,
+    maps_handler=None,
+    continuous=None,
+    journey=None,
 ):
-    indexes = ("/", "/continuous/") if continuous is not None else ("/",)
+    indexes = {"/": entry}
+    books = {}
+    for prefix, source in (("/continuous", continuous), ("/match", journey)):
+        if source is not None:
+            books[prefix] = source
+            indexes[prefix + "/"] = "/match.html" if source is journey else entry
 
     class Handler(maps_handler or BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -228,7 +262,7 @@ def _serve(
                 )
             ):
                 return self.send_error(404)
-            path = entry if route.path in indexes else route.path
+            path = indexes.get(route.path, route.path)
             if viewer:
                 path = "/viewer.html"
             if path not in files:
@@ -264,37 +298,61 @@ def _serve(
         def do_HEAD(self):
             self.send_file(head=True)
 
-        def do_POST(self):
-            if book is None:
-                return self.send_error(501)
-            if not self.local() or self.headers.get("Origin") is None:
-                return self.send_error(403)
-            timeline = continuous is not None and self.path.startswith("/continuous/")
-            active = continuous if timeline else book
-            path = self.path.removeprefix("/continuous") if timeline else self.path
-            review = path == "/highlights" and retrospective is not None
-            if not review and path not in ("/observation", "/action", "/outcome"):
-                return self.send_error(404)
+        def post_length(self):
             lengths = self.headers.get_all("Content-Length", [])
             if (
-                self.headers.get_all("Content-Type") != ["application/json"]
-                or "Transfer-Encoding" in self.headers
+                "Transfer-Encoding" in self.headers
                 or len(lengths) != 1
                 or not re.fullmatch("[1-9][0-9]{0,3}", lengths[0])
                 or int(lengths[0]) > 1024
             ):
-                return self.send_error(400)
+                return None
+            return int(lengths[0])
+
+        def reject_post(self, code, remaining):
+            # Closing with unread POST bytes can reset the connection on Windows.
+            # Reply first. Discard only a bounded, unambiguous body without
+            # decoding it or letting a slow sender reset the deadline.
+            self.send_error(code)
+            deadline = monotonic() + 0.25
+            try:
+                while remaining:
+                    wait = deadline - monotonic()
+                    if wait <= 0:
+                        break
+                    self.connection.settimeout(wait)
+                    chunk = self.rfile.read1(remaining)
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            except (ConnectionError, TimeoutError):
+                pass
+
+        def do_POST(self):
+            if book is None:
+                return self.send_error(501)
+            size = self.post_length()
+            if not self.local() or self.headers.get("Origin") is None:
+                return self.reject_post(403, size)
+            prefix = next((p for p in books if self.path.startswith(p + "/")), "")
+            active = books.get(prefix, book)
+            path = self.path.removeprefix(prefix)
+            review = path == "/highlights" and retrospective is not None
+            if not review and path not in ("/observation", "/action", "/outcome"):
+                return self.reject_post(404, size)
+            if self.headers.get_all("Content-Type") != ["application/json"] or size is None:
+                return self.reject_post(400, size)
             try:
                 self.connection.settimeout(5)
-                payload = self.rfile.read(int(lengths[0]))
-                if len(payload) != int(lengths[0]):
+                payload = self.rfile.read(size)
+                if len(payload) != size:
                     return self.send_error(400)
                 request = json.loads(payload.decode("utf-8"), object_pairs_hook=_fields)
             except (ValueError, OSError, RecursionError):
                 return self.send_error(400)
             try:
                 body, ticket = (
-                    ((continuous.retrospective if timeline else retrospective)(request), None)
+                    (active.retrospective(request), None)
                     if review
                     else active.reveal(path[1:], request)
                 )
@@ -326,7 +384,10 @@ def main():
             "synthetic",
             "center",
             "center-audit",
+            "match-audit",
+            "evidence-audit",
             "continuous-audit",
+            "continuous-trace",
             "feasibility-empty",
             "feasibility-synthetic",
         ],
@@ -337,7 +398,17 @@ def main():
         "--with-local", action="store_true", help="在复盘中心挂接原验签四图和原开发复盘册"
     )
     parser.add_argument("--open-windows", action="store_true", help="从 WSL 打开本次复盘中心")
+    parser.add_argument(
+        "--details", action="store_true", help="展开合成筛选明细或输出第 2 版覆盖报告"
+    )
     args = parser.parse_args()
+    if args.details and args.command not in (
+        "match-audit",
+        "continuous-trace",
+        "feasibility-empty",
+        "feasibility-synthetic",
+    ):
+        parser.error("--details 仅适用于对局进程、连续筛选追溯和覆盖演练。")
     if args.command != "center" and (args.with_local or args.open_windows):
         parser.error("启动和挂接选项只适用于 center。")
     if (
@@ -346,7 +417,10 @@ def main():
             "synthetic",
             "center",
             "center-audit",
+            "match-audit",
+            "evidence-audit",
             "continuous-audit",
+            "continuous-trace",
             "feasibility-empty",
             "feasibility-synthetic",
         )
@@ -356,10 +430,27 @@ def main():
     if args.command in ("feasibility-empty", "feasibility-synthetic"):
         from dota_items.workflow.decision_pilot import rehearsal
 
-        sys.stdout.buffer.write(rehearsal(empty=args.command == "feasibility-empty"))
+        sys.stdout.buffer.write(
+            rehearsal(empty=args.command == "feasibility-empty", details=args.details)
+        )
+        return
+    if args.command == "match-audit":
+        from dota_items.workflow.decision_match_audit import match_audit
+
+        sys.stdout.buffer.write(json_bytes(match_audit(details=args.details)))
+        return
+    if args.command == "evidence-audit":
+        from dota_items.workflow.decision_evidence import evidence_audit
+
+        sys.stdout.buffer.write(json_bytes(evidence_audit()))
         return
     if args.command == "center-audit":
         sys.stdout.buffer.write(json_bytes(practice_audit()))
+        return
+    if args.command == "continuous-trace":
+        from dota_items.workflow.decision_audit import continuous_trace
+
+        sys.stdout.buffer.write(json_bytes(continuous_trace(details=args.details)))
         return
     if args.command == "continuous-audit":
         from dota_items.workflow.decision_audit import continuous_audit

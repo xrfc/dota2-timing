@@ -1,11 +1,12 @@
 """Physics, clocks, visibility, target lifetime and cross-language checks on every second."""
 
 import json
+import os
 import shutil
 import subprocess
 from collections import Counter
 from dataclasses import replace
-from itertools import pairwise
+from itertools import pairwise, takewhile
 from math import dist
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from dota_items.contracts.decision_trace import DecisionCase
 from dota_items.data.decision_options import guide
 from dota_items.workflow import decision_stream as stream
 from dota_items.workflow.decision_center import PracticeBook
-from dota_items.workflow.decision_world import CAMP, HOME, MATCHES, SECOND, SELF, world
+from dota_items.workflow.decision_world import CAMP, HOME, LANE, MATCHES, SECOND, SELF, world
 
 
 def layers(match, t):
@@ -145,7 +146,73 @@ def test_each_subwindow_agrees_with_the_next_including_delays_and_cutoffs(match)
     assert len(last.action.trace.frames) == 1 and not last.results.trace.complete_channels
 
 
-def test_all_projections_validate_in_javascript(tmp_path):
+def _compare_with_map_and_ledger(case, projections):
+    """Independent oracle for the fixed practice map. No trip detector or event replay."""
+    p, a, o = projections
+    timing = o["practice"]["facts"]["camp_timing"]
+    events = {e["event_id"]: e for e in (*a["events"], *o["events"])}
+    target = case.point.camp
+    assert timing["site"] == p["camp"]["site"] == target.site
+    # In these three scripts consecutive located samples move at most 300 units.
+    # Do not continue searching the map beyond the first missing position or death.
+    frames = case.action.trace.frames
+    path = list(
+        takewhile(
+            lambda s: s.position is not None and s.entity == case.point.actor.entity,
+            (frame.actor for frame in frames),
+        )
+    )
+
+    def inside(i, camp):
+        return dist(path[i].position, camp.center) <= camp.radius
+
+    first = next((i for i in range(len(path)) if inside(i, target)), None)
+    if first is None:
+        assert timing["status"] == ("interrupted" if len(path) < len(frames) else "unobserved")
+        assert all(timing[k] is None for k in ("trip", "visit", "entry", "clear", "back"))
+        return
+    assert timing["status"] == ("entered" if first else "inside")
+    entry = events[timing["entry"]]
+    assert (entry["site"], entry["end"]["tick"]) == (target.site, path[first].tick)
+    end = next((i for i in range(first, len(path)) if not inside(i, target)), len(path))
+    # All ledger entries happen strictly after the position tick within their second.
+    clears = [
+        row
+        for row in world(case.point.actor.player.match_id).ledger
+        if row.kind == "clear"
+        and row.site == target.site
+        and path[first].second <= row.second <= path[end - 1].second
+        and row.second + row.receipt + row.confirmation < frames[-1].actor.second
+    ]
+    if not clears:
+        assert timing["clear"] is timing["back"] is None
+        return
+    (row,) = clears
+    clear = events[timing["clear"]]
+    known = row.second + row.receipt + row.confirmation
+    assert (clear["site"], clear["end"]["second"], clear["known"]["second"]) == (
+        row.site,
+        row.second,
+        known,
+    )
+    for field, second in (("end", row.second), ("known", known)):
+        assert clear[field]["tick"] == frames[second - p["actor"]["second"]].actor.tick + row.tick
+    # A return needs an observed departure and no intervening visit, even at the same site.
+    lane = [i for i, s in enumerate(path) if dist(s.position, LANE) <= 500]
+    back = next((i for i in lane if i >= end), None)
+    if (
+        not lane
+        or lane[0] >= first
+        or back is None
+        or path[back].second <= known
+        or any(inside(i, c) for i in range(end, back) for c in (CAMP, SECOND))
+    ):
+        assert timing["back"] is None
+    else:
+        assert events[timing["back"]]["end"]["tick"] == path[back].tick
+
+
+def test_all_projections_validate_in_javascript(tmp_path, monkeypatch):
     if not shutil.which("node"):
         pytest.skip("JS consumer requires Node.js")
     book = PracticeBook(stream)
@@ -165,9 +232,19 @@ def test_all_projections_validate_in_javascript(tmp_path):
                 ),
             )
         )
+        for status, joined in CONTEST_CASES.items():
+            s, case = contest_case(status)
+            write(dict(probe=status, joined=joined, layers=book._witnesses(s, case)))
+        for offset in (0, 1):
+            s, case = contest_at_cutoff(offset)
+            write(
+                dict(probe=f"cutoff-{offset}", joined=offset == 0, layers=book._witnesses(s, case))
+            )
         for s in book._schedule:
             case = DecisionCase(stream.observation(s), stream.activity(s), stream.results(s))
-            write(book._witnesses(s, case))
+            projections = book._witnesses(s, case)
+            _compare_with_map_and_ledger(case, projections)
+            write(projections)
     with dest.open("rb") as payload:
         subprocess.run(
             ["node", Path(__file__).with_name("decision_stream_contract.cjs")],
@@ -175,6 +252,19 @@ def test_all_projections_validate_in_javascript(tmp_path):
             check=True,
             timeout=35,
         )
+    if port := os.environ.get("DECISION_TEST_CDP_PORT"):
+        from test_decision_center_service import cli, isolate, running_service
+
+        isolate(monkeypatch)
+        server = cli.make_center_server(0)
+        script = Path(__file__).with_name("decision_links_browser.cjs")
+        with running_service(server), dest.open("rb") as payload:
+            subprocess.run(
+                ["node", script, str(server.server_port), port],
+                stdin=payload,
+                check=True,
+                timeout=180,
+            )
 
 
 def evidence(match, t):
@@ -286,3 +376,161 @@ def test_waiting_is_not_an_intent_label_and_compatible_actions_are_exposed_toget
         any(e["status"] == "met" for e in options[k]["needs"]) for k in ("push", "enter", "clear")
     )
     assert layers(303, 673)[2]["practice"]["cues"] == []
+
+
+def contest_case(status="continuous"):
+    s = stream.selection(301, 736)
+    a, b = stream.activity(s).trace, stream.results(s).trace
+    shot, rival = a.signals[0], b.signals[1]
+    assert (shot.kind, shot.occurred.second, shot.target.entity) == ("attack", 738, (412, 1))
+    assert (rival.kind, rival.occurred.second, rival.amount) == ("competing_damage", 739, 86)
+    assert rival.target == shot.target and rival.contributor.team == s.player.observer_team
+    frames = list(a.frames[:6])
+    if status in ("missing_frame", "visibility_unknown"):
+        orig = frames[2].actor
+        clocks = (None, None) if status == "missing_frame" else (orig.tick, orig.net_tick)
+        actor = stream.PlayerSample(s.player, 738, *clocks, status)
+        frames[2] = stream.DecisionPoint(actor, (), None, camp=frames[0].camp, unit_feed=False)
+    if status == "leave":
+        # Walk out of the first circle without re-entering the lane.
+        p = frames[2]
+        frames[2] = replace(p, actor=replace(p.actor, position=(-690, -3660)))
+    if status == "serial":
+        for i in range(2, len(frames)):
+            p = frames[i]
+            frames[i] = replace(p, actor=replace(p.actor, entity=(100, 8)))
+        rival = replace(rival, entity=(100, 8))
+    if status == "new_target":
+        target = replace(rival.target, entity=(412, 2))
+        for i in range(2, len(frames)):
+            p = frames[i]
+            frames[i] = replace(
+                p,
+                units=tuple(
+                    replace(u, target=target) if u.target == shot.target else u for u in p.units
+                ),
+            )
+        rival = replace(rival, target=target)
+    if status == "other":
+        rival = replace(
+            rival, target=next(u.target for u in frames[3].units if u.target.entity == (413, 1))
+        )
+    t = stream._clock(737, 3)
+    if status in ("same", "reverse_same", "tie"):
+        t = stream._clock(739, {"same": 1, "reverse_same": 18, "tie": 13}[status])
+    if status == "reverse":
+        t = stream._clock(739, 1)
+        earlier = stream._clock(737, 4)
+        rival = replace(rival, occurred=earlier, received=earlier, known=earlier)
+    known = stream._clock(740, 8) if status in ("delayed", "leave_after") else t
+    if status == "leave_after":
+        p = frames[4]
+        frames[4] = replace(p, actor=replace(p.actor, position=(-690, -3660)))
+    shot = replace(
+        shot,
+        occurred=t,
+        received=known,
+        known=known,
+        kind="attack_cancelled" if status == "cancel" else "attack",
+    )
+    context = dict(extra_camps=a.extra_camps, lane_center=a.lane_center)
+    action = stream.Activity(stream.Trace(tuple(frames), (shot,), **context), span=30)
+    result = stream.Results(stream.Trace(tuple(frames), (rival,), **context))
+    return s, DecisionCase(frames[0], action, result)
+
+
+def contest_at_cutoff(offset):
+    s, case = contest_case()
+    a, b = case.action.trace, case.results.trace
+    action = replace(case.action, trace=replace(a, frames=a.frames[:4]))
+    rival = replace(b.signals[0], occurred=stream._clock(739, offset))
+    results = replace(case.results, trace=replace(b, signals=(rival,)))
+    return s, replace(case, action=action, results=results)
+
+
+CONTEST_CASES = {
+    "continuous": True,
+    "visibility_unknown": False,
+    "missing_frame": False,
+    "same": True,
+    "reverse_same": True,
+    "tie": True,
+    "reverse": True,
+    "delayed": True,
+    "leave": False,
+    "leave_after": True,
+    "serial": False,
+    "cancel": False,
+    "other": False,
+    "new_target": False,
+}
+
+
+@pytest.mark.parametrize("status", CONTEST_CASES)
+def test_contest_cannot_join_independent_hits_across_gaps(status):
+    s, case = contest_case(status)
+    _, a, o = PracticeBook(stream)._witnesses(s, case)
+    kind = "attack_cancelled" if status == "cancel" else "attack_neutral"
+    assert any(e["kind"] == kind for e in a["events"])
+    assert any(e["kind"] == "competing_damage" and e["amount"] == 86 for e in o["events"])
+    facts = o["practice"]["facts"]
+    assert ("contest" in o["practice"]["cues"]) == CONTEST_CASES[status]
+    assert bool(facts["contest_shots"]) == CONTEST_CASES[status]
+    pairs = facts["contest_pairs"]
+    if status in ("other", "cancel", "new_target"):
+        assert pairs == []
+    else:
+        assert len(pairs) == 1 and pairs[0]["joined"] is CONTEST_CASES[status]
+        assert pairs[0]["shot"] == next(e["event_id"] for e in a["events"] if e["kind"] == kind)
+        assert pairs[0]["rival"] == next(
+            e["event_id"] for e in o["events"] if e["kind"] == "competing_damage"
+        )
+        if CONTEST_CASES[status]:
+            assert pairs[0]["boundary"] is None
+        else:
+            boundary = next(e for e in a["events"] if e["event_id"] == pairs[0]["boundary"])
+            expected = {"serial": "entity_changed", "leave": "leave_camp_area"}
+            assert boundary["kind"] == expected.get(status, "position_lost")
+            assert boundary["end"]["second"] == 738
+
+
+@pytest.mark.parametrize("t", range(745, 750))
+def test_second_stop_is_the_observation_target_even_if_the_first_camp_clears(t):
+    p, a, o = layers(301, t)
+    f = o["practice"]["facts"]
+    log = {e["event_id"]: e for e in (*a["events"], *o["events"])}
+    first, second = f["trips"][0]["visits"]
+    assert (first["site"], second["site"]) == (10, 9)
+    assert log[first["enter"]]["kind"] == "camp_at_start"
+    clear = next(log[k] for k in first["events"] if log[k]["kind"] == "camp_clear")
+    assert clear["known"]["second"] == 749
+    timing = f["camp_timing"]
+    assert timing == dict(
+        site=9, status="entered", trip=1, visit=2, entry=second["enter"], clear=None, back=None
+    )
+    assert log[timing["entry"]]["end"]["second"] == 751
+    assert p["camp"]["site"] == 9
+    if t == 746:
+        assert [
+            r["walk_seconds"] for r in p["practice"]["options"] if r["code"] in ("enter", "clear")
+        ] == [1.1, 1.1]
+
+
+def test_timing_is_left_censored_in_camp_and_never_chooses_a_later_clear():
+    for t, status in [(751, "inside"), (790, "entered"), (899, "unobserved"), (861, "interrupted")]:
+        _, _, f, _ = evidence(301, t)
+        timing = f["camp_timing"]
+        assert timing["status"] == status
+        assert timing["back"] is timing["clear"] is None
+    _, _, f, log = evidence(301, 734)
+    timing = f["camp_timing"]
+    assert (timing["trip"], timing["visit"]) == (1, 1)
+    assert log[timing["clear"]]["site"] == 9 and timing["back"] is None
+    _, _, f, log = evidence(301, 613)
+    timing = f["camp_timing"]
+    assert [log[timing["clear"]][k]["second"] for k in ("end", "received", "known")] == [
+        622,
+        623,
+        624,
+    ]
+    assert log[timing["back"]]["end"]["second"] == 626

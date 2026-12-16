@@ -1,5 +1,60 @@
 # 阶段总结索引与完整性
 
+## 12 月 16 日复盘代码维护
+
+按[用户决定](decisions/2026-12-16-debt-maintenance.md)分项维护，进度只见[计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。[D1 普通练习和赛后账本](carry-integration.md#连续练习和跨题复习)已分开，160 个起点逐项核对，局限和下一步命令见[验证记录](validation-and-delivery.md#复盘代码维护验证)。
+
+[D2 离线验据](carry-integration.md#怎样复核窗口结论)从主问题确认证据反查结论，保留原有主张和失败对照。可运行 `PYTHONPATH=src .venv/bin/python -m pytest tests/test_decision_match_proof.py`。验证范围限合成输入。
+
+[D2、D3 联动反例](carry-integration.md#同时核对过程和结果)同时改写清营和最终结论，首次能进入完整报告。现按窗口核对行程与最早抵达，收款要求出手与命中可唯一归属。运行 `tests/test_decision_match_{proof,action_chain}.py`，独立变体和[两端对照](validation-and-delivery.md#复盘代码维护验证)已通过。仅对公开练习有效。
+
+[D3 支援](carry-integration.md#按支援先后核对到场)分开核对到场、参战和实收，兼顾重试与同刻冲突。用 `tests/test_decision_match_support.py` 从两处支援题核对合成时序，实际录像归属仍无新增证据。
+
+[D4 正补读数](carry-integration.md#核对正补读数)在已披露批次核对起始读数和事件。用 `tests/test_decision_match_counts.py` 检查同钟、乱序、缺值和跨生命段，维持单题首看边界。
+
+[D5 估时与当前窗](carry-integration.md#从估时表回到原窗口)在桌面和触摸设备标明不同入口核对的时间。用 `tests/decision_match_browser.cjs` 配合专用浏览器复跑。原有估时、证据和窗口保持一致。
+
+[D6 浏览器验证](carry-integration.md#浏览器验收)已把静态检查、缺端口跳过、发布实走分开。专用 Chrome 执行四项，实际视口回执和[复跑命令](validation-and-delivery.md#复盘代码维护验证)可复核。工作流权限受限，保留独立发布命令。Playwright 自动启动方式未经本机验证。
+
+[Windows 公开发布测试](validation-and-delivery.md#复盘代码维护验证)已在专用端口由原生 Python 和 Node 实跑 4 项。Linux 的独立进程检查会在收集阶段发现归档耦合。复跑命令为 `py -3 -B tests/decision_cdp.py`。未扩大旧归档支持范围。
+
+[D7 公开交付](carry-integration.md#复算已登记的公开交付)已从原提交在空目录核对 002 的 11 条命令和全部起点。使用校验器的 `--release 002 --recorded`，直接以工作区复算旧清单会暴露实际改动。后续登记见下文。
+
+[D8 协议](carry-integration.md#核对六段协议)已对照八个节点、模拟时钟、窗口、目标、事件和 19 类未知说明。运行 `tests/test_decision_match_protocol.py` 及 D6 实走。页面与离线判定保留独立实现，真实语义仍待对应来源。
+
+[003 维护版](acceptance/decision-progression-20261216-003/manifest.json) 固定 D1–D8 的实现。Windows 本机和 WSL 已按登记重算。可用 `scripts/verify_decision_delivery.py --release 003 --recorded` 复核历史副本。仅证明工程可重复，研究效果仍待验证。
+
+[004 试包](acceptance/decision-progression-20261216-004/manifest.json)的 11 条命令通过，Windows 测试仍发现连接中止。修复后连续 3,000 次缺少来源的请求均收到 403，原票据仍可用。[005 维护版](acceptance/decision-progression-20261216-005/manifest.json)已在 Windows 和 WSL 从独立副本复算 11 条命令，复核 13、900、160 个起点，保留原有成绩。包内测试范围和完整工程分别见[维护验证](validation-and-delivery.md#复盘代码维护验证)。
+
+[006 浏览器验收](acceptance/decision-progression-20261216-006/manifest.json) 修正一次滚动后的空白步骤栏截图。检查六个步骤按钮，单独遮住按钮会令测试失败。启动方式、可用题目与评估口径不变。执行 `python -B -S scripts/verify_decision_delivery.py` 核对当前版本。
+
+## 12 月 15 日两步受限覆盖核验
+
+[用户决定](decisions/2026-12-15-carry-public-progression.md)与[范围、分母、保留和下一项研究选择](carry-transition.md#一次受限的真实覆盖核验)。身份通过后另批的统计执行一次，结果只在本机按顺位与总计交付。[系统保护和合成验收](validation-and-delivery.md#一次性适配的验收边界)可供复核。已停止，不重跑、不扩样。另经单独决定核对过一次[首场准备清单](carry-motion.md#需要重新解析时的最小方案)，缺可继续核对的原生字段登记即停。未启动录像读取和双遍重解析。
+
+## 12 月 15 日一号位六段练习
+
+[跨平台补修](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验)从原生 Windows 已能启动但无法复算合成覆盖的反例入手。使用[相同入口](carry-integration.md#沿一局从接线走到回守)，命令与三层交付由[标准库脚本](../tests/test_decision_public_delivery.py)检查。保留原始输出和档案读入边界。
+
+[六段逐题总结](carry-integration.md#六段练习逐题核对)列 401 场从接线、一刀、整波、离路、支援到推进的入口、证据、单条件对照与退路。[事前核验](carry-integration.md#先锁问题再看结果) 74/116，低于同题全猜是 78/116。[赛后选例](carry-integration.md#赛后重点能找回多少参照)前五匹配 22/43，均匀 25/43。仅合成工程。[首次失败、实测、复算与恢复](validation-and-delivery.md#六段公开练习验收)，各组独立记数。
+
+## 12 月 15 日六段预排
+
+[2026-12-15 六段练习事前核对](carry-integration.md#六段练习的事前核对表)。固定 160 个决策起点和 31 个赛后参照，开发验收另记。
+
+## 12 月 15 日独立反例与证据下界
+
+[重复款、代次、代表段与争野秒桶](carry-transition.md#能证明到哪一步)在 `27f5696` 复现。[新分母](carry-transition.md#完整观察与足够证据)分开记录肯定、否定、未知和冲突，保留 [002 捕获](acceptance/decision-feasibility-synthetic-002.json)。[验收](validation-and-delivery.md#中心第二版证据验收)与[用户决定](decisions/2026-12-15-carry-public-progression.md)另列，未验证真实覆盖。
+
+## 12 月 15 日一号位复盘证据和连续行为
+
+| 阶段 | 成果与复核入口 | 局限和接续条件 |
+|---|---|---|
+| 证据关联 | [目标营、接线、断点与末帧](carry-transition.md#估时和接线如何核到同一对象)，含 900 个起点和截止时间正反例 | 估时只比可连续核到的首次目标营访问，不能恢复缺帧内走位 |
+| 选例评价 | [逐题追溯和漏例](carry-transition.md#哪些片段没有进入前五)，[补充占位协议](validation-and-delivery.md#连续筛选的占位修正与独立回归设计) | 10/18 是开发参照召回，新增回归不计入原分数 |
+| 验证准备 | [名单预登记](carry-transition.md#三场来源怎样提前锁定)、[逐项证据](carry-transition.md#十二条规则逐项还缺什么)、[金额和分母](carry-transition.md#收入为何对不上) | 合成 9000 玩家秒无法判定任何完整规则，当时[真实范围](carry-transition.md#真实前三场只读验证的授权提案)待决定，后续见本页[核验总结](#12-月-15-日两步受限覆盖核验) |
+| 交互与交付 | [跨营练习路径](carry-integration.md#连续五分钟练习)、[独立浏览器与串行检查](validation-and-delivery.md#一号位证据与连续行为复验) | 浏览器模拟触控。没有检验实体手机或学习效果 |
+
 ## 12 月 15 日复盘中心集成
 
 [#166 的审查与复验](carry-integration.md#组合验收记录)覆盖连续与单点练习。[操作结束后的反例](carry-transition.md#操作记录先结束时还能确认接线吗)补查线区边界、再次进营和迟到确认。[验收依据](validation-and-delivery.md#复盘中心集成复验)包括合成请求、浏览器和公开复算。原参照未重写，真实覆盖和学习效果仍待单独验证。[本轮决定](decisions/2026-12-15-review-center-integration.md) · [学习记录](../learning/docs/project-ml-notes.md#动作日志结束后还知道什么)

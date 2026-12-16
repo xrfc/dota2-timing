@@ -1,5 +1,103 @@
 # 验证与交付
 
+## 复盘代码维护验证
+
+2026 年 12 月 16 日，以 `0f47738` 为维护前版本，仅运行公开练习、合成输入及工程检查。本机过程记录在忽略目录 `reports/debt-maintenance-20261216-01/`，上一轮盘点在 `reports/code-debt-20261216-01/`。阅读[六段练习](carry-integration.md#连续练习和跨题复习)后，可用仓库现有解释器从下列专项复跑。
+
+```bash
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_decision_match*.py tests/test_decision_public_delivery.py
+```
+
+**D1**　维护前 HTTP 与逐题投影两项均失败。修正后逐个核对 160 个起点，本题事件、640 窗和完整总结的同题投影相符。原异常时钟测试从接线题取后题收款，隔离后改为显式注入。原浏览器对照复用后期题，引入复习提示后，死亡和买活对照的正文及可访问树不一致。现在五个原始对照与五个变体分别用独立标签页，仍检查正文、选项、网络、地图和可访问性树。
+
+D1 复验 31 项通过，包含真实浏览器的桌面与触摸路径。行动层和结果层在维护前分别有 18 和 58 个起点混入邻题，修复后均为 0。显式复习与离线核对仍能查看原有交叠。
+
+**D2**　修正前逐次颠倒一个已知主判定，122 次中有 42 次通过，40 次影响得分，37 次改变选例。首次修正只检查引用，仍能把 80 个肯定结论中的 42 个改成带封窗回执的否定。现用[当时可确认的事件](carry-integration.md#怎样复核窗口结论)独立复核。在完整 160 起点的出厂封存前逐次替换，122/122 和 80/80 均拒绝。另测 33 组有效变体，先暴露一例过早到场遮挡后续有效到场，修正后无误拒。相关 366 项通过。专项保留在 `tests/test_decision_match_proof.py`，逐次注入记录为本机 `d2-202.log`。
+
+**D2、D3 追加反例**　003 的 8 个已证实返线成功起点，各选 4 项检查点之一改为未达或未知，并同时把最终结果改为未达。64/64 能计分和排序，另在 401 场 11:55 的完整报告中复现。逐次移除收款前未被直接引用的站位记录，116/124 漏过。再把 19:00 和 19:01 参战依据换成较晚到场，或给 410 的两道对线题各加一份同发命中，四例均漏过。以上是改写副本后的失败，不代表原始样例有同等数量的错误。
+
+修正后，离线返线复核先从已确认的观察重建全过程，再核对各检查点与主问题。独立排序也从揭晓层重算必要依据。专项旧例把 409 的步行改到队友离开的同时，只剩 15 秒，短于距离除以速度所得 16.46 秒。保留这一不可达例，另移队友撤离到原步行时刻，验证时间充足时主问题仍能参与排序。Python 先在原测试暴露冲突，补入对照后 JS 还漏四例，见[两端排序测试](../tests/test_decision_match_action_chain.py)。
+
+[验据专项](../tests/test_decision_match_proof.py)及其他进程和架构回归合计 513 项通过，3 项浏览器另跑。33 批有效变体保留。独立对照 560 组的两端排序一致。160 个原起点和 4 个追加可见抵达的有效例均能计分。其余 396 组全部拒绝计入主问题并排除相应主问题选例，含 122 次倒置、80 次以封窗掩盖成功、64 次同时改写过程和结果、124 次删帧、4 次改用更晚抵达及 2 次重复命中。122 和 80 还逐次跑了完整公开报告。各组仅用于核对工程，不是独立对局。
+
+**D3**　新增 10 组支援场景，首次 6 组失败。修正到场后，迟到的取消仍能进入风险片段。修正该路径后 440 项通过，此数含当时尚未拆开的浏览器语法回退。追加抵达同刻取消及成功后另一次传送取消，支援与证据专项共 33 项通过。独立改变第 2 至 10 秒步行、同目标和不同目标的取消，反序输入后 27 组 × 4 起点 × 4 窗共 432 窗符合预期，JS 总结复核一致。
+
+**D4**　原 6 组对照中，90→75、90→缺值→75 都能进入离线评分和整场总结。首个跨生命段对照漏看了第 2 段已有的 72，改成只给前后两段开局或支援的稀疏证据。修复前另有 5 项未拦截。修复后 249 项通过。以每个 0 至 110 的整数和缺值替换相邻或隔一次读数，离线评分反序输入，选例及 JS 整场总结另查，224 组均与手算上下界相符。
+
+**D5**　Chrome 159 复现接线、补刀和支援在短窗与全窗之间无提示跳转。增强后的页面验收先在旧标题失败，修正后 5 档视口键盘或触摸各走 6 段，检查先后两个入口、返回窗口、可访问名称和无新增请求。另用 160 份公开投影在浏览器中直接调用渲染函数，遍历 360 个检查点、4 窗、2 入口，共 2,880 次打开和返回。超窗成功确认提示各为 109、76、0、0；只计有可确认时刻的项，和所有判断状态差异分开统计。
+
+**D6**　未设端口时，维护前四个浏览器节点执行四次 `node --check` 后全部通过，维护后四项明确跳过。三份不同的场景脚本仍由 `scripts/check.py` 分开查语法。专项 61 项通过、4 项跳过，含 19 项发布门槛检查。另用独立 Chrome 159.0.8154.59 实跑 4 项，两个流程各核对 1440×960、1280×900、768×1024、390×844、320×740，恢复场景单验，另开 10 个标签页组成 5 组隔离对照。
+
+本机已启动独立临时配置、调试端口仅绑定回环且已设置 `DECISION_TEST_CDP_PORT` 时，从仓库根运行以下命令。省略端口会失败。验收前后核对版本，按用例名核对实际通过数，并按页面报告的宽高核对视口。回收浏览器由启动者负责。
+
+```bash
+PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
+```
+
+已有 Playwright 和 Chromium 的环境可单独执行 `PYTHONPATH=src python tests/decision_cdp.py --launch`，新建临时配置并在结束时关闭。本机无 Playwright，实测覆盖外接端口模式。GitHub 拒绝修改工作流，当前登录缺少 `workflow` 权限。[原 CI](../.github/workflows/ci.yml) 保持不变，未接入本项。发布时须单独核对上述命令的成功记录。
+
+**D6 在 Windows 独立复验**　003 的独立包可启动和复算，但直接在 Windows 收集仓库浏览器测试时，五个测试文件经旧归档夹具导入了 Unix 的 `fcntl`，没有测试运行。Linux 的[独立进程回归](../tests/test_decision_cdp.py)在修正前也检出该依赖。现把 CLI 加载、票据和回环客户端提到[独立测试文件](../tests/decision_loopback.py)。连续练习的浏览器检查移至 `test_decision_match_service.py`，发布时仍按身份逐项核对四个节点。无端口的 WSL 专项 175 项通过，Windows 原生专项 27 项通过，两组均另有 4 项明确跳过。
+
+已在 Windows Python 3.12.0、pytest 9.1.1、Node 24.14.0 与 Chrome 159 验证。专用浏览器开启回环端口后，在 PowerShell 设置 `$env:PYTHONPATH = "src"` 和 `$env:DECISION_TEST_CDP_PORT` 为该端口，再运行 `py -3 -B tests/decision_cdp.py`。四个节点通过，两条路径各五个视口、恢复场景和五组首看对照都已执行。完成后关闭专用浏览器，取消该端口环境变量。旧地图的归档测试仍用 WSL，未宣称 Windows 全仓通过。
+
+**D7**　以 `3faba71` 复核 [002](acceptance/decision-progression-20261215-002/manifest.json)。初次手抄的范围摘要多一位，核验在组装前失败，改为从原清单按组排序计算。随后 142 份源码、界面与测试、3 份输入和 7 份输出全部匹配。只复制这 152 份文件到临时目录，用 `-B -S` 复跑 11 条命令，标准输出逐条按字节一致，回环通过 13、900、160 个起点。直接用当时维护目录核旧清单则只有 123/142 匹配，正确阻止执行。校验器、架构、导航及公开交付专项 55 项通过，覆盖路径替换、命令注入、换行变化、漏项、间接文件和失配不执行。
+
+**D8**　先在支援题加入 `blind`、`away`、`rotate` 或 `escape`，JS 拒绝而离线评分接收，修正后四种均拒绝，同目标取消仍允许。逐项比对显示文字又发现首版表格漏列 `reach`，现有 5 种上下文和 14 种目标提示。510 项通过、3 项无端口跳过。浏览器初跑 1 失败、3 通过，原因是前进按钮仍调旧函数。统一显示和点击的去向后，发布验收 4/4 通过。手写的后发步行和正补回退序列不使用 Python 产生的答案。
+
+**006 维护版**　[清单](acceptance/decision-progression-20261216-006/manifest.json)绑定 `d8b4040`，SHA-256 为 `23ea7822fe94c52646e1987542213d2846de037feb49c143320823b4a6a7d2cf`。和 005 比对，仅登记的浏览器客户端、两条练习的测试和命令测试共四份有变化。另三个仓库内的旧入口测试调用同一截图函数。服务与界面实现、公开输入、七份固定输出和 11 条命令的摘要均未改变。
+
+005 有 325 对同名截图，303 对逐字节相同，11 对只有最右侧四像素不同，另 11 对差异在步骤栏。其中 Windows 的 `target-event-enter-1440.png` 缺步骤栏文字。两端各实走三次，六次中一次刚滚动即取图也出现这项缺失。六个按钮都能命中，当前步骤均为第五步。等待字体加载及两次绘制回调后，再过 350 毫秒复查，这 12 次取图的步骤栏均可见。保留原始异常图。
+
+006 用[公共浏览器测试客户端](../tests/loopback_browser.cjs)等待字体和两帧，沿用单次命令超时。另在桌面检查按钮次序、命中位置与当前步骤。[回归](../tests/test_decision_cdp.py)检查截图必须在绘制之后，脚本异常或无确认时停止。组件专项 55 项通过、4 项浏览器另跑。无截图目录时实走五档，连续练习通过。独立反例第一次插入的元素仍是普通文档流，未遮住按钮。改用模态弹窗，验证按钮已无法命中后，测试按预期报错。
+
+当前目录和历史登记各按下列命令核对。独立包 `reports/debt-maintenance-20261216-01/dota-review-public-006.zip` 的 170 份文件含单独说明和 pytest 配置，整包 SHA-256 为 `a3b0657fb0b19124fab86c58c3bb2807a1e0225f6365c5f71a6fa21b853ec60a`。
+
+```bash
+.venv/bin/python -B -S scripts/verify_decision_delivery.py
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 006 --recorded
+```
+
+**006 独立复验**　两份解压目录逐文件相同，重新构建的压缩包也逐字节相同。Windows 与 WSL 均通过全部 11 条命令和三个入口，测试按名称核对 516 项，各 512 通过、4 项浏览器另跑。原生 Chrome 159 通过这 4 项，两条练习各五档，共 325 张截图。小屏采用浏览器模拟。复走 006 连续练习六次，逐次核对三个时间点，六个按钮和当前步骤均正确。18 张对照图都有步骤栏。与正常对照相比，1440 宽的步骤栏像素一致，1280 宽的原生图仅 25 个像素相差一个色阶。该项只核对指定的步骤栏区域。
+
+**005 维护版**　[登记清单](acceptance/decision-progression-20261216-005/manifest.json)绑定 `8ea3ebf`，SHA-256 为 `92518fd5660e33d55380b072bc30827f7e87b69cf934ab5837ae5b8837a59411`。与 004 比较，155 份源码、界面和测试中只改动[回环服务](../scripts/review_casebook.py)与[测试](../tests/test_decision_match_service.py)。三份输入、七份固定输出和 11 条命令摘要保留。用登记提交核对这一版。
+
+```bash
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 005 --recorded
+```
+
+004 的问题出现在提前拒绝练习请求时。客户端分开发头部和正文，服务在正文到齐前关连接，Windows 有时拿不到错误响应。现在先返回 400、403 或 404。只对长度唯一、无传输编码、1 至 1,024 字节的正文做限时丢弃，总计最多 250 毫秒。不解析内容，不发票据。合法请求原有内容检查和超时保持不变。
+
+新加 13 项确定性测试，覆盖分段、等待时限、提前断连、长度不明或超限。旧实现 7 项失败，修正后服务专项 124 项通过、3 项浏览器另跑。用同一张练习票据重复发送缺少来源的请求，Windows 原生 3,000 次和 WSL 1,500 次均返回 403，之后合法请求两端均为 200。这项结果只适用于本轮测试。
+
+本机 `reports/debt-maintenance-20261216-01/dota-review-public-005.zip` 共 170 份文件，整包 SHA-256 为 `81a947c3ca3c000e283ced560bb6c4ae16d50b5e86040ff3f79e180f446466c5`。解压后按包内说明先核对指纹和三个入口。无专用浏览器端口时，包内 `python -B -m pytest -q` 显式跳过四个节点。发布前另用 `python -B tests/decision_cdp.py` 核对这些节点。
+
+**005 独立复验**　两个解压目录的 170 份文件逐字节一致，重新构建的压缩包相同。Windows 原生和 WSL 都通过全部 11 条命令及三个入口。逐项比对两份测试报告，515 个节点相同，两端各通过 511 项、跳过相同的 4 项。另一次原生浏览器进程在进入第三项后中止，退出码 143，原因未定。保留日志和 190 张截图。用独立进程记录原命令的进度和退出码，重新运行整组，Chrome 159 的 4 个节点全部通过，逐名覆盖上述跳过项。两条路径的五档视口共保留 325 张截图。小屏是浏览器模拟。临时配置无法枚举 IndexedDB，记录的打开尝试为零，未确认库清单。
+
+**004 试验版**　[登记清单](acceptance/decision-progression-20261216-004/manifest.json)绑定 `fbd00ff`。同 003 对照，155 份源码、界面与测试中 141 份原样保留，12 份调整，新增行程复核和回环测试两份。三份输入、七份固定输出及 11 条命令摘要不变。清单 SHA-256 为 `2c72d0d10e94da3291f76594180f65c1792a8e402baa14b3599b2172dc18cf56`。WSL 复核当前目录、登记提交和独立包，Windows 原生解压复算，均逐条通过并核对 13、900、160 个起点。仓库内用以下命令复算。
+
+```bash
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 004 --recorded
+```
+
+本机 `reports/debt-maintenance-20261216-01/dota-review-public-004.zip` 为 170 份文件。整包 SHA-256 为 `2004f6b087521f2f78147d21ba1281425c27d2828125a7a1910b3cc73f678a9e`，重新组装逐字节一致。165 份登记文件之外有清单、校验器、许可证、说明及独立的 pytest 配置。目录内默认不依赖第三方包即可运行练习和标准库校验。测试需另有 pytest 和支持 WebSocket 的 Node。
+
+首个试包嵌在已有仓库下，pytest 继承父目录，收集的四个节点多出目录前缀。加入独立配置后指定公开练习与门禁测试通过，但直接收集整个测试目录会因未携带完整仓库依赖在 8 个文件报错。004 试包保留这 8 份登记源码，配置列出可在包中复跑的三个范围，包含 502 个公开节点。请勿把包内专项当作全库检查。项目环境仍执行这 8 个完整仓库文件。
+
+004 的独立 WSL 测试 498 项通过、4 项浏览器另跑。原生 Windows 测试 497 项通过、4 项跳过，缺少来源的请求应收到 403，实际出现一次连接中止。单项重跑通过，连续 500 次中再次出现一次连接重置，另外 499 次为 403。并行的包内浏览器进程在连续练习前中止，未计为通过。保留 004 作为定位问题的版本。
+
+**003 维护版**　[清单](acceptance/decision-progression-20261216-003/manifest.json)固定 `9d684f5` 实现和 153 份源码、界面与测试。三份输入、七份固定输出和十一条命令摘要与 002 一致。用下列命令从登记提交复核旧版。
+
+```bash
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 002 --recorded
+```
+
+WSL Python 3.12.3 在工作区和登记提交均通过。Windows Python 3.12.0 原生解压后运行 `py -3 -B -S scripts/verify_decision_delivery.py --release 003`，同样通过。三次都核对 11 条命令及 13、900、160 个起点。另以解压包启动原生 Windows 服务，用 Chrome 159 走完五档六段，每档定位 38 次，留存 190 张截图。原组合 179 项通过，包含 816 宽度、900 个连续起点、3,583 次异常投影和 3,367 次链接检查，留存 274 张截图。触控使用桌面模拟。公开汇总原三条命令分别通过。清单登记、导航和架构等专项 105 项通过。
+
+本机包 `reports/debt-maintenance-20261216-01/dota-review-public-9d684f5.zip` 共 167 份文件，SHA-256 为 `0ef13f1a5cc2e999edef0a1c6d79992753d13457ddd01d496cf225b4b607167b`。清单记录 163 项，另附清单本身、独立校验器、说明和许可证。无私人配置、录像和用户作答。包与截图不提交。
+
+**整库记录**　推送前版本 `06f75f0` 的第一次全量将系统临时目录设在仓库内，触发 15 项机制来源检查。输入追踪看到了临时生成的输出。恢复系统默认临时目录，同一提交原样复跑这 15 项通过，随后全量通过。pytest 9,735 项通过、4 项跳过，另跑浏览器 4 项通过。unittest 两组共 22 项，Node 19 组 412 项，Ruff 与 6,967 份文件格式、依赖及差异检查通过。前后 Git 状态、索引和 10,962 份项目文件指纹一致。工作流恢复原状后的提交单独在草稿中登记。
+
 ## 工程交付完成标准
 
 2026-10-28文档维护新增。适用于后续功能切片；下面的历史验收仍按各自日期解释，不追溯改写。本标准不是本轮功能验收通过的声明。
@@ -483,6 +581,182 @@ PR目标：[现有PR #7](https://github.com/xrfc/dota2-timing/pull/7)，`feat/pu
 - 日志与收据：`reports/architecture-review-2026-10-28/check-final.log`、`acceptance.json`、`final-before.json`、`final-after.json`。
 - 未做浏览器视觉验收、真实训练、新采集、依赖安装、提交或推送。既有业务脚本下沉和修复资源接入是后续工作，不冒称本轮完成。
 
+## 一次性适配的验收边界
+
+仅按[两步决定](decisions/2026-12-15-carry-public-progression.md)作一次本机核验，范围和恢复边界见[主题总结](carry-transition.md#一次受限的真实覆盖核验)。公开入口仍只接收空输入与合成输入。适配分开验证签收的来源引用、有序开发名单、注册表与十槽、双遍校时、窗口摘要、受限投影及发布。窗口外只用获准的身份、校时和完整性字段。死亡弱问题核相邻生命状态，未把 DEATH 回执当作已归属的死亡。禁止使用魔法值或将未知值补零。
+
+- 在本机用 140 项乱序假名单及 002 独立预期复验。身份阶段 10 组扰动均拒绝，预登记的三个窗口摘要与此前冻结值逐项相同。另验系统限制对新进程、额外写入、超额和超时的拒绝。统计阶段 17 组故障输出均为零字节，包括前两份已测后第三份摘要不符、执行中超时、错序、过期、计数与分母冲突。正常组与 002 逐顺位及总计核对。最终入口拒绝宽权限、硬链接、过期和已有输出四种情况，正常一组通过。受限读入及资源相关五文件 249 项重跑通过。
+- Linux 下先限定亲和核、进程数、CPU、实时时限、文件尺寸和崩溃转储，独占创建隔离输出，Landlock 拒绝另开写入。第一步外层 shell 的掩码命令写错并有警告，内部读取前已设置 077 且核对了目录 0700 和文件 0600，没有重试。两步从同一预算扣减。发布前后分别核固定结构、数字类型、顺位与合计、各项分母、无来源及无逐条内容。真实入口未发布，匿名核验结果不进入版本库。一次授权不能作为复跑许可。
+- 后续可独立复跑 `.venv/bin/python -m pytest -q tests/test_decision_{pilot,pilot_boundary,inventory}.py tests/test_transition_{player,resources}.py` 与合成报告。复验后仅清除本次新凭据，不复制原件、不定时清理或自动续期。
+
+**另批的清单核对。** 仅对虚构的绑定清单做了顺序与倒排两个正例、缺失与不完整两个对照、11 个错误输入，另验证了读取前超时和禁止写入。实际只核了一次原序首场，限单进程五分钟。仅用原序、绑定回执、首场准备清单及版本，未取得可继续查证的原生字段清单，已停止。没有新建真实留档。不得据此打开捕获、事件或录像。后续须看[单独的研究决定](carry-motion.md#需要重新解析时的最小方案)。
+
+## 六段公开练习验收
+
+**范围。** 连同 [#168](https://github.com/xrfc/dota2-timing/pull/168) 的 `1af633d` 实现，在 `58c7239` 先登记练习与手写表，再验证[六个可操作问题](carry-integration.md#六段练习逐题核对)。只用仓库中的程序和公开合成输入。默认中心不依赖个人资料。第二版证据检查仍按[原流程](#中心第二版证据验收)复跑，旧报告不覆写。各组有重合，不能加成一次验收。
+
+**分阶段结果与首次失败。**
+
+- 开局、一刀、整波。首组 13 通过、2 失败，分别查到漏掉首次露头和站位关联错兵批。修后 15 项通过。票据与旧入口组合 121 项通过。邻题手算首轮 30 通过、1 失败，406 号场已死的 342 号兵出现在下一题。改为依据当前幸存名单取目标并保留可核的露头时刻。另有 3 个下界反例，营地已知时间 42 回到 34、传送通道只过 118/120 个模拟步、没有传送的回防者 6 秒要走约 12390 单位。分别重建缺口、改正指令与通道的先后、改从己方高地附近起步。逐题独立核算 44 项通过。
+- 离开安全路。先以原 PracticeBook 复验 20 个相邻起点。第一批桥接变体 11 组中的 9 组检出问题，涉及回到原站的确认时刻、500 与 700 距离边缘和换代。补核再次进入营地、双目标、换序、缺伤害和过期时钟，分趟与原来源组合 91 项通过。新增协议的几何只含 9 号营，额外来源几何拒收，原双营题另验。
+- 发育支援与推进回守。两处支援均分开核传送、到场、参与和实收。后期另核撤离与死亡，已死的预排起点保留。记录 1143 秒暂停前后模拟时钟差 30、包时钟差 120，不能拿包号直接折秒。伤害在 +8 秒又 4 步发生，+10 秒又 4 步才确认，不计入 8 秒结果。要证明还在交战，另需无更早终止的依据。来源专项首轮 30 项失败，补齐错题指令、缺发次、提前封口及生命段检查后，专项组合 189 项通过。
+- 评估。先运行预登记协议，再读独立手写表。[结果](carry-integration.md#先锁问题再看结果)保留两个输给简单方法的比较。排序与评分专项 46 项通过，含小型问题穷举。曾能在评分函数返回后改写明细预判和窗口金额而保留旧摘要，改为对整份后窗上锁并在返回前复核。正式命令和隔离专项 19 项通过。
+- 页面。首次五轮暴露滚动条计宽误差、键盘原生控件与首页等待、定位选择器和仅中断时缺证文案问题。第六轮专用 Chrome 在 1440×960、1280×900 键盘和 768×1024、390×844、320×740 模拟触控各实走六题、两处复习、空场、重点与总结、断连恢复。3 项通过，保存 135 张图，抽看桌面和窄屏。没有真机验收。
+
+**交叉复核。** 在同一套题继续构造反例，不据已知得分改阈值。以下均是公开合成证据。
+
+| 怎么破坏输入 | 最初会发生什么 | 修正与复验 |
+|---|---|---|
+| 同帧调整两只敌兵的记录顺序，换阵营、重复致死，或在先前露头后转入战争迷雾 | 首轮 24 项有 21 项失败。可能按首条挑错兵或丢掉已知位置 | 先找出同一时刻交汇的全部合法兵对，再按实体身份比较距离。不同兵独立判定，观察中断不凭空产生新身份。第二轮 28 项通过 |
+| 支援落点、出手目标、阻断、指令顺序及过窗回执只改一项 | 早先能由首条指令代替真正相关操作。列表有时只列施法，19:01 的对照会回到 19:00 | 52 个原始变体、全部十场各自核对 Python 与 JS。补齐题内指令、定位和异步切题。行动条件另经 75 个定向断言和 160 × 13 个选项检查。双人换路原有 8 项缺历史位置，补齐后均通过 |
+| 一只兵多付一笔，改写第二笔的地点、兵批或先后，或让它晚一个模拟步确认 | 7 个正面误判。只改金额合计和账本再送评估，另有 4 种仍能通过。只改生产端后有 3 项失败，更新独立核对后一度还有 2 项失败 | 同目标先核所有已知回执，再核地点、时间和兵批。只见金额不足以确认同一发的唯一归属。指令、回执与完整性记录都能点回。补齐了过窗与死亡前后两种有效对照。新题组合 390 项通过 |
+| 换掉首看单位类型或兵批，同一时刻混入同索引不同代的射击记录，越出浏览器接受的数值范围 | 反例与对照首轮 25 失败、98 通过。仅摘要一致仍可误收 | [首看投影](../src/dota_items/data/decision_match_state.py)和浏览器按可见目标的类型、代次、兵批和阵营核对。重叠视野、同帧冲突、两阵营均验。新题专项最终 413 项通过 |
+
+**验收命令。** 在仓库根目录使用现有环境，沿用[原专项和公开命令](#一号位证据与连续行为复验)。服务由一个执行者管，回环调试端口和截图目录只给浏览器专项。先跑原组合，再跑附加检查。普通无端口的测试不能充当浏览器验收。
+
+```bash
+export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
+unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY all_proxy
+export NO_PROXY='*' no_proxy='*'
+.venv/bin/python -m pip check
+.venv/bin/python -m pytest -q tests/test_decision_*.py tests/test_transition_*.py tests/test_attack_arrival_v2.py tests/test_architecture.py
+.venv/bin/python -B -S scripts/review_casebook.py evidence-audit
+.venv/bin/python -B -S scripts/review_casebook.py match-audit
+.venv/bin/python -B -S scripts/review_casebook.py match-audit --details
+.venv/bin/python -B -S tests/test_decision_public_delivery.py
+# 另给下面两组设置各自专用的 DECISION_TEST_CDP_PORT 和 DECISION_TEST_SCREENSHOTS
+.venv/bin/python -m pytest -q -s tests/test_decision_{stream,center,center_service,browser,service,counterexamples}.py tests/test_casebook_viewer.py tests/test_decision_match_service.py::test_continuous_browser_when_enabled
+.venv/bin/python -m pytest -q -s tests/test_decision_{sufficiency,target_identity,continuous_motion,match_service,match_privacy}.py
+unset DECISION_TEST_CDP_PORT DECISION_TEST_SCREENSHOTS
+git diff --check
+# 两次工作区、索引、HEAD 和文件指纹核对之间单独运行
+.venv/bin/python scripts/check.py --scope all
+```
+
+**实测交付。** 代码 `cfe29e0` 的[固定报告](acceptance/decision-progression-001.json)和[验收清单](acceptance/decision-progression-20261215-001/manifest.json)分开登记。清单列出 132 个源码、界面和测试文件，三份输入，两条命令的输出摘要。每个文件与提交内容复核，重算时简表按字节、明细按 SHA-256 核对。报告、架构与任务约束组合 87 项通过。
+
+- 首次计算与定稿相比，开局补了此前两人的站位，观察摘要和 160 个身份随之更新。后窗新增整批摘要。支援参与的 32 项与 4 个错题、逐发收款的 35 项与 2 个错题增加了完整性依据。各层成绩、选例和预排未变。预判 74/116，低于同题固定肯定 78/116。前五 22/43，低于均匀 25/43。未将失败改成达标。
+- 与 `27f5696` 对比，原连续练习 900 个起点逐条一致，无新增、消失或改变。原十一份输出里十份按字节不变，单点仅中心投影版本更新。两份附件的 Python 与 JS 观察值保存在本机，不作为公开测试的依赖。`verify_carry_public.py` 的三种运行使用现有环境，不加 `-S`。
+- 只含 565 个公开文件的副本包括源码、脚本、标准库验收和三份登记。`-B -S` 启动命令行服务器，临时端口验证了三个目录。另以 HTTP 逐层核对 13、900、160 个起点的观察、指令和结果，15 场各自核对重点与总结，展示分别为 7、10、43。新题的每个起点都与相应总结依据一致。十一份合成输出逐字节等于原检出。服务结束后副本无新增、改动或留存的监听。
+- Chrome 158 原组合 179 项通过，147.34 秒，含原单点 816×920、900 个连续起点、3583 个异常连续投影、314 个异常单点投影、3367 次链接核查、120 次额外运动端点点击及独立变体的 96 次链接核查。附加组 93 项通过，55.34 秒。五个尺寸各走完六题、两处复习和 38 次操作或结果定位，另核空场、跳回、总结、换场、刷新、前进后退、断连与恢复。4 类迟到、8 类错误响应和 5 组只改未来的对照均通过，检查首看文本、顺序、业务字段、地图和完整无障碍树。
+- `release-center` 和 `release-match` 各留 274 和 160 张图及其摘要。抽看桌面、816、390、320 宽度的地图、换线、收款、回撤和总结。键盘和模拟触控均用临时配置，两个调试端口皆已关闭。浏览器未能枚举 IndexedDB，监测到零次尝试打开，不能据此声称枚举成功。没有在真机或非 Chromium 浏览器验收。
+
+**独立复算。** 在仓库根使用 Bash，沿用上文代理设置，另建本机目录，不改 Git 工作区与已有验收件。脚本通过相对路径找随附的输入。归档中的 `src/dota_items` 覆盖服务、前端及标准库依赖。以下命令不依赖仓库内的报告目录内容。使用[跨平台补修](#公开命令在-windows-与-wsl-的复验)的 `3faba71`。复现第一版时可将提交换成 `cfe29e0`，该版的合成捕获复算需要 Unix 文件锁模块。
+
+```bash
+set -euo pipefail
+root="$PWD"
+mkdir -p "$root/reports"
+copy=$(mktemp -d "$root/reports/decision-public.XXXXXXXX")
+git archive 3faba71 src/dota_items scripts/review_casebook.py tests/test_decision_public_delivery.py \
+  docs/acceptance/decision-{continuous-reference,progression-plan,progression-reference}-001.json \
+  | tar -x -C "$copy"
+(
+  set -euo pipefail
+  cd "$copy"
+  export PYTHONPATH=src
+  "$root/.venv/bin/python" -B -S tests/test_decision_public_delivery.py
+  for command in center-audit continuous-audit continuous-trace feasibility-empty feasibility-synthetic evidence-audit match-audit
+  do
+    "$root/.venv/bin/python" -B -S scripts/review_casebook.py "$command" | sha256sum
+    case "$command" in
+      continuous-trace|feasibility-empty|feasibility-synthetic|match-audit)
+        "$root/.venv/bin/python" -B -S scripts/review_casebook.py "$command" --details | sha256sum ;;
+    esac
+  done
+)
+```
+
+**串行验收。** `pip check` 通过。前述决策、过渡期、攻击到达和架构组合再加 `tests/test_docs_links.py tests/test_task_contracts.py`，共 1504 项通过，112.03 秒。普通 pytest 未指定浏览器端口，浏览器以独立实测为准。整库在代码、测试和本文档齐备后单独运行。前后分别记录 HEAD、分支、状态、索引和全部跟踪及未忽略的未跟踪文件摘要。按相同提交查功能分支交付回执及本机 `progression-full/` 的前后清单与日志，文件漂移时不接受该次结果。
+
+**启动示例复验。** `bc6355c` 首轮整库 pytest 有 9658 项通过、1 项失败。文档在解释器和脚本之间插入了标准库复验用的 `-B -S`，不符合入口命令检查。单跑 `tests/test_carry_command_examples.py` 复现 1 失败、1 通过。将[首个启动示例](carry-integration.md#沿一局从接线走到回守)与 README 统一后，原测试 2 项通过。按原文在 18773 端口启动，三个目录各取到 13、900、160 个起点，两个本机档案入口均关闭，退出后没有监听。隔离验收仍使用 `-B -S`。首轮清单与日志在 `progression-full/`，重跑另存 `progression-full-b/`。
+
+**恢复。** 工作站留证在未跟踪的 `reports/decision-longrun-20261215-02/`，各轮用不同文件，保留未通过日志。回退时在项目内新隔离目录用 `git archive 1af633d src scripts/review_casebook.py docs/acceptance/decision-continuous-reference-001.json` 导出配套旧版，仍可独立启动 `center` 与原报告。服务和页面不可混用不同检出，不能绕过摘要验证。
+
+### 公开命令在 Windows 与 WSL 的复验
+
+`c91c6cb` 的整库 pytest 9659 项通过，用时 547.92 秒，前后 10948 个文件和 Git 状态一致。unittest 两组分别 10、12 项，Node 19 组共 412 项通过。该提交的[分支检查](https://github.com/xrfc/dota2-timing/actions/runs/49496357171)和[草稿检查](https://github.com/xrfc/dota2-timing/actions/runs/49496408316)均通过。当时的 Windows 流程没有执行合成覆盖命令。
+
+**实际失败。** 原包在 WSL 通过 11 份合成报告及全部 HTTP 检查。换到原生 Windows Python 3.12.0，服务、三个目录和前四份报告均可运行，`evidence-audit` 经 `decision_pilot` 导入了档案注册表，因缺少 Unix 的 `fcntl` 退出。随即在隔离进程中禁止导入档案模块和文件锁，连 `feasibility-empty` 也能复现。服务启动不能代替逐条命令复验。
+
+**共用验证。** `3faba71` 将校时、前缀帧和槽位核对放入 [transition_validation](../src/dota_items/workflow/transition_validation.py)。原档案入口复用同一组函数，仍须认证原件。对比改动前后的函数语法树，除改用契约中的同值前缀常量外，三个函数的逻辑及其余十六个函数一致。[无档案回归](../tests/test_decision_public_delivery.py)固定空输入、合成明细与证据报告三个输出摘要。首轮专项中 494 项通过、1 项指出架构数量表未更新。按登记重算后 495 项通过。[现有工作流](../.github/workflows/ci.yml)的 Linux 整库检查包含这组回归。原生 Windows 的标准库测试在本机运行。当前推送凭据无权更新工作流，已从未推送的两个提交中撤回额外的 Windows 步骤，远端 Windows 作业仍按原范围执行。原来只有 Linux 或 WSL 支持的档案操作、训练入口和历史复核脚本均未扩大范围。
+
+**版本与命令。** [002 清单](acceptance/decision-progression-20261215-002/manifest.json)登记 142 个源码、界面与测试文件，三份公开输入、七份固定输出和十一条命令的摘要。[001 清单](acceptance/decision-progression-20261215-001/manifest.json)仍绑定原代码。公开副本 566 个文件，所有十一种合成输出与第一版按字节一致。两份本机评审附件、原连续练习 900 个起点及三种 `verify_carry_public.py` 输出也同前一版。Windows 安装了 Python 3.12 时可在仓库根用 PowerShell 复验。
+
+```powershell
+$env:PYTHONPATH = "src"
+py -3 -B -S tests/test_decision_public_delivery.py
+py -3 -B -S scripts/review_casebook.py evidence-audit
+py -3 -B -S scripts/review_casebook.py match-audit
+```
+
+**实际解压。** 从 `3faba71` 的公开副本收集这十一条命令和中心服务用到的模块、页面、入口、验收代码、三份登记，加上许可证、说明与摘要清单，共 102 个文件。包内没有原档案模块或受限资料。在空目录解压，以 WSL 系统 Python 3.12.3 和 Windows 本机 Python 3.12.0 各自禁用 site、启动服务、读取三个目录、核对 11 份字节摘要。再以 HTTP 实走 13、900、160 个起点的每一层，15 场各取重点与总结，展示分别为 7、10、43。每轮都验证服务退出和文件不变。首次包的 Windows 失败日志保留。
+
+**实包页面。** 在 Windows 的独立进程启动同一份解压代码，用回环 Chrome 158 依次核对五档、六题、两处复习、空场、总结、迟到、异常和断连恢复，每档核查 38 个操作和证据链接。每轮有 155 张图与前述仓库版对应。首次补修后 150 张逐字节相同，按 `3faba71` 重新打包复验后 152 张相同。两轮的差异都只在模拟触控时最右边的四列滚动条像素。专属服务和浏览器均已关闭。原有 IndexedDB 枚举和真机限制仍在。
+
+**示例检查。** 增加 PowerShell 代码块后，原测试会把它的结束标记当成新代码块的开头，误读正文，漏读下一段 Bash。组合首轮 74 项通过、1 项失败，另构造短文档复现。现在先匹配完整代码块，并分别核对两类参数。保留错误解释器的反例，四项入口测试都通过。[新进程和依赖边界的学习记录](../learning/docs/project-ml-notes.md#启动成功以后还要验什么)解释这两种核对的区别。
+
+**再次集成。** 从上方 Bash 代码块实际执行 `git archive 3faba71`，重算十一条输出并与 002 清单核对，全部一致。组合使用上方 pytest 命令再加 `tests/test_docs_links.py tests/test_task_contracts.py tests/test_carry_command_examples.py`，1510 项通过，137.47 秒。`pip check` 通过。本机 `progression-full-c/` 是撤回额外工作流步骤之前的记录，pytest 9663 项通过，569.83 秒，前后 10950 个文件和 Git 状态一致。提交重新绑定后，复核了 002 清单的每个文件。本次交付的整库验收单独执行，见 [#169](https://github.com/xrfc/dota2-timing/pull/169) 和本机 `progression-full-d/` 的两份清单。专项、浏览器与整库的计数不能相加。
+
+## 中心第二版证据验收
+
+基线为 2026 年 12 月 15 日 `27f5696`，依赖未合并的 [#168](https://github.com/xrfc/dota2-timing/pull/168)。[最小反例及口径](carry-transition.md#能证明到哪一步)和[学习笔记](../learning/docs/project-ml-notes.md#什么时候缺了数据仍能回答问题)分别记录事实和推论。阶段只涉及合成输入、程序与公开汇总，无新增真实数据卡或模型卡。以下实测组有交集，分别记数。
+
+- **首次失败。** 两组重复收款中线兵一组误触发，两个换代变体均误接。手写运动测试首轮 16 项失败、14 通过。表格交叉核查首轮在 302 的 7 与 6 处失败。合成读入新增专项初版 22 失败、2 通过，包含尚未实现的接口。另造帧迭代期间篡改回执，联合窗口能从 4 变为 0，改为读完窗口后重新核验并使用已核来源。保留原始失败日志。
+- **重算。** 先跑[原命令](#一号位证据与连续行为复验)，再跑 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py evidence-audit`。见[代码、输入和输出指纹](acceptance/decision-evidence-20261215-001/manifest.json)。单点 `center-audit` 只有 `schema` 更新至 /2。[新报告](acceptance/decision-center-synthetic-002.json)与旧版并存。连续审计、两版追溯、四种捕获演练和三个 `verify_carry_public.py` 输出共十份逐字节相等。另从基线单独导出源码，对 900 起点的提示及来源、行为段、后续兵群、争夺、行程、估时和窗口金额逐项比较，无变化。未对已见参照调参。
+- **专项。** Python 3.12.3、Node 24.22.1。证据、行程、中心、服务、占位、筛选与架构组合 245 项通过。合成读入及资源等组合 249 项通过。独立小账本按 12 个规则的各个证据路径分别移除一项，另有强规则正反例。相同秒的多个来源并存，重复标号与跨代回跳另核。
+- **浏览器。** 独立回环 Chrome 158，原组合 176 项通过。900 起点、3583 次异常连续投影、314 次异常单点投影、3367 次原链接和 120 次额外运动端点点击。另有 16 个独立变体的 96 次检查。五档及单点 816 档，抽看 1440 和 390 宽截图。首组退出时关闭连接的脚本返回非零，核实专用进程和端口都已退出。WSL 临时配置有数据库锁警告，未依赖浏览器持久化。附加组首次 58 通过、1 失败。8 秒末值未知时首屏只给 30 秒的 +0，现另列 8 秒未知。补入五组收款及换代案例后，独立 Chrome 重跑下列三文件共 83 项通过，含 13 次事件定位。触控为模拟，未验证真机。
+
+- **全仓首次检查。** `dab9b52` 有 9244 项通过、1 项失败。新增决定漏列入决定索引，已补链接。前后 10901 个文件指纹一致，首次检查留在 `full-phase1/`。修正后 `1af633d` 的串行整库检查在 `full-phase1b/` 通过，9245 项、424.11 秒，学习 10 项、知识 12 项、Node 19 组与 48 条地图路由通过，前后 10901 个文件指纹一致。
+- **留证。** 本机 `reports/decision-longrun-20261215-02/` 保留 `before/`、`phase1-check/`、`chrome1/`、`chrome2/`、`chrome3/` 和各专项日志。截图及临时件不进入 Git。升级时服务和页面配套，不能混用 /1 旧投影。对照旧版用 `git archive 27f5696` 单独导出源码与原参照。按[计划](development-plan-2026-10-30.md#7-状态表唯一进度来源)继续公开六段练习。当时真实步骤待决定，后续见[一次性适配](#一次性适配的验收边界)。
+
+```bash
+# 沿用下节环境，浏览器验证时额外设本次 Chrome 的专用端口和截图目录
+.venv/bin/python -m pytest -q -s tests/test_decision_{sufficiency,target_identity,continuous_motion}.py
+.venv/bin/python -m pytest -q tests/test_decision_{pilot,pilot_boundary,inventory}.py tests/test_transition_{player,resources}.py
+PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py evidence-audit
+```
+
+整库串行验收与前后指纹以对应提交的 PR 回执为准。以上专项不代替整库或真实验证。
+## 一号位证据与连续行为复验
+
+2026 年 12 月 15 日。按[任务书](https://github.com/xrfc/dota2-timing/blob/39532f1/docs/handoff/decision-evidence-next.md)在 `9c8029d` 上复现，[修复前后的最小对照](carry-transition.md#估时和接线如何核到同一对象)、[筛选的首次失败及八个漏例](carry-transition.md#哪些片段没有进入前五)、[三场只读提案](carry-transition.md#真实前三场只读验证的授权提案)分别留在原主题。只用合成和公开汇总。下表不同运行有重叠，禁止相加。
+
+| 范围 | 复验结果 |
+|---|---|
+| 本机工程 | WSL，Python 3.12.3、Node 24.22.1，复用 `.venv`，`pip check` 通过。加入穷举对照后，任务书八文件 252 项，另四文件 144 项，跨模块 56 文件 1467 项。文档与架构另验。覆盖截止前后、同秒事件和迟到确认、同代与换代、反向顺序、归属、计数、预算及异常无部分输出 |
+| 逐秒消费 | 单点 13 例拒绝 310 次异常改写，连续 900 起点拒绝 3583 次。另在专用浏览器把同一批三层投影送进[页面核查](../tests/decision_links_browser.cjs)，两种行动各试 900 个起点，1746 次可估时，1104 张有可比时刻的表。点击 2067 个行程链接、174 个争野链接、1126 个估时链接，共 3367 次，核对原始标识、类型、时间与营号。16 个独立变体另查 96 次点击。此项绕开逐步网络请求，另用下面的完整流程核实揭晓顺序 |
+| 独立浏览器 | 专用配置 Chrome 158.0.8127.108，回环服务联合 176 项通过。[连续入口](../tests/decision_continuous_browser.cjs) 1440×960、1280×900 用键盘，768×1024、390×844、320×740 模拟触控，每档 59 次 POST。每档走完六步，核对两种行动、12:25–12:29、原始事件、行程隔离、重入、死亡、未知、断连重试、拒显篡改响应、重设、来源、摘要返回和空场。[单点入口](../tests/decision_center_browser.cjs)另加 816×920，每档走完 13 例、84 次 POST。没有作答字段进入请求或页面储存 |
+| 专用反例 | [单题练习册](../tests/test_decision_counterexamples.py)逐一比对 14 个争野变体和 9 个接线变体的重点与摘要。390×844 另实看 4 个争野变体及 500、575 两组各 3 个操作截止点。有时钟未知和无时钟缺帧均可回到双方记录和中断位置，不能判为同一次争夺。保留 41 金不代表可以接线 |
+| 公开运行 | 从代码提交 `c430c7a` 仅导出 `src/dota_items`、`scripts/review_casebook.py` 和固定参照，禁用第三方包和本机档案。系统 Python 3.12.3 `-B -S` 以 2749 次本机 POST 核对 913 例三层揭晓和 5 场重点与总结。17 个展示片段的摘要证据与逐步读取完全一致，303 仍空。8 种输出与本工作区相符。537 份导出文件清单前后相同，摘要为 `e62b30d2750dc1541301718c558fa13a79979e574a37798bd6f5c1a303d629a2` |
+| 报告和分母 | [下方原七个命令](#连续决策的工程复验)的输出与开发前逐字节相符，四种算法未改原得分。新增[逐层报告](acceptance/decision-continuous-trace-001.json)与[逐项覆盖报告](acceptance/decision-feasibility-synthetic-002.json)分别可复算。展开明细的 221、136、0 条提示分场核摘要。覆盖演练按场及总计独立检查状态、邻秒、来源、完整规则、弱问题及三个资源账。实测单核三场合成详版约 1.47 秒、58222 字节，不能据此推算真实耗时 |
+
+**复跑方式。** 从仓库根用 Bash 运行，允许监听本机回环。先跑常规专项。浏览器一组使用独立 Chrome 用户配置及临时调试端口，端口只绑定回环。可传 `--remote-debugging-port=0` 及专用 `--user-data-dir` 启动 Chrome，再从此配置的 `DevToolsActivePort` 首行读取端口。仅在浏览器组设置 `DECISION_TEST_CDP_PORT` 与可选的 `DECISION_TEST_SCREENSHOTS`。未设端口时不会启动实际交互。
+
+```bash
+export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
+unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY
+export NO_PROXY='*' no_proxy='*'
+.venv/bin/python -m pytest -q tests/test_decision_{journeys,stream,center,center_service,metrics,pilot,income}.py tests/test_attack_arrival_v2.py
+.venv/bin/python -m pytest -q tests/test_decision_{flow,inventory,counterexamples}.py tests/test_transition_resources.py
+.venv/bin/python -m pytest -q tests/test_{decision*,transition*,carry_public*,verify_carry_public,attack*,review_casebook*,whole_wave*,casebook*,architecture,task_contracts,check_scopes,review_study_projection,artifact_versions,action_outcomes_contract,b5_experiment_contract,replay_collection_contract}.py
+.venv/bin/python scripts/review_casebook.py continuous-trace
+.venv/bin/python scripts/review_casebook.py continuous-trace --details
+.venv/bin/python scripts/review_casebook.py feasibility-empty --details
+.venv/bin/python scripts/review_casebook.py feasibility-synthetic --details
+# 仅此组要求独立调试端口
+.venv/bin/python -m pytest -q -s tests/test_decision_stream.py tests/test_decision_center.py tests/test_decision_center_service.py tests/test_decision_browser.py tests/test_casebook_viewer.py tests/test_decision_service.py tests/test_decision_counterexamples.py tests/test_decision_match_service.py::test_continuous_browser_when_enabled
+unset DECISION_TEST_CDP_PORT DECISION_TEST_SCREENSHOTS
+.venv/bin/python scripts/check.py --scope all
+```
+
+**留证和恢复。** 本机忽略目录 `reports/decision-reliability-20261215/` 下 `baseline/` 是修复前对照，`browser-all/` 有 274 张原始截图、`index.html`、`screens.sha256` 和浏览器日志，`verify/` 和 `regression-final/` 保存复算、专项和跨模块记录。不发布截图或浏览器配置。已抽看桌面与窄屏，五档检查本机索引。来自 WSL 路径的独立 Chrome 配置有缓存和历史库锁警告，测试不依赖持久化。没有测实体手机、跨浏览器兼容、真实录像、训练或玩家学习效果。客户端和服务须一起更新，版本不符时重新打开同版本服务，从原局面重来。合成命令拒绝真实目录，不存在转读真实档案的恢复路径。
+
+**整库验收。** 最后一条命令串行运行，分别保留前后 HEAD、分支和工作区状态、索引对象及所有已跟踪与未忽略的未跟踪文件 SHA-256 清单。任一变化需重新执行整套验收。回执随对应提交记录，专项不能替代整库检查。
+
+**首次整库回执。** [`59f6f26`](https://github.com/xrfc/dota2-timing/commit/59f6f26985763ae991410df5b4610824dddf62fa) 通过 Ruff、6920 份格式检查、9116 项 pytest、22 项 unittest 及 412 项 Node 测试。10886 份文件清单摘要前后均为 `f5963c21e1e9f6515c129d06e6b622471de9b48ca9577346aff0a5435ea7f897`。Git 分支、HEAD、索引内容及工作区状态一致，已有未跟踪附件未提交。随后把[地图和原始账本复算](../tests/test_decision_stream.py)及[三张卡的穷举对照](../tests/test_decision_flow.py)写入专项。送审版再次串行全量运行，以草稿 PR 中对应 SHA 的回执为准。
+
+新增回归后，另起第二个独立 Chrome 配置重跑 `test_decision_stream.py` 和 `test_decision_counterexamples.py`，56 项通过。3367 次原练习点击和 96 次构造变体点击分别复现。文档与架构 42 项通过。该轮只增补测试和说明，应用、公开参照和演练输入均与 `c430c7a` 对应版本相同。
 
 ## 复盘中心集成复验
 
@@ -498,6 +772,14 @@ PR目标：[现有PR #7](https://github.com/xrfc/dota2-timing/pull/7)，`feat/pu
 | 公开和合成复算 | [下方七个命令](#连续决策的工程复验)的输出逐字节保持一致。没有改动评分参照、首次结果、第二轮结果或真实冻结成果 |
 
 最终串行全量在文档同步后执行，绑定送审提交、前后文件清单和 Git 状态。结果及合并后的主线复验见 [#166 的检查与交付记录](https://github.com/xrfc/dota2-timing/pull/166)。本节仅检验程序和已登记的公开结果。
+
+## 连续筛选的占位修正与独立回归设计
+
+12 月 15 日，实施前登记。本次沿用下方原协议、固定参照与全部原案例。原 001、002 原样保留。补充说明重叠区间的占位算法，首次问题复现用同一对参照和 610 秒前压、612 秒支援，原一对一命中 2/2 却报重复位置 1/2、重复事件 1/1。
+
+先按最大命中、最小总绝对时差分配，平局以稳定的起点秒和参照名处理。占位只给已命中的卡分配它实际获配的身份。未命中但可匹配的卡只能重复占用一个已分配参照，以最小时差和参照名选取，不能同时连接多项。相同玩家、实体代和直接来源事件独立构成重复依据，即使两卡已分别命中也检查。两种等价关系取连通组，每组 n 张多占 n−1 格。完全无身份的误报只占实显分母。时间相近、同一目标和窗口交叠本身不构成同源。独立统计争野的同目标候选对、跨断点对及误接数，分母不复用行程窗口。
+
+在原三场之外构造不调排序的固定小场景，覆盖区间重叠、同秒不同问题、同源异题、无参照、换代、稳定排列、重复和空场。用固定工程预期断言身份、占位与展示边界，单列于自动测试，不并入原 18 项或计算真人效果。
 
 ## 连续决策工程评价协议（2026-12-14，首轮评分前固定）
 

@@ -131,22 +131,49 @@ const CenterTimeline=(()=>{
   }
 
   const hiddenKinds=new Set(["enemy_approaching","ally_approaching","health_decreased","approach_camp",
-    "neutral_observed","enemy_visibility_lost","move_away_from_wave","approach_wave"]);
+    "enemy_visibility_lost","move_away_from_wave","approach_wave"]);
   const short={attack_neutral:"攻击野怪",neutral_damage:"本人伤害",competing_damage:"其他玩家伤害",
     damage_received:"受到英雄伤害",camp_clear:"清营发生",camp_empty:"确认空营",lane_gold:"线兵收入",
     neutral_gold:"野怪收入",stationary:"原地停留",enemy_visible:"敌人露头",death:"死亡记录",
-    position_lost:"位置中断",position_available:"重新定位",entity_changed:"实体更换",
+    position_lost:"位置中断",position_available:"重新定位",entity_changed:"实体更换",neutral_observed:"观察到野怪",
     respawn_observed:"复活后重新定位",dead_observed:"观察到死亡状态",displacement_jump:"位移不连续"};
   const label=e=>(short[e.kind]??eventName(e))+(e.amount==null?"":" · "+
     e.amount+(e.kind.endsWith("_gold")?" 金":" 点"));
   const tag=e=>["death","damage_received","displacement_jump","entity_changed","position_lost",
     "enemy_visible","competing_damage","dead_observed"].includes(e.kind)?"alert":
     ["lane_gold","neutral_gold","camp_clear","confirmed"].includes(e.kind)?"earned":"";
+  // These are references to the action samples. They have no event-log receipt.
+  function motionSamples(s,motion) {
+    const label=motion.family==="advance"?"前压":"后撤";
+    return [motion.first,motion.last].map((t,i)=>{
+      const row=s.action.positions[t-s.point.actor.second];
+      return {t,at:row.tick,name:label+(i?"终点":"起点"),motion,
+        key:[s.point.case_id,"position",motion.family,row.second,row.tick].join("/")};
+    });
+  }
+  function motionLinks(s,motion) {
+    const links=el("div",undefined,"timing-links");
+    for (const item of motionSamples(s,motion)) {
+      const b=el("button",item.name+" "+time(item.t),"motion-link quiet");
+      b.type="button";
+      b.dataset.witness=item.key;
+      b.dataset.witnessKind=motion.family;
+      links.append(b);
+    }
+    return links;
+  }
   function steps(s,after,rows) {
     const start=s.point.actor.second;
     const items=[{t:start,name:"决策时刻",key:s.point.case_id}];
     const witnesses=new Map(), all=[...s.action.events,...(after?.events??[])];
     const facts=after?.practice.facts;
+    const changes=new Set(facts?.contest_pairs.map(p=>p.boundary));
+    for (const e of after?.events??[]) {
+      if (!e.kind.endsWith("_gold")) continue;
+      const frame=CenterTrips.paymentIssue(e,after,facts)?.frame;
+      const changed=CenterTrips.changedUnit(s.action,e.target,frame);
+      if (changed) changes.add(changed.event_id);
+    }
     for (const [i,trip] of (facts?.trips??[]).entries()) {
       const n=i+1;
       for (const ref of [trip.depart,trip.stop,...trip.contact,...trip.catch,...trip.overlap])
@@ -156,8 +183,10 @@ const CenterTimeline=(()=>{
           witnesses.set(ref,{n,visit:j+1,site:v.site});
     }
     for (const e of all) {
+      if (e.kind==="neutral_observed" && !changes.has(e.event_id)) continue;
       if (hiddenKinds.has(e.kind) ||
-          e.end.second===start && e.source!=="event_log" && e.kind!=="camp_at_start") continue;
+          e.end.second===start && e.source!=="event_log" && e.kind!=="camp_at_start" &&
+          !changes.has(e.event_id)) continue;
       const bound=witnesses.get(e.event_id);
       const item={e,t:e.end.second,at:e.end.tick,name:label(e),key:e.event_id,...bound};
       items.push(item);
@@ -166,6 +195,8 @@ const CenterTimeline=(()=>{
       if (e.kind.endsWith("_gold") && e.received && e.received.tick!==e.end.tick) items.push({
         ...item,t:e.received.second,at:e.received.tick,name:"收到收款记录",confirmation:true});
     }
+    if (after) for (const run of CenterRecords.towerMotions(s.point,s.action,after))
+      items.push(...motionSamples(s,run));
     if (facts?.next_wave) {
       const wave=facts.next_wave;
       const n=facts.trips.findIndex(t=>t.catch.length || t.overlap.length)+1;
@@ -190,7 +221,7 @@ const CenterTimeline=(()=>{
     const contributor=opponent?" · 来源或收款方 "+opponent.entity.join("/")+
       (opponent.team===point.actor.player.observer_team?"（本方）":"（敌方）"):"";
     const ref=who?" · 目标 "+who.entity.join("/"):"";
-    box.append(el("p",position+ref+contributor,"note"));
+    box.append(el("p",position+(e?.site!=null?" · 营地 "+e.site:"")+ref+contributor,"note"));
     if (e || r) {
       const times=el("dl",undefined,"clocks");
       const stamp=(name,t)=>{
@@ -202,12 +233,19 @@ const CenterTimeline=(()=>{
       stamp("接收",e?.received??r?.at);
       stamp("最早可确认",e?.known);
       box.append(times);
+      if (e?.end.tick===null) box.append(el("p","只能定位到采样秒，秒内时刻和先后未知。","note"));
       if (r) box.append(el("p","此处只标出记录时钟，不能据此倒推出实际发生时刻。","note"));
+    }
+    if (current?.motion) {
+      const run=current.motion, d=row.second===run.first?run.start:run.end;
+      box.append(el("p","本人 "+row.entity.join("/")+" · 距敌塔约 "+Number(d.toFixed(1))+
+        " 单位 · 采样 tick "+row.tick+" · 网络 tick "+row.net_tick,"note"));
+      box.append(el("p","这段位移到 "+time(run.last)+" 的位置采样才能核全。秒内路线未知。","note"));
     }
     if (current?.units) box.append(el("p","兵群实体 "+current.units.map(t=>t.join("/")).join("、"),"note"));
     if (current?.key) {
       const detail=el("details");
-      detail.append(el("summary","查看原始证据标识"),el("code",current.key));
+      detail.append(el("summary",current.motion?"查看位置采样标识":"查看原始证据标识"),el("code",current.key));
       if (r?.parent!=null) detail.append(el("p","上游编号 "+r.parent));
       if (e) detail.append(el("p","来源 "+e.source+" · 本人 "+(e.entity?.join("/")??"未知")+
         " · 记录序号 "+(e.ordinal??"未知")+" · 采样网络 tick "+(row.net_tick??"未知")));
@@ -216,20 +254,22 @@ const CenterTimeline=(()=>{
     return box;
   }
 
+  function link(label,e,confirmation=false) {
+    if (!e) return el("span",label+" 未知","visit-unknown");
+    const stamp=confirmation ? e.known : (e.end??e.at);
+    const button=el("button",label+" "+time(stamp.second),"visit-link");
+    button.type="button";
+    button.dataset.witness=e.event_id??"记录 "+e.id;
+    button.dataset.witnessKind=e.kind;
+    if (confirmation) button.dataset.confirm="true";
+    button.title="在时间线上核对"+label+"的依据";
+    return button;
+  }
+
   function visitSummary(s) {
     const facts=s.outcome.practice.facts,box=el("section",undefined,"visit-overview");
     const events=new Map([...s.action.events,...s.outcome.events].map(e=>[e.event_id,e]));
     if (!s.point.practice.timeline || !facts.trips.some(t=>t.visits.length)) return null;
-    function link(label,e,confirmation=false) {
-      if (!e) return el("span",label+" 未知","visit-unknown");
-      const stamp=confirmation ? e.known : e.end;
-      const button=el("button",label+" "+time(stamp.second),"visit-link");
-      button.type="button";
-      button.dataset.witness=e.event_id;
-      if (confirmation) button.dataset.confirm="true";
-      button.title="在时间线上核对"+label+"的依据";
-      return button;
-    }
     for (const [i,t] of facts.trips.entries()) {
       if (!t.visits.length) continue;
       const left=events.get(t.depart),stop=events.get(t.stop);
@@ -334,8 +374,9 @@ const CenterTimeline=(()=>{
     for (const item of items) {
       const li=el("li"),b=press("",()=>choose(item.t,item),"event-jump "+(item.e?tag(item.e):""));
       if (item.e) b.dataset.kind=item.e.kind;
+      if (item.motion) b.dataset.kind=item.motion.family;
       const site=item.site??item.e?.site;
-      const suffix=[item.n?"第 "+item.n+" 趟":"",site!=null?"营 "+site:"",item.visit>1?"第 "+item.visit+" 次":""].filter(Boolean);
+      const suffix=[item.n?"第 "+item.n+" 趟":"",site!=null?"营 "+site:"",item.visit>1?"第 "+item.visit+" 站":""].filter(Boolean);
       b.append(el("time",time(item.t)),el("span",item.name),el("small",suffix.join(" · ")));
       buttons.set(item,b);
       li.append(b);
@@ -346,7 +387,7 @@ const CenterTimeline=(()=>{
     const go=press("回到"+(n===2?"操作":n===3?"结果":"练习")+" ↓",()=>$("go-step").click(),"compact-link trace-return");
     body.append(frame,jump,note,filters,timeline,key,go);
     root.append(top,body);
-    for (const b of document.querySelectorAll(".visit-link")) {
+    for (const b of document.querySelectorAll(".visit-link,.motion-link")) {
       const target=items.find(item=>item.key===b.dataset.witness &&
         Boolean(item.confirmation)===(b.dataset.confirm==="true"));
       if (!target) {
@@ -368,5 +409,5 @@ const CenterTimeline=(()=>{
     }
     selectTrip(0);
   }
-  return {navigate,show,visitSummary};
+  return {navigate,show,visitSummary,link,motionLinks};
 })();

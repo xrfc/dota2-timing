@@ -1,5 +1,56 @@
 # 变更记录
 
+## 2026-12-16 复盘维护
+
+- [维护版 006](docs/acceptance/decision-progression-20261216-006/manifest.json)在字体就绪和两次绘制回调后保存复盘测试截图。连续练习另查六个步骤按钮，未指定截图目录时也检查。练习、判定及参照未变。
+
+- [维护版 005](docs/acceptance/decision-progression-20261216-005/manifest.json)修复 Windows 有时收不到拒绝响应的问题。保留 [004 试包](docs/acceptance/decision-progression-20261216-004/manifest.json)定位中断，002 至 004 可按各自登记提交复算，11 条公开命令摘要不变。
+
+- Windows 直接运行[公开练习浏览器验收](docs/validation-and-delivery.md#复盘代码维护验证)时不再经旧归档测试导入文件锁。
+
+- [同时核对过程和结果](docs/carry-integration.md#同时核对过程和结果)。即使返线里的中间结论也错了，仍能通过轨迹与两笔收款独立复核。支援不能用晚到覆盖先到，重复命中不作确定未收款。
+
+- 登记[公开维护版 003](docs/acceptance/decision-progression-20261216-003/manifest.json)和 Windows 解压复验。原 001、002 保留。
+
+- [六段规则表](docs/carry-integration.md#核对六段协议)消除多处手写导航，离线评分按章节和揭晓顺序拒绝越界事件。
+
+- 新增[独立公开副本对账](docs/carry-integration.md#复算已登记的公开交付)，分开核对历史提交与当前目录。
+
+- [独立浏览器发布命令](docs/carry-integration.md#浏览器验收)逐项核对场景、视口和版本。普通测试缺专用端口时显示跳过。原 CI 保留。
+
+- [估时表和依据页](docs/carry-integration.md#从估时表回到原窗口)写明 30 秒全窗或所选秒数，标记迟到的成功确认，允许回到原窗口。
+
+- [累计正补](docs/carry-integration.md#核对正补读数)同时参考起始读数与事件，拒绝缺一次记录后倒退。
+
+- [支援判断](docs/carry-integration.md#按支援先后核对到场)保留已经完成的旅程，区分中途取消、抵达后追加指令和另一次尝试。
+
+- [窗口证据复核](docs/carry-integration.md#怎样复核窗口结论)补查站位方向、行动归属与生死结论，避免错误结论进入离线报告。
+
+- [连续首看](docs/carry-integration.md#连续练习和跨题复习)只显示本题操作及结果。跨题时间线移至本场总结，同页重看有复习提示。
+
+## 2026-12-15 有限的覆盖核验
+
+- 原序身份通过后，按[独立授权](docs/decisions/2026-12-15-carry-public-progression.md)完成一次本机匿名计数。受限适配和结果不随仓库发布。没有开放真实查询、训练或逐例展示。另批的[首场清单核对](docs/carry-motion.md#需要重新解析时的最小方案)已在清单处停止，未读取录像或重解析。
+
+## 2026-12-15 沿一局练习
+
+- [Windows 复验](docs/validation-and-delivery.md#公开命令在-windows-与-wsl-的复验)发现合成覆盖命令加载 Unix 文件锁。将原校时、前缀和槽位校验独立给公开入口使用，保留档案验签。新增无档案回归和 [002 清单](docs/acceptance/decision-progression-20261215-002/manifest.json)。十一条命令的结果均未改变。
+- 统一 README 和逐题路线的复盘中心启动命令，另列标准库隔离复算方法。[整库首轮失败和入口复验](docs/validation-and-delivery.md#六段公开练习验收)保留原始结论。
+- 复盘中心新增[按对局进程](docs/carry-integration.md#沿一局从接线走到回守)。同一视角练六个问题，支持相邻秒、估时、事件定位、回看和本场总结。保留空场。
+- 新增 `match-audit` 和 `--details`。预排 160 个起点，分别核验四档证据与赛后筛选。预判 74/116，低于同题全猜是。前五 22/43，低于均匀 25/43。与真实核验分开。[固定简表](docs/acceptance/decision-progression-001.json)和[复算指纹](docs/acceptance/decision-progression-20261215-001/manifest.json)配套保存。
+- 一号位公开练习先登记[六段协议和手写核对表](docs/carry-integration.md#六段练习的事前核对表)，独立于原 13 题与三场连续练习。
+
+## 2026-12-15 复盘证据反例与合成读入
+
+- [中心投影第二版](docs/carry-transition.md#能证明到哪一步)撤回重复收款和目标换代造成的误判。前压和后撤定位到连续合格段。保留整秒争夺规则，修正 302 场表格。
+- [evidence-audit](docs/acceptance/decision-evidence-001.json)分开核完整性、阈值、窗口和不同回执。受限合成投影不再访问魔法值，原始来源摘要仍须通过。
+
+## 2026-12-15 一号位复盘证据、连续筛选和三场演练
+
+- 修复[跨营估时、操作截尾影响接线和缺帧误接争野](docs/carry-transition.md#估时和接线如何核到同一对象)。核到同代同站和原始时钟，单条事实仍可定位。补充[六步交互与异常恢复](docs/validation-and-delivery.md#一号位证据与连续行为复验)。
+- 新增 [`continuous-trace`](docs/acceptance/decision-continuous-trace-001.json) 追溯 357 条提示和八个漏例。修复重叠参照的占位统计，保留同源重复与身份未知的区别。原答案、筛选顺序、展示上限和旧报告不动。
+- 为 [`feasibility-synthetic --details`](docs/acceptance/decision-feasibility-synthetic-002.json) 独立登记名单顺序与来源摘要，按场列观察、规则证据和收款失败原因。新输出只对空输入和合成来源开放。[真实三场](docs/carry-transition.md#真实前三场只读验证的授权提案)在当时仅为提案，后续见上方有限核验。
+
 ## 2026-12-15 一号位复盘中心集成与文档核对
 
 - 审查 [#166](https://github.com/xrfc/dota2-timing/pull/166) 时发现，操作记录先结束会漏掉再次离线。[行程和浏览器核对](docs/carry-transition.md#操作记录先结束时还能确认接线吗)现在检查收款前的剩余位置，保留独立实收，避免把下一趟收入并入上一趟。

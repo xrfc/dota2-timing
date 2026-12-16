@@ -18,6 +18,18 @@ function examine(rows,item) {
     rejected++;
   }
   const [p,a,o]=rows;
+  const f=o.practice.facts, timing=f.camp_timing;
+  assert.equal(timing.site,p.camp.site);
+  if (timing.entry) {
+    const v=f.trips[timing.trip-1].visits[timing.visit-1];
+    assert.equal(v.site,p.camp.site);
+    assert.equal(v.enter,timing.entry);
+    assert(!timing.clear || v.events.includes(timing.clear));
+    assert(!timing.back || timing.clear && f.trips[timing.trip-1].stop===timing.back);
+    reject((p,a,o)=>o.practice.facts.camp_timing.visit++);
+    reject((p,a,o)=>o.practice.facts.camp_timing.clear=timing.clear?null:timing.entry);
+  }
+  if (f.contest_pairs.length) reject((p,a,o)=>o.practice.facts.contest_pairs[0].joined=!f.contest_pairs[0].joined);
   if (p.units.length)
     reject((p,a,o)=>o.practice.facts.observations[0].units[0].health+=1);
   const incident=o.events.find(e=>e.contributor);
@@ -41,6 +53,24 @@ lines.on("line",line=>{
   if (!items) {
     items=records.catalog(value.catalog);
     guide=rules.library(value.library,items).guide;
+    return;
+  }
+  if (value.probe) {
+    const [p,a,o]=value.layers, item=items[p.number-1];
+    verify(value.layers,item);
+    assert.equal(o.practice.cues.includes("contest"),value.joined,value.probe);
+    const pair=o.practice.facts.contest_pairs[0];
+    if (pair) {
+      const boundary=pair.boundary;
+      pair.boundary=boundary===null?pair.shot:null;
+      assert.throws(()=>verify([p,a,o],item));
+      pair.boundary=boundary;
+      pair.joined=!pair.joined;
+      o.practice.facts.contest_shots=pair.joined?[pair.shot]:[];
+      o.practice.facts.competition=pair.joined?[a.events.find(e=>e.event_id===pair.shot).target.entity]:[];
+      o.practice.cues=pair.joined?["contest"]:[];
+      assert.throws(()=>verify([p,a,o],item));
+    }
     return;
   }
   try {verify(value,items[n]);examine(value,items[n]);}

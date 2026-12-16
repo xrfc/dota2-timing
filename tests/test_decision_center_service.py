@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 from hashlib import sha256
@@ -271,6 +270,9 @@ def test_optional_archives_are_pinned_independently(
         ["center", "--directory", "."],
         ["center-audit", "--directory", "."],
         ["center-audit", "--with-local"],
+        ["evidence-audit", "--directory", "."],
+        ["evidence-audit", "--with-local"],
+        ["evidence-audit", "--details"],
         ["synthetic", "--with-local"],
         ["view", "--open-windows"],
     ],
@@ -322,7 +324,10 @@ def test_report_regenerated_without_archives(monkeypatch, capsysbinary):
     cli.main()
     report = capsysbinary.readouterr().out
     assert report == json_bytes(practice_audit())
-    assert report == (ROOT / "docs/acceptance/decision-center-synthetic-001.json").read_bytes()
+    previous = (ROOT / "docs/acceptance/decision-center-synthetic-001.json").read_bytes()
+    assert report == (ROOT / "docs/acceptance/decision-center-synthetic-002.json").read_bytes()
+    # This projection revision must not change the original 13 scores or identities.
+    assert json.loads(previous)["matches"] == json.loads(report)["matches"]
 
 
 def test_public_checkout_alone_can_host_and_recompute_without_site_packages(tmp_path):
@@ -423,27 +428,3 @@ def test_continuous_practice_is_independent_and_never_serves_reference_or_answer
         == 409
     )
     assert "reference" not in summary and not short._views
-
-
-def test_continuous_browser_when_enabled(monkeypatch):
-    # The per-second protocol tests run even without Chromium.
-    isolate(monkeypatch)
-    port = os.environ.get("DECISION_TEST_CDP_PORT")
-    if port:
-        server = cli.make_center_server(0)
-        with running_service(server):
-            subprocess.run(
-                [
-                    "node",
-                    Path(__file__).with_name("decision_continuous_browser.cjs"),
-                    str(server.server_port),
-                    port,
-                ],
-                check=True,
-                timeout=240,
-            )
-    elif shutil.which("node"):
-        subprocess.run(
-            ["node", "--check", Path(__file__).with_name("decision_continuous_browser.cjs")],
-            check=True,
-        )

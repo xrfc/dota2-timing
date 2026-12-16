@@ -22,9 +22,17 @@ EXPECTED = {
 SCRIPTS = {f"scripts/{stem}.py": stem for stem, _, _ in EXPECTED}
 
 
+def fences(markdown):
+    # Consume both delimiters even when we don't interpret the language.
+    # Otherwise the closing delimiter can become an unlabelled opening fence.
+    yield from re.findall(r"^```([^`\n]*)\n(.*?)^```[ \t]*$", markdown, re.M | re.S)
+
+
 def examples(markdown):
     """Recognize documented shell examples, never evaluate their text."""
-    for block in re.findall(r"^```(?:bash|sh|shell)?[ \t]*\n(.*?)^```", markdown, re.M | re.S):
+    for language, block in fences(markdown):
+        if language.strip() not in ("", "bash", "sh", "shell"):
+            continue
         commands = []
         path_set = False
         writes = False
@@ -110,6 +118,20 @@ def test_recommended_carry_commands_reach_the_documented_views(monkeypatch):
     assert not (EXPECTED - actual), EXPECTED - actual
 
 
+def test_powershell_center_uses_only_the_public_default(monkeypatch):
+    doc = (ROOT / "docs/carry-integration.md").read_text(encoding="utf-8")
+    (block,) = [b for lang, b in fences(doc) if lang.strip() == "powershell"]
+    setting, launch = block.splitlines()
+    assert setting == '$env:PYTHONPATH = "src"'
+    args = launch.split()
+    assert args[:5] == ["py", "-3", "-B", "-S", "scripts/review_casebook.py"]
+    assert destination(monkeypatch, "review_casebook", args[5:]) == (
+        "review_casebook",
+        "center",
+        18773,
+    )
+
+
 def test_readme_center_enters_practice_without_loading_an_archive(monkeypatch):
     doc = (ROOT / "README.md").read_text(encoding="utf-8")
     center = [
@@ -122,3 +144,17 @@ def test_readme_center_enters_practice_without_loading_an_archive(monkeypatch):
             "center",
             18773,
         )
+
+
+def test_shell_examples_do_not_lose_the_block_after_another_language():
+    doc = """```powershell
+$env:PYTHONPATH = "src"
+```
+Prose about scripts/review_casebook.py center is outside the example.
+```bash
+PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
+```
+"""
+    assert list(examples(doc)) == [("review_casebook", ["center", "--port", "18773"])]
+    with pytest.raises(AssertionError):
+        list(examples(doc.replace(".venv/bin/python", "wrong-interpreter")))

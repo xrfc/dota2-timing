@@ -1,0 +1,2398 @@
+{
+  "adjacent_pairs": 8970,
+  "bound_channels": {
+    "adjacent": {
+      "missing_in_window": 87,
+      "present": {
+        "d": 9000,
+        "n": 8913,
+        "rate": 0.9903333333333333
+      }
+    },
+    "camp_geometry": {
+      "missing_in_window": 9000,
+      "present": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      }
+    },
+    "continuous_20s": {
+      "missing_in_window": 1025,
+      "present": {
+        "d": 9000,
+        "n": 7975,
+        "rate": 0.8861111111111111
+      }
+    },
+    "continuous_6s": {
+      "missing_in_window": 347,
+      "present": {
+        "d": 9000,
+        "n": 8653,
+        "rate": 0.9614444444444444
+      }
+    },
+    "continuous_8s": {
+      "missing_in_window": 451,
+      "present": {
+        "d": 9000,
+        "n": 8549,
+        "rate": 0.9498888888888889
+      }
+    },
+    "focus": {
+      "missing_in_window": 8955,
+      "present": {
+        "d": 9000,
+        "n": 45,
+        "rate": 0.005
+      }
+    },
+    "last_hits_8s": {
+      "missing_in_window": 451,
+      "present": {
+        "d": 9000,
+        "n": 8549,
+        "rate": 0.9498888888888889
+      }
+    },
+    "located": {
+      "missing_in_window": 35,
+      "present": {
+        "d": 9000,
+        "n": 8965,
+        "rate": 0.9961111111111111
+      }
+    },
+    "observed_life": {
+      "missing_in_window": 21,
+      "present": {
+        "d": 9000,
+        "n": 8979,
+        "rate": 0.9976666666666667
+      }
+    },
+    "selected_entity": {
+      "missing_in_window": 21,
+      "present": {
+        "d": 9000,
+        "n": 8979,
+        "rate": 0.9976666666666667
+      }
+    },
+    "unit_channel": {
+      "missing_in_window": 20,
+      "present": {
+        "d": 9000,
+        "n": 8980,
+        "rate": 0.9977777777777778
+      }
+    }
+  },
+  "build": 6999,
+  "coverage": {
+    "camp_geometry": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    },
+    "continuous_20s": {
+      "d": 9000,
+      "n": 7975,
+      "rate": 0.8861111111111111
+    },
+    "continuous_30s": {
+      "d": 9000,
+      "n": 7555,
+      "rate": 0.8394444444444444
+    },
+    "continuous_6s": {
+      "d": 9000,
+      "n": 8653,
+      "rate": 0.9614444444444444
+    },
+    "continuous_8s": {
+      "d": 9000,
+      "n": 8549,
+      "rate": 0.9498888888888889
+    },
+    "creep_counter_reconciled_6s": {
+      "d": 9000,
+      "n": 8667,
+      "rate": 0.963
+    },
+    "creep_joint_6s": {
+      "d": 9000,
+      "n": 4,
+      "rate": 0.00044444444444444447
+    },
+    "creep_positive_matched_6s": {
+      "d": 9000,
+      "n": 6,
+      "rate": 0.0006666666666666666
+    },
+    "creep_qualified_damage_packet_6s": {
+      "d": 9000,
+      "n": 6,
+      "rate": 0.0006666666666666666
+    },
+    "located": {
+      "d": 9000,
+      "n": 8965,
+      "rate": 0.9961111111111111
+    },
+    "near_enemy_creep": {
+      "d": 9000,
+      "n": 9,
+      "rate": 0.001
+    },
+    "near_neutral": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    },
+    "neutral_counter_reconciled_6s": {
+      "d": 9000,
+      "n": 8667,
+      "rate": 0.963
+    },
+    "neutral_joint_6s": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    },
+    "neutral_positive_matched_6s": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    },
+    "neutral_qualified_damage_packet_6s": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    },
+    "observed_life": {
+      "d": 9000,
+      "n": 8979,
+      "rate": 0.9976666666666667
+    },
+    "selected_entity": {
+      "d": 9000,
+      "n": 8979,
+      "rate": 0.9976666666666667
+    },
+    "unit_channel": {
+      "d": 9000,
+      "n": 8980,
+      "rate": 0.9977777777777778
+    },
+    "visible_enemy": {
+      "d": 9000,
+      "n": 0,
+      "rate": 0.0
+    }
+  },
+  "design": {
+    "games": 3,
+    "max_elapsed_seconds": 3600,
+    "max_output_bytes": 262144000,
+    "scheduled": 9000,
+    "slots_per_game": 10,
+    "workers": 1
+  },
+  "edges": {
+    "continuous": 8913,
+    "entity_changed": 1,
+    "gap": 56
+  },
+  "event_time_basis": "reception_tick",
+  "evidence_matrix": {
+    "bindings": {
+      "adapter_unbound": {
+        "camp_seen": "bind starting team contact to a particular camp",
+        "death": "join DEATH receipt to same-generation observations of life",
+        "harm": "bind received DAMAGE to the selected hero and prove interval completeness",
+        "money": "complete resource-specific income by occurrence, including known zero",
+        "other_area": "bind uninterrupted movement to another observed group",
+        "sightings": "track team-visible enemies and last confirmed times",
+        "support": "identify an observed ally and departure without inferring a role",
+        "visits": "bind hero, departure, site, ordered entry/exit and interruptions",
+        "wave": "bind observed unit generations to current and subsequent cohorts"
+      },
+      "bound": {
+        "adjacent": "same hero and continuous position over the first second",
+        "camp_geometry": "camps, native 6999 spawners, verified centres and own position",
+        "continuous_20s": "21 same-generation positions",
+        "continuous_6s": "seven same-generation positions",
+        "continuous_8s": "nine same-generation positions",
+        "focus": "visible enemy lane unit, index/serial, position and health",
+        "last_hits_8s": "nine observed last-hit counters on the same hero",
+        "located": "own visible living hero, world x/y",
+        "observed_life": "heroes.life_state and health",
+        "selected_entity": "heroes.observer_evidence + index/serial",
+        "unit_channel": "team-filtered heroes and units at tick start"
+      },
+      "native_review": {
+        "attribution": "verify native attacker, target generation and payment attribution",
+        "complete_log": "verify losses, delays and whether an absent event can certify zero",
+        "event_clocks": "verify occurrence and first knowledge independently of reception"
+      },
+      "not_provided": {
+        "attack": "no attack/release/cancel stream in the capture event types",
+        "clear": "no site-specific clear witness in capture events",
+        "damage_handles": "no attacker and target handles in captured DAMAGE fields",
+        "tower": "no tower entities in the capture/3 frame selection",
+        "unit_payment": "GOLD recipient and reason do not include the paid victim handle"
+      }
+    },
+    "clocks": "game second, replay and net ticks. Separate occurrence, reception and knowledge",
+    "identity": "same player, index and serial per entity. Names alone cannot identify a unit",
+    "observer": "selected hero and observer team, visible pre-update samples only",
+    "rules": {
+      "changed": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "unit_channel",
+            "wave",
+            "camp_seen",
+            "sightings"
+          ]
+        ],
+        "entities": "starting cohort, camp and later visible enemy",
+        "fallback": "individual visible observations only",
+        "interval": "contact at origin, new sighting in following action up to 30s",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[changed]"
+      },
+      "clear_and_catch": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "unit_channel",
+            "camp_geometry",
+            "wave",
+            "visits",
+            "attack",
+            "unit_payment",
+            "clear",
+            "event_clocks",
+            "attribution"
+          ]
+        ],
+        "entities": "last visit, attacked neutral and credited member of next wave",
+        "fallback": "independent position, contact and payment evidence",
+        "interval": "departure through same-trip return and wave payment, up to 30s",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[clear_and_catch]"
+      },
+      "contest": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "unit_channel",
+            "visits",
+            "attack",
+            "damage_handles",
+            "event_clocks",
+            "attribution"
+          ]
+        ],
+        "entities": "own hero, other actor and same neutral generation",
+        "fallback": "independent contact and packet facts",
+        "interval": "at most 6s apart, continuous through both actions within 30s",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[contest]"
+      },
+      "costly_hit": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "focus",
+            "continuous_6s",
+            "unit_payment",
+            "harm",
+            "event_clocks",
+            "attribution",
+            "complete_log"
+          ]
+        ],
+        "entities": "focused creep, payee and damage recipient",
+        "fallback": "separate payment totals and damage receipts",
+        "interval": "credit and damage within 6s",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[costly_hit]"
+      },
+      "late_wave": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "unit_channel",
+            "camp_geometry",
+            "continuous_20s",
+            "wave",
+            "visits",
+            "clear",
+            "money",
+            "event_clocks",
+            "complete_log"
+          ]
+        ],
+        "entities": "site visit and subsequent cohort",
+        "fallback": "contact and income only, missed wave unknown",
+        "interval": "at least two wave observations over clear and confirmation within 20s",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[late_wave]"
+      },
+      "low_creep": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "focus",
+            "continuous_8s",
+            "last_hits_8s",
+            "money",
+            "event_clocks",
+            "complete_log"
+          ]
+        ],
+        "entities": "visible focused creep and own hero",
+        "fallback": "weaker last-hit and receipt check only",
+        "interval": "current health, 8s last hits and lane income",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[low_creep]"
+      },
+      "movement": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "unit_channel",
+            "wave"
+          ],
+          [
+            "selected_entity",
+            "located",
+            "camp_geometry",
+            "visits",
+            "attack",
+            "event_clocks"
+          ],
+          [
+            "selected_entity",
+            "located",
+            "unit_channel",
+            "wave",
+            "other_area"
+          ]
+        ],
+        "entities": "departing wave, individual visit or other cohort",
+        "fallback": "position changes only, no inferred intent",
+        "interval": "observed action and subsequent movement up to 30s",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[movement]"
+      },
+      "no_replacement": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "unit_channel",
+            "continuous_20s",
+            "wave",
+            "money",
+            "event_clocks",
+            "complete_log"
+          ]
+        ],
+        "entities": "departure and own lane and neutral income",
+        "fallback": "no inference of zero from missing receipts",
+        "interval": "departure before 20s and both totals through 20s",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[no_replacement]"
+      },
+      "support": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "adjacent",
+            "tower",
+            "support"
+          ]
+        ],
+        "entities": "observed ally, allied presence and enemy tower",
+        "fallback": "ally visibility only",
+        "interval": "departure in preceding 12s, up to 4s forward motion",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[support]"
+      },
+      "survival": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "continuous_6s",
+            "harm",
+            "event_clocks",
+            "complete_log"
+          ],
+          [
+            "selected_entity",
+            "located",
+            "observed_life",
+            "death",
+            "event_clocks"
+          ]
+        ],
+        "entities": "own hero and harm source",
+        "fallback": "observed life transition only",
+        "interval": "damage 6s or life-confirmed death up to 30s",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[survival]"
+      },
+      "tower": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "adjacent",
+            "tower",
+            "sightings"
+          ]
+        ],
+        "entities": "enemy tower and two last-seen enemy heroes",
+        "fallback": "movement without attributing pressure",
+        "interval": "last seen at least 10s ago, up to 4s forward motion",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[tower]"
+      },
+      "withdraw": {
+        "alternatives": [
+          [
+            "selected_entity",
+            "located",
+            "adjacent",
+            "continuous_8s",
+            "tower",
+            "harm",
+            "death",
+            "event_clocks",
+            "complete_log"
+          ]
+        ],
+        "entities": "enemy tower and own hero",
+        "fallback": "observed displacement without safety claim",
+        "interval": "up to 4s tower motion, 8s no harm or death",
+        "regression": "tests/test_decision_inventory.py::test_rule_evidence[withdraw]"
+      }
+    }
+  },
+  "full_rules": {
+    "changed": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 8965,
+      "missing_in_window": 35,
+      "partial_basis": {
+        "d": 9000,
+        "n": 8965,
+        "rate": 0.9961111111111111
+      },
+      "triggered": null
+    },
+    "clear_and_catch": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 0,
+      "missing_in_window": 9000,
+      "partial_basis": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "triggered": null
+    },
+    "contest": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 8965,
+      "missing_in_window": 35,
+      "partial_basis": {
+        "d": 9000,
+        "n": 8965,
+        "rate": 0.9961111111111111
+      },
+      "triggered": null
+    },
+    "costly_hit": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 45,
+      "missing_in_window": 8955,
+      "partial_basis": {
+        "d": 9000,
+        "n": 45,
+        "rate": 0.005
+      },
+      "triggered": null
+    },
+    "late_wave": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 0,
+      "missing_in_window": 9000,
+      "partial_basis": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "triggered": null
+    },
+    "low_creep": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 45,
+      "missing_in_window": 8955,
+      "partial_basis": {
+        "d": 9000,
+        "n": 45,
+        "rate": 0.005
+      },
+      "triggered": null
+    },
+    "movement": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 8965,
+      "missing_in_window": 35,
+      "partial_basis": {
+        "d": 9000,
+        "n": 8965,
+        "rate": 0.9961111111111111
+      },
+      "triggered": null
+    },
+    "no_replacement": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 7975,
+      "missing_in_window": 1025,
+      "partial_basis": {
+        "d": 9000,
+        "n": 7975,
+        "rate": 0.8861111111111111
+      },
+      "triggered": null
+    },
+    "support": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 8913,
+      "missing_in_window": 87,
+      "partial_basis": {
+        "d": 9000,
+        "n": 8913,
+        "rate": 0.9903333333333333
+      },
+      "triggered": null
+    },
+    "survival": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 8965,
+      "missing_in_window": 35,
+      "partial_basis": {
+        "d": 9000,
+        "n": 8965,
+        "rate": 0.9961111111111111
+      },
+      "triggered": null
+    },
+    "tower": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 8913,
+      "missing_in_window": 87,
+      "partial_basis": {
+        "d": 9000,
+        "n": 8913,
+        "rate": 0.9903333333333333
+      },
+      "triggered": null
+    },
+    "withdraw": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "blocked_by_source": 8549,
+      "missing_in_window": 451,
+      "partial_basis": {
+        "d": 9000,
+        "n": 8549,
+        "rate": 0.9498888888888889
+      },
+      "triggered": null
+    }
+  },
+  "matches": [
+    {
+      "adjacent_pairs": 2990,
+      "bound_channels": {
+        "adjacent": {
+          "missing_in_window": 10,
+          "present": {
+            "d": 3000,
+            "n": 2990,
+            "rate": 0.9966666666666667
+          }
+        },
+        "camp_geometry": {
+          "missing_in_window": 3000,
+          "present": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          }
+        },
+        "continuous_20s": {
+          "missing_in_window": 200,
+          "present": {
+            "d": 3000,
+            "n": 2800,
+            "rate": 0.9333333333333333
+          }
+        },
+        "continuous_6s": {
+          "missing_in_window": 60,
+          "present": {
+            "d": 3000,
+            "n": 2940,
+            "rate": 0.98
+          }
+        },
+        "continuous_8s": {
+          "missing_in_window": 80,
+          "present": {
+            "d": 3000,
+            "n": 2920,
+            "rate": 0.9733333333333334
+          }
+        },
+        "focus": {
+          "missing_in_window": 2955,
+          "present": {
+            "d": 3000,
+            "n": 45,
+            "rate": 0.015
+          }
+        },
+        "last_hits_8s": {
+          "missing_in_window": 80,
+          "present": {
+            "d": 3000,
+            "n": 2920,
+            "rate": 0.9733333333333334
+          }
+        },
+        "located": {
+          "missing_in_window": 0,
+          "present": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          }
+        },
+        "observed_life": {
+          "missing_in_window": 0,
+          "present": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          }
+        },
+        "selected_entity": {
+          "missing_in_window": 0,
+          "present": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          }
+        },
+        "unit_channel": {
+          "missing_in_window": 0,
+          "present": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          }
+        }
+      },
+      "by_question": {
+        "camp_entry": 0,
+        "low_lane_counter": 1,
+        "observed_death_transition": 0
+      },
+      "coverage": {
+        "camp_geometry": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "continuous_20s": {
+          "d": 3000,
+          "n": 2800,
+          "rate": 0.9333333333333333
+        },
+        "continuous_30s": {
+          "d": 3000,
+          "n": 2700,
+          "rate": 0.9
+        },
+        "continuous_6s": {
+          "d": 3000,
+          "n": 2940,
+          "rate": 0.98
+        },
+        "continuous_8s": {
+          "d": 3000,
+          "n": 2920,
+          "rate": 0.9733333333333334
+        },
+        "creep_counter_reconciled_6s": {
+          "d": 3000,
+          "n": 2940,
+          "rate": 0.98
+        },
+        "creep_joint_6s": {
+          "d": 3000,
+          "n": 4,
+          "rate": 0.0013333333333333333
+        },
+        "creep_positive_matched_6s": {
+          "d": 3000,
+          "n": 6,
+          "rate": 0.002
+        },
+        "creep_qualified_damage_packet_6s": {
+          "d": 3000,
+          "n": 6,
+          "rate": 0.002
+        },
+        "located": {
+          "d": 3000,
+          "n": 3000,
+          "rate": 1.0
+        },
+        "near_enemy_creep": {
+          "d": 3000,
+          "n": 9,
+          "rate": 0.003
+        },
+        "near_neutral": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "neutral_counter_reconciled_6s": {
+          "d": 3000,
+          "n": 2940,
+          "rate": 0.98
+        },
+        "neutral_joint_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "neutral_positive_matched_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "neutral_qualified_damage_packet_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "observed_life": {
+          "d": 3000,
+          "n": 3000,
+          "rate": 1.0
+        },
+        "selected_entity": {
+          "d": 3000,
+          "n": 3000,
+          "rate": 1.0
+        },
+        "unit_channel": {
+          "d": 3000,
+          "n": 3000,
+          "rate": 1.0
+        },
+        "visible_enemy": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "edges": {
+        "continuous": 2990
+      },
+      "full_rules": {
+        "changed": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 3000,
+          "missing_in_window": 0,
+          "partial_basis": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          },
+          "triggered": null
+        },
+        "clear_and_catch": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 0,
+          "missing_in_window": 3000,
+          "partial_basis": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "triggered": null
+        },
+        "contest": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 3000,
+          "missing_in_window": 0,
+          "partial_basis": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          },
+          "triggered": null
+        },
+        "costly_hit": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 45,
+          "missing_in_window": 2955,
+          "partial_basis": {
+            "d": 3000,
+            "n": 45,
+            "rate": 0.015
+          },
+          "triggered": null
+        },
+        "late_wave": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 0,
+          "missing_in_window": 3000,
+          "partial_basis": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "triggered": null
+        },
+        "low_creep": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 45,
+          "missing_in_window": 2955,
+          "partial_basis": {
+            "d": 3000,
+            "n": 45,
+            "rate": 0.015
+          },
+          "triggered": null
+        },
+        "movement": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 3000,
+          "missing_in_window": 0,
+          "partial_basis": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          },
+          "triggered": null
+        },
+        "no_replacement": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2800,
+          "missing_in_window": 200,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2800,
+            "rate": 0.9333333333333333
+          },
+          "triggered": null
+        },
+        "support": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2990,
+          "missing_in_window": 10,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2990,
+            "rate": 0.9966666666666667
+          },
+          "triggered": null
+        },
+        "survival": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 3000,
+          "missing_in_window": 0,
+          "partial_basis": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          },
+          "triggered": null
+        },
+        "tower": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2990,
+          "missing_in_window": 10,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2990,
+            "rate": 0.9966666666666667
+          },
+          "triggered": null
+        },
+        "withdraw": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2920,
+          "missing_in_window": 80,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2920,
+            "rate": 0.9733333333333334
+          },
+          "triggered": null
+        }
+      },
+      "independent": 1,
+      "ordinal": 1,
+      "questions": {
+        "camp_entry": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "independent": 0,
+          "raw": {
+            "d": 0,
+            "n": 0,
+            "rate": null
+          }
+        },
+        "low_lane_counter": {
+          "assessable": {
+            "d": 3000,
+            "n": 9,
+            "rate": 0.003
+          },
+          "independent": 1,
+          "raw": {
+            "d": 9,
+            "n": 5,
+            "rate": 0.5555555555555556
+          }
+        },
+        "observed_death_transition": {
+          "assessable": {
+            "d": 3000,
+            "n": 2990,
+            "rate": 0.9966666666666667
+          },
+          "independent": 0,
+          "raw": {
+            "d": 2990,
+            "n": 0,
+            "rate": 0.0
+          }
+        }
+      },
+      "raw": 5,
+      "receipts": {
+        "creep_6s": {
+          "difference": {
+            "counter_above_packets": 0,
+            "counter_below_packets": 0
+          },
+          "first_reception": {
+            "damage_first": 4,
+            "gold_first": 0,
+            "same_tick": 0
+          },
+          "joint": 4,
+          "qualified_damage": 6,
+          "reasons": {
+            "amount_differs": 0,
+            "counter_decreased": 0,
+            "entity_gap_or_change": 0,
+            "gold_unconfirmed": 0,
+            "increase_no_positive_packet": 0,
+            "matched": 6,
+            "missing_counter": 0,
+            "positive_packet_only": 0,
+            "truncated": 60,
+            "zero_no_positive_packet": 2934
+          },
+          "same_entity": 2940,
+          "windows": 3000
+        },
+        "creep_8s": {
+          "difference": {
+            "counter_above_packets": 0,
+            "counter_below_packets": 0
+          },
+          "first_reception": {
+            "damage_first": 4,
+            "gold_first": 0,
+            "same_tick": 0
+          },
+          "joint": 4,
+          "qualified_damage": 8,
+          "reasons": {
+            "amount_differs": 0,
+            "counter_decreased": 0,
+            "entity_gap_or_change": 0,
+            "gold_unconfirmed": 0,
+            "increase_no_positive_packet": 0,
+            "matched": 8,
+            "missing_counter": 0,
+            "positive_packet_only": 0,
+            "truncated": 80,
+            "zero_no_positive_packet": 2912
+          },
+          "same_entity": 2920,
+          "windows": 3000
+        },
+        "neutral_6s": {
+          "difference": {
+            "counter_above_packets": 0,
+            "counter_below_packets": 0
+          },
+          "first_reception": {
+            "damage_first": 0,
+            "gold_first": 0,
+            "same_tick": 0
+          },
+          "joint": 0,
+          "qualified_damage": 0,
+          "reasons": {
+            "amount_differs": 0,
+            "counter_decreased": 0,
+            "entity_gap_or_change": 0,
+            "gold_unconfirmed": 0,
+            "increase_no_positive_packet": 0,
+            "matched": 0,
+            "missing_counter": 0,
+            "positive_packet_only": 0,
+            "truncated": 60,
+            "zero_no_positive_packet": 2940
+          },
+          "same_entity": 2940,
+          "windows": 3000
+        }
+      },
+      "scheduled": 3000,
+      "statuses": {
+        "located": 3000
+      },
+      "teaching_value": null,
+      "truncated_by_boundary": {
+        "20": 200,
+        "30": 300,
+        "6": 60,
+        "8": 80
+      }
+    },
+    {
+      "adjacent_pairs": 2990,
+      "bound_channels": {
+        "adjacent": {
+          "missing_in_window": 67,
+          "present": {
+            "d": 3000,
+            "n": 2933,
+            "rate": 0.9776666666666667
+          }
+        },
+        "camp_geometry": {
+          "missing_in_window": 3000,
+          "present": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          }
+        },
+        "continuous_20s": {
+          "missing_in_window": 625,
+          "present": {
+            "d": 3000,
+            "n": 2375,
+            "rate": 0.7916666666666666
+          }
+        },
+        "continuous_6s": {
+          "missing_in_window": 227,
+          "present": {
+            "d": 3000,
+            "n": 2773,
+            "rate": 0.9243333333333333
+          }
+        },
+        "continuous_8s": {
+          "missing_in_window": 291,
+          "present": {
+            "d": 3000,
+            "n": 2709,
+            "rate": 0.903
+          }
+        },
+        "focus": {
+          "missing_in_window": 3000,
+          "present": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          }
+        },
+        "last_hits_8s": {
+          "missing_in_window": 291,
+          "present": {
+            "d": 3000,
+            "n": 2709,
+            "rate": 0.903
+          }
+        },
+        "located": {
+          "missing_in_window": 35,
+          "present": {
+            "d": 3000,
+            "n": 2965,
+            "rate": 0.9883333333333333
+          }
+        },
+        "observed_life": {
+          "missing_in_window": 21,
+          "present": {
+            "d": 3000,
+            "n": 2979,
+            "rate": 0.993
+          }
+        },
+        "selected_entity": {
+          "missing_in_window": 21,
+          "present": {
+            "d": 3000,
+            "n": 2979,
+            "rate": 0.993
+          }
+        },
+        "unit_channel": {
+          "missing_in_window": 20,
+          "present": {
+            "d": 3000,
+            "n": 2980,
+            "rate": 0.9933333333333333
+          }
+        }
+      },
+      "by_question": {
+        "camp_entry": 0,
+        "low_lane_counter": 0,
+        "observed_death_transition": 1
+      },
+      "coverage": {
+        "camp_geometry": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "continuous_20s": {
+          "d": 3000,
+          "n": 2375,
+          "rate": 0.7916666666666666
+        },
+        "continuous_30s": {
+          "d": 3000,
+          "n": 2155,
+          "rate": 0.7183333333333334
+        },
+        "continuous_6s": {
+          "d": 3000,
+          "n": 2773,
+          "rate": 0.9243333333333333
+        },
+        "continuous_8s": {
+          "d": 3000,
+          "n": 2709,
+          "rate": 0.903
+        },
+        "creep_counter_reconciled_6s": {
+          "d": 3000,
+          "n": 2787,
+          "rate": 0.929
+        },
+        "creep_joint_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "creep_positive_matched_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "creep_qualified_damage_packet_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "located": {
+          "d": 3000,
+          "n": 2965,
+          "rate": 0.9883333333333333
+        },
+        "near_enemy_creep": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "near_neutral": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "neutral_counter_reconciled_6s": {
+          "d": 3000,
+          "n": 2787,
+          "rate": 0.929
+        },
+        "neutral_joint_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "neutral_positive_matched_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "neutral_qualified_damage_packet_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "observed_life": {
+          "d": 3000,
+          "n": 2979,
+          "rate": 0.993
+        },
+        "selected_entity": {
+          "d": 3000,
+          "n": 2979,
+          "rate": 0.993
+        },
+        "unit_channel": {
+          "d": 3000,
+          "n": 2980,
+          "rate": 0.9933333333333333
+        },
+        "visible_enemy": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "edges": {
+        "continuous": 2933,
+        "entity_changed": 1,
+        "gap": 56
+      },
+      "full_rules": {
+        "changed": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2965,
+          "missing_in_window": 35,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2965,
+            "rate": 0.9883333333333333
+          },
+          "triggered": null
+        },
+        "clear_and_catch": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 0,
+          "missing_in_window": 3000,
+          "partial_basis": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "triggered": null
+        },
+        "contest": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2965,
+          "missing_in_window": 35,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2965,
+            "rate": 0.9883333333333333
+          },
+          "triggered": null
+        },
+        "costly_hit": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 0,
+          "missing_in_window": 3000,
+          "partial_basis": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "triggered": null
+        },
+        "late_wave": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 0,
+          "missing_in_window": 3000,
+          "partial_basis": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "triggered": null
+        },
+        "low_creep": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 0,
+          "missing_in_window": 3000,
+          "partial_basis": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "triggered": null
+        },
+        "movement": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2965,
+          "missing_in_window": 35,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2965,
+            "rate": 0.9883333333333333
+          },
+          "triggered": null
+        },
+        "no_replacement": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2375,
+          "missing_in_window": 625,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2375,
+            "rate": 0.7916666666666666
+          },
+          "triggered": null
+        },
+        "support": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2933,
+          "missing_in_window": 67,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2933,
+            "rate": 0.9776666666666667
+          },
+          "triggered": null
+        },
+        "survival": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2965,
+          "missing_in_window": 35,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2965,
+            "rate": 0.9883333333333333
+          },
+          "triggered": null
+        },
+        "tower": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2933,
+          "missing_in_window": 67,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2933,
+            "rate": 0.9776666666666667
+          },
+          "triggered": null
+        },
+        "withdraw": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2709,
+          "missing_in_window": 291,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2709,
+            "rate": 0.903
+          },
+          "triggered": null
+        }
+      },
+      "independent": 1,
+      "ordinal": 2,
+      "questions": {
+        "camp_entry": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "independent": 0,
+          "raw": {
+            "d": 0,
+            "n": 0,
+            "rate": null
+          }
+        },
+        "low_lane_counter": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "independent": 0,
+          "raw": {
+            "d": 0,
+            "n": 0,
+            "rate": null
+          }
+        },
+        "observed_death_transition": {
+          "assessable": {
+            "d": 3000,
+            "n": 2934,
+            "rate": 0.978
+          },
+          "independent": 1,
+          "raw": {
+            "d": 2934,
+            "n": 1,
+            "rate": 0.00034083162917518747
+          }
+        }
+      },
+      "raw": 1,
+      "receipts": {
+        "creep_6s": {
+          "difference": {
+            "counter_above_packets": 0,
+            "counter_below_packets": 0
+          },
+          "first_reception": {
+            "damage_first": 0,
+            "gold_first": 0,
+            "same_tick": 0
+          },
+          "joint": 0,
+          "qualified_damage": 0,
+          "reasons": {
+            "amount_differs": 0,
+            "counter_decreased": 0,
+            "entity_gap_or_change": 153,
+            "gold_unconfirmed": 0,
+            "increase_no_positive_packet": 0,
+            "matched": 0,
+            "missing_counter": 0,
+            "positive_packet_only": 0,
+            "truncated": 60,
+            "zero_no_positive_packet": 2787
+          },
+          "same_entity": 2787,
+          "windows": 3000
+        },
+        "creep_8s": {
+          "difference": {
+            "counter_above_packets": 0,
+            "counter_below_packets": 0
+          },
+          "first_reception": {
+            "damage_first": 0,
+            "gold_first": 0,
+            "same_tick": 0
+          },
+          "joint": 0,
+          "qualified_damage": 0,
+          "reasons": {
+            "amount_differs": 0,
+            "counter_decreased": 0,
+            "entity_gap_or_change": 197,
+            "gold_unconfirmed": 0,
+            "increase_no_positive_packet": 0,
+            "matched": 0,
+            "missing_counter": 0,
+            "positive_packet_only": 0,
+            "truncated": 80,
+            "zero_no_positive_packet": 2723
+          },
+          "same_entity": 2723,
+          "windows": 3000
+        },
+        "neutral_6s": {
+          "difference": {
+            "counter_above_packets": 0,
+            "counter_below_packets": 0
+          },
+          "first_reception": {
+            "damage_first": 0,
+            "gold_first": 0,
+            "same_tick": 0
+          },
+          "joint": 0,
+          "qualified_damage": 0,
+          "reasons": {
+            "amount_differs": 0,
+            "counter_decreased": 0,
+            "entity_gap_or_change": 153,
+            "gold_unconfirmed": 0,
+            "increase_no_positive_packet": 0,
+            "matched": 0,
+            "missing_counter": 0,
+            "positive_packet_only": 0,
+            "truncated": 60,
+            "zero_no_positive_packet": 2787
+          },
+          "same_entity": 2787,
+          "windows": 3000
+        }
+      },
+      "scheduled": 3000,
+      "statuses": {
+        "dead": 14,
+        "located": 2965,
+        "missing_entity_manager": 20,
+        "visibility_unknown": 1
+      },
+      "teaching_value": null,
+      "truncated_by_boundary": {
+        "20": 200,
+        "30": 300,
+        "6": 60,
+        "8": 80
+      }
+    },
+    {
+      "adjacent_pairs": 2990,
+      "bound_channels": {
+        "adjacent": {
+          "missing_in_window": 10,
+          "present": {
+            "d": 3000,
+            "n": 2990,
+            "rate": 0.9966666666666667
+          }
+        },
+        "camp_geometry": {
+          "missing_in_window": 3000,
+          "present": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          }
+        },
+        "continuous_20s": {
+          "missing_in_window": 200,
+          "present": {
+            "d": 3000,
+            "n": 2800,
+            "rate": 0.9333333333333333
+          }
+        },
+        "continuous_6s": {
+          "missing_in_window": 60,
+          "present": {
+            "d": 3000,
+            "n": 2940,
+            "rate": 0.98
+          }
+        },
+        "continuous_8s": {
+          "missing_in_window": 80,
+          "present": {
+            "d": 3000,
+            "n": 2920,
+            "rate": 0.9733333333333334
+          }
+        },
+        "focus": {
+          "missing_in_window": 3000,
+          "present": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          }
+        },
+        "last_hits_8s": {
+          "missing_in_window": 80,
+          "present": {
+            "d": 3000,
+            "n": 2920,
+            "rate": 0.9733333333333334
+          }
+        },
+        "located": {
+          "missing_in_window": 0,
+          "present": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          }
+        },
+        "observed_life": {
+          "missing_in_window": 0,
+          "present": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          }
+        },
+        "selected_entity": {
+          "missing_in_window": 0,
+          "present": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          }
+        },
+        "unit_channel": {
+          "missing_in_window": 0,
+          "present": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          }
+        }
+      },
+      "by_question": {
+        "camp_entry": 0,
+        "low_lane_counter": 0,
+        "observed_death_transition": 0
+      },
+      "coverage": {
+        "camp_geometry": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "continuous_20s": {
+          "d": 3000,
+          "n": 2800,
+          "rate": 0.9333333333333333
+        },
+        "continuous_30s": {
+          "d": 3000,
+          "n": 2700,
+          "rate": 0.9
+        },
+        "continuous_6s": {
+          "d": 3000,
+          "n": 2940,
+          "rate": 0.98
+        },
+        "continuous_8s": {
+          "d": 3000,
+          "n": 2920,
+          "rate": 0.9733333333333334
+        },
+        "creep_counter_reconciled_6s": {
+          "d": 3000,
+          "n": 2940,
+          "rate": 0.98
+        },
+        "creep_joint_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "creep_positive_matched_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "creep_qualified_damage_packet_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "located": {
+          "d": 3000,
+          "n": 3000,
+          "rate": 1.0
+        },
+        "near_enemy_creep": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "near_neutral": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "neutral_counter_reconciled_6s": {
+          "d": 3000,
+          "n": 2940,
+          "rate": 0.98
+        },
+        "neutral_joint_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "neutral_positive_matched_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "neutral_qualified_damage_packet_6s": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        },
+        "observed_life": {
+          "d": 3000,
+          "n": 3000,
+          "rate": 1.0
+        },
+        "selected_entity": {
+          "d": 3000,
+          "n": 3000,
+          "rate": 1.0
+        },
+        "unit_channel": {
+          "d": 3000,
+          "n": 3000,
+          "rate": 1.0
+        },
+        "visible_enemy": {
+          "d": 3000,
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "edges": {
+        "continuous": 2990
+      },
+      "full_rules": {
+        "changed": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 3000,
+          "missing_in_window": 0,
+          "partial_basis": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          },
+          "triggered": null
+        },
+        "clear_and_catch": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 0,
+          "missing_in_window": 3000,
+          "partial_basis": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "triggered": null
+        },
+        "contest": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 3000,
+          "missing_in_window": 0,
+          "partial_basis": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          },
+          "triggered": null
+        },
+        "costly_hit": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 0,
+          "missing_in_window": 3000,
+          "partial_basis": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "triggered": null
+        },
+        "late_wave": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 0,
+          "missing_in_window": 3000,
+          "partial_basis": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "triggered": null
+        },
+        "low_creep": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 0,
+          "missing_in_window": 3000,
+          "partial_basis": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "triggered": null
+        },
+        "movement": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 3000,
+          "missing_in_window": 0,
+          "partial_basis": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          },
+          "triggered": null
+        },
+        "no_replacement": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2800,
+          "missing_in_window": 200,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2800,
+            "rate": 0.9333333333333333
+          },
+          "triggered": null
+        },
+        "support": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2990,
+          "missing_in_window": 10,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2990,
+            "rate": 0.9966666666666667
+          },
+          "triggered": null
+        },
+        "survival": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 3000,
+          "missing_in_window": 0,
+          "partial_basis": {
+            "d": 3000,
+            "n": 3000,
+            "rate": 1.0
+          },
+          "triggered": null
+        },
+        "tower": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2990,
+          "missing_in_window": 10,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2990,
+            "rate": 0.9966666666666667
+          },
+          "triggered": null
+        },
+        "withdraw": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "blocked_by_source": 2920,
+          "missing_in_window": 80,
+          "partial_basis": {
+            "d": 3000,
+            "n": 2920,
+            "rate": 0.9733333333333334
+          },
+          "triggered": null
+        }
+      },
+      "independent": 0,
+      "ordinal": 3,
+      "questions": {
+        "camp_entry": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "independent": 0,
+          "raw": {
+            "d": 0,
+            "n": 0,
+            "rate": null
+          }
+        },
+        "low_lane_counter": {
+          "assessable": {
+            "d": 3000,
+            "n": 0,
+            "rate": 0.0
+          },
+          "independent": 0,
+          "raw": {
+            "d": 0,
+            "n": 0,
+            "rate": null
+          }
+        },
+        "observed_death_transition": {
+          "assessable": {
+            "d": 3000,
+            "n": 2990,
+            "rate": 0.9966666666666667
+          },
+          "independent": 0,
+          "raw": {
+            "d": 2990,
+            "n": 0,
+            "rate": 0.0
+          }
+        }
+      },
+      "raw": 0,
+      "receipts": {
+        "creep_6s": {
+          "difference": {
+            "counter_above_packets": 0,
+            "counter_below_packets": 0
+          },
+          "first_reception": {
+            "damage_first": 0,
+            "gold_first": 0,
+            "same_tick": 0
+          },
+          "joint": 0,
+          "qualified_damage": 0,
+          "reasons": {
+            "amount_differs": 0,
+            "counter_decreased": 0,
+            "entity_gap_or_change": 0,
+            "gold_unconfirmed": 0,
+            "increase_no_positive_packet": 0,
+            "matched": 0,
+            "missing_counter": 0,
+            "positive_packet_only": 0,
+            "truncated": 60,
+            "zero_no_positive_packet": 2940
+          },
+          "same_entity": 2940,
+          "windows": 3000
+        },
+        "creep_8s": {
+          "difference": {
+            "counter_above_packets": 0,
+            "counter_below_packets": 0
+          },
+          "first_reception": {
+            "damage_first": 0,
+            "gold_first": 0,
+            "same_tick": 0
+          },
+          "joint": 0,
+          "qualified_damage": 0,
+          "reasons": {
+            "amount_differs": 0,
+            "counter_decreased": 0,
+            "entity_gap_or_change": 0,
+            "gold_unconfirmed": 0,
+            "increase_no_positive_packet": 0,
+            "matched": 0,
+            "missing_counter": 0,
+            "positive_packet_only": 0,
+            "truncated": 80,
+            "zero_no_positive_packet": 2920
+          },
+          "same_entity": 2920,
+          "windows": 3000
+        },
+        "neutral_6s": {
+          "difference": {
+            "counter_above_packets": 0,
+            "counter_below_packets": 0
+          },
+          "first_reception": {
+            "damage_first": 0,
+            "gold_first": 0,
+            "same_tick": 0
+          },
+          "joint": 0,
+          "qualified_damage": 0,
+          "reasons": {
+            "amount_differs": 0,
+            "counter_decreased": 0,
+            "entity_gap_or_change": 0,
+            "gold_unconfirmed": 0,
+            "increase_no_positive_packet": 0,
+            "matched": 0,
+            "missing_counter": 0,
+            "positive_packet_only": 0,
+            "truncated": 60,
+            "zero_no_positive_packet": 2940
+          },
+          "same_entity": 2940,
+          "windows": 3000
+        }
+      },
+      "scheduled": 3000,
+      "statuses": {
+        "located": 3000
+      },
+      "teaching_value": null,
+      "truncated_by_boundary": {
+        "20": 200,
+        "30": 300,
+        "6": 60,
+        "8": 80
+      }
+    }
+  ],
+  "mode": "synthetic",
+  "patch": "7.42a",
+  "questions": {
+    "camp_entry": {
+      "assessable": {
+        "d": 9000,
+        "n": 0,
+        "rate": 0.0
+      },
+      "independent": 0,
+      "raw": {
+        "d": 0,
+        "n": 0,
+        "rate": null
+      }
+    },
+    "low_lane_counter": {
+      "assessable": {
+        "d": 9000,
+        "n": 9,
+        "rate": 0.001
+      },
+      "independent": 1,
+      "raw": {
+        "d": 9,
+        "n": 5,
+        "rate": 0.5555555555555556
+      }
+    },
+    "observed_death_transition": {
+      "assessable": {
+        "d": 9000,
+        "n": 8914,
+        "rate": 0.9904444444444445
+      },
+      "independent": 1,
+      "raw": {
+        "d": 8914,
+        "n": 1,
+        "rate": 0.0001121830827911151
+      }
+    }
+  },
+  "real_fits": 0,
+  "real_matches": 0,
+  "receipts": {
+    "creep_6s": {
+      "difference": {
+        "counter_above_packets": 0,
+        "counter_below_packets": 0
+      },
+      "first_reception": {
+        "damage_first": 4,
+        "gold_first": 0,
+        "same_tick": 0
+      },
+      "joint": 4,
+      "qualified_damage": 6,
+      "reasons": {
+        "amount_differs": 0,
+        "counter_decreased": 0,
+        "entity_gap_or_change": 153,
+        "gold_unconfirmed": 0,
+        "increase_no_positive_packet": 0,
+        "matched": 6,
+        "missing_counter": 0,
+        "positive_packet_only": 0,
+        "truncated": 180,
+        "zero_no_positive_packet": 8661
+      },
+      "same_entity": 8667,
+      "windows": 9000
+    },
+    "creep_8s": {
+      "difference": {
+        "counter_above_packets": 0,
+        "counter_below_packets": 0
+      },
+      "first_reception": {
+        "damage_first": 4,
+        "gold_first": 0,
+        "same_tick": 0
+      },
+      "joint": 4,
+      "qualified_damage": 8,
+      "reasons": {
+        "amount_differs": 0,
+        "counter_decreased": 0,
+        "entity_gap_or_change": 197,
+        "gold_unconfirmed": 0,
+        "increase_no_positive_packet": 0,
+        "matched": 8,
+        "missing_counter": 0,
+        "positive_packet_only": 0,
+        "truncated": 240,
+        "zero_no_positive_packet": 8555
+      },
+      "same_entity": 8563,
+      "windows": 9000
+    },
+    "neutral_6s": {
+      "difference": {
+        "counter_above_packets": 0,
+        "counter_below_packets": 0
+      },
+      "first_reception": {
+        "damage_first": 0,
+        "gold_first": 0,
+        "same_tick": 0
+      },
+      "joint": 0,
+      "qualified_damage": 0,
+      "reasons": {
+        "amount_differs": 0,
+        "counter_decreased": 0,
+        "entity_gap_or_change": 153,
+        "gold_unconfirmed": 0,
+        "increase_no_positive_packet": 0,
+        "matched": 0,
+        "missing_counter": 0,
+        "positive_packet_only": 0,
+        "truncated": 180,
+        "zero_no_positive_packet": 8667
+      },
+      "same_entity": 8667,
+      "windows": 9000
+    }
+  },
+  "role_inference": false,
+  "scheduled": 9000,
+  "schema": "transition-evidence-rehearsal/2",
+  "source": "invented-capture/3",
+  "start": 600,
+  "statuses": {
+    "dead": 14,
+    "located": 8965,
+    "missing_entity_manager": 20,
+    "visibility_unknown": 1
+  },
+  "stop_exclusive": 900,
+  "truncated_by_boundary": {
+    "20": 600,
+    "30": 900,
+    "6": 180,
+    "8": 240
+  },
+  "verified": {
+    "bound_observers": 30,
+    "ordered_roster_size": 140,
+    "pinned_sources": 3,
+    "validated_clocks": 3,
+    "window_digests": 3
+  }
+}

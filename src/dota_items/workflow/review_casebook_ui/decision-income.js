@@ -137,10 +137,18 @@ function decisionIncomeChecks({check,exact,count,entity,eq,target,same,ordered,f
     const shots = releases(point,action,proof.records);
     const balance = balances(proof.records,intervals);
     for (const u of point.units) if (units.has(key(u.target))) register(u.target);
+    // Receipt ticks do not attest to a live target. Check only sightings for
+    // reuse of a retired serial in the records for individual neutrals.
+    const observed=new Map(),retired=new Set();
     for (const e of action.events) {
       if (e.target && units.has(key(e.target))) register(e.target);
       if (e.kind !== "neutral_observed" && e.kind !== "attack_neutral") continue;
-
+      if (e.kind==="neutral_observed") {
+        const index=e.target.entity[0],id=key(e.target),old=observed.get(index);
+        if (old!==id && units.has(old)) retired.add(old);
+        check(!retired.has(id));
+        observed.set(index,id);
+      }
       const end = deaths.get(key(e.target));
       if (end) check(e.end.tick <= end.at.tick);
     }

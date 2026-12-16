@@ -2,7 +2,7 @@
 // A separate loopback browser profile and fresh tabs. Only the synthetic book is served.
 const assert = require("node:assert/strict");
 const {readFileSync} = require("node:fs");
-const {host,scenario,sleep} = require("./loopback_browser.cjs");
+const {host,scenario,sleep,captureFrame} = require("./loopback_browser.cjs");
 const posts = ["/observation","/action","/outcome"];
 const {feedback,income} = JSON.parse(readFileSync(0,"utf8"));
 
@@ -360,7 +360,7 @@ async function journey({send,run,until,paths,failures},width,height) {
   assert.match(await body(),/本秒分类账未列伤害，逐只记录另看/);
   if (process.env.DECISION_TEST_SCREENSHOTS) {
     await run(()=>document.querySelector(".attribution").scrollIntoView({block:"start",behavior:"instant"}));
-    const {data} = await send("Page.captureScreenshot");
+    const {data} = await captureFrame(send);
     require("node:fs").writeFileSync(process.env.DECISION_TEST_SCREENSHOTS+"/credit-"+width+".png",
       Buffer.from(data,"base64"));
   }
