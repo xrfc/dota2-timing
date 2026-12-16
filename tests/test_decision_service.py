@@ -3,13 +3,10 @@
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 from dataclasses import replace
-from http.client import HTTPConnection
-from threading import Thread
 
 import pytest
-from test_review_casebook import cli
+from decision_loopback import cli, request, running_service, ticket
 
 from dota_items.contracts.decision_case import Target, VisibleUnit
 from dota_items.contracts.decision_trace import (
@@ -26,15 +23,6 @@ from dota_items.workflow import decision_demo as demo
 from dota_items.workflow.decision_case import DecisionBook, OutOfSequence
 
 CLASS_ONLY = next(s for s in demo.schedule() if s.second == 860)
-
-
-def request(book, n=1, rev=1, tab="a" * 32):
-    item = book.catalog()["items"][n - 1]
-    return dict(number=n, tab=tab, revision=rev, selection_id=item["selection_id"])
-
-
-def ticket(body, token, req):
-    return dict(**req, case_id=body["case_id"], ticket=token)
 
 
 def _forbidden(*args, **kwargs):
@@ -589,41 +577,6 @@ def service(monkeypatch):
     monkeypatch.setattr(cli, "_archive", _forbidden)
     with running_service(cli.make_synthetic_server(0)) as fetch:
         yield fetch
-
-
-@contextmanager
-def running_service(server):
-    """Exercise either synthetic entry through an ephemeral loopback listener."""
-    with server:
-        worker = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
-        worker.start()
-
-        def fetch(path, body=None, *, method=None, headers=None):
-            client = HTTPConnection("127.0.0.1", server.server_port, timeout=4)
-            try:
-                h = {
-                    "Origin": f"http://127.0.0.1:{server.server_port}",
-                    "Content-Type": "application/json",
-                }
-                h.update(headers or {})
-                if isinstance(body, dict):
-                    body = json_bytes(body)
-                client.request(
-                    method or ("POST" if body is not None else "GET"),
-                    path,
-                    body=body,
-                    headers={k: v for k, v in h.items() if v is not None},
-                )
-                resp = client.getresponse()
-                return resp.status, resp.headers, resp.read()
-            finally:
-                client.close()
-
-        try:
-            yield fetch
-        finally:
-            server.shutdown()
-            worker.join()
 
 
 def test_http_bookmark_never_serves_an_observation_or_subsequent_stage(service):

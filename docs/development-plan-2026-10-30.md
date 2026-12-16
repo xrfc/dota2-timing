@@ -427,6 +427,8 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 [D6 浏览器验证](carry-integration.md#浏览器验收)已在专用端口实测，常规跳过数和发布实跑数分列。GitHub 工作流变更受限，发布时单独执行验收命令。
 
+[D6 原生复验](validation-and-delivery.md#复盘代码维护验证)把公开浏览器发布节点从归档夹具分离。Windows 原生 Python 与 Node 使用专用 Chrome 通过 4 项，旧归档环境保持原边界。
+
 [D7 公开验收命令](carry-integration.md#复算已登记的公开交付)已验证旧版完整清单和失配拒绝。维护版随 D8 固定，旧版不覆盖。
 
 [D8 语言无关规则](carry-integration.md#核对六段协议)及协议回归通过，修正支援题越界事件。已保留浏览器初跑失败和修正后五档复验。

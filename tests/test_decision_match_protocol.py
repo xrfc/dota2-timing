@@ -7,8 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import pytest
-from test_decision_service import running_service
-from test_review_casebook import cli
+from decision_loopback import cli, running_service
 
 from dota_items.contracts import decision_match as wire
 from dota_items.data.decision_match_ranking import rank

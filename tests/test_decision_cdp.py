@@ -1,10 +1,44 @@
 """Release-only coverage cannot be satisfied by syntax checks or skipped nodes."""
 
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import decision_cdp as gate
 import pytest
+
+
+def test_public_browser_nodes_collect_without_archive_fixtures():
+    # An already-populated pytest session can hide an accidental import
+    # of the Unix file-lock stack. Collect the exact release in a fresh one.
+    inspect = """
+import sys
+import pytest
+
+nodes = []
+class Collected:
+    def pytest_collection_finish(self, session):
+        nodes.extend(item.nodeid for item in session.items)
+
+assert not pytest.main(
+    ["--collect-only", "-q", "-p", "no:cacheprovider", *sys.argv[1:]], plugins=[Collected()]
+)
+assert sorted(nodes) == sorted(sys.argv[1:])
+for forbidden in ("test_review_casebook", "dota_items.data.review_study_registry"):
+    assert forbidden not in sys.modules, forbidden
+"""
+    env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTHONPATH="src")
+    env.pop("PYTEST_ADDOPTS", None)
+    subprocess.run(
+        [sys.executable, "-B", "-c", inspect, *gate.NODES],
+        cwd=Path(__file__).resolve().parents[1],
+        env=env,
+        check=True,
+        timeout=120,
+    )
 
 
 @pytest.mark.parametrize("value", ["", "0", "65536", "-1", " 9333", "127.0.0.1:9333", "３"])

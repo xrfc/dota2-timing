@@ -78,6 +78,8 @@ py -3 -B -S scripts/review_casebook.py center --port 18773
 
 普通工程检查通过 Node 单独检查脚本语法。四项浏览器测试缺专用端口时明确跳过。发布时用[专用验收命令](validation-and-delivery.md#复盘代码维护验证)，同时检查两条路径的五档视口、恢复、五组首看隔离、D1 相邻题和 D5 两种依据入口。验收只使用临时浏览器配置与合成题，勿连接日常使用的浏览器。
 
+Windows 上的[公开浏览器发布命令](../tests/decision_cdp.py)只导入[回环服务与票据](../tests/decision_loopback.py)，无需旧归档的 Unix 文件锁。未配置调试端口时，独立发布命令仍会终止。普通练习的启动方式与原来相同。依赖本机归档的地图命令和全仓验收仍用项目环境。
+
 ### 复算已登记的公开交付
 
 [003 维护版](acceptance/decision-progression-20261216-003/manifest.json) 对应 `9d684f5`。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 默认核对当前目录与 003。若仓库以后又有维护，运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded` 从本地对应提交重建。清单覆盖执行和对照所需的 153 份源码、界面和测试，校验器独立保管清单摘要。后续发版先核旧版，再提交新实现，最后另存新清单并登记范围与字节指纹。

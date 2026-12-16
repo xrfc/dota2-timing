@@ -36,6 +36,10 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 
 已有 Playwright 和 Chromium 的环境可单独执行 `PYTHONPATH=src python tests/decision_cdp.py --launch`，新建临时配置并在结束时关闭。本机无 Playwright，实测覆盖外接端口模式。GitHub 拒绝修改工作流，当前登录缺少 `workflow` 权限。[原 CI](../.github/workflows/ci.yml) 保持不变，未接入本项。发布时须单独核对上述命令的成功记录。
 
+**D6 在 Windows 独立复验**　003 的独立包可启动和复算，但直接在 Windows 收集仓库浏览器测试时，五个测试文件经旧归档夹具导入了 Unix 的 `fcntl`，没有测试运行。Linux 的[独立进程回归](../tests/test_decision_cdp.py)在修正前也检出该依赖。现把 CLI 加载、票据和回环客户端提到[独立测试文件](../tests/decision_loopback.py)。连续练习的浏览器检查移至 `test_decision_match_service.py`，发布时仍按身份逐项核对四个节点。无端口的 WSL 专项 175 项通过，Windows 原生专项 27 项通过，两组均另有 4 项明确跳过。
+
+已在 Windows Python 3.12.0、pytest 9.1.1、Node 24.14.0 与 Chrome 159 验证。专用浏览器开启回环端口后，在 PowerShell 设置 `$env:PYTHONPATH = "src"` 和 `$env:DECISION_TEST_CDP_PORT` 为该端口，再运行 `py -3 -B tests/decision_cdp.py`。四个节点通过，两条路径各五个视口、恢复场景和五组首看对照都已执行。完成后关闭专用浏览器，取消该端口环境变量。旧地图的归档测试仍用 WSL，未宣称 Windows 全仓通过。
+
 **D7**　以 `3faba71` 复核 [002](acceptance/decision-progression-20261215-002/manifest.json)。初次手抄的范围摘要多一位，核验在组装前失败，改为从原清单按组排序计算。随后 142 份源码、界面与测试、3 份输入和 7 份输出全部匹配。只复制这 152 份文件到临时目录，用 `-B -S` 复跑 11 条命令，标准输出逐条按字节一致，回环通过 13、900、160 个起点。直接用当时维护目录核旧清单则只有 123/142 匹配，正确阻止执行。校验器、架构、导航及公开交付专项 55 项通过，覆盖路径替换、命令注入、换行变化、漏项、间接文件和失配不执行。
 
 **D8**　先在支援题加入 `blind`、`away`、`rotate` 或 `escape`，JS 拒绝而离线评分接收，修正后四种均拒绝，同目标取消仍允许。逐项比对显示文字又发现首版表格漏列 `reach`，现有 5 种上下文和 14 种目标提示。510 项通过、3 项无端口跳过。浏览器初跑 1 失败、3 通过，原因是前进按钮仍调旧函数。统一显示和点击的去向后，发布验收 4/4 通过。手写的后发步行和正补回退序列不使用 Python 产生的答案。
@@ -581,7 +585,7 @@ export NO_PROXY='*' no_proxy='*'
 .venv/bin/python -B -S scripts/review_casebook.py match-audit --details
 .venv/bin/python -B -S tests/test_decision_public_delivery.py
 # 另给下面两组设置各自专用的 DECISION_TEST_CDP_PORT 和 DECISION_TEST_SCREENSHOTS
-.venv/bin/python -m pytest -q -s tests/test_decision_{stream,center,center_service,browser,service,counterexamples}.py tests/test_casebook_viewer.py
+.venv/bin/python -m pytest -q -s tests/test_decision_{stream,center,center_service,browser,service,counterexamples}.py tests/test_casebook_viewer.py tests/test_decision_match_service.py::test_continuous_browser_when_enabled
 .venv/bin/python -m pytest -q -s tests/test_decision_{sufficiency,target_identity,continuous_motion,match_service,match_privacy}.py
 unset DECISION_TEST_CDP_PORT DECISION_TEST_SCREENSHOTS
 git diff --check
@@ -701,7 +705,7 @@ export NO_PROXY='*' no_proxy='*'
 .venv/bin/python scripts/review_casebook.py feasibility-empty --details
 .venv/bin/python scripts/review_casebook.py feasibility-synthetic --details
 # 仅此组要求独立调试端口
-.venv/bin/python -m pytest -q -s tests/test_decision_stream.py tests/test_decision_center.py tests/test_decision_center_service.py tests/test_decision_browser.py tests/test_casebook_viewer.py tests/test_decision_service.py tests/test_decision_counterexamples.py
+.venv/bin/python -m pytest -q -s tests/test_decision_stream.py tests/test_decision_center.py tests/test_decision_center_service.py tests/test_decision_browser.py tests/test_casebook_viewer.py tests/test_decision_service.py tests/test_decision_counterexamples.py tests/test_decision_match_service.py::test_continuous_browser_when_enabled
 unset DECISION_TEST_CDP_PORT DECISION_TEST_SCREENSHOTS
 .venv/bin/python scripts/check.py --scope all
 ```
