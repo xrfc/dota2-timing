@@ -429,6 +429,8 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 [D8 语言无关规则](carry-integration.md#核对六段协议)及协议回归通过，修正支援题越界事件。已保留浏览器初跑失败和修正后五档复验。
 
+以 `9d684f5` 独立登记 [003 维护版](acceptance/decision-progression-20261216-003/manifest.json)。与 002 比较，153 项中沿用 114 项、改动 28 项、新增 11 项。三份输入、七份输出及十一条命令的预期字节均保留，WSL 和原生 Windows 已完整复算。
+
 ### 2026-12-15 从开局接线到后期回守
 
 按[本轮要求](decisions/2026-12-15-carry-public-progression.md)执行。先在 [#168](https://github.com/xrfc/dota2-timing/pull/168) 的 `27f5696` 复现重复收款、跨代误接和前压代表段错误，保留 [#167](https://github.com/xrfc/dota2-timing/pull/167) 的旧问题与 [#168 修复依据](carry-transition.md#估时和接线如何核到同一对象)。[证据修复及合成受限读入](carry-transition.md#能证明到哪一步)的全仓复验在 `1af633d` 通过，[验收记录](validation-and-delivery.md#中心第二版证据验收)保留首次失败。

@@ -2,6 +2,8 @@
 
 ## 2026-12-16 复盘维护
 
+- 登记[公开维护版 003](docs/acceptance/decision-progression-20261216-003/manifest.json)和 Windows 解压复验。原 001、002 保留。
+
 - [六段规则表](docs/carry-integration.md#核对六段协议)消除多处手写导航，离线评分按章节和揭晓顺序拒绝越界事件。
 
 - 新增[独立公开副本对账](docs/carry-integration.md#复算已登记的公开交付)，分开核对历史提交与当前目录。

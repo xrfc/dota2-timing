@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+维护版 003 的三个入口、固定输入和命令输出可以用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 一起核对。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py`。只读当前源码，检查通过后在临时目录运行合成核验。
+
 [verify_decision_delivery.py](verify_decision_delivery.py) 在空目录核对[公开交付](../docs/carry-integration.md#复算已登记的公开交付)。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 002 --recorded` 从本机 Git 取原版本的指定文件。省略 `--recorded` 会严格核对当前目录，已维护的文件与旧版不同时会失败。命令清单仅用于比对，实际执行参数在脚本中列明。
 
 [按对局进程](../docs/carry-integration.md#沿一局从接线走到回守)与单点、连续练习共用 `center`。默认只用公开源码。`/match/` 走独立合成协议。验收时只给浏览器专项设置回环调试端口，命令行报告不用浏览器、录像或第三方包。

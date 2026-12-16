@@ -18,6 +18,8 @@
 
 [D8 协议](carry-integration.md#核对六段协议)已对照八个节点、模拟时钟、窗口、目标、事件和 19 类未知说明。运行 `tests/test_decision_match_protocol.py` 及 D6 实走。页面与离线判定保留独立实现，真实语义仍待对应来源。
 
+[003 维护版](acceptance/decision-progression-20261216-003/manifest.json) 固定 D1–D8 的实现。Windows 本机和 WSL 已按登记重算。可用 `scripts/verify_decision_delivery.py` 复核当前副本。仅证明工程可重复，研究效果仍待验证。
+
 ## 12 月 15 日两步受限覆盖核验
 
 [用户决定](decisions/2026-12-15-carry-public-progression.md)与[范围、分母、保留和下一项研究选择](carry-transition.md#一次受限的真实覆盖核验)。身份通过后另批的统计执行一次，结果只在本机按顺位与总计交付。[系统保护和合成验收](validation-and-delivery.md#一次性适配的验收边界)可供复核。已停止，不重跑、不扩样。另经单独决定核对过一次[首场准备清单](carry-motion.md#需要重新解析时的最小方案)，缺可继续核对的原生字段登记即停。未启动录像读取和双遍重解析。

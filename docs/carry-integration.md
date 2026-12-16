@@ -72,6 +72,8 @@ py -3 -B -S scripts/review_casebook.py center --port 18773
 
 ### 复算已登记的公开交付
 
+[003 维护版](acceptance/decision-progression-20261216-003/manifest.json) 对应 `9d684f5`。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 默认核对当前目录与 003。若仓库以后又有维护，运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded` 从本地对应提交重建。清单覆盖执行和对照所需的 153 份源码、界面和测试，校验器独立保管清单摘要。后续发版先核旧版，再提交新实现，最后另存新清单并登记范围与字节指纹。
+
 从仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 002 --recorded` 可核对 12 月 15 日的历史版。本机必须已经有清单所指的 Git 对象。省去 `--recorded` 就比较当前目录的登记路径，不会自动回退到旧文件。Windows 可以用 `py -3 -B -S` 代替解释器。
 
 [校验器](../scripts/verify_decision_delivery.py)先查已登记的清单字节、文件和命令范围，再核对每个文件。缺失、间接路径、字节变化与换行变化分别报告。只把已经核准的公开文件复制到新临时目录。校验失败时不运行副本。之后用当前解释器关闭第三方包，按代码中的固定参数逐条比对标准输出，运行回环服务逐题检查三个入口。没有任何从清单拼接的命令。与[旧的公开汇总复核](../scripts/verify_carry_public.py)使用不同范围，后者仍需要项目环境。

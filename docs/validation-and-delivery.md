@@ -34,6 +34,18 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 
 **D8**　先在支援题加入 `blind`、`away`、`rotate` 或 `escape`，JS 拒绝而离线评分接收，修正后四种均拒绝，同目标取消仍允许。逐项比对显示文字又发现首版表格漏列 `reach`，现有 5 种上下文和 14 种目标提示。510 项通过、3 项无端口跳过。浏览器初跑 1 失败、3 通过，原因是前进按钮仍调旧函数。统一显示和点击的去向后，发布验收 4/4 通过。手写的后发步行和正补回退序列不使用 Python 产生的答案。
 
+**003 维护版**　[清单](acceptance/decision-progression-20261216-003/manifest.json)固定 `9d684f5` 实现和 153 份源码、界面与测试。三份输入、七份固定输出和十一条命令摘要与 002 一致。用下列命令分别从当前目录、登记提交复核。历史 002 仍需显式指定版本。
+
+```bash
+.venv/bin/python -B -S scripts/verify_decision_delivery.py
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 002 --recorded
+```
+
+WSL Python 3.12.3 在工作区和登记提交均通过。Windows Python 3.12.0 原生解压后运行 `py -3 -B -S scripts/verify_decision_delivery.py --release 003`，同样通过。三次都核对 11 条命令及 13、900、160 个起点。另以解压包启动原生 Windows 服务，用 Chrome 159 走完五档六段，每档定位 38 次，留存 190 张截图。原组合 179 项通过，包含 816 宽度、900 个连续起点、3,583 次异常投影和 3,367 次链接检查，留存 274 张截图。触控使用桌面模拟。公开汇总原三条命令分别通过。清单登记、导航和架构等专项 105 项通过。
+
+本机包 `reports/debt-maintenance-20261216-01/dota-review-public-9d684f5.zip` 共 167 份文件，SHA-256 为 `0ef13f1a5cc2e999edef0a1c6d79992753d13457ddd01d496cf225b4b607167b`。清单记录 163 项，另附清单本身、独立校验器、说明和许可证。无私人配置、录像和用户作答。包与截图不提交。
+
 ## 工程交付完成标准
 
 2026-10-28文档维护新增。适用于后续功能切片；下面的历史验收仍按各自日期解释，不追溯改写。本标准不是本轮功能验收通过的声明。

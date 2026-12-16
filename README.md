@@ -12,6 +12,8 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 
 原有三场连续练习和两场 13 个单点仍可独立操作。
 
+[维护版 003](docs/acceptance/decision-progression-20261216-003/manifest.json) 逐题隔离相邻后果，区分[当前窗口和 30 秒估时对照](docs/carry-integration.md#从估时表回到原窗口)。用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 可在空目录核对[公开副本、11 条命令和全部起点](docs/carry-integration.md#复算已登记的公开交付)。
+
 打开[连续五分钟](http://127.0.0.1:18773/continuous/)，选择 301 场，拖到 10:13 后点“定位”，自己估清野和回程时间。再从 13:10 看同一营地的两次进出。也可回到[单点练习](http://127.0.0.1:18773/)比较 201 场的 11:55 和 13:05。[操作与恢复](docs/carry-integration.md#连续五分钟练习) · [片段筛选对照](docs/carry-transition.md#四种筛选方法怎样比较) · [真实验证准备](docs/carry-transition.md#三场证据覆盖演练) · [模型能判断什么](docs/review-742a-study.md#短序列能否随局势改变路线排序)
 
 想检查估时对应哪一站，可在 301 场选 [12:26 的两座营地](docs/carry-transition.md#估时和接线如何核到同一对象)。填清野 6 秒、回程 4 秒。看完操作与结果，点开估时表中的入营时刻，对照地图和事件里的营地号。另见[八个未进前五的例子](docs/carry-transition.md#哪些片段没有进入前五)。
