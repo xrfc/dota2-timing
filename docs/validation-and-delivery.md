@@ -40,6 +40,17 @@ PYTHONPATH=src python3 -B tests/decision_cdp.py --launch
 
 本机日志和截图在忽略目录 `reports/transfer-public-20261217/`。在云端环境重新连接期间中断的三次调用未计入，以完整复跑的 `unpacked2.log`、`pytestUnpacked2.log`、`back007b.log` 为准。整库最终提交、前后指纹和远端检查以 [PR #173](https://github.com/xrfc/dota2-timing/pull/173) 的本轮记录为准。浏览器专测独立于原有 CI。没有原生 Windows 或实体手机上的 008 复验，没有真人教学、真实样本、模型或胜率验收。
 
+### 整波对照图验收
+
+`76ea685e` 在 008 登记之后补充[一页离线对照](../learning/exercises/transfer-waves.html)。单独交付，原包、清单和命令输出无变化。文件 SHA-256 为 `ea515fc394fc056da549dbf4886fab072c2905f2d866d525b9f92c94a856c978`。[来源检查](../tests/test_decision_transfer_wave_lesson.py)先核对 008 的 `transfer-audit --details` 摘要，再逐一比较 96 个窗口及其原始时钟、批次、坐标和回执。每处交汇只有一对同批次兵，回执发生和确认在同一整秒，当前题内纵坐标一致，方可用横轴展示。练习服务器不提供本页。
+
+```bash
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_decision_transfer_wave_lesson.py
+.venv/bin/python -B learning/tests/browser_check.py
+```
+
+第一行 2 项通过。第二行另需 Playwright 与 Chromium。首轮发现“早 4 秒”缺少空格，修正后连同原有学习页通过。[离线页面检查](../learning/tests/browser_check.py)在五档视口各走完 96 个起点，每档核对 85 个有站位的窗口和 11 个缺少距离依据的窗口。对每个可量的窗口分别试 0、500、501、1000 单位，核对实况与证据未动。另查键盘、触控模拟、还原、切题、清除旧图、页面宽度及没有外部请求。此项随原有 Linux 3.12 学习页流程执行，008 练习服务的专用浏览器验收仍须另跑。
+
 ## 预判与分题复习验收
 
 2026 年 12 月 16 日，按[本轮决定](decisions/2026-12-16-carry-timing-practice.md)承接 #169 的 `f3714a8`，仅使用公开合成题。没有读取真实逐例、增加数据用途或训练模型。段位、补丁筛选与研究划分未变。方案 `9376d79`、实现 `0d63500`、[007 清单](acceptance/decision-progression-20261216-007/manifest.json)及校验器 `caf1b39` 分开登记。主问题、候选和原始失败留在[主题总结](carry-integration.md#两种预判在哪些题上不同)。集成日志和截图在本机忽略目录 `reports/coaching-public-20261216/`。
