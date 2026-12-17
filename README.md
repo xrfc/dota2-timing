@@ -1,6 +1,6 @@
 # Dota 2 离线分析与机器学习实践
 
-**[一号位复盘中心](docs/carry-integration.md#沿一局从接线走到回守)** 从同一局的第一波兵练到后期回守。先做判断和估时，再看操作、结果与事件依据。也可主动打开赛后重点或本场总结。三个公开入口都用合成场景，不需要录像，不保存作答。当前未提供个人录像导入或实时辅助。
+**[一号位复盘中心](docs/carry-integration.md#沿一局从接线走到回守)** 从同一局的第一波兵练到后期回守。先做判断和估时，再看操作、结果与事件依据。也可主动打开赛后重点或本场总结。四个公开入口都用合成场景，不需要录像，不保存作答。当前未提供个人录像导入或实时辅助。
 
 本工作站可双击 [Windows 启动器](scripts/open_review_center.cmd)，在打开的本机页面点“按对局进程”。使用下方固定端口时，在仓库根目录运行
 
@@ -10,11 +10,13 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 
 只有源码时也能用[系统 Python 或 Windows PowerShell 启动](docs/carry-integration.md#沿一局从接线走到回守)。打开[按对局进程](http://127.0.0.1:18773/match/)，走完 [401 场六段练习](docs/carry-integration.md#六段练习逐题核对)。换 402 场只改一个前提，试 403 场的缺证与空场，最后在 410 场看回守。十场共 160 个起点，另有 03:08 的支援和 35:40 的整波。[复算与对照](docs/carry-integration.md#先锁问题再看结果)保留了预判和选例未胜过简单办法的结果。
 
+**[008 跨场练习](docs/carry-integration.md#跨场练习与赛后查证)**　进入[另外 24 场合成对局](http://127.0.0.1:18773/transfer/)。先练 501 场 00:18 的接线，切到 508 场比较 00:41 和 00:42 的收款依据。做完打开 511 场的“本场总结”，从分题复习找回没进前五的 19:00 支援风险。时间估计和分题复习都没通过预设的跨场检查，默认保留原顺序。
+
 原有三场连续练习和两场 13 个单点仍可独立操作。
 
 **[007 的预判与分题复习](docs/carry-integration.md#先猜结果再改等待时间)**　试 401 场 19:00 支援，先猜能否参战，再拖动等待时间。从 7 秒改到 8 秒，看传送估计怎样越过截止点。对照 405 场 38:10 的撤离，估时有余也会失败。做完再点“本场总结”，比较原顺序与分题复习。
 
-在仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py`，可在空目录核对[公开副本、13 条命令和全部起点](docs/carry-integration.md#复算已登记的公开交付)。加 `--bundle dota-review-public-007.zip` 可导出[仅含公开练习的离线包](docs/validation-and-delivery.md#预判与分题复习验收)。解压后先读 `START.txt`。
+在仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py`，可在空目录核对[公开副本、16 条命令和全部起点](docs/carry-integration.md#复算已登记的公开交付)。加 `--bundle dota-review-public-008.zip` 可导出[仅含公开练习的离线包](docs/validation-and-delivery.md#跨场练习验收)。解压后先读 `START.txt`。想直接看答案时，用浏览器打开 `REPORT.html`，可逐场检查时间估计、两秒差别和各方法漏掉的例子，无需启动服务。
 
 [维护版 006](docs/acceptance/decision-progression-20261216-006/manifest.json) 逐题隔离相邻后果，[从原始事件核对行程与收款](docs/carry-integration.md#同时核对过程和结果)，区分[当前窗口和 30 秒估时对照](docs/carry-integration.md#从估时表回到原窗口)。
 

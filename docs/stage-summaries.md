@@ -1,5 +1,15 @@
 # 阶段总结索引与完整性
 
+## 12 月 17 日一号位跨场核对
+
+[任务边界](decisions/2026-12-17-carry-transfer.md) · [主题总结和自测](carry-integration.md#跨场练习与赛后查证) · [事前方案](acceptance/decision-transfer-plan-001.json) · [验收与恢复](validation-and-delivery.md#跨场练习验收) · [每场权重](../learning/docs/project-ml-notes.md#多答对两题为什么场均反而低) · [进展与接续](development-plan-2026-10-30.md#2026-12-17-一号位跨场核对)
+
+| 环节 | 可复核的结果 | 局限 |
+|---|---|---|
+| 事前判断 | 24 场另编合成题，首秒共同可评 164 题。时间估计比原条件多对 17 题。去掉“单项前提”组，场均落后 1.69 个百分点 | 未通过跨组检查。编题人已知旧结果 |
+| 事后选例 | 前五原顺序找到 74 条，分题 67 条。可从总结直接找回漏选风险 | 手列 103 条参照有意不穷举。分题继续手动切换 |
+| [008 独立练习](acceptance/decision-progression-20261217-008/START.txt) | 16 条复算、四入口、解压自检和六项浏览器检查通过。报告可离线核对 384 个起点 | 未做真人教学、真实选例、模型训练或部署。整库与远端检查随草稿 PR 记录 |
+
 ## 12 月 16 日一号位预判与分题复习
 
 [本轮要求与范围](decisions/2026-12-16-carry-timing-practice.md) · [主题总结与三道自测](carry-integration.md#先猜结果再改等待时间) · [验收及恢复](validation-and-delivery.md#预判与分题复习验收) · [学习点](../learning/docs/project-ml-notes.md#多答对十题来自哪一场) · [进度与后续](development-plan-2026-10-30.md#2026-12-16-一号位预判与分题复习)

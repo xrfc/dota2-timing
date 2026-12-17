@@ -1,8 +1,10 @@
 # 脚本职责导航
 
-公开练习 007 的三个入口、固定输入和命令输出可以用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 一起核对。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py`。默认按 007 在临时目录核验 13 条命令。追加 `--bundle dota-review-public-007.zip` 在全部检查通过后导出新的独立包，不覆盖同名文件。解压后看 `START.txt`。 如已安装 pytest 和 Node，可在解压目录运行 `python -m pytest -q` 做公开专项。独立包的 `pytest.ini` 只收集六段练习、专用浏览器验收及标准库交付测试。
+运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 核对[公开练习 008](../docs/validation-and-delivery.md#跨场练习验收)的四个入口、固定输入和 16 条命令的输出。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py`。追加 `--bundle dota-review-public-008.zip` 在全部检查通过后导出新的独立包，不覆盖同名文件。解压后读 `START.txt`，在解压目录用 `python -B -S scripts/verify_decision_delivery.py --release 008 --unpacked` 复核含答案的报告及根目录副本。另备 pytest 和 Node 时可用 `python -m pytest -q -rs tests` 做公开专项。独立包的 `pytest.ini` 只收集按场练习、专用浏览器验收及标准库交付测试。
 
-[verify_decision_delivery.py](verify_decision_delivery.py) 在空目录核对[公开交付](../docs/carry-integration.md#复算已登记的公开交付)。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded` 从本机 Git 取 003 的指定文件。把版本换成 002、004、005 或 006 可按相同方式核对其他登记。省略 `--recorded` 会严格核对当前目录，已维护的文件与旧版不同时会失败。命令清单仅用于比对，实际执行参数在脚本中列明。
+[另编 24 场](../docs/carry-integration.md#跨场练习与赛后查证)的复算命令为 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py transfer-audit`。加 `--details` 核对 384 个起点、两种预判和三种选例。单独加 `--html` 将完整的离线报告以 UTF-8 字节写到标准输出。练习页面和赛后报告分开，后者含全部答案。
+
+[verify_decision_delivery.py](verify_decision_delivery.py) 在空目录核对[公开交付](../docs/carry-integration.md#复算已登记的公开交付)。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded` 从本机 Git 取 003 的指定文件。把版本换成 002、004、005、006、007 或 008 可按相同方式核对其他登记。重建 007 的原包请用 `--release 007 --recorded --bundle dota-review-public-007.zip`。省略 `--recorded` 会严格核对当前目录，已维护的文件与旧版不同时会失败。命令清单仅用于比对，实际执行参数在脚本中列明。
 
 [预判与选例](../docs/carry-integration.md#两种预判在哪些题上不同)用 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py coaching-audit`。加 `--details` 查看 160 个原起点、时间条件、主窗依据、选例次序和替换明细。仅合成题，不接受档案目录。
 

@@ -1,12 +1,52 @@
 # 验证与交付
 
+## 跨场练习验收
+
+12 月 17 日按[本轮要求](decisions/2026-12-17-carry-transfer.md)，从 `6983be6d` 继续同一主题。仅用另外 24 场合成题。先提交[比较方案](acceptance/decision-transfer-plan-001.json) `90de053c`，再提交观察、指令、结果、手列参照和展开代码 `b5fbef69`。实现 `6df9e8b2` 与报告 `aac8b1ea` 均在计分之后。[008 清单](acceptance/decision-progression-20261217-008/manifest.json)及校验器在 `65f9a2d4`。时间估计与分题复习均未通过预设的跨场条件。[主题总结](carry-integration.md#跨场练习与赛后查证)列出可复核的反例、分母、决定和后续。工程验收与跨场结果分开。
+
+### 生成与核验独立练习包
+
+从仓库根运行。第一行严格比较工作目录，第二行读取登记的 Git 文件。导出命令只写新文件。第三行须有旧版的本机 Git 对象。无需重置工作区或读取本机档案。
+
+```bash
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 008 --bundle dota-review-public-008.zip
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 008 --recorded
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 007 --recorded --bundle dota-review-public-007.zip
+```
+
+核对 ZIP 的 SHA-256，解压后在包含 [START.txt](acceptance/decision-progression-20261217-008/START.txt) 的目录运行以下命令。第一行只需 Python 3.11 或更新版本的标准库。Windows 可用 `py -3` 替换 `python3`。第二行需要 pytest 和 Node.js 22 或更新版本，第三行另需 Playwright 与对应 Chromium，使用独立的临时浏览器。做题时不要先打开含答案的 `REPORT.html`。
+
+```bash
+python3 -B -S scripts/verify_decision_delivery.py --release 008 --unpacked
+PYTHONPATH=src python3 -B -m pytest -q -rs tests
+PYTHONPATH=src python3 -B tests/decision_cdp.py --launch
+```
+
+| 核对层 | 实际记录 |
+|---|---|
+| 登记范围 | 171 份源码、测试和配套文件，9 份输入、9 份固定输出。007 的 4 份输入、8 份输出和 13 条命令摘要全部沿用。8 份依赖完整仓库夹具的测试仍在仓库执行，不再随独立包携带。清单 SHA-256 为 `2adf6eb72823d0de1327e4c4fc55025a15884d1376b35b54ed2a50ea3949035c` |
+| [跨场命令](carry-integration.md#在本机复算跨场结果) | [简表](acceptance/decision-transfer-001.json)为 `9aea55081cd059e5a744aa6b3191218e1b0d63d8bdc95acabcc573d33470d270`。明细 5,337,373 字节，含 2,954 条去重记录的 7,047 次投影及 2 次超窗确认。报告 1,822,654 字节，SHA-256 为 `98fb8758adf4d0949e4f4bd92b7bc10dd5a2209b0a532e86f3cb8a133e827888` |
+| 四个回环入口 | 标准库逐题核对观察、作答后揭晓、选例和总结。单点 13 个起点、7 个展示位置。连续 900、10。原六段 160、43。跨场 384、112。旧题与新题分别检查入口、场号、票据和阵营 |
+| 独立交付 | Linux Python 3.12.14 工作区和 3.13.5 登记提交各导出一次，194 个文件的整包逐字节相同。共 4,194,305 字节，SHA-256 为 `18ef00301499378fd81871e7db71b946170e1e64e379da41b5940073b93f3ad3`。解压后用两个解释器分别复算 16 条命令和全部入口，3.13.5 外层另设 C 区域、关闭 UTF-8 模式。根目录报告与命令输出逐字节相同 |
+| 旧版恢复 | 007 用 `--recorded` 读取当时的校验器并核对指纹，重建的 180 个文件及整包与[原修正版](#复跑-007)逐字节一致。006 在原登记提交复算 11 条命令及三个入口 |
+
+### 跨场专项检查
+
+- [先后次序与计分](../tests/test_decision_match_transfer.py)核对输入与源码、不同截止时刻、逐场权重和两法独对，覆盖缺证、冲突、反向结果、空场、分母差异与分组删除。[服务检查](../tests/test_decision_match_transfer_service.py)对照 Python 与 Node 的 24 场、384 个起点、9,408 个等待设置。手列参照不进入练习请求。
+- [交付校验器](../tests/test_decision_delivery_verifier.py)专项 43 项通过，含换行、间接路径、篡改和历史包。先在空目录核准来源与范围，再执行固定命令。`--unpacked` 另查说明、测试配置和报告。自检依赖可信的校验器，不能代替从包外核对 ZIP 摘要。
+- 解压副本用 Python 3.12.14 与 Node 24.22.3 跑公开专项，594 项通过，6 项浏览器单独执行。仓库与解压副本各自用 Linux HeadlessChrome 160.0.8195.19 实跑同一批 6 项，均通过。三条练习路线和[离线报告](../tests/decision_transfer_report_browser.cjs)覆盖 1440×960、1280×900、768×1024、390×844、320×740。另查 4 类失效、8 类异常响应和 5 组只改后续的可访问性与请求隔离对照。报告切换 33 个范围，在宽屏和窄屏逐题走完 384 个起点。未使用个人浏览器。
+- 原页面滚动容器给键盘焦点留有边距，初次检查把内部边距算作整页溢出。核对页面宽度后，分别检查整页、导航和实际跨场内容。没有取消窄屏检查。
+- 在 `65f9a2d4` 上用共同基线 `9c8029d8` 和 `git merge-tree` 组合 #170 `0eaa68f4`、#171 `22aac4a6`、#172 `c6139e7a`。独立导出的目录中，旧地图四条浏览路径、接口、跨场和交付相关的 214 项通过。未合并分支。
+
+本机日志和截图在忽略目录 `reports/transfer-public-20261217/`。在云端环境重新连接期间中断的三次调用未计入，以完整复跑的 `unpacked2.log`、`pytestUnpacked2.log`、`back007b.log` 为准。整库最终提交、前后指纹和远端检查以 [PR #173](https://github.com/xrfc/dota2-timing/pull/173) 的本轮记录为准。浏览器专测独立于原有 CI。没有原生 Windows 或实体手机上的 008 复验，没有真人教学、真实样本、模型或胜率验收。
+
 ## 预判与分题复习验收
 
 2026 年 12 月 16 日，按[本轮决定](decisions/2026-12-16-carry-timing-practice.md)承接 #169 的 `f3714a8`，仅使用公开合成题。没有读取真实逐例、增加数据用途或训练模型。段位、补丁筛选与研究划分未变。方案 `9376d79`、实现 `0d63500`、[007 清单](acceptance/decision-progression-20261216-007/manifest.json)及校验器 `caf1b39` 分开登记。主问题、候选和原始失败留在[主题总结](carry-integration.md#两种预判在哪些题上不同)。集成日志和截图在本机忽略目录 `reports/coaching-public-20261216/`。
 
 ### 复跑 007
 
-在仓库根目录用以下命令复跑。前三行涵盖工作目录、已登记的 Git 文件和上一版。第四行使用已装有 pytest、Node 及 Playwright Chromium 的项目环境，和仅用标准库的公开校验分开。最后一行只写新文件。
+以下保留 007 发布时的原命令。第一、四、五行针对当时的 007 工作目录。当前仓库使用第二、三行核对历史登记，重建 007 原包使用[带 `--recorded` 的导出命令](#生成与核验独立练习包)。浏览器专项使用已装有 pytest、Node 及 Playwright Chromium 的项目环境，和仅用标准库的公开校验分开。
 
 ```bash
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 007
