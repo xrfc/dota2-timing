@@ -51,7 +51,7 @@ EDITIONS = {
     ),
     "009": (
         "decision-progression-20261217-009",
-        "5be34debab1858d6072dc701a8a513d40364ce18f11966f87b8b9394108684d8",
+        "66ec43ebf1617a899a4a980acba1a6c2a0e68228276064df3b9aeeda1f44608e",
         "5cadc722a6fa28ae41bbb726798c6a118c36021beb201ceac6a42fcb9c3b860e",
     ),
 }
