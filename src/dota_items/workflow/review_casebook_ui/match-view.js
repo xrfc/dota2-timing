@@ -366,8 +366,14 @@ const MatchView=(()=>{
     panel().append(choice(s),fact("下局只盯这一件事",s.topic.next),
       el("p",unchosen,"practice-input"));
     const row=el("div",undefined,"next-options");
-    const control=[401,402].includes(s.item.match_id)?"对照 · "+s.topic.contrast:"回到 401 场同一问题";
-    row.append(button(control,()=>go(s.item.index,s.item.match_id===401?402:401),"outline"));
+    const m=s.item.match_id, games=MatchContract.matches;
+    if(games[0]===501) {
+      const next=games[(games.indexOf(m)+1)%games.length];
+      row.append(button("换到 "+next+" 场同一问题",()=>go(s.item.index,next),"outline"));
+    } else {
+      const control=[401,402].includes(m)?"对照 · "+s.topic.contrast:"回到 401 场同一问题";
+      row.append(button(control,()=>go(s.item.index,m===401?402:401),"outline"));
+    }
     if (s.item.topic==="wave" || s.item.topic==="support")
       row.append(button("换个阶段再判断",()=>go(({2:6,6:2,3:5,5:3})[s.item.index]),"outline"));
     panel().append(row);
@@ -466,7 +472,8 @@ const MatchView=(()=>{
       return box;
     }
     if(summary && data.clips.length)
-      root.append(MatchCoachView.orders(data,choices=>cards.replaceChildren(...choices.map(card))));
+      root.append(MatchCoachView.orders(data,choices=>cards.replaceChildren(...choices.map(card)),
+        key=>open(items.find(i=>i.selection_id===key))));
     else cards.append(...data.clips.map(card));
     root.append(cards);
     if(summary)root.append(sharedTimeline(data.evidence));

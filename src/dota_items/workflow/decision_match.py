@@ -32,9 +32,11 @@ def _layer(point, stage, **extra):
 class MatchBook(RevealBook):
     """The point and the commands are immutable until the next ticket is consumed."""
 
+    _registered = staticmethod(world.schedule)
+
     def __init__(self, source=world):
         self._schedule = source.schedule()
-        if self._schedule != world.schedule():
+        if self._schedule != self._registered():
             raise ValueError("Changed observation schedule")
         self._number = {s: i for i, s in enumerate(self._schedule, 1)}
         self._observe = source.state

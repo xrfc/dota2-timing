@@ -19,6 +19,7 @@ NODES = (
     "tests/test_decision_match_service.py::test_match_browser_recovery",
     "tests/test_decision_match_privacy.py::test_first_view_text_network_map_and_accessibility_tree",
     "tests/test_decision_match_service.py::test_continuous_browser_when_enabled",
+    "tests/test_decision_match_transfer_service.py::test_transfer_browser",
 )
 VIEWS = ((1440, 960), (1280, 900), (768, 1024), (390, 844), (320, 740))
 
@@ -64,12 +65,12 @@ def verify_views(output, scenario):
 
 
 def walkthrough(server, port, scenario):
-    name = "continuous" if scenario == "continuous" else "match"
+    name = "match" if scenario == "challenge" else scenario
     path = Path(__file__).with_name(f"decision_{name}_browser.cjs")
     args = ["node", path, str(server.server_port), port]
     if scenario == "challenge":
         args.append("challenge")
-    limit = {"continuous": 240, "match": 360, "challenge": 120}[scenario]
+    limit = {"continuous": 240, "match": 360, "challenge": 120, "transfer": 180}[scenario]
     output = subprocess.check_output(args, timeout=limit, encoding="utf-8")
     print(output, end="")
     verify_views(output, scenario)
@@ -101,7 +102,7 @@ def release(port):
         raise RuntimeError("Chromium version changed during acceptance")
     print(
         f"{browser} completed {len(NODES)} browser tests, "
-        f"{len(VIEWS)} viewports on both routes, recovery and 5 paired changes."
+        f"{len(VIEWS)} viewports on three routes, recovery and 5 paired changes."
     )
     return 0
 

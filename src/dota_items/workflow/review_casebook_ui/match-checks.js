@@ -38,9 +38,10 @@ const MatchChecks=(()=>{
 
   function scheduled(item,number) {
     const n=number-1, match=matches[Math.floor(n/starts)], index=Math.floor(n%starts/offsets.length);
+    const mirrored=Array.isArray(dire)?dire.includes(match):match===dire;
     check(exact(item,"number selection_id match_id player_slot hero_id team index second topic") &&
       count(n,starts*matches.length-1) && item.number===number && digest(item.selection_id) && item.match_id===match &&
-      item.player_slot===(match===dire?128:0) && item.hero_id===6 && item.team===(match===dire?3:2) &&
+      item.player_slot===(mirrored?128:0) && item.hero_id===6 && item.team===(mirrored?3:2) &&
       item.index===index && item.topic===topics[index] && item.second===anchors[index]+offsets[n%offsets.length]);
   }
 

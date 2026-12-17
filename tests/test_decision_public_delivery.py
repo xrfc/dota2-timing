@@ -1,4 +1,4 @@
-"""A standard-library walk of the complete public center, including the two older modes.
+"""A standard-library walk of all four public practice modes.
 
 May run under Python -B -S from a copy containing only public source files.
 Use live loopback requests, one tab per mode and a new revision per start.
@@ -17,7 +17,7 @@ from pathlib import Path
 from threading import Thread
 
 BASE = Path(__file__).resolve().parents[1]
-SCHEDULES = {"": (13, 2), "/continuous": (900, 3), "/match": (160, 10)}
+SCHEDULES = {"": (13, 2), "/continuous": (900, 3), "/match": (160, 10), "/transfer": (384, 24)}
 
 
 def test_synthetic_reports_need_neither_file_locks_nor_an_archive():
@@ -42,6 +42,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         ),
         "evidence-audit": "ed53ee234d1eefd686ac6854c72877a1e92f6e60d377370bd8e1938139824003",
         "coaching-audit": "3eb3a5ae0a3e0a7f640ce77db72104eee213c7e24ac492fc5eedfc00c1a0916c",
+        "transfer-audit": "9aea55081cd059e5a744aa6b3191218e1b0d63d8bdc95acabcc573d33470d270",
     }
     cli = [sys.executable, "-B", "-S", "-c", bootstrap, "scripts/review_casebook.py"]
     for command, digest in expected.items():
@@ -108,8 +109,9 @@ def inspect_mode(port, route, tab):
     page = fetch(port, route + "/")
     assets = set(re.findall(r'(?:src|href)="(/[-a-z.]+\.(?:css|js))"', page))
     assert assets
-    if route == "/match":
+    if route in ("/match", "/transfer"):
         assert {"/match-coach.js", "/match-coach-view.js"} <= assets
+        assert route + "-contract.js" in assets
     for name in sorted(assets):
         assert fetch(port, name).strip()
     catalog, token = fetch(port, route + "/catalog.json")
@@ -139,7 +141,7 @@ def inspect_mode(port, route, tab):
                 shown += len(brief)
             else:
                 assert clips == brief
-                if route == "/match":
+                if route in ("/match", "/transfer"):
                     # Verify all 16 starts, including those with no selected clips.
                     # Only the explicitly requested summary includes other chapters.
                     assert len(report["evidence"]) == len(rows)
@@ -157,8 +159,9 @@ def verify(port):
     for path in ("/library.json", "/continuous/library.json"):
         library, token = fetch(port, path)
         assert token is None and set(library["archives"].values()) == {"disabled"}
-    guide, token = fetch(port, "/match/guide.json")
-    assert len(guide) == 13 and token is None
+    for route in ("/match", "/transfer"):
+        guide, token = fetch(port, route + "/guide.json")
+        assert len(guide) == 13 and token is None
     return {
         route + "/": inspect_mode(port, route, f"{i:032x}") for i, route in enumerate(SCHEDULES, 1)
     }
@@ -174,7 +177,7 @@ def test_public_center_as_shipped():
         finally:
             server.shutdown()
             reader.join()
-    assert [r[0] for r in totals.values()] == [13, 900, 160]
+    assert list(totals.values()) == [(13, 7), (900, 10), (160, 43), (384, 112)]
     print("Verified loopback center, observation/action/outcome, picks and summaries", totals)
 
 

@@ -158,7 +158,7 @@ const MatchCoachView=(()=>{
   }
 
   // Only an explicit, fully verified game summary carries the candidate evidence.
-  function orders(data,draw) {
+  function orders(data,draw,revisit) {
     const {el,button}=MatchView;
     const pool=MatchReview.retained(data.evidence);
     const study=MatchCoach.arrange(pool);
@@ -168,6 +168,8 @@ const MatchCoachView=(()=>{
     controls.setAttribute("aria-label","本场选例方式");
     stats.setAttribute("role","status");
     const caption=el("p",undefined,"note");
+    const remaining=el("section",undefined,"other-risks");
+    remaining.setAttribute("aria-label","本次未选的风险");
     const prior=new Set(data.clips.map(c=>c.selection_id));
     const added=study.selected.filter(c=>!prior.has(c.selection_id)).length;
     function show(spread) {
@@ -180,6 +182,30 @@ const MatchCoachView=(()=>{
         "先看原首条，第二条优先风险，前三条尽量保留正面。优先不同题型，再拉开时间。"+
         (added?"与原顺序相比换入 "+added+" 条。":"两种方法选中了同一组片段。"):
         "原顺序先看风险，同类按时间排。可切换到分题复习，比较其他阶段做得好的地方。";
+      const chosen=new Set(choices.map(c=>c.selection_id));
+      const missed=pool.filter(c=>c.role==="risk"&&!chosen.has(c.selection_id));
+      remaining.hidden=!missed.length;
+      remaining.replaceChildren();
+      if(missed.length) {
+        const label=el("b","还有 "+missed.length+" 条风险没进这次复习");
+        remaining.append(label,el("p","以下来自同一批去重候选。可单独复习，不占前五名额。","note"));
+        for(const c of missed) {
+          const topic=g.topics[c.topic];
+          const fact=c.kind===MatchContract.primary[c.topic][0]?
+            topic.goals[c.kind]+" · 未达到":g.kinds[c.kind];
+          const earlier=pool.indexOf(c)+1;
+          const origin=earlier<=data.clips.length?"原第 "+earlier+" 条":"原前五以外";
+          const sameTopic=choices.find(item=>item.topic===c.topic);
+          const alt=study.selected.find(item=>item.selection_id===c.selection_id);
+          const placement=spread?origin:(alt?"分题第 "+alt.rank+" 条":"分题也未选");
+          const context=placement+(sameTopic?" · 同题已选 "+g.time(sameTopic.second):"");
+          const link=button("",()=>revisit(c.selection_id),"risk-link");
+          link.append(el("strong",g.time(c.second)+"　"+topic.title),
+            el("span",fact),el("small",context),el("span","复习 →"));
+          remaining.append(link);
+        }
+      }
+      stats.textContent+="　另有 "+missed.length+" 条风险未选";
       draw(choices);
     }
     for(const [key,text] of [["original","原顺序"],["spread","分题复习"]]) {
@@ -188,14 +214,16 @@ const MatchCoachView=(()=>{
       controls.append(b);
     }
     top.append(controls,stats);
-    box.append(top,caption);
+    box.append(top,caption,remaining);
     if(pool.length>data.clips.length) {
       const details=el("details"), entries=el("ol");
       details.append(el("summary","比较 "+pool.length+" 个候选的去向"));
       for(const [i,c] of pool.entries()) {
         const alt=study.selected.find(r=>r.selection_id===c.selection_id);
         const label=el("li");
-        label.append(el("span",g.time(c.second)+" · "+g.topics[c.topic].title),
+        const jump=button(g.time(c.second)+" · "+g.topics[c.topic].title,
+          ()=>revisit(c.selection_id),"text review-candidate");
+        label.append(jump,
           el("span",i<data.clips.length?"原第 "+(i+1):"原未选"),
           el("span",alt?"分题第 "+alt.rank:"分题未选"));
         entries.append(label);

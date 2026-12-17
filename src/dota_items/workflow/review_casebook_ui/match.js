@@ -2,8 +2,16 @@
 
 (() => {
   const $=id=>document.getElementById(id), g=MatchGuide, view=MatchView;
-  const root="/match/";
-  const catalogDigest="5f36c99244fd7b5144e3526412e0b1bfbb0ce2ad08c6e369dcdbdc27ce490793";
+  const transfer=MatchContract.matches[0]===501;
+  const root=transfer?"/transfer/":"/match/";
+  const catalogDigest=transfer?
+    "e030dfb1e4940b8218b3b22557c148e389dbb1d7be3a1f9825181405fff00010":
+    "5f36c99244fd7b5144e3526412e0b1bfbb0ce2ad08c6e369dcdbdc27ce490793";
+  if(transfer) {
+    document.title="跨场练习 · Dota 2 复盘中心";
+    document.querySelector(".tag").textContent="合成 · 跨场";
+    document.querySelector('label[for="game"]').textContent="跨场练习 · 24 场";
+  }
   const guideDigest="b5f63ea3377fcbbea00fe3cfe54c4d680969390c78567cc41103aacb6782c47d";
   const hex=data=>Array.from(new Uint8Array(data),x=>x.toString(16).padStart(2,"0")).join("");
   const sha=async data=>hex(await crypto.subtle.digest("SHA-256",data));

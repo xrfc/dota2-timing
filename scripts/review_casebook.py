@@ -71,12 +71,15 @@ def _maps_module():
 
 def make_center_server(port, *, with_local=False, book=None, journey=None):
     """Serve a fixed practice catalog. Optionally mount existing verified publications."""
+    from dota_items.contracts.decision_match import TRANSFER_DIRE, TRANSFER_MATCHES
     from dota_items.workflow import decision_stream
     from dota_items.workflow.decision_match import MatchBook
+    from dota_items.workflow.decision_transfer import TransferBook
 
     book = book if book is not None else PracticeBook()
     continuous = PracticeBook(decision_stream)
     journey = MatchBook() if journey is None else journey
+    transfer = TransferBook()
     names = (
         "match.html",
         "match.css",
@@ -107,8 +110,17 @@ def make_center_server(port, *, with_local=False, book=None, journey=None):
     # Node reads the same static JSON. Serve only re-serialized data on a
     # fixed script path so the browser can load it before the validators.
     contract = json.loads(read_source_bytes(UI / "match-contract-v1.json"))
-    files["/match-contract.js"] = (
-        b'"use strict";\nconst MatchContract=Object.freeze(' + json_bytes(contract) + b");\n"
+    variants = {
+        "match": contract,
+        "transfer": dict(contract, matches=TRANSFER_MATCHES, dire=sorted(TRANSFER_DIRE)),
+    }
+    for key, spec in variants.items():
+        files[f"/{key}-contract.js"] = (
+            b'"use strict";\nconst MatchContract=Object.freeze(' + json_bytes(spec) + b");\n"
+        )
+    # Both routes use the same page. Only the selected registration is loaded.
+    files["/transfer.html"] = files["/match.html"].replace(
+        b'"/match-contract.js"', b'"/transfer-contract.js"'
     )
     files["/catalog.json"] = json_bytes(book.catalog())
     library = {"maps": "disabled", "viewer": "disabled"}
@@ -152,6 +164,8 @@ def make_center_server(port, *, with_local=False, book=None, journey=None):
     files["/library.json"] = json_bytes(dict(archives=library, guide=guide(), topics=book.topics()))
     files["/match/catalog.json"] = json_bytes(journey.catalog())
     files["/match/guide.json"] = json_bytes(guide())
+    files["/transfer/catalog.json"] = json_bytes(transfer.catalog())
+    files["/transfer/guide.json"] = files["/match/guide.json"]
     files["/continuous/catalog.json"] = json_bytes(continuous.catalog())
     files["/continuous/library.json"] = json_bytes(
         dict(archives=library, guide=guide(), topics=continuous.topics())
@@ -164,6 +178,7 @@ def make_center_server(port, *, with_local=False, book=None, journey=None):
         retrospective=book.retrospective,
         continuous=continuous,
         journey=journey,
+        transfer=transfer,
         maps_handler=maps_handler,
     )
 
@@ -185,13 +200,18 @@ def _serve(
     maps_handler=None,
     continuous=None,
     journey=None,
+    transfer=None,
 ):
     indexes = {"/": entry}
     books = {}
-    for prefix, source in (("/continuous", continuous), ("/match", journey)):
+    for prefix, source, page in (
+        ("/continuous", continuous, entry),
+        ("/match", journey, "/match.html"),
+        ("/transfer", transfer, "/transfer.html"),
+    ):
         if source is not None:
             books[prefix] = source
-            indexes[prefix + "/"] = "/match.html" if source is journey else entry
+            indexes[prefix + "/"] = page
 
     class Handler(maps_handler or BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -388,6 +408,7 @@ def main():
             "center-audit",
             "match-audit",
             "coaching-audit",
+            "transfer-audit",
             "evidence-audit",
             "continuous-audit",
             "continuous-trace",
@@ -408,6 +429,7 @@ def main():
     if args.details and args.command not in (
         "match-audit",
         "coaching-audit",
+        "transfer-audit",
         "continuous-trace",
         "feasibility-empty",
         "feasibility-synthetic",
@@ -423,6 +445,7 @@ def main():
             "center-audit",
             "match-audit",
             "coaching-audit",
+            "transfer-audit",
             "evidence-audit",
             "continuous-audit",
             "continuous-trace",
@@ -438,6 +461,11 @@ def main():
         sys.stdout.buffer.write(
             rehearsal(empty=args.command == "feasibility-empty", details=args.details)
         )
+        return
+    if args.command == "transfer-audit":
+        from dota_items.workflow.decision_transfer_audit import transfer_audit
+
+        sys.stdout.buffer.write(json_bytes(transfer_audit(details=args.details)))
         return
     if args.command == "coaching-audit":
         from dota_items.workflow.decision_match_coaching import coaching_audit
