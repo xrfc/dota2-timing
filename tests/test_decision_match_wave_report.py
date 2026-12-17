@@ -139,6 +139,25 @@ for(const view of views) {
   }
 }
 for (const x of [-1,true,0.5,901]) assert.throws(()=>analyze(views[0],x));
+const base=views.find(v=>v.item.match_id===401 && v.item.second===46);
+function extra(ordinal,target,second,step=0) {
+  const from=base.events.find(e=>Number(e.id.split(".").pop())===ordinal);
+  const tick=[second,30*second+1+step,30*second+2985+step];
+  const row={...from,id:"401.0.2.1.0500",target,occurred:tick,received:tick,known:tick};
+  return {...base,events:[row,...base.events]};
+}
+for(const view of [
+  extra(101,[345,4],52,1), extra(105,[345,4],53), extra(106,[345,2],52,1),
+  extra(104,[411,2],53), extra(100,[345,1],53), extra(104,[345,1],53),
+  extra(101,[352,3],64), extra(105,[352,3],64,1), extra(104,[352,3],65)
+]) {
+  assert.deepEqual(analyze(view,180),analyze(base,180));
+  assert.throws(()=>analyze(view,900),/replaced|Conflicting/);
+}
+for(const view of [
+  extra(106,[345,2],53,1), extra(104,[411,2],53,1),
+  extra(101,[352,1],63,29), extra(105,[352,3],65,1)
+]) assert.deepEqual(analyze(view,900).chain,analyze(base,900).chain);
 console.log(n);
 """
     total = subprocess.check_output(

@@ -321,3 +321,49 @@ def test_input_changes_rejected_even_if_json_still_valid(name, monkeypatch):
     monkeypatch.setattr(audit, "read_source_bytes", lambda path: read(path) + b" ")
     with pytest.raises(ValueError, match="Changed wave register"):
         audit._register(name)
+
+
+@pytest.mark.parametrize(
+    ("source", "target", "when", "message"),
+    [
+        (101, (345, 4), clock(52, 1), "replaced pull target"),
+        (105, (345, 4), clock(53), "replaced pull target"),
+        (106, (345, 2), clock(52, 1), "replaced pull target"),
+        (104, (411, 2), clock(53), "replaced pull target"),
+        (100, (345, 1), clock(53), "two sites"),
+        (104, (345, 1), clock(53), "lane creep and a neutral"),
+        (101, (352, 3), clock(64), "replaced crossing target"),
+        (105, (352, 3), clock(64, 1), "replaced crossing target"),
+        (104, (352, 3), clock(65), "replaced crossing target"),
+    ],
+)
+def test_cannot_bridge_reuse_across_kinds_even_at_either_endpoint(source, target, when, message):
+    state, orders, log = _source()
+    extra = replace(
+        log[source], ordinal=500, target=target, occurred=when, received=when, known=when
+    )
+    rows = (*log.values(), extra)
+    with pytest.raises(ValueError, match=message):
+        snapshots(FIRST, state, orders, rows)
+    with pytest.raises(ValueError, match=message):
+        snapshots(FIRST, state, orders, tuple(reversed(rows)), [900])
+    early = snapshots(FIRST, state, orders, rows, [180])
+    assert early == snapshots(FIRST, state, orders, tuple(log.values()), [180])
+
+
+def test_slot_changes_outside_the_witness_interval_are_allowed():
+    state, orders, log = _source()
+    expected = snapshots(FIRST, state, orders, tuple(log.values()))[-1]["chain"]
+    for i, (source, target, when) in enumerate(
+        [
+            (106, (345, 2), clock(53, 1)),
+            (104, (411, 2), clock(53, 1)),
+            (101, (352, 1), clock(63, 29)),
+            (105, (352, 3), clock(65, 1)),  # Receipt occurred but has not yet been confirmed.
+        ],
+        500,
+    ):
+        log[i] = replace(
+            log[source], ordinal=i, target=target, occurred=when, received=when, known=when
+        )
+    assert snapshots(FIRST, state, orders, tuple(log.values()))[-1]["chain"] == expected

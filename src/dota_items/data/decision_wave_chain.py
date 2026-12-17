@@ -24,27 +24,52 @@ def _squared(a, b):
     return sum((u - v) ** 2 for u, v in zip(a.xy, b.xy, strict=True))
 
 
+def _check_targets(rows, state, enemies, paid):
+    """A slot may be reused between waves, never inside a witness's lifetime."""
+    samples = [r for r in rows if r.kind in ("pulling", "engaged", "neutral", "join", "opposing")]
+    targets = samples + [r for r in rows if r.kind in ("damage", "taken", "payment")]
+    locations = {}
+    roles = {
+        tuple(u["entity"]): u["kind"] == "neutral"
+        for u in state["units"]
+        if u["kind"] in ("lane", "neutral")
+    }
+    first = dict.fromkeys(roles, tuple(state["clock"]))
+
+    def replaced(target, start, end):
+        return any(
+            r.target[0] == target[0] and r.target != target and start <= r.occurred <= end
+            for r in targets
+        )
+
+    for r in samples:
+        neutral = r.kind == "neutral"
+        if roles.setdefault(r.target, neutral) != neutral:
+            raise ValueError("One generation cannot be both a lane creep and a neutral")
+        where = (r.site, r.xy)
+        if locations.setdefault((r.target, r.occurred), where) != where:
+            raise ValueError("One unit cannot occupy two sites at the same instant")
+        if neutral and r.target == (411, state["batch"]):
+            first.setdefault(r.target, r.occurred)
+        if r.target in first and replaced(r.target, first[r.target], r.occurred):
+            raise ValueError("A replaced pull target returned")
+    # Receipts identify a victim, but their coordinates do not locate it.
+    # Resolve ambiguous crossings and duplicate receipts before using a pair.
+    for r in paid:
+        if replaced(r.target, enemies[r.target].occurred, r.occurred):
+            raise ValueError("A replaced crossing target returned for payment")
+
+
 def _passage(rows, visible, batch, breaks, absent):
     """Last lane sighting before the first attested entry for each unit."""
-    tracks = [r for r in rows if r.kind == "pulling" and r.batch == batch]
+    tracks = [
+        r for r in rows if r.kind == "pulling" and r.batch == batch and r.site in ("lane", "camp")
+    ]
     lane = {}
     entries = {}
-    locations = {}
-    # A missing observation after a replacement can be ambiguous. A previously
-    # visible generation reappearing after its slot changed is contradictory.
-    replaced = {}
-    original = {t[0]: t for t in visible}
-    for r in tracks:
-        if r.target[0] in original and r.target != original[r.target[0]]:
-            replaced.setdefault(r.target[0], r.occurred)
     for r in tracks:
         if r.target not in visible:
             continue
-        if r.target[0] in replaced and replaced[r.target[0]] <= r.occurred:
-            raise ValueError("A replaced pull target returned")
-        where = (r.site, r.xy)
-        if locations.setdefault((r.target, r.occurred), where) != where:
-            raise ValueError("One pulled unit cannot occupy two sites at the same instant")
         if r.site == "lane":
             lane[r.target] = r
         elif r.site == "camp" and r.target in lane:
@@ -250,6 +275,7 @@ def _snapshot(s, state, events, step):
     enemies = {r.target: r for _, r in pairs}
     position = _distances(rows, enemies, crossing["status"])
     credit, paid, disputed = _receipts(rows, enemies, following, crossing["status"], absent)
+    _check_targets(rows, state, enemies, paid)
     report = dict(
         step=step,
         seal=seal,

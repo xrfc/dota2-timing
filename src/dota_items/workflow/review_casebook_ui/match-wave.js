@@ -8,17 +8,45 @@ const MatchWave=(()=>{
   const targetOrder=(a,b)=>a.target[0]-b.target[0]||a.target[1]-b.target[1];
   const ids=events=>[...new Set(events.map(e=>e.id))];
 
+  function checkTargets(rows,state,enemies,paid) {
+    const places=new Map(), roles=new Map(), slots=new Map(), first=new Map();
+    for (const u of state.units) {
+      if (u.kind!=="lane" && u.kind!=="neutral") continue;
+      first.set(key(u.entity),state.clock[1]);
+      roles.set(key(u.entity),u.kind==="neutral");
+    }
+    for (const r of rows) {
+      if (!["pulling","engaged","neutral","join","opposing","damage","taken","payment"].includes(r.kind)) continue;
+      const slot=r.target[0];
+      if (!slots.has(slot)) slots.set(slot,[]);
+      slots.get(slot).push(r);
+    }
+    const replaced=(r,start)=>slots.get(r.target[0]).some(e=>
+      e.target[1]!==r.target[1] && start<=at(e) && at(e)<=at(r));
+    for (const slot of slots.values()) {
+      for (const r of slot) {
+        if (["damage","taken","payment"].includes(r.kind)) continue;
+        const k=key(r.target), neutral=r.kind==="neutral";
+        if (roles.has(k) && roles.get(k)!==neutral) throw Error("Conflicting unit roles");
+        roles.set(k,neutral);
+        const id=k+"@"+at(r), place=r.site+"/"+key(r.xy);
+        if (places.has(id) && places.get(id)!==place) throw Error("Conflicting unit locations");
+        places.set(id,place);
+        if (neutral && k==="411/"+state.batch && !first.has(k)) first.set(k,at(r));
+        if (first.has(k) && replaced(r,first.get(k))) throw Error("A replaced pull target returned");
+      }
+    }
+    for (const r of paid) {
+      if (replaced(r,at(enemies.get(key(r.target))))) throw Error("A replaced crossing target returned for payment");
+    }
+  }
+
   function passage(rows,own,batch,barriers,absent) {
-    const tracks=rows.filter(e=>e.kind==="pulling" && e.batch===batch);
-    const lanes=new Map(), entries=new Map(), locations=new Map();
-    const other=tracks.filter(e=>!own.has(key(e.target)));
+    const tracks=rows.filter(e=>e.kind==="pulling" && e.batch===batch && ["lane","camp"].includes(e.site));
+    const lanes=new Map(), entries=new Map();
     for (const e of tracks) {
       const k=key(e.target);
       if (!own.has(k)) continue;
-      if (other.some(r=>r.target[0]===e.target[0] && at(r)<=at(e))) throw Error("A replaced pull target returned");
-      const id=k+"@"+at(e), place=e.site+"/"+key(e.xy);
-      if (locations.has(id) && locations.get(id)!==place) throw Error("Conflicting pull samples");
-      locations.set(id,place);
       if (e.site==="lane") lanes.set(k,e);
       if (e.site!=="camp" || !lanes.has(k) || entries.has(k)) continue;
       const a=lanes.get(k);
@@ -148,6 +176,7 @@ const MatchWave=(()=>{
     const enemies=new Map(c.pairs.map(([,r])=>[key(r.target),r]));
     const reach=position(rows,enemies,next,c.crossing.status);
     const cash=receipts(rows,enemies,next,c.crossing.status,absent);
+    checkTargets(rows,state,enemies,cash.paid);
     const report={step,seal,barriers:ids(barriers),commands:ids(rows.filter(r=>["hold","withdraw","move"].includes(r.kind))),
       pull:start.pull,fight:start.fight,crossing:c.crossing,position:reach,credit:cash.credit};
     report.chain=link(report,start.entries,start.fights,c.pairs,cash.paid,cash.disputed,barriers,alive);
