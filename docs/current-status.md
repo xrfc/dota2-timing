@@ -2,7 +2,7 @@
 
 **[公开练习 009](acceptance/decision-progression-20261217-009/START.txt)**　[从拉野到收款](carry-integration.md#从拉野到收款)已接入两个题库。先练 401 场 00:46，揭晓后点“核对整波经过”。[独立包](validation-and-delivery.md#整波复盘验收)的 `WAVES.html` 可按兵核对 68 道原题和 25 道改题。`REPORT.html` 保留跨场报告。
 
-**[首秒 30 秒窗](carry-integration.md#有交汇有收款还差哪一步)**　56 题确认交汇，其中 35 题本人到位，12 题能核对交汇敌兵的回执，9 题还能向前接回两只己方兵进营和至少一只交战。另 3 题有回执，拉野依据不足。限合成题。当前接续见[计划 §7](development-plan-2026-10-30.md#2026-12-17-一号位整波复盘)。
+**[首秒 30 秒窗](carry-integration.md#有交汇有收款还差哪一步)**　68 题中，35 题有两只己方兵进营、至少一只交战。其中 30 题随后交汇，19 题交汇时本人到位，9 题能追到同一目标的回执。从回执反查，12 题中另有 3 题前段依据不足。限合成题。当前接续见[计划 §7](development-plan-2026-10-30.md#2026-12-17-一号位整波复盘)。
 
 **[历史版 008](acceptance/decision-progression-20261217-008/START.txt)**　按[本机启动方法](carry-integration.md#沿一局从接线走到回守)进入[跨场练习](http://127.0.0.1:18773/transfer/)。新增 24 场、384 个起点。在 508 场看同一笔收款怎样跨过确认时限，在 511、523 场从本场总结找回分题漏掉的支援风险。[独立包](validation-and-delivery.md#跨场练习验收)内有含答案的离线报告。另有可直接打开的[整波学习页](../learning/exercises/transfer-waves.html)，对照 48 道题的预计时刻和实际站位。
 

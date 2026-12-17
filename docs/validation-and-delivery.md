@@ -2,7 +2,7 @@
 
 ## 整波复盘验收
 
-[009 使用说明](acceptance/decision-progression-20261217-009/START.txt)和[核对方法](carry-integration.md#从拉野到收款)适用于两个题库。输入只含合成设定。[事后核对约定](acceptance/decision-wave-plan-001.json)固定在 `d3256177`。源码和改题为 `ca386caa`，[清单](acceptance/decision-progression-20261217-009/manifest.json)和校验器为 `bf5e8b26`。这版不重新给预判或选例计分。
+[009 使用说明](acceptance/decision-progression-20261217-009/START.txt)和[核对方法](carry-integration.md#从拉野到收款)适用于两个题库。输入只含合成设定。[事后核对约定](acceptance/decision-wave-plan-001.json)固定在 `d3256177`。以 `c4de95ac` 的源码和改题为准，[清单](acceptance/decision-progression-20261217-009/manifest.json)和校验器为 `8048ac81`。这版不重新给预判或选例计分。
 
 ### 导出和恢复整波练习
 
@@ -32,20 +32,60 @@ PYTHONPATH=src python3 -B -S scripts/review_casebook.py wave-audit --html > revi
 
 | 文件 | SHA-256 |
 |---|---|
-| 009 清单 | `5be34debab1858d6072dc701a8a513d40364ce18f11966f87b8b9394108684d8` |
+| 009 清单 | `ea36dccf6f3283b50118d03d2dda6aa107c72c1d24f2f08391578072ecda3116` |
 | [汇总](acceptance/decision-wave-001.json) | `a26bf857ed0f9956eb55a2e7783c33f371fcdc7e478b54470df6beb25c78c4e6` |
 | `wave-audit --details` | `f9b3a1d2a3987479980d28c97f639c0a609029dcc89a3967306d955ef191cf92` |
-| `WAVES.html` | `eb69c4314afda2919ed1ab511ca8f1ce9053aaadfbbe06722766235d79db50c3` |
+| `WAVES.html` | `22c94aae22c440cd415b82a6be61e3e81ce2288fd129f812a12ad87d4923eb14` |
 | `REPORT.html`，保留 008 原文件 | `98fb8758adf4d0949e4f4bd92b7bc10dd5a2209b0a532e86f3cb8a133e827888` |
-| `dota-review-public-009.zip`，213 个文件，5,806,267 字节 | `dac6a336513c5908591a8666db73e3b3ceccfbd92828bd97b008aea2178adaa5` |
+| `dota-review-public-009.zip`，213 个文件，5,817,786 字节 | `456e680ce35bf6aaec7d1322b80abaee84281d8a62b5b1ea7f3d2dddfbe32808` |
+
+### 怎样重算逐步保留的题数
+
+要复算[逐项保留表](carry-integration.md#有交汇有收款还差哪一步)，在源码或解压后的根目录设置 `PYTHONPATH=src`，用 Python 3.11 或更新版本执行下段。只取原题、首秒、30 秒窗。这些原题中，确认交汇的样本若也有进营交战，顺序都能核对。改题中另有反例。最后一项直接取整段证据，不能用“本人到位”和“有付款”的交集替代同目标核对。
+
+```python
+from dota_items.workflow.decision_wave_audit import wave_audit
+
+cards = wave_audit(details=True)["cards"]
+records = [(c["key"], c["starts"][0]) for c in cards]
+paid, reached, crossed, pulled, linked = set(), set(), set(), set(), set()
+for key, view in records:
+    w = view["windows"][-1]
+    assert w["step"] == 900
+    if w["credit"]["status"] == "yes":
+        paid.add(key)
+    if w["chain"]["status"] == "yes":
+        linked.add(key)
+    if w["pull"]["status"] != "yes" or w["fight"]["status"] != "yes":
+        continue
+    pulled.add(key)
+    if w["crossing"]["status"] != "yes":
+        continue
+    t = {e["id"]: e["occurred"] for e in view["events"]}
+    at = t[w["crossing"]["pairs"][0][0]]
+    assert max(t[z] for _, z in w["pull"]["routes"]) < at
+    assert min(t[z] for _, z in w["fight"]["pairs"]) < at
+    crossed.add(key)
+    if w["position"]["status"] == "yes":
+        reached.add(key)
+
+assert linked <= reached & paid
+print(len(records), len(pulled), len(crossed), len(reached), len(linked))
+print(len(paid), sorted(paid - linked))
+```
+
+首行依次为 68、35、30、19、9。第二行列出 12 题有对应回执，以及其中缺整段证据的三个题号 `408-2140`、`408-46`、`410-2140`。连字符后为首秒起点，单位为秒。
 
 ### 整波复盘的反例和环境
 
 - [事件测试](../tests/test_decision_match_wave_chain.py)逐题核对收齐记录、实体代次、换命、错地点和批次、缺帧、最早交汇的全部配对、同一步付款、重复付款及延迟确认。两只敌兵即使组成四组配对也只收两笔。练习能看到的位置按二维坐标比较，500 恰好在内，超过即排除。
+- 开发时发现两个实现都可能把进营后已换代的编号继续当成原兵。加入独立反例，检查进营到交战、交汇到付款之间和两端的编号变化、同一步异地以及单位类别矛盾。正常换代仍能通过。修正后原题、改题、汇总和逐条明细不变。
 - [独立实现对照](../tests/test_decision_match_wave_report.py)在 136 个原题起点与 50 个改题起点，逐个核对 744 个标准窗口，另在包含这些窗口的 6,157 个起点与截止步组合比较 Python 与 Node。打乱原始记录顺序和只提供已确认部分，结果都一致。报告检查还覆盖缺题、篡改、额外字段、内容摘要以及盲看服务器的文件范围。
-- [浏览器操作](../tests/decision_wave_browser.cjs)在 1440、1280、768、390、320 五档宽度，核对离线无请求、试题切换、截止前后一步、原题对照、重复回执、两只敌兵以及两个练习入口的揭晓和重开。最宽与最窄逐个展开全部 186 个起点的六个步骤。
+- 本次另对每个起点从 0 到 900 步逐步比对两个实现，167,586 次结果一致。用临时 SQLite 查询从独立页的事件表重新关联每一段，744 个标准窗口的局部付款与整段付款逐笔相符。这是程序复核，同一题的多个时限不能当作多份样本。
+- [浏览器操作](../tests/decision_wave_browser.cjs)在 1440、1280、768、390、320 五档宽度，核对离线无请求、试题切换、截止前后一步、原题对照、重复回执、两只敌兵以及两个练习入口的揭晓和重开。在 1440 和 320 两档还逐个展开 186 个起点的六个步骤，核验全部 744 个标准窗口的原始合计、交汇归属和整段收款。交汇身份冲突和重复付款分别核对。
+- 本次另在仓库版和解压版各走完 136 个原题起点。揭晓前没有发起结果请求。两项练习合计 544 个窗口，逐一对照独立页的阶段判断、三行金额、可见记录和整段引用。离线页在 320 和 1280 两档分别核对 25 道改题、两个起点和四个时限，共 200 次从改题切回原题再返回，起点和时限均保持。
 - 导出自 Linux Python 3.12.14 的工作区和 3.13.5 的登记提交。186 份源码、测试与配套文件，11 份输入、10 份固定输出。两份 ZIP 逐字节相同。分别解压后通过 19 条命令和四条回环路径，3.13.5 外层另设 C 区域且关闭 UTF-8 模式。用登记提交恢复 007 和 008，均与原包逐字节相同。未改旧清单。
-- 解压目录普通检查 647 项通过。7 项专用浏览器测试单独在 HeadlessChrome 160.0.8195.19 运行，全部通过。临时日志和截图在忽略目录 `reports/wave-public-20261217/` 下，含 `unpacked-verify.log`、`unpacked-verify313.log`、`unpacked-pytest.log`、`unpacked-browser.log` 和 `cdp-extracted/`。仓库全量和远端检查随[草稿 PR #173](https://github.com/xrfc/dota2-timing/pull/173)记录。未在原生 Windows、实体手机或真人教学中验收，未核对真实录像。
+- 解压目录普通检查 657 项通过。7 项专用浏览器测试单独在 HeadlessChrome 160.0.8195.19 运行，全部通过。在含中文和空格的目录解压，禁用套接字与子进程，复算整波简表、明细及两份离线页，摘要全部相符，213 个文件前后未变。临时日志和截图在忽略目录 `reports/wave-public-20261217/delivery/` 下，含 `unpacked-verify.log`、`unpacked-verify313.log`、`unpacked-pytest.log`、`unpacked-browser.log` 和 `cdp-extracted/`。仓库全量和远端检查随[草稿 PR #173](https://github.com/xrfc/dota2-timing/pull/173)记录。未在原生 Windows、实体手机或真人教学中验收，未核对真实录像。
 
 ## 跨场练习验收
 
