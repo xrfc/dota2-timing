@@ -26,10 +26,33 @@ def test_manifests_bind_original_inputs_fixed_outputs_and_the_same_eleven_comman
     reference = delivery.manifest(raw("002"), "002")
     body = delivery.manifest(raw(edition), edition)
     assert len(body["sources"]) >= 142
-    if edition == "007":
-        assert len(body["sources"]) == 164
-        assert body["coaching_preregistration"] == "9376d792e6c36b18029078bb53e457f4394c0b97"
+    if edition == "008":
+        assert body["transfer_preregistration"] == "90de053cf45bb294815b874f4cd9e295459bc325"
+        assert body["transfer_fixtures"] == "b5fbef69b5c8655e27813e674bb0e42bffa56559"
+        assert body["base"] == "6983be6d25d7c8c4ec236be5821f42a4251636cc"
+        assert len(body["sources"]) == 171 and len(body["commands"]) == 16
         assert delivery.commands_for(edition) == (
+            *delivery.commands_for("007"),
+            "transfer-audit",
+            "transfer-audit --details",
+            "transfer-audit --html",
+        )
+        for k in ("plan", "observations", "commands", "events", "reference"):
+            path = "docs/acceptance/decision-transfer-" + k + "-001.json"
+            assert body["inputs"].pop(path) == delivery.digest(delivery.local(ROOT, path))
+        path = "docs/acceptance/decision-transfer-001.json"
+        assert body["outputs"].pop(path) == delivery.digest(delivery.local(ROOT, path))
+        assert body["commands"][delivery.LABEL + "transfer-audit"] == delivery.digest(
+            delivery.local(ROOT, path)
+        )
+        for command in delivery.TRANSFER:
+            assert len(body["commands"].pop(delivery.LABEL + command)) == 64
+        assert body["commands"] == delivery.manifest(raw("007"), "007")["commands"]
+    if edition in ("007", "008"):
+        if edition == "007":
+            assert len(body["sources"]) == 164
+        assert body["coaching_preregistration"] == "9376d792e6c36b18029078bb53e457f4394c0b97"
+        assert delivery.commands_for("007") == (
             *delivery.COMMANDS,
             "coaching-audit",
             "coaching-audit --details",
@@ -59,7 +82,7 @@ def test_manifests_bind_original_inputs_fixed_outputs_and_the_same_eleven_comman
                 assert expected in body["commands"].values()
 
 
-@pytest.mark.parametrize("edition", ["002", "007"])
+@pytest.mark.parametrize("edition", ["002", "007", "008"])
 @pytest.mark.parametrize(
     "change", ["purpose", "command", "path", "fewer", "edit", "revision", "line"]
 )
@@ -131,12 +154,11 @@ def _fake_run(copy, *args):
     return b""
 
 
-@pytest.fixture
-def snapshot(tmp_path, monkeypatch):
+def _snapshot(edition, tmp_path, monkeypatch):
     # Keep the real path and command allowlists. Use independent test blobs so
     # later releases can edit their working copy without invalidating this test.
-    folder, _, scope = delivery.EDITIONS["007"]
-    body = json.loads(raw("007"))
+    folder, _, scope = delivery.EDITIONS[edition]
+    body = json.loads(raw(edition))
     for group in delivery.FILES:
         body[group] = {name: delivery.digest(name.encode()) for name in body[group]}
     body["commands"] = dict.fromkeys(body["commands"], delivery.digest(b""))
@@ -144,10 +166,18 @@ def snapshot(tmp_path, monkeypatch):
     manifest = tmp_path / "docs/acceptance" / folder / "manifest.json"
     manifest.parent.mkdir(parents=True)
     manifest.write_bytes(data)
-    monkeypatch.setitem(delivery.EDITIONS, "007", (folder, delivery.digest(data), scope))
+    monkeypatch.setitem(delivery.EDITIONS, edition, (folder, delivery.digest(data), scope))
+    monkeypatch.setattr(
+        delivery, "VERIFIER_007", ("historic", delivery.digest(delivery.VERIFIER.encode()))
+    )
     monkeypatch.setattr(delivery, "recorded", lambda root, revision, name: name.encode())
     monkeypatch.setattr(delivery, "run", _fake_run)
     return data
+
+
+@pytest.fixture
+def snapshot(tmp_path, monkeypatch):
+    return _snapshot("007", tmp_path, monkeypatch)
 
 
 def test_bundle_is_deterministic_has_an_exact_file_set_and_will_not_overwrite(tmp_path, snapshot):
@@ -172,6 +202,7 @@ def test_bundle_is_deterministic_has_an_exact_file_set_and_will_not_overwrite(tm
                 expected.add(name)
                 assert delivery.digest(archive.read(name)) == digest
         assert archive.namelist() == sorted(expected)
+        assert archive.read(delivery.VERIFIER) == delivery.VERIFIER.encode()
         assert archive.read(folder + "manifest.json") == snapshot
         assert archive.read("START.txt") == archive.read(folder + "START.txt")
         assert all(n.date_time == (1980, 1, 1, 0, 0, 0) for n in archive.infolist())
@@ -224,3 +255,74 @@ def test_rejects_unregistered_exports(edition, name, tmp_path):
     with pytest.raises(delivery.Mismatch, match="--bundle"):
         delivery.verify(edition, False, bundle=tmp_path / name)
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("changed", ["START.txt", "REPORT.html", "pytest.ini"])
+def test_report_only_after_success_and_the_extracted_aliases_are_checked(
+    changed, tmp_path, monkeypatch
+):
+    data = _snapshot("008", tmp_path, monkeypatch)
+    path = tmp_path / "first.zip"
+    delivery.verify("008", True, root=tmp_path, bundle=path)
+    body = delivery.manifest(data, "008")
+    with ZipFile(path) as archive:
+        all_files = {k for group in delivery.FILES for k in body[group]}
+        assert len(all_files) == 189
+        assert set(archive.namelist()) == all_files | {
+            "START.txt",
+            "REPORT.html",
+            delivery.VERIFIER,
+            "pytest.ini",
+            "docs/acceptance/" + delivery.EDITIONS["008"][0] + "/manifest.json",
+        }
+        assert not any("local" in k for k in archive.namelist() if k not in all_files)
+        assert (
+            delivery.digest(archive.read("REPORT.html"))
+            == body["commands"][delivery.LABEL + delivery.REPORT]
+        )
+        assert archive.read(delivery.VERIFIER) == delivery.local(ROOT, delivery.VERIFIER)
+        config = ConfigParser()
+        config.read_string(archive.read("pytest.ini").decode("utf-8"))
+        patterns = config["pytest"]["python_files"].split()
+        assert all(
+            any(fnmatchcase(Path(n).name, p) for p in patterns)
+            for n in all_files
+            if n.startswith("tests/test_") and n.endswith(".py")
+        )
+        folder = tmp_path / "extracted"
+        archive.extractall(folder)
+    delivery.verify("008", False, root=folder, unpacked=True)
+    (folder / changed).write_bytes(b"tampered")
+    monkeypatch.setattr(delivery, "run", lambda *_: pytest.fail("unverified bundle executed"))
+    with pytest.raises(delivery.Mismatch, match=changed):
+        delivery.verify("008", False, root=folder, unpacked=True)
+
+
+def test_changed_report_cannot_be_exported(tmp_path, monkeypatch):
+    _snapshot("008", tmp_path, monkeypatch)
+
+    def wrong(copy, *args):
+        return b"changed" if "--html" in args else _fake_run(copy, *args)
+
+    monkeypatch.setattr(delivery, "run", wrong)
+    path = tmp_path / "rejected.zip"
+    with pytest.raises(delivery.Mismatch, match="transfer-audit --html"):
+        delivery.verify("008", True, root=tmp_path, bundle=path)
+    assert not path.exists()
+
+
+def test_cannot_repackage_a_new_verifier_as_the_historical_one(tmp_path, monkeypatch, snapshot):
+    monkeypatch.setattr(delivery, "VERIFIER_007", ("historic", "0" * 64))
+    path = tmp_path / "wrong.zip"
+    with pytest.raises(delivery.Mismatch, match="scripts/verify_decision_delivery"):
+        delivery.verify("007", True, root=tmp_path, bundle=path)
+    assert not path.exists()
+
+
+@pytest.mark.parametrize(
+    "edition, recorded, bundle",
+    [("007", False, None), ("008", True, None), ("008", False, Path("unused.zip"))],
+)
+def test_unpacked_requires_only_local_008(edition, recorded, bundle, tmp_path):
+    with pytest.raises(delivery.Mismatch, match="--unpacked"):
+        delivery.verify(edition, recorded, root=tmp_path, bundle=bundle, unpacked=True)
