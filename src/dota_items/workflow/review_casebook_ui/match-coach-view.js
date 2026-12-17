@@ -233,5 +233,6 @@ const MatchCoachView=(()=>{
     show(false);
     return box;
   }
-  return {prompt,comparison,orders,pickReason};
+  const labels=Object.freeze({answers,question,original,routes,tests,caution});
+  return {prompt,comparison,orders,pickReason,labels};
 })();

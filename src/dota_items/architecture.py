@@ -501,6 +501,7 @@ MODULES = {
     "workflow.decision_transfer_audit": ("awareness", "active"),
     "workflow.decision_transfer_cases": ("awareness", "active"),
     "workflow.decision_transfer_events": ("awareness", "active"),
+    "workflow.decision_transfer_report": ("awareness", "active"),
     "workflow.decision_audit": ("awareness", "active"),
     "workflow.decision_evidence": ("awareness", "active"),
     "workflow.decision_center": ("awareness", "active"),
