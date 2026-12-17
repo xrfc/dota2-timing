@@ -49,6 +49,11 @@ EDITIONS = {
         "2adf6eb72823d0de1327e4c4fc55025a15884d1376b35b54ed2a50ea3949035c",
         "85cec91d5408fd753fb9a3a7d2d15b72b2e2e19b07c4e652d7303dbe64c48b88",
     ),
+    "009": (
+        "decision-progression-20261217-009",
+        "5be34debab1858d6072dc701a8a513d40364ce18f11966f87b8b9394108684d8",
+        "5cadc722a6fa28ae41bbb726798c6a118c36021beb201ceac6a42fcb9c3b860e",
+    ),
 }
 FILES = ("sources", "inputs", "outputs")
 LABEL = "PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py "
@@ -69,13 +74,21 @@ COMMANDS = (
 COACHING = ("coaching-audit", "coaching-audit --details")
 REPORT = "transfer-audit --html"
 TRANSFER = ("transfer-audit", "transfer-audit --details", REPORT)
+WAVES = "wave-audit --html"
+WAVE = ("wave-audit", "wave-audit --details", WAVES)
+PAGES = {REPORT: "REPORT.html", WAVES: "WAVES.html"}
 VERIFIER = "scripts/verify_decision_delivery.py"
-# The historical 007 archive included a then-current verifier outside its
-# original manifest. Preserve that file even when exporting with a newer CLI.
-VERIFIER_007 = (
-    "6983be6d25d7c8c4ec236be5821f42a4251636cc",
-    "cbf699326b89162a45b56381281b037466bc46dab2fd6d9f5e4d74f8d6318dfb",
-)
+# Earlier archives included a then-current verifier outside their own manifest.
+HISTORICAL = {
+    "007": (
+        "6983be6d25d7c8c4ec236be5821f42a4251636cc",
+        "cbf699326b89162a45b56381281b037466bc46dab2fd6d9f5e4d74f8d6318dfb",
+    ),
+    "008": (
+        "a7944c0808ebac7fadd4e26d303ce5d91b5016fc",
+        "537086e573665536f4dc2e7591a938d74cfdf7c0b576a3efcf3b5e89adbe434f",
+    ),
+}
 # Some registered tests also document the full checkout and require its
 # separate fixtures. Restrict discovery only inside the exported directory.
 PUBLIC_PYTEST = (
@@ -86,9 +99,11 @@ PUBLIC_PYTEST = (
 
 
 def commands_for(edition):
-    if edition == "008":
-        return COMMANDS + COACHING + TRANSFER
-    return COMMANDS + COACHING if edition == "007" else COMMANDS
+    return {
+        "007": COMMANDS + COACHING,
+        "008": COMMANDS + COACHING + TRANSFER,
+        "009": COMMANDS + COACHING + TRANSFER + WAVE,
+    }.get(edition, COMMANDS)
 
 
 class Mismatch(ValueError):
@@ -113,10 +128,12 @@ def manifest(data, edition):
     body = json.loads(data)
     groups = (*FILES, "commands")
     metadata = {"schema", "purpose", "base", "code", "preregistration"}
-    if edition in ("007", "008"):
+    if edition in ("007", "008", "009"):
         metadata.add("coaching_preregistration")
-    if edition == "008":
+    if edition in ("008", "009"):
         metadata.update(("transfer_preregistration", "transfer_fixtures"))
+    if edition == "009":
+        metadata.add("wave_plan")
     if (
         type(body) is not dict
         or set(body) != metadata.union(groups)
@@ -204,7 +221,7 @@ def run(directory, *args):
     return result.stdout
 
 
-def _bundle(copy, manifest_path, data, body, target, verifier, report):
+def _bundle(copy, manifest_path, data, body, target, verifier, reports):
     """Export only registered bytes from the verified copy. Never walk the checkout."""
     files = {}
     for group in FILES:
@@ -216,9 +233,10 @@ def _bundle(copy, manifest_path, data, body, target, verifier, report):
     files[manifest_path] = data
     files["START.txt"] = files[manifest_path.removesuffix("manifest.json") + "START.txt"]
     files["pytest.ini"] = PUBLIC_PYTEST
-    if report is not None:
-        compare("REPORT.html", report, body["commands"][LABEL + REPORT])
-        files["REPORT.html"] = report
+    for command, name in PAGES.items():
+        if LABEL + command in body["commands"]:
+            compare(name, reports[command], body["commands"][LABEL + command])
+            files[name] = reports[command]
     buffer = BytesIO()
     # Use stored entries and a fixed date, without host-dependent compression or mtimes.
     with ZipFile(buffer, "w") as archive:
@@ -234,10 +252,12 @@ def _bundle(copy, manifest_path, data, body, target, verifier, report):
 
 
 def verify(edition, use_recorded, root=ROOT, *, bundle=None, unpacked=False):
-    if bundle is not None and (edition not in ("007", "008") or bundle.suffix.lower() != ".zip"):
-        raise Mismatch("--bundle requires release 007 or 008 and a new .zip path")
-    if unpacked and (edition != "008" or use_recorded or bundle is not None):
-        raise Mismatch("--unpacked requires the extracted 008 files only")
+    if bundle is not None and (
+        edition not in ("007", "008", "009") or bundle.suffix.lower() != ".zip"
+    ):
+        raise Mismatch("--bundle requires release 007, 008 or 009 and a new .zip path")
+    if unpacked and (edition not in ("008", "009") or use_recorded or bundle is not None):
+        raise Mismatch("--unpacked requires the extracted 008 or 009 files only")
     path = "docs/acceptance/" + EDITIONS[edition][0] + "/manifest.json"
     data = local(root, path)
     body = manifest(data, edition)
@@ -245,7 +265,9 @@ def verify(edition, use_recorded, root=ROOT, *, bundle=None, unpacked=False):
     if unpacked:
         start = path.removesuffix("manifest.json") + "START.txt"
         compare("START.txt", local(root, "START.txt"), body["sources"][start])
-        compare("REPORT.html", local(root, "REPORT.html"), body["commands"][LABEL + REPORT])
+        for command, name in PAGES.items():
+            if command in commands:
+                compare(name, local(root, name), body["commands"][LABEL + command])
         compare("pytest.ini", local(root, "pytest.ini"), digest(PUBLIC_PYTEST))
     print(f"{sys.platform} python={sys.version.split()[0]} release={edition} code={body['code']}")
 
@@ -257,24 +279,24 @@ def verify(edition, use_recorded, root=ROOT, *, bundle=None, unpacked=False):
     with TemporaryDirectory(prefix="public-review-") as folder:
         copy = Path(folder).resolve()
         prepare(body, copy, read)
-        report = None
+        reports = {}
         for args in commands:
             output = run(copy, "scripts/review_casebook.py", *args.split())
             compare(args, output, body["commands"][LABEL + args])
-            if args == REPORT:
-                report = output
+            if args in PAGES:
+                reports[args] = output
             print(f"matched {args} {digest(output)}", flush=True)
         print(run(copy, "tests/test_decision_public_delivery.py").decode().strip())
-        routes = "four" if edition == "008" else "three"
+        routes = "four" if REPORT in commands else "three"
         print(f"verified {len(commands)} commands and all {routes} loopback routes")
         if bundle is not None:
-            if edition == "007" and use_recorded:
-                revision, expected = VERIFIER_007
+            if edition in HISTORICAL and use_recorded:
+                revision, expected = HISTORICAL[edition]
                 verifier = recorded(root, revision, VERIFIER)
                 compare(VERIFIER, verifier, expected)
             else:
                 verifier = local(ROOT, VERIFIER)
-            _bundle(copy, path, data, body, bundle, verifier, report)
+            _bundle(copy, path, data, body, bundle, verifier, reports)
 
 
 def main():
@@ -284,10 +306,12 @@ def main():
         "--bundle",
         type=Path,
         metavar="NEW.zip",
-        help="Export a verified 007 or 008 public copy without overwriting",
+        help="Export a verified 007, 008 or 009 public copy without overwriting",
     )
     parser.add_argument(
-        "--unpacked", action="store_true", help="Also check the extracted 008 report and aliases"
+        "--unpacked",
+        action="store_true",
+        help="Also check extracted 008 or 009 reports and aliases",
     )
     parser.add_argument(
         "--recorded", action="store_true", help="Read public blobs at the pinned Git commit"
