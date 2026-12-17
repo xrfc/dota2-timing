@@ -92,6 +92,10 @@ def make_center_server(port, *, with_local=False, book=None, journey=None):
         "match-guide.js",
         "match-coach.js",
         "match-coach-view.js",
+        "match-wave.js",
+        "match-wave-scene.js",
+        "match-wave-view.js",
+        "match-wave.css",
         "center.html",
         "center.js",
         "center-schema.js",
@@ -409,6 +413,7 @@ def main():
             "match-audit",
             "coaching-audit",
             "transfer-audit",
+            "wave-audit",
             "evidence-audit",
             "continuous-audit",
             "continuous-trace",
@@ -425,14 +430,15 @@ def main():
     parser.add_argument(
         "--details", action="store_true", help="展开合成筛选明细或输出第 2 版覆盖报告"
     )
-    parser.add_argument("--html", action="store_true", help="输出跨场赛后报告，包含全部答案")
+    parser.add_argument("--html", action="store_true", help="输出跨场或整波赛后报告，含答案")
     args = parser.parse_args()
-    if args.html and (args.command != "transfer-audit" or args.details):
-        parser.error("--html 只适用于 transfer-audit，与 --details 分开使用。")
+    if args.html and (args.command not in ("transfer-audit", "wave-audit") or args.details):
+        parser.error("--html 只适用于 transfer-audit 或 wave-audit，与 --details 分开使用。")
     if args.details and args.command not in (
         "match-audit",
         "coaching-audit",
         "transfer-audit",
+        "wave-audit",
         "continuous-trace",
         "feasibility-empty",
         "feasibility-synthetic",
@@ -449,6 +455,7 @@ def main():
             "match-audit",
             "coaching-audit",
             "transfer-audit",
+            "wave-audit",
             "evidence-audit",
             "continuous-audit",
             "continuous-trace",
@@ -464,6 +471,16 @@ def main():
         sys.stdout.buffer.write(
             rehearsal(empty=args.command == "feasibility-empty", details=args.details)
         )
+        return
+    if args.command == "wave-audit":
+        from dota_items.workflow.decision_wave_audit import wave_audit
+
+        if args.html:
+            from dota_items.workflow.decision_wave_report import render
+
+            sys.stdout.buffer.write(render(wave_audit(details=True)))
+            return
+        sys.stdout.buffer.write(json_bytes(wave_audit(details=args.details)))
         return
     if args.command == "transfer-audit":
         from dota_items.workflow.decision_transfer_audit import transfer_audit

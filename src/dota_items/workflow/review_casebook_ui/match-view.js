@@ -270,6 +270,13 @@ const MatchView=(()=>{
         (w.complete?"。":"。部分记录可能晚到或缺失。"),"practice-input"));
       body.append(el("p",unchosen,"note"));
       $("expanded").replaceChildren(compare(s,jump));
+      if (s.item.topic==="wave") {
+        const wave=MatchWaveView.create({item:s.item,state:s.p.state,events:timeline(s)},w.span*rate);
+        const inspect=button("核对整波经过 ↓",()=>focus(wave),"text");
+        inspect.dataset.wave="open";
+        body.append(inspect);
+        $("expanded").prepend(wave);
+      }
     }
     for (const w of s.o.windows) {
       const b=button(w.span+" 秒",()=>choose(w));

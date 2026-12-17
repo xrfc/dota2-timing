@@ -1,5 +1,13 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-17）
 
+## 整波核对只在揭晓后运行
+
+[逐步核对](../src/dota_items/data/decision_wave_chain.py)的 `snapshots` 接受公开的 `Start`、起点状态、指令和结果。复用既有 `windows` 对来源、实体、生命段、三种时间和收齐记录的检查。按最早交汇的全部配对保留目标身份，先按同一目标查重，再查时间、地点和批次。当前只讨论合成事件。没有新增训练特征、预测或排序规则。
+
+[汇总](../src/dota_items/workflow/decision_wave_audit.py)分别读取两个题库的整波题。只向单题提供所属章节的记录，核对相邻秒重叠部分的一致性。另由[改题构造器](../src/dota_items/workflow/decision_wave_examples.py)在完整副本上重新生成收齐记录，然后按各起点的时限投影。改题事件号只在该例内有效，无练习票据。输入、输出和两类明细分别校验。
+
+[浏览器核对](../src/dota_items/workflow/review_casebook_ui/match-wave.js)只接收已揭晓的本题观察和事件。[按兵与按时刻查看](../src/dota_items/workflow/review_casebook_ui/match-wave-view.js)及[位置示意](../src/dota_items/workflow/review_casebook_ui/match-wave-scene.js)在本机练习和[整波报告](../src/dota_items/workflow/decision_wave_report.py)共用。独立报告还会核对所有标准窗口的两套结果。[离线封装](../src/dota_items/workflow/decision_report_html.py)负责嵌入和内容安全策略。两个含答案的报告及其明细均不挂载到盲看服务。
+
 ## 独立题库共用一套揭晓规则
 
 [原题库](../src/dota_items/workflow/decision_match.py)和[跨场题库](../src/dota_items/workflow/decision_transfer.py)共用 `MatchBook` 的观察、操作、结果和总结协议，各自持有场次表、输入和票据。回环服务按路径注入各自的[场号与阵营](../src/dota_items/contracts/decision_match.py)。[观察构造](../src/dota_items/workflow/decision_transfer_cases.py)和[操作与后续事件](../src/dota_items/workflow/decision_transfer_events.py)分开读入。练习不载入手列参照。遗漏风险的入口只从主动请求的本场总结中已核对的候选产生。
@@ -193,7 +201,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 277 / 3 | 141 |
+| `awareness` | 路线B 意识决策 | 282 / 3 | 141 |
 <!-- /track-table -->
 
 依赖规则：
@@ -310,7 +318,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [outcome_viewer.py](../scripts/outcome_viewer.py) | 旧B5玩家样例 | 展示证据与动作取舍，分步揭示实况。[接口](b5-trial-notebook.md) |
 | [review_lane_trade.py](../scripts/review_lane_trade.py) | 路线 B，对线机会地图 | `workflow.lane_trade_sources` 绑定原开发集，`data.lane_trade_waves` 从当时证据选例，`workflow.lane_trade_book` 打包、校验，`workflow.review_player_map_terrain` 重建静态底图。[入口和命令](lane-trade-review.md) |
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
-| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，[合成中心](#复盘中心的读写边界)及开发比赛只读复盘 | `center` 默认只用合成记录。[复算、追溯与覆盖演练](#连续练习和来源演练)使用 `center-audit`、`continuous-audit`、`continuous-trace`、`feasibility-empty` 和 `feasibility-synthetic`。后三个命令支持 `--details`。`match-audit`、`coaching-audit`、`transfer-audit` 分别复算原六段、预判与跨场练习，均支持 `--details`。跨场另有[离线报告](carry-integration.md#在本机复算跨场结果) `--html`。`workflow.review_casebook.read_book` 校验原归档。`read_viewer` 对指定发布版本提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
+| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，[合成中心](#复盘中心的读写边界)及开发比赛只读复盘 | `center` 默认只用合成记录。[复算、追溯与覆盖演练](#连续练习和来源演练)使用 `center-audit`、`continuous-audit`、`continuous-trace`、`feasibility-empty` 和 `feasibility-synthetic`。后三个命令支持 `--details`。`match-audit`、`coaching-audit`、`transfer-audit`、`wave-audit` 分别复算原六段、预判、跨场与整波练习，均支持 `--details`。后两项可用 `--html` 生成[离线报告](#整波核对只在揭晓后运行)。`workflow.review_casebook.read_book` 校验原归档。`read_viewer` 对指定发布版本提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
 | [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。地图版 `--map` 按原帧、底图和展示包分工，独立冻结。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
 | [evaluate_lane_forecasts.py](../scripts/evaluate_lane_forecasts.py) | 路线 B，兵线预测 | `workflow.lane_forecast_study` 分离历史档案与独立试跑，`data` 生成决策特征与原版标签，`modeling.awareness` 按比赛分折比较。[范围、复验和结果](lane-forecast.md) |

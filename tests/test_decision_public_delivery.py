@@ -43,6 +43,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         "evidence-audit": "ed53ee234d1eefd686ac6854c72877a1e92f6e60d377370bd8e1938139824003",
         "coaching-audit": "3eb3a5ae0a3e0a7f640ce77db72104eee213c7e24ac492fc5eedfc00c1a0916c",
         "transfer-audit": "9aea55081cd059e5a744aa6b3191218e1b0d63d8bdc95acabcc573d33470d270",
+        "wave-audit": "a26bf857ed0f9956eb55a2e7783c33f371fcdc7e478b54470df6beb25c78c4e6",
     }
     cli = [sys.executable, "-B", "-S", "-c", bootstrap, "scripts/review_casebook.py"]
     for command, digest in expected.items():
@@ -111,6 +112,12 @@ def inspect_mode(port, route, tab):
     assert assets
     if route in ("/match", "/transfer"):
         assert {"/match-coach.js", "/match-coach-view.js"} <= assets
+        assert {
+            "/match-wave.js",
+            "/match-wave-scene.js",
+            "/match-wave-view.js",
+            "/match-wave.css",
+        } <= assets
         assert route + "-contract.js" in assets
     for name in sorted(assets):
         assert fetch(port, name).strip()
