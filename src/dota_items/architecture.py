@@ -496,6 +496,8 @@ MODULES = {
     "workflow.decision_match_coaching": ("awareness", "active"),
     "workflow.decision_match_exit": ("awareness", "active"),
     "workflow.decision_match_world": ("awareness", "active"),
+    "workflow.decision_transfer_cases": ("awareness", "active"),
+    "workflow.decision_transfer_events": ("awareness", "active"),
     "workflow.decision_audit": ("awareness", "active"),
     "workflow.decision_evidence": ("awareness", "active"),
     "workflow.decision_center": ("awareness", "active"),

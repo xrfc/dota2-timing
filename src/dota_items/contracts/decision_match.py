@@ -8,6 +8,9 @@ from .transition_player import PlayerKey
 
 SCHEMA = "carry-journey/1"
 MATCHES = tuple(range(401, 411))
+# A second, disjoint catalog shares the questions and the clock, never a ticket.
+TRANSFER_MATCHES = tuple(range(501, 525))
+TRANSFER_DIRE = frozenset((505, 506, 507, 508, 513, 514, 515, 516, 521, 522, 523, 524))
 CHAPTERS = (
     ("opening", 18),
     ("hit", 41),
@@ -57,9 +60,9 @@ def cohort(index: int) -> int:
 
 
 def player(match: int) -> PlayerKey:
-    if type(match) is not int or match not in MATCHES:
+    if type(match) is not int or match not in MATCHES + TRANSFER_MATCHES:
         raise ValueError("Unregistered synthetic practice")
-    mirrored = match == 404
+    mirrored = match == 404 or match in TRANSFER_DIRE
     return PlayerKey(
         match,
         128 if mirrored else 0,
