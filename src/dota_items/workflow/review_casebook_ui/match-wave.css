@@ -69,6 +69,15 @@
 .wv-line { display:flex; align-items:baseline; gap:14px; justify-content:space-between; }
 .wv-line b { color:var(--wv-fg); flex-shrink:0; max-width:45%; font-weight:600; }
 .wv-line span { text-align:right; color:#c9d9e3; }
+.wv .wv-money {
+  display:grid; grid-template-columns:1fr auto; margin:2px 0 0; padding-top:7px;
+  border-top:1px solid var(--wv-line); font-variant-numeric:tabular-nums;
+}
+.wv .wv-money :is(dt,dd) { margin:0; padding:3px 0; color:var(--wv-muted); font-weight:400; }
+.wv .wv-money dd { text-align:right; }
+.wv .wv-money :is(dt,dd):last-of-type { font-weight:650; color:var(--wv-fg); }
+.wv .wv-money[data-status=yes] dd:last-child { color:var(--wv-mint); }
+.wv .wv-money[data-status=conflict] dd:last-child { color:#ff9986; }
 .wv-route { display:flex; align-items:center; gap:12px; background:var(--wv-canvas); padding:14px; border-radius:10px; }
 .wv-route b { color:var(--wv-ice); }
 .wv-route i { flex:1; text-align:center; font-style:normal; font-size:12px; color:var(--wv-muted); }

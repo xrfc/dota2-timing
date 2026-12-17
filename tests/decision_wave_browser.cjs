@@ -58,10 +58,13 @@ async function walk({send,run,until,paths,failures},width,height) {
   const check=async (reason,amount)=>assert.deepEqual(await run(()=>[
     document.querySelector(".wv")?.dataset.reason,document.querySelector(".wv-payout b")?.textContent]),
     [reason,amount],"Reason or amount at "+width);
+  const ledger=async (...amounts)=>assert.deepEqual(await run(()=>
+    Array.from(document.querySelectorAll(".wv-money dd"),e=>e.innerText)),amounts,"Payment totals at "+width);
   const tree=await send("Page.getFrameTree");
   await send("Page.setDocumentContent",{frameId:tree.frameTree.frame.id,html});
   await until(()=>!!document.querySelector('.wv[data-reason="linked"]'));
   await check("linked","38 金");
+  await ledger("38 金","38 金","38 金");
   assert.deepEqual(await run(()=>[...document.querySelectorAll(".wv-trail b")].map(e=>e.textContent)),["345/1","346/1","352/2"]);
   await shot("by-unit",".wv-by-unit");
   await shot("first","header");
@@ -102,23 +105,40 @@ async function walk({send,run,until,paths,failures},width,height) {
   await check("linked","38 金");
   await change("case","example-different-enemy");
   await check("other_enemy","38 金");
+  await ledger("38 金","38 金","条件未满足");
   assert(await run(()=>[...document.querySelectorAll(".wv-trail")].some(e=>
     e.innerText.includes("352/2")&&e.innerText.includes("仅核回执")&&e.innerText.includes("520"))));
   assert.deepEqual(await run(()=>Array.from(document.querySelectorAll(".wv-unit text"),e=>e.textContent).sort()),["352/2","354/2"]);
   assert.equal(await run(()=>document.querySelector("g.wv-paid text")?.textContent),"352/2");
   await shot("targets",".wv-body");
+  await change("case","example-two-payments");
+  await ledger("79 金","79 金","79 金");
   await change("case","example-duplicate");
   await check("linked","38 金");
   await activate('[data-cut="30"]');
   await check("credit","未知");
   assert(await run(()=>document.querySelector(".wv-detail").innerText.includes("重复付款")));
+  await ledger("76 金","未知","记录冲突");
   await shot("duplicate",".wv-body");
+  await change("case","example-conflict");
+  await check("crossing","未知");
+  await ledger("38 金","未知","记录冲突");
+  for (const cut of [20,30]) {
+    await activate('[data-cut="'+cut+'"]');
+    await activate('[data-phase="credit"]');
+    assert(await run(()=>document.querySelector('[data-phase="credit"]').getAttribute("aria-label").includes("交汇代次冲突")
+      && !document.querySelector(".wv").textContent.includes("重复付款")));
+  }
+  await shot("conflict",".wv-body");
+  await change("case","example-other-lane");
+  await ledger("38 金","0 金","条件未满足");
   await change("case","example-next-start");
   await check("credit","未知");
   await activate("#neighbor");
   await check("linked","38 金");
   await change("case","example-gap");
   await check("interrupted","38 金");
+  await ledger("38 金","38 金","依据不足");
   await activate("#original");
   await change("filter","all");
   await change("case","524-46");
@@ -137,10 +157,23 @@ async function walk({send,run,until,paths,failures},width,height) {
           let n=0;
           for (let i=offset;i<Math.min(picker.length,offset+5);i++) {
             picker.selectedIndex=i;picker.dispatchEvent(new Event("change"));
+            const card=[...WaveReport.cards,...WaveReport.examples].find(c=>c.key===picker.value);
             for (const start of ["first","neighbor"]) {
               $(start).click();
-              document.querySelector('[data-cut="30"]').click();
               const wave=document.querySelector(".wv");
+              const view=card.starts[start==="first"?0:1];
+              const gold=n=>n===null?"未知":n+" 金";
+              for (const w of view.windows) {
+                wave.querySelector('[data-cut="'+w.step/30+'"]').click();
+                wave.querySelector('[data-phase="credit"]').click();
+                const missing={conflict:"记录冲突",unknown:"依据不足",no:"条件未满足"};
+                const expected=w.chain.reason==="start"?[]:[gold(w.credit.raw),gold(w.credit.amount),
+                  w.chain.status==="yes"?gold(w.chain.amount):missing[w.chain.status]];
+                const actual=Array.from(wave.querySelectorAll(".wv-money dd"),n=>n.textContent);
+                if (Number(wave.dataset.step)!==w.step || wave.dataset.reason!==w.chain.reason ||
+                    JSON.stringify(expected)!==JSON.stringify(actual))
+                  throw Error("Incorrect credit ledger "+[picker.value,start,w.step,expected,actual].join(" "));
+              }
               if (wave.dataset.step!=="900" || wave.querySelector(".wv-raw").open) throw Error("Leaked stage");
               for (const b of wave.querySelectorAll("[data-phase]")) {
                 b.click();

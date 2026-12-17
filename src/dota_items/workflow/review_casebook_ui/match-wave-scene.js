@@ -194,14 +194,20 @@ const WaveScene=(()=>{
       w.crossing.status==="no"?"本窗内未见有效交汇":mixed?"同一步有多批兵，无法锁定":"还没确认交汇";
     const least=here?Math.min(...Object.values(w.position.squared)):null;
     const firstPaid=payments.find(r=>q.paid.includes(r.id))||payments.find(r=>w.credit.reasons[r.id]==="matched");
+    function receiptHint() {
+      if (w.crossing.status==="conflict") return "交汇代次冲突，无法归属";
+      if (w.credit.status==="conflict") return "同一目标重复付款";
+      if (w.credit.amount===null) return payments.length?"有回执，归属待核对":"还没有可确认的收款";
+      if (w.credit.amount===0) return "没有对应交汇敌兵的收款";
+      return gold(w.credit.amount)+" · "+payments.filter(r=>w.credit.reasons[r.id]==="matched").length+" 笔";
+    }
     const brief={
       start:missing?"起点观察缺失":"可见己方 "+ours.length+" 只 · 敌方 "+foes.length+" 只",
       pull:w.pull.status==="yes"?routes.length+" 只兵先在线上，后进营":noPull(),
       fight:fights.length?unit(fights[0][1])+" 与野怪交战":w.fight.status==="no"?"本窗内未见交战":"缺同一步的交战依据",
       crossing:crossing?"第 "+crossing.batch+" 批 · "+(crossing.occurred[0]-at)+" 秒后交汇":noMeeting,
       position:here?"最近 "+gap(least)+(least<=500**2?" · 在范围内":" · 超出 500"):crossing?"缺同一步的本人位置":"未锁定交汇时刻",
-      credit:w.credit.status==="conflict"?"同一目标重复付款":w.credit.amount===null?"还没有可确认的收款":
-        w.credit.amount===0?"没有对应交汇敌兵的收款":gold(w.credit.amount)+" · "+payments.filter(r=>w.credit.reasons[r.id]==="matched").length+" 笔"
+      credit:receiptHint()
     };
     if (missing) for (const k of Object.keys(brief)) if (k!=="start") brief[k]="缺起点，无法核对";
     const times={
@@ -312,8 +318,14 @@ const WaveScene=(()=>{
             body.append(clocks);
           }
           if (!payments.length) note(w.seal?"这个窗口已经收齐，没看到付款。":"截至这里还没确认付款，也没有收齐记录，保留未知。");
-          line("回执原始合计",gold(w.credit.raw)+" · 可归到交汇 "+gold(w.credit.amount));
-          if (payments.length) note("先查同一目标是否重复付款，再核对地点、批次和发生先后。回执不能证明尾刀或拉野收益。");
+          const ledger=el("dl",undefined,"wv-money");
+          const unlinked={conflict:"记录冲突",unknown:"依据不足",no:"条件未满足"};
+          const whole=q.amount===null?unlinked[q.status]:gold(q.amount);
+          for (const [name,value] of [["回执原始合计",gold(w.credit.raw)],["交汇敌兵收款",gold(w.credit.amount)],
+            ["整段收款",whole]]) ledger.append(el("dt",name),el("dd",value));
+          ledger.dataset.status=q.status;
+          body.append(ledger);
+          if (payments.length) note("先按目标查重，再核对地点、批次和先后。要计入整段，还需有进营和交战依据，且本人在下一批交汇时靠近后来付款的敌兵。回执不能证明尾刀或拉野收益。");
         }
       }
       if (w.barriers.length) for (const b of read(w.barriers)) line(stamp(b.occurred),kinds[b.kind]+" · 保留已观察到的事实");
