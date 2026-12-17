@@ -1,12 +1,59 @@
 # 验证与交付
 
+## 整波复盘验收
+
+[009 使用说明](acceptance/decision-progression-20261217-009/START.txt)和[核对方法](carry-integration.md#从拉野到收款)适用于两个题库。输入只含合成设定。[事后核对约定](acceptance/decision-wave-plan-001.json)固定在 `d3256177`。源码和改题为 `ca386caa`，[清单](acceptance/decision-progression-20261217-009/manifest.json)和校验器为 `bf5e8b26`。这版不重新给预判或选例计分。
+
+### 导出和恢复整波练习
+
+在仓库根执行。第一行用工作目录生成新文件，不覆盖已有包。第二行需要本机已有登记的 Git 对象，独立核对当时内容。第三行生成旧版。查看摘要时对照下表。
+
+```bash
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 009 --bundle dota-review-public-009.zip
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 009 --recorded
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 008 --recorded --bundle dota-review-public-008.zip
+```
+
+解压后在含 `START.txt` 的目录运行。第一条用 Python 3.11 或更新版本的标准库，逐文件检查两份含答案的报告、根目录副本、登记内容和全部命令。第二条另需 pytest 和 Node，第三条再需 Playwright 和 Chromium，使用临时浏览器配置。这些附加工具只用于开发验收。
+
+```bash
+python3 -B -S scripts/verify_decision_delivery.py --release 009 --unpacked
+PYTHONPATH=src python3 -B -m pytest -q -rs tests
+PYTHONPATH=src python3 -B tests/decision_cdp.py --launch
+```
+
+在源码或解压目录中单独复算整波。从上到下分别得到首秒与相邻秒的分组统计、逐事件和逐窗口记录、可独立打开的 HTML。最后一行以 Bash 为例，Windows 建议直接用包内已核验的报告。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_casebook.py wave-audit
+PYTHONPATH=src python3 -B -S scripts/review_casebook.py wave-audit --details
+PYTHONPATH=src python3 -B -S scripts/review_casebook.py wave-audit --html > review-009-waves.html
+```
+
+| 文件 | SHA-256 |
+|---|---|
+| 009 清单 | `5be34debab1858d6072dc701a8a513d40364ce18f11966f87b8b9394108684d8` |
+| [汇总](acceptance/decision-wave-001.json) | `a26bf857ed0f9956eb55a2e7783c33f371fcdc7e478b54470df6beb25c78c4e6` |
+| `wave-audit --details` | `f9b3a1d2a3987479980d28c97f639c0a609029dcc89a3967306d955ef191cf92` |
+| `WAVES.html` | `eb69c4314afda2919ed1ab511ca8f1ce9053aaadfbbe06722766235d79db50c3` |
+| `REPORT.html`，保留 008 原文件 | `98fb8758adf4d0949e4f4bd92b7bc10dd5a2209b0a532e86f3cb8a133e827888` |
+| `dota-review-public-009.zip`，213 个文件，5,806,267 字节 | `dac6a336513c5908591a8666db73e3b3ceccfbd92828bd97b008aea2178adaa5` |
+
+### 整波复盘的反例和环境
+
+- [事件测试](../tests/test_decision_match_wave_chain.py)逐题核对收齐记录、实体代次、换命、错地点和批次、缺帧、最早交汇的全部配对、同一步付款、重复付款及延迟确认。两只敌兵即使组成四组配对也只收两笔。练习能看到的位置按二维坐标比较，500 恰好在内，超过即排除。
+- [独立实现对照](../tests/test_decision_match_wave_report.py)在 136 个原题起点与 50 个改题起点，逐个核对 744 个标准窗口，另在包含这些窗口的 6,157 个起点与截止步组合比较 Python 与 Node。打乱原始记录顺序和只提供已确认部分，结果都一致。报告检查还覆盖缺题、篡改、额外字段、内容摘要以及盲看服务器的文件范围。
+- [浏览器操作](../tests/decision_wave_browser.cjs)在 1440、1280、768、390、320 五档宽度，核对离线无请求、试题切换、截止前后一步、原题对照、重复回执、两只敌兵以及两个练习入口的揭晓和重开。最宽与最窄逐个展开全部 186 个起点的六个步骤。
+- 导出自 Linux Python 3.12.14 的工作区和 3.13.5 的登记提交。186 份源码、测试与配套文件，11 份输入、10 份固定输出。两份 ZIP 逐字节相同。分别解压后通过 19 条命令和四条回环路径，3.13.5 外层另设 C 区域且关闭 UTF-8 模式。用登记提交恢复 007 和 008，均与原包逐字节相同。未改旧清单。
+- 解压目录普通检查 647 项通过。7 项专用浏览器测试单独在 HeadlessChrome 160.0.8195.19 运行，全部通过。临时日志和截图在忽略目录 `reports/wave-public-20261217/` 下，含 `unpacked-verify.log`、`unpacked-verify313.log`、`unpacked-pytest.log`、`unpacked-browser.log` 和 `cdp-extracted/`。仓库全量和远端检查随[草稿 PR #173](https://github.com/xrfc/dota2-timing/pull/173)记录。未在原生 Windows、实体手机或真人教学中验收，未核对真实录像。
+
 ## 跨场练习验收
 
 12 月 17 日按[本轮要求](decisions/2026-12-17-carry-transfer.md)，从 `6983be6d` 继续同一主题。仅用另外 24 场合成题。先提交[比较方案](acceptance/decision-transfer-plan-001.json) `90de053c`，再提交观察、指令、结果、手列参照和展开代码 `b5fbef69`。实现 `6df9e8b2` 与报告 `aac8b1ea` 均在计分之后。[008 清单](acceptance/decision-progression-20261217-008/manifest.json)及校验器在 `65f9a2d4`。时间估计与分题复习均未通过预设的跨场条件。[主题总结](carry-integration.md#跨场练习与赛后查证)列出可复核的反例、分母、决定和后续。工程验收与跨场结果分开。
 
 ### 生成与核验独立练习包
 
-从仓库根运行。第一行严格比较工作目录，第二行读取登记的 Git 文件。导出命令只写新文件。第三行须有旧版的本机 Git 对象。无需重置工作区或读取本机档案。
+以下为 008 当时的命令。第一行仅适用于该版目录。当前仓库请对第一行也追加 `--recorded`，从登记提交重建 008，或按第二行只核对。导出命令只写新文件。第三行须有旧版的本机 Git 对象。无需重置工作区或读取本机档案。
 
 ```bash
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 008 --bundle dota-review-public-008.zip

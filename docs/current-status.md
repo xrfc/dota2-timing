@@ -1,8 +1,12 @@
 # 当前状态（2026-12-17）
 
-**[公开练习 008](acceptance/decision-progression-20261217-008/START.txt)**　按[本机启动方法](carry-integration.md#沿一局从接线走到回守)进入[跨场练习](http://127.0.0.1:18773/transfer/)。新增 24 场、384 个起点。在 508 场看同一笔收款怎样跨过确认时限，在 511、523 场从本场总结找回分题漏掉的支援风险。[独立包](validation-and-delivery.md#跨场练习验收)内有含答案的离线报告。 另有可直接打开的[整波学习页](../learning/exercises/transfer-waves.html)，对照 48 道题的预计时刻和实际站位。
+**[公开练习 009](acceptance/decision-progression-20261217-009/START.txt)**　[从拉野到收款](carry-integration.md#从拉野到收款)已接入两个题库。先练 401 场 00:46，揭晓后点“核对整波经过”。[独立包](validation-and-delivery.md#整波复盘验收)的 `WAVES.html` 可按兵核对 68 道原题和 25 道改题。`REPORT.html` 保留跨场报告。
 
-**[跨场结果](carry-integration.md#每场等权以后还有优势吗)**　首秒共同可评 164 题，时间估计答对 94 题，原条件 77 题，全猜能 92 题。去掉“单项前提”组，时间估计场均落后原条件 1.69 个百分点。[分题复习](carry-integration.md#前五条换掉了哪些风险)前五找到 42/55 条风险，原顺序 51/55。均未通过预设检查，默认保留原顺序。只涉及合成练习。当前接续见[计划 §7](development-plan-2026-10-30.md#2026-12-17-一号位跨场核对)。
+**[首秒 30 秒窗](carry-integration.md#有交汇有收款还差哪一步)**　56 题确认交汇，其中 35 题本人到位，12 题能核对交汇敌兵的回执，9 题还能向前接回两只己方兵进营和至少一只交战。另 3 题有回执，拉野依据不足。限合成题。当前接续见[计划 §7](development-plan-2026-10-30.md#2026-12-17-一号位整波复盘)。
+
+**[历史版 008](acceptance/decision-progression-20261217-008/START.txt)**　按[本机启动方法](carry-integration.md#沿一局从接线走到回守)进入[跨场练习](http://127.0.0.1:18773/transfer/)。新增 24 场、384 个起点。在 508 场看同一笔收款怎样跨过确认时限，在 511、523 场从本场总结找回分题漏掉的支援风险。[独立包](validation-and-delivery.md#跨场练习验收)内有含答案的离线报告。另有可直接打开的[整波学习页](../learning/exercises/transfer-waves.html)，对照 48 道题的预计时刻和实际站位。
+
+**[跨场结果](carry-integration.md#每场等权以后还有优势吗)**　首秒共同可评 164 题，时间估计答对 94 题，原条件 77 题，全猜能 92 题。去掉“单项前提”组，时间估计场均落后原条件 1.69 个百分点。[分题复习](carry-integration.md#前五条换掉了哪些风险)前五找到 42/55 条风险，原顺序 51/55。均未通过预设检查，默认保留原顺序。只涉及合成练习。当时的接续见[计划 §7](development-plan-2026-10-30.md#2026-12-17-一号位跨场核对)。
 
 **[历史版 007](acceptance/decision-progression-20261216-007/manifest.json)**　可[先猜结果、推算多等几秒的影响](carry-integration.md#先猜结果再改等待时间)，在本场总结里换一种顺序复习。默认保留原排序。直接从 401 场 19:00 开始，再试 405 场 38:10。可在本机[复算并导出独立包](validation-and-delivery.md#预判与分题复习验收)。
 

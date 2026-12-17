@@ -1,5 +1,15 @@
 # 阶段总结索引与完整性
 
+## 12 月 17 日一号位整波复盘
+
+[用户要求与工程选择](decisions/2026-12-17-carry-wave-chain.md) · [整波核对与入口](carry-integration.md#从拉野到收款) · [复验与恢复](validation-and-delivery.md#整波复盘验收) · [学习笔记](../learning/docs/project-ml-notes.md#两项都成立为什么不能接在一起) · [接续](development-plan-2026-10-30.md#2026-12-17-一号位整波复盘)
+
+| 工作 | 可复核的结果 | 局限 |
+|---|---|---|
+| 同一只兵的前后记录 | 34 场、68 道整波题，分别保留首秒和后一秒。首秒 30 秒窗 12 题有对应付款，9 题能从进营和交战连到收款 | 3 题收款成立但拉野缺证。无法由此确认谁拉的野、谁补了刀或造成多少收益 |
+| 事后查证 | 两个练习入口共享位置图、按兵核对和逐步时钟。另有 25 道改题对照原记录，检查错目标、混批、重复和迟到 | 改题不参加原评分，未做新的预测比较 |
+| [009 独立包](acceptance/decision-progression-20261217-009/START.txt) | 19 条命令、四个本机入口和两份离线报告。两版 Python 导出内容相同 | 限公开合成记录，未验证真实选例、教学效果或模型收益。整库与远端验收随草稿 PR 记录 |
+
 ## 12 月 17 日一号位跨场核对
 
 [任务边界](decisions/2026-12-17-carry-transfer.md) · [主题总结和自测](carry-integration.md#跨场练习与赛后查证) · [事前方案](acceptance/decision-transfer-plan-001.json) · [验收与恢复](validation-and-delivery.md#跨场练习验收) · [每场权重](../learning/docs/project-ml-notes.md#多答对两题为什么场均反而低) · [进展与接续](development-plan-2026-10-30.md#2026-12-17-一号位跨场核对)

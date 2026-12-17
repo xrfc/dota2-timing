@@ -1,5 +1,7 @@
 # 文档索引
 
+**009 整波复盘**　[从拉野到收款](carry-integration.md#从拉野到收款) · [同一只兵的依据](carry-integration.md#401-场的-38-金能追到哪里) · [改题对照](carry-integration.md#用改题查证据边界) · [核对约定](acceptance/decision-wave-plan-001.json) · [离线包与复验](validation-and-delivery.md#整波复盘验收)
+
 **008 跨场练习**　[从 501 场开始](carry-integration.md#跨场练习与赛后查证) · [按场与按题](carry-integration.md#每场等权以后还有优势吗) · [前五漏掉的风险](carry-integration.md#前五条换掉了哪些风险) · [独立包和离线报告](validation-and-delivery.md#跨场练习验收) · [启动说明](acceptance/decision-progression-20261217-008/START.txt) · [整波对照图](../learning/exercises/transfer-waves.html)
 
 **007 预判与分题复习**　[先猜结果](carry-integration.md#先猜结果再改等待时间) · [逐场核对](carry-integration.md#两种预判在哪些题上不同) · [选例的取舍](carry-integration.md#换一种顺序复习) · [独立验收和打包](validation-and-delivery.md#预判与分题复习验收)
