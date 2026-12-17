@@ -120,6 +120,117 @@ def check_page(page, output: Path) -> None:
     assert not errors, errors
 
 
+def check_wave_lesson(browser) -> None:
+    """Read the answer sheet from disk in a separate context, without a practice server."""
+    lesson = (ROOT / "exercises/transfer-waves.html").as_uri()
+    screenshots = ROOT / "output" / "screenshots"
+    screenshots.mkdir(parents=True, exist_ok=True)
+    for width, height in ((1440, 960), (1280, 900), (768, 1024), (390, 844), (320, 740)):
+        touch = width <= 768
+        context = browser.new_context(
+            viewport={"width": width, "height": height},
+            offline=True,
+            is_mobile=touch,
+            has_touch=touch,
+        )
+        page = context.new_page()
+        errors = []
+        requests = []
+        page.on("pageerror", lambda error, errors=errors: errors.append(str(error)))
+        page.on("request", lambda request, requests=requests: requests.append(request.url))
+        page.goto(lesson)
+        expect(page.locator("#sheet")).to_have_value("502-46")
+        expect(page.locator("#finding")).to_contain_text("610 单位")
+        expect(page.locator("#stat")).to_contain_text("5 次提前、9 次较晚、4 次准时")
+        if width in (1440, 390):
+            page.screenshot(path=str(screenshots / f"waves-{width}.png"), full_page=True)
+        click = page.tap if touch else page.click
+        click("#edge")
+        expect(page.locator("#trial")).to_contain_text("靠近 110 单位，刚好接到")
+        marked = page.locator("#virtual").get_attribute("cx")
+        if touch:
+            click("#outside")
+        else:
+            page.locator("#distance").press("ArrowRight")
+        assert marked != page.locator("#virtual").get_attribute("cx")
+        expect(page.locator("#trial")).to_contain_text("超出 1 单位")
+        expect(page.locator("#fact")).to_have_text("不能")
+        expect(page.locator("#lane-text")).to_contain_text("超出接线范围 110")
+        click("#restore")
+        expect(page.locator("#value")).to_have_text("610")
+        for name, count in (("onTime", 4), ("yes", 18), ("no", 2), ("right", 24), ("missing", 4)):
+            click(f'[data-kind="{name}"]')
+            expect(page.locator("#sheet option")).to_have_count(count)
+        click('[data-target="510-2140"]')
+        expect(page.locator("#clock-text")).to_contain_text("早 4 秒")
+        expect(page.locator("#lane-text")).to_contain_text("274 单位")
+        click('[data-target="508-2140"]')
+        expect(page.locator("#trial")).to_contain_text("超出 1 单位")
+        click('[data-target="517-2140"]')
+        expect(page.locator("#fact")).to_have_text("不能")
+        expect(page.locator("#measure")).to_be_hidden()
+        click("#second")
+        expect(page.locator("#fact")).to_have_text("能")
+        expect(page.locator("#estimate")).to_have_text("不能")
+        click('[data-target="516-46"]')
+        expect(page.locator("#finding")).to_contain_text("缺本人站位")
+        expect(page.locator("#measure")).to_be_hidden()
+        click('[data-target="524-46"]')
+        expect(page.locator("#figures")).to_be_hidden()
+        expect(page.locator("#fact")).to_have_text("未知")
+        expect(page.locator("#lane-plot svg")).to_have_count(0)
+        click("#previous")
+        click("#next")
+        expect(page.locator("#sheet")).to_have_value("524-46")
+        click("#records-panel summary")
+        check_all_wave_windows(page)
+        assert requests == [lesson] and not errors, (width, requests, errors)
+        context.close()
+
+
+def check_all_wave_windows(page) -> None:
+    # Check both seconds of each of the 48 pairs, including the only missing position.
+    result = page.evaluate(
+        """() => {
+        const $=id=>document.getElementById(id), rows=JSON.parse($("records").textContent);
+        const answers={yes:"能",no:"不能",unknown:"未知"};
+        const counts={position:0,other:0};
+        for (const r of rows) {
+          if (!r.offset) {
+            $("sheet").value=r.match+"-"+r.second;
+            $("sheet").dispatchEvent(new Event("change"));
+          } else $("second").click();
+          const check=(ok,why)=>{
+            if (!ok) throw Error([innerWidth,r.match,r.second,why].join("/"));
+          };
+          check($("fact").textContent===answers[r.outcome],"answer");
+          check($("estimate").textContent===answers[r.prediction],"forecast");
+          check(r.evidence.every(x=>$("facts").textContent.includes(x[3])),"evidence");
+          check($("facts").querySelectorAll("code").length===r.evidence.length,"stale evidence");
+          check($("figures").hidden===!r.hero,"missing observation");
+          check(!$("measure").hidden===(r.evidence.length===3),"missing position");
+          if (r.evidence.length===3) {
+            const distance=Math.abs(r.evidence[2][2][0]-r.evidence[1][2][0]);
+            check(Number($("distance").value)===distance,"ruler reset");
+            const old=$("facts").innerText;
+            for (const d of [0,500,501,1000]) {
+              $("distance").value=d;
+              $("distance").dispatchEvent(new Event("input"));
+              const x=Number($("virtual").getAttribute("cx"));
+              check(x>10 && x<432,"ruler position");
+              check($("facts").innerText===old && $("fact").textContent===answers[r.outcome],
+                    "the simulation changed the record");
+            }
+            counts.position++;
+          } else counts.other++;
+          check(document.documentElement.scrollWidth<=innerWidth+1,"overflow");
+        }
+        return counts;
+        }"""
+    )
+    assert result == {"position": 85, "other": 11}, result
+
+
 def main() -> None:
     (ROOT / "output").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="browser-") as folder:
@@ -148,10 +259,9 @@ def main() -> None:
             context = browser.new_context(viewport={"width": 1440, "height": 1000})
             check_page(context.new_page(), output)
             context.close()
+            check_wave_lesson(browser)
             browser.close()
-    print(
-        "Browser checks passed: navigation, progress, notes, filters, labs, import/export, mobile."
-    )
+    print("Browser checks passed for learning, progress, labs and the 96 offline wave windows.")
 
 
 if __name__ == "__main__":
