@@ -1,5 +1,40 @@
 # 验证与交付
 
+## 连续路线复验
+
+[从对线末期跟到中期](carry-journey.md) · [范围与许可](decisions/2026-12-18-carry-journey.md) · [源码与产物指纹](acceptance/carry-journey-20261218-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
+
+### 只用公开文件
+
+在仓库根目录执行。前两条只需要 Python 3.11 或更高版本的标准库。第三条输出可直接本地打开的独立网页。所有命令只运行[构造练习](../learning/exercises/carry-journey.html)，不会搜索录像。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_journey.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_journey.py
+PYTHONPATH=src python3 -B -S scripts/review_carry_journey.py --html
+```
+
+- [实现前约定](decisions/2026-12-18-carry-journey.md)在 `dd6a631e`，角色与读数在 `4798b5b4`，接触、付款和路线在 `0387e7c3`，离线复盘与清单在 `db3dae3013802ec0949ec5fb1621c8f88faf983a`。需要还原时，把该提交用 `git archive` 解到新空目录，从那里运行第一条命令。不要混用不同版本的页面和指纹。
+- 复验独立生成两次构造输入，重算结构化结果、文字说明和 HTML，同时检查 69 个源码与资源文件。页面用哈希限定页内脚本和样式，按原字节比较。清单只接受构造结果。它能检查漂移，无法认证整套被替换的仓库。
+- 从该提交只导出登记的 69 个文件、清单和 HTML，在没有 `data/` 或 `reports/` 的目录分别以 Python 3.12、3.13 关闭第三方包复验，构造输出一致。改动页内脚本来源后检查拒绝通过。缺少登记文件时受限入口停止，无结果和异常堆栈输出。原有六份汇总另走[真实发育复盘验收](#真实发育复盘验收)。
+
+### 受限核查与恢复
+
+本轮许可只适用于原工作区的同一份材料和约定时段。公开文件不含任何真实单场轨迹、摘要或结论。恢复公开练习不需要、也不能用它恢复本地记录。许可或文件不可用时到此为止，不另取录像。
+
+1. 获准时仅在原工作区的新进程运行 `PYTHONPATH=src .venv/bin/python -B scripts/review_carry_journey.py --fixture`。此选项不能和其他输出模式合用。先验新旧公开交付，再核对[原始登记与兼容环境](#单场核验和恢复)、上轮私有清单对同一原件及元数据的指纹。按原生时钟两遍读取，重叠时段需重现上轮匿名结果。
+2. 早段 60–600 秒只用于角色分路，正补字段只读 900 秒。600–1499 秒逐秒跟踪同一人。按队独立重算分路与正补差，核对身份、接触、每笔收入、断档、泉水停留和到场前后的顺序。另用截断到暂停点的过去重算可见条件，再单独改变本方不可见的坐标，检查暂停依据和路线是否漂移。这些交叉检查共用同一解码器。
+3. 命令仅在工作区被忽略的受限目录生成 `carry-journey.html`、`journey.md`、`journey.json`，终端只给出状态。目录权限为 `0700`，文件为 `0600`。既有文件内容不一致、目录过宽或路径含软链接时拒绝写入。程序不下载、上传或修改原件。不要把文件或单场结论放进 Git、CI、公开练习或 PR。
+
+### 路线回归
+
+```bash
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_journey*.py tests/test_carry_macro*.py tests/test_architecture*.py tests/test_docs_links.py
+.venv/bin/python -B learning/tests/browser_check.py
+```
+
+自动检查覆盖分路缺失、平票和正补边界，支付与观察时刻先后、同秒多事件、断档、死亡、可见性与金额冲突。离线浏览器回归需 Playwright 和 Chromium，覆盖 320、390、760、768、1280、1440 像素宽。核对触控、键盘、先隐藏后果、前后跳转、活动筛选、身份未定和离线请求。专项测试包含旧回归，不与全量套件重复相加。全量检查及交付状态见[草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)。真实使用体验和教学效果未做用户验收。
+
 ## 真实发育复盘验收
 
 [能力和口径](carry-macro.md) · [决定和许可](decisions/2026-12-18-carry-macro.md) · [本轮交付](https://github.com/xrfc/dota2-timing/pull/173)。原开发组和本地单场走两个入口。默认命令只需 Python 3.11 或以上的标准库。从根目录运行。

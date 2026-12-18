@@ -1,5 +1,7 @@
 # 独立学习区
 
+**[下一站去哪](exercises/carry-journey.html)**　直接打开独立构造的离线练习。试着在 11:00 暂停，判断队友受击后能否先收一笔，再看哪一秒到场、哪一秒真正打到原对手。[学习笔记](docs/project-ml-notes.md#先暂停再看后果) · [证据范围](../docs/carry-journey.md)。
+
 **[朝营地走，后来有野怪收入吗？](exercises/carry-macro.html#receipts)**　用原 140 场开发组的匿名汇总，切换营地远近，对比“朝营地走的起点中有多少收到钱”和“收到钱的起点中有多少朝营地走”。[为什么这两个比例不同](docs/project-ml-notes.md#先认清分母再讨论转野)。 再换到[刷钱或支援](exercises/carry-macro.html#choice)，先判断条件，再核对实际行动。
 
 **[兵线准时交汇，为什么还是没接到？](exercises/transfer-waves.html)**　直接在浏览器中打开这一页，先看 502 场，再选 510 场。用距离尺试 500 和 501 单位，比较同一题相邻秒的截止点。48 道合成整波题含答案，不读取工作区或保存个人学习进度。[题设与局限](docs/project-ml-notes.md#准时交汇仍然可能接不到兵)

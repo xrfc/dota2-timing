@@ -1,5 +1,15 @@
 # 阶段总结索引与完整性
 
+## 12 月 18 日一号位身份与连续发育
+
+[范围与许可](decisions/2026-12-18-carry-journey.md) · [完整说明](carry-journey.md) · [独立构造练习](../learning/exercises/carry-journey.html) · [证据、复验和恢复](validation-and-delivery.md#连续路线复验) · [学习笔记](../learning/docs/project-ml-notes.md#先暂停再看后果)
+
+| 阶段 | 工程交付与验证 | 局限和接续 |
+|---|---|---|
+| 从开局分路核到同一人 | U8 赛后规则与独立计数交叉核对。构造练习覆盖差值 25 和 24，以及不合格时停止选人 | 角色是规则代理。15:00 前的判断不取后来的正补差 |
+| 从上一笔跟到下一笔 | 按秒保留状态，按接触串起收线、野区、换区、泉水和支援。固定窗口核两类收款，分开到场和共同交战 | 断档不补路。没有反事实收益或成功标签。真实单场信息限原工作区 |
+| 离线复盘与交接 | 逐段暂停、五分钟概览和逐笔核对。独立导出 71 份公开文件、双版本复算、六种宽度交互回归 | 未训练、未解封。交付见[草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)，接续见[计划 §7](development-plan-2026-10-30.md#2026-12-18-一号位身份与连续发育) |
+
 ## 12 月 18 日真实复盘与一号位发育路线
 
 [排期调整与许可](decisions/2026-12-18-carry-macro.md) · [范围与结论](carry-macro.md) · [离线复盘](../learning/exercises/carry-macro.html) · [复验与恢复](validation-and-delivery.md#真实发育复盘验收) · [学习笔记](../learning/docs/project-ml-notes.md#先认清分母再讨论转野) · [接续](development-plan-2026-10-30.md#2026-12-18-一号位发育路线与宏观决策)
