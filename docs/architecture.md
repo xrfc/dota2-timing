@@ -1,4 +1,10 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-17）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-18）
+
+## 交汇后的攻击与付款
+
+[合成记录契约](../src/dota_items/contracts/decision_attack.py)用 `carry-attack/1` 为每道副本划定独立的事件范围。[来源和时序检查](../src/dota_items/data/decision_attack_evidence.py)先按来源与发次分组，再看目标，防止同一发跨兵重用。按发生时刻核对前摇、发射、弹道与扣血，确认步决定当下可用的事实。[逐只核算](../src/dota_items/data/decision_attack_ledger.py)保留致死、正补、付款和整波四项结果，并把每笔拟归到本人攻击的款项送回[原攻击归属核对](../src/dota_items/data/attack_credit.py)验证。缺失的事实不从金额或时刻推定。
+
+[合成题构造](../src/dota_items/workflow/decision_attack_examples.py)复核首次交汇，截去此前题目的结果和收齐记录，只继承交汇及以前已知的背景。后续根据[手写记录](acceptance/decision-attack-examples-001.json)展开，按两个起点分别截断。[汇总](../src/dota_items/workflow/decision_attack_audit.py)分开统计原题与副本，核对两类明细的独立指纹。
 
 ## 整波核对只在揭晓后运行
 
@@ -201,7 +207,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 282 / 3 | 141 |
+| `awareness` | 路线B 意识决策 | 287 / 3 | 141 |
 <!-- /track-table -->
 
 依赖规则：
