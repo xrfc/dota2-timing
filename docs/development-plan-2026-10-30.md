@@ -411,6 +411,10 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-18 支援到场与退出交战
+
+[本轮要求与核查约定](decisions/2026-12-18-carry-exit.md)。接续下节，以草稿 [#173](https://github.com/xrfc/dota2-timing/pull/173) 的 `c69552f0` 为起点。从一号位到场、已在场与未到场分别核实追击、掩护、转塔和回到发育的条件，追到下一笔实收。单场事实与判断仍只留原工作区。
+
 ### 2026-12-18 队友接战后的支援时机
 
 [本轮要求与核查约定](decisions/2026-12-18-carry-response.md)。接续下节，以草稿 [#173](https://github.com/xrfc/dota2-timing/pull/173) 的 `98e26a36` 为起点，仍按原规则选人和保留队友受击信号。先核位移、到场时间、队友和目标压力，再看先收线与立即支援的实际先后，分开有条件的路线判断与未知。单场记录及结论只留原工作区。
