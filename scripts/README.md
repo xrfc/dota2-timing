@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[一号位发育与支援](../docs/carry-macro.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_macro.py --check` 核对六份公开汇总、源码指纹和[离线页](../learning/exercises/carry-macro.html)。去掉 `--check` 输出 JSON，改为 `--html` 输出自包含页面。另有[仅供本轮单场的本地核对](../docs/validation-and-delivery.md#单场核验和恢复)，不搜索录像、不联网。
+
 运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 核对[公开练习 010](../docs/validation-and-delivery.md#出刀复盘验收)的四个入口、固定输入和 22 条命令的输出。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py`。追加 `--bundle dota-review-public-010.zip` 在全部检查通过后导出新的独立包，不覆盖同名文件。解压后读 `START.txt`，在解压目录用 `python -B -S scripts/verify_decision_delivery.py --release 010 --unpacked` 复核三份含答案的报告及根目录副本。另备 pytest 和 Node 时可用 `python -m pytest -q -rs tests` 做公开专项。独立包的 `pytest.ini` 只收集按场练习、专用浏览器验收及标准库交付测试。
 
 [出刀与收款](../docs/carry-integration.md#交汇后的这一刀)用 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py attack-audit` 分开汇总 68 道整波原题和 42 道手编副本。`--details` 列出两个起点的原始记录与逐次确认的依据。`--html` 导出含答案的 `ATTACKS.html`。两个选项分开使用。
