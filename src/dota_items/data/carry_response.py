@@ -10,6 +10,7 @@ from .carry_journey_role import identify
 from .carry_macro_evidence import Observations
 from .carry_response_choices import assess, choose
 from .carry_response_context import visible_context
+from .carry_response_follow import simulate
 from .carry_response_mobility import estimate
 from .carry_response_route import opportunity, reconstruct
 
@@ -77,7 +78,12 @@ def _case(track, frames, events, signal, original, receipts):
     contact = None if op is None else alert if op == t else freeze(track, frames, signal, op)
     actual = reconstruct(track, frames, events, receipts, signal, original, contact)
     changes = _changes(track, frames, signal, contact, actual)
+    pauses = [alert]
+    if op is not None and op > t:
+        pauses.append(contact)
+    tests = [s for v in pauses if (s := simulate(track, frames, signal, v, actual))]
     return dict(
+        pursuit=tests,
         alert=alert,
         opportunity=reason,
         contact=contact,

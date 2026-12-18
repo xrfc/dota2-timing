@@ -341,6 +341,91 @@ def check_journey_report(browser) -> None:
         context.close()
 
 
+def check_response_report(browser) -> None:
+    """No verdict, future payment or pursuit table before the explicit reveal."""
+    report = (ROOT / "exercises/carry-response.html").as_uri()
+    for width, height in (
+        (1440, 960),
+        (1024, 768),
+        (768, 1024),
+        (560, 800),
+        (390, 844),
+        (320, 740),
+    ):
+        mobile = width <= 768
+        ctx = browser.new_context(
+            viewport={"width": width, "height": height},
+            offline=True,
+            is_mobile=mobile,
+            has_touch=mobile,
+        )
+        page = ctx.new_page()
+        errors, requests = [], []
+        page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
+        page.on("request", lambda r, requests=requests: requests.append(r.url))
+        page.set_default_timeout(3000)
+        page.goto(report)
+
+        def choose(title, p=page, touch=mobile):
+            button = p.get_by_role("button", name=title, exact=True)
+            button.tap() if touch else button.click()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        expect(page.locator(".label")).to_contain_text("独立构造练习")
+        expect(page.locator(".result,.advisor")).to_have_count(0)
+        assert "金。" not in page.locator("#desk").inner_text()
+        assert (
+            page.locator(".comparison button").first.evaluate(
+                "b=>getComputedStyle(b).backgroundColor===getComputedStyle(b.closest('.group')).backgroundColor"
+            )
+            is False
+        )
+        choose("再等 4 秒")
+        expect(page.locator(".choice-result")).to_contain_text("11:44")
+        choose("短收再走")
+        expect(page.locator(".advisor")).to_contain_text("可短收")
+        choose("看途中变化 →")
+        expect(page.locator("#stage")).to_be_focused()
+        expect(page.locator(".result,.trace,.pursuit")).to_have_count(0)
+        choose("揭晓实际走向 →")
+        expect(page.locator(".verdict")).to_contain_text("短收有依据")
+        expect(page.locator(".pursuit tbody tr")).to_have_count(4)
+        expect(page.locator(".trace")).to_contain_text("11:45")
+        choose("下一处 →")
+        expect(page.locator(".result,.advisor")).to_have_count(0)
+        expect(page.locator(".trip")).to_contain_text("传塔")
+        choose("直接复盘")
+        expect(page.locator(".verdict")).to_contain_text("及时接应")
+        choose("下一处 →")
+        choose("直接复盘")
+        expect(page.locator(".verdict")).to_contain_text("复查停留")
+        choose("下一处 →")
+        choose("看途中变化 →")
+        expect(page.locator("#stage")).to_contain_text("16:04")
+        choose("先看情况")
+        choose("揭晓实际走向 →")
+        expect(page.locator(".decisions .advisor")).to_have_count(2)
+        choose("下一处 →")
+        choose("直接复盘")
+        expect(page.locator(".facts")).to_contain_text("改为")
+        choose("重新判断")
+        page.locator("#filter").select_option("lane")
+        expect(page.locator("#picker option")).to_have_count(4)
+        choose("乙方")
+        expect(page.locator("#desk")).to_contain_text("身份未定")
+        choose("甲方")
+        if mobile:
+            page.locator("#picker").select_option("3")
+        else:
+            page.locator(".stamp").nth(3).press("Enter")
+        expect(page.locator("#stage")).to_contain_text("16:00")
+        page.get_by_role("button", name="现在支援", exact=True).press("Space")
+        expect(page.locator(".advisor")).to_contain_text("目标要取舍")
+        expect(page.locator(".facts")).to_have_count(0)
+        assert not errors and requests == [report], (errors, requests)
+        ctx.close()
+
+
 def main() -> None:
     (ROOT / "output").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="browser-") as folder:
@@ -372,8 +457,9 @@ def main() -> None:
             check_wave_lesson(browser)
             check_macro_report(browser)
             check_journey_report(browser)
+            check_response_report(browser)
             browser.close()
-    print("Browser checks passed for lessons, 96 wave windows, macro and journey review.")
+    print("Browser checks passed for lessons, 96 wave windows, macro, journey and support.")
 
 
 if __name__ == "__main__":

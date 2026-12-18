@@ -104,9 +104,16 @@ def assess(alert, contact, actual, changes):
     if not arrived and (observed["state"] != "complete" or actual["line"]["lost"] is not None):
         return "incomplete"
     if direction == "far":
+        initial = alert["choice"]["direction"]
+        if initial in ("support", "tight"):
+            return "window_closed"
+        if initial == "competing":
+            return "trade"
         return "far"
     if direction == "competing":
         return "trade"
+    if actual["pattern"] in ("ally_met", "met_during_farm"):
+        return "met"
     if direction == "recheck":
         return "uncertain"
     if paid:
@@ -133,8 +140,6 @@ def assess(alert, contact, actual, changes):
         for c in actual["line"]["casts"]
     ):
         return "early_cast"
-    if actual["pattern"] == "ally_met":
-        return "met"
     if arrived and early:
         return "fits_early"
     if direction in ("support", "tight"):

@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none';
+ form-action 'none'; style-src 'sha256-4igttCW32QbEjxVoAKE9moS9xIRlzAN5qQwW5i1aSys='; script-src 'sha256-CnMtOlxLjGBrUPXv298VGNerSPoS5DlcXcK6w+HaQhY='">
+<title>一号位接应手册 · 独立构造练习 · 无真实对局</title>
+<style>/* A paper-like decision notebook. The two route colors stay consistent after reveal. */
+:root {
+  color-scheme:light;
+  --paper:#f2f3ed;
+  --ink:#142f30;
+  --muted:#526765;
+  --light:#f7f9f5;
+  --line:#dce3dd;
+  --accent:#08685a;
+  --mint:#dfefe6;
+  --warm:#aa4421;
+  --sand:#f9e9c9;
+  --gold:#d8a031;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  background:var(--paper);
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body, h1,h2,h3,h4,p,ul {margin:0}
+body {line-height:1.62}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wrap {width:min(1216px,94%);margin:auto}
+header {background:#103734;color:white}
+.mast,.brand,.intro,.row,.footnav,.stage-title,.bar-row,.keys,.comparison,.life,.local {
+  display:flex;align-items:center;gap:12px;
+}
+.mast,.intro,.row,.footnav,.comparison {justify-content:space-between}
+.mast {min-height:58px;padding:8px 0}
+.brand {font-size:16px;font-weight:700;letter-spacing:1px}
+.brand span {color:#b3d2c5;font-weight:500;font-size:13px}
+.brand svg {color:#efbd5d}
+.label {font-size:13px;color:#e2f0e8;border:1px solid #577a74;border-radius:50px;padding:3px 12px}
+.intro {padding:26px 0}
+h1 {font-size:clamp(26px,3.2vw,38px);line-height:1.35;letter-spacing:-.6px}
+.intro p {margin-top:7px;color:var(--muted)}
+a,.link,summary {font-weight:600;color:var(--accent)}
+a {text-underline-offset:5px;text-decoration-color:#88af9f;white-space:nowrap}
+a span {font-size:18px}
+button,select {font:inherit;font-size:14px;background:white;color:var(--ink);border:1px solid #cfdad3;
+  padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;line-height:1.5;min-height:40px}
+select {padding:5px 8px;font-weight:500}
+button:disabled {cursor:default;opacity:.52}
+button:hover:not(:disabled),select:hover {border-color:var(--accent);color:var(--accent);background:#f1f9f5}
+.group button[aria-pressed=true],.teams button[aria-pressed=true],button.primary,.primary:hover:not(:disabled),
+button[aria-pressed=true]:hover:not(:disabled) {background:var(--accent);color:white;border-color:var(--accent)}
+.primary:hover:not(:disabled) {background:#124d42}
+button.link {background:none;border-color:transparent;padding-left:0}
+:focus-visible {outline:3px solid #c98a12;outline-offset:3px}
+.layout {display:grid;grid-template-columns:222px minmax(0,1fr);gap:22px;align-items:start}
+aside,.card,.advisor,.verdict {
+  background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 3px #142f3004;
+}
+aside {padding:14px;position:sticky;top:12px}
+.teams,.group,.stats {display:flex;gap:4px}
+.teams,.group {padding:4px;background:#eaf0eb;border-radius:10px}
+.teams button,.group button {background:transparent;border:1px solid transparent;min-height:34px;padding:5px 12px}
+.teams button,.comparison button {flex:1}
+#sideNote,.small,.caption,footer {font-size:13px;color:var(--muted)}
+#sideNote {margin:12px 0}
+#navigation .row {padding-top:12px;border-top:1px solid var(--line);gap:2px}
+#navigation label:not(.sr) {font-size:14px;font-weight:600}
+#filter {font-size:13px;min-height:34px;padding:4px}
+#cases {position:relative;display:grid;gap:3px;max-height:min(48vh,530px);overflow:auto;
+  padding:4px 2px;margin:8px -2px}
+#picker {display:none}
+.stamp {display:grid;grid-template-columns:1fr 8px 3.4em;gap:9px;align-items:center;text-align:left;
+  font-size:13px;font-weight:500;min-height:46px;padding:6px 10px;border-color:transparent}
+time {font-family:var(--mono);font-size:17px;font-weight:600;letter-spacing:-.5px}
+.stamp[aria-pressed=true],.stamp[aria-pressed=true]:hover:not(:disabled) {
+  background:var(--mint);border-color:#bfded0;color:#075f52
+}
+.dot {display:block;width:7px;height:7px;border-radius:50%;background:#328171}
+.dot.partial {background:#768988}
+.dot.high {background:#c2542f}
+.dot.raised {background:#c0801c}
+.role {border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+summary {cursor:pointer}
+details p {margin-top:7px}
+article,.context>*,.goals,.comparison>*,.stats>*,.decisions>*,.result,.trip {min-width:0}
+#stage {margin:0 0 14px;scroll-margin-top:12px}
+#stage:focus {outline:none}
+.stage-title time {font-size:27px;color:var(--accent)}
+h2 {font-size:21px;line-height:1.34}
+h3 {font-size:17px}
+h4 {font-size:15px;margin-top:18px}
+#desk,.result,.decisions {display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.context {display:grid;grid-template-columns:.97fr 1.13fr;gap:14px}
+.card,.advisor,.verdict {padding:20px 22px}
+.card p {font-size:14px}
+.card p.small {font-size:13px}
+.pressure {display:flex;flex-direction:column}
+.pill,.counter,.caption {font-size:13px;font-weight:600}
+.pill {padding:3px 10px;border-radius:40px;background:var(--mint);color:var(--accent)}
+.pill.raised {background:#fff0d3;color:#895607}
+.pill.high {background:#fbe5db;color:#9b3513}
+.pill.partial {background:#e9edef;color:#425961}
+.life {margin:6px 0}
+.life b {font:700 30px var(--mono);letter-spacing:-1px}
+meter {width:100%;height:14px;border:0;background:#e6ede8;border-radius:5px}
+meter::-webkit-meter-bar {background:#e6ede8;border:0;border-radius:5px}
+meter::-webkit-meter-optimum-value {background:var(--accent)}
+.high meter::-webkit-meter-optimum-value {background:var(--warm)}
+meter::-moz-meter-bar {background:var(--accent)}
+.stats {padding:10px 0 0;margin-top:12px;border-top:1px solid var(--line)}
+.stats>div {flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:3px}
+.stats span {font-size:13px;color:var(--muted)}
+.stats b {font-size:17px}
+.pressure .small {margin-top:5px}
+.geography {display:flex;flex-direction:column;justify-content:space-between}
+.local {align-items:flex-start;gap:14px;flex-direction:row-reverse}
+.map {width:45%;max-width:210px;flex-shrink:0;align-self:center}
+.map svg {background:#f4f7f3;border-radius:9px;display:block;width:100%}
+.gridline {stroke:#d7e2da;fill:none;stroke-width:.55}
+.self {fill:var(--accent);stroke:white;stroke-width:1.3}
+.ally {fill:var(--warm)}
+.ring {fill:#b95b1b16;stroke:var(--warm);stroke-width:1}
+.site {fill:#8e9c94;stroke:white;stroke-width:.8}
+.site.loss {fill:#c18616;stroke:#85590f}
+.aim {stroke:var(--accent);stroke-width:1.3;stroke-dasharray:3 3}
+.keys {gap:10px;font-size:12px;margin-top:6px;color:var(--muted);flex-wrap:wrap;justify-content:center}
+.keys span:before {content:"";display:inline-block;width:7px;height:7px;margin-right:4px;
+  background:var(--accent);border-radius:100%;vertical-align:1px}
+.keys .k-ally:before {background:var(--warm)}
+.keys .k-site:before {background:#83948c;border-radius:1px}
+.goals {flex:1}
+.goals b {font-size:14px;display:block;margin-top:8px}
+.goals p {margin-top:4px;font-size:13px}
+.fold {margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.fold p {color:var(--muted)}
+.counter {color:var(--muted);white-space:nowrap}
+.comparison {margin:13px 0 15px}
+.comparison .group {flex:1;white-space:nowrap;max-width:515px}
+.choice-result {display:flex;flex-direction:column;text-align:right}
+.choice-result b {font-size:17px}
+.choice-result span {font-size:13px;color:var(--accent)}
+.choice-result span.risk {color:var(--warm)}
+.bars {background:var(--light);padding:9px 14px;border-radius:9px;margin-bottom:6px}
+.bar-row {font-size:14px;line-height:1.9}
+.bar-row>span {min-width:4.4em}
+.bar-row svg {flex:1;min-width:0;height:16px}
+.bar-row b {width:5.4em;text-align:right}
+.rail {fill:#e2e9e3}
+.fast {fill:var(--accent)}
+.slow {fill:#839b95}
+.waiting {fill:var(--gold)}
+.deadline {stroke:#243e3a;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.actions {margin-top:15px}
+.actions .primary {padding:9px 22px}
+.advisor,.hint {background:#e1f0e6;border:1px solid #c8dfd3;box-shadow:none}
+.hint {padding:11px 15px;border-radius:10px;font-size:14px}
+.feedback .advisor {margin-top:12px}
+.advisor p {font-size:14px;margin-top:4px}
+.advisor h3 {color:#0a594a;margin-top:5px}
+.footnav {margin:18px 0}
+.footnav button {background:transparent;border-color:#c6d0ca}
+.verdict {background:#123b37;color:white;border-color:#123b37}
+.verdict .caption {color:#facb79}
+.verdict h2 {font-size:26px;margin:6px 0}
+.decisions {grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
+.trace>svg {display:block;width:100%;margin-top:12px;font:14px var(--mono);fill:var(--muted)}
+.reach {fill:#e9f3eb}
+.guide {stroke:#bdccc5;stroke-dasharray:4 3}
+.moving {stroke:var(--accent);fill:var(--accent)}
+.fixed {stroke:var(--warm);fill:var(--warm)}
+line.moving,line.fixed {stroke-width:2.4;stroke-linecap:round}
+.facts ul {padding-left:19px}
+.facts p,.facts li,.pursuit p {margin-top:7px;font-size:14px}
+.ledger {width:100%;border-collapse:collapse;margin:10px auto;font-size:14px;text-align:left}
+.ledger td,.ledger th {padding:9px;border-bottom:1px solid var(--line)}
+.ledger th {background:var(--light);font-size:13px;color:var(--muted)}
+.ledger tbody tr:last-child td {border-bottom:0}
+#rules {margin:14px 0 0;border-top:1px solid #c5d1ca;padding:18px 0;scroll-margin:25px}
+#rules p {color:var(--muted);font-size:14px}
+footer {padding-bottom:28px}
+
+@media(max-width:1050px) {
+  .layout {grid-template-columns:202px minmax(0,1fr);gap:16px}
+  .context {grid-template-columns:1fr 1fr}
+  .card,.advisor {padding:17px}
+  .comparison .group button {padding:6px 7px}
+  .map {width:42%}
+  .keys {gap:5px}
+  .local {gap:9px}
+  #filter {font-size:12px}
+}
+@media(max-width:920px) {
+  .layout {grid-template-columns:minmax(0,1fr)}
+  aside {position:static;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:11px}
+  .role {padding:0;border:0;flex:0 0 auto}
+  .role[open] {flex-basis:100%}
+  #sideNote,#cases,#navigation label {display:none}
+  #picker {display:block;min-width:0;background:#f6f9f6}
+  #navigation {display:flex;gap:7px;flex:1}
+  #navigation .row {padding:0;border:0}
+  #navigation select {font-size:14px;min-height:40px}
+  .teams button {padding:6px 15px}
+  .intro {padding:20px 0}
+}
+@media(max-width:700px) {
+  :root {font-size:14px}
+  .brand {font-size:15px;gap:7px}
+  .brand span {display:none}
+  .label {font-size:12px;padding:3px 7px}
+  .intro {position:relative}
+  .intro p {max-width:75%;font-size:13px}
+  .intro a {position:absolute;right:0;bottom:19px;font-size:12px}
+  .context {grid-template-columns:minmax(0,1fr);gap:10px}
+  .group button {font-size:13px;padding:5px 9px}
+  #desk,.result,.decisions {gap:10px}
+  #stage {margin:0 0 11px}
+  .stage-title {gap:8px}
+  .stage-title time {font-size:21px}
+  h2 {font-size:17px}
+  h3 {font-size:16px}
+  .comparison {display:block;margin:10px 0}
+  .comparison .group {max-width:none}
+  .choice-result {margin-top:9px;flex-direction:row;align-items:center;justify-content:space-between}
+  .choice-result b {font-size:15px}
+  .map {max-width:165px}
+  .ask>.row:first-child:not(.actions) {display:block}
+  .ask .group {margin-top:10px}
+  .ask .group button {flex:1}
+  .row {gap:6px}
+  .ledger {font-size:13px}
+  .ledger th,.ledger td {padding:7px 4px}
+  .ledger th {font-size:12px}
+  .trace .stats {gap:10px}
+  .card,.advisor,.verdict {padding:15px}
+  .trace>svg {font-size:20px}
+}
+@media(max-width:560px) {
+  aside {gap:6px}
+  .role {flex-basis:100%}
+  #navigation {justify-content:flex-end;flex:1}
+  .teams button {padding:4px 8px}
+  #navigation select {font-size:13px;padding:5px}
+  .mast {min-height:50px}
+  .stage-title h2 {font-size:15px}
+  .stage-title time {font-size:19px}
+  #stage .group {gap:1px;padding:3px}
+  #stage .group button {font-size:12px;padding:4px 6px}
+  .stats span,.small,.card p.small {font-size:12px}
+  .stats b {font-size:15px}
+  .stats {gap:5px}
+  .trip .counter {font-size:12px}
+  .group {gap:2px}
+  .comparison .group button {padding:6px 1px}
+  .footnav button {font-size:13px;padding:7px 10px}
+  .map {width:40%}
+  .bar-row {gap:5px;font-size:13px}
+  .bars {padding:8px}
+  .trace .keys {margin:0}
+  .actions .primary {padding:9px 12px}
+}
+@media(max-width:394px) {
+  .wrap {width:94%}
+  h1 {font-size:23px}
+  #navigation {flex-basis:100%;order:3}
+  #picker {flex:1}
+  .role:not([open]) {flex-basis:auto;margin-left:auto}
+  #stage .row {flex-wrap:wrap}
+  .stage-title {gap:5px}
+  .stage-title h2 {font-size:14px}
+  .card,.advisor,.verdict {padding:13px}
+  .ask .group button {padding:6px 3px}
+  .keys {font-size:11px}
+  .trace .row {flex-wrap:wrap}
+  .comparison .group button {font-size:12px}
+  .label {font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <div class="brand">
+      <svg width="28" height="28" aria-hidden="true" viewBox="0 0 28 28">
+        <path d="M3 22C14 22 11 6 22 6M3 10C15 10 12 23 24 23M17 2L23 6L19 11"
+              fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      复盘手册 <span>02　/　接应</span>
+    </div>
+    <span class="label">独立构造练习 · 无真实对局</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>再收一波，还是现在支援？</h1>
+      <p>先用本方视野选路线，再核对碰兵时的条件和后续走向。</p>
+    </div>
+    <a href="#rules" id="how">如何读懂这页 <span>↓</span></a>
+  </div>
+  <div class="layout">
+    <aside aria-label="选择受击信号">
+      <div class="teams" id="teams" role="group" aria-label="选择一方"></div>
+      <div id="sideNote"></div>
+      <div id="navigation">
+        <div class="row">
+          <label for="filter">受击信号</label>
+          <select id="filter">
+            <option value="all">全部</option>
+            <option value="outside">本人在场外</option>
+            <option value="lane">起点有兵</option>
+          </select>
+        </div>
+        <nav id="cases" aria-label="按时刻选择"></nav>
+        <label for="picker" class="sr">选择时刻</label>
+        <select id="picker"></select>
+      </div>
+      <details class="role"><summary>身份依据</summary><p id="identity"></p></details>
+    </aside>
+    <article aria-label="接应对照">
+      <div id="stage" tabindex="-1"></div>
+      <div id="desk"></div>
+      <div class="footnav">
+        <button id="prev">← 上一处</button>
+        <button id="restart">重新判断</button>
+        <button id="next">下一处 →</button>
+      </div>
+    </article>
+  </div>
+  <details id="rules">
+    <summary>判读方法与局限</summary>
+    <p>一号位按前期分路与 15:00 正补差回认。身份只用于找人，不参与暂停建议。
+    10:00 起观察至 25:00 前。按队每 30 秒冷却保留首次可定位的可见受击，排除本人受击。</p>
+    <p>对比从当秒开始时出发和多等 2、4、6 秒。暂停后首次在 650 内看见敌方兵，
+    且还没接近队友或原点时，
+    重新瞄准队友当下的位置。按高压、己方目标失血、手边竞争目标、自身风险及估时决定倾向。</p>
+    <p>队友生命至多 35%、前 4 秒净降至少 20 个百分点或至少两名对手打到，记为高压。
+    目标距接战处或本人 2000 内算附近，1200 内查敌对英雄和兵。视野外仍可能有接战或目标。</p>
+    <p>到场取 1200 内，等待从同一个受击信号计时。20 秒是观察边界，不能预测队友能撑多久。假定条件不变，传塔按读条 3 秒和 5 秒试算。慢速绕行采用较慢速度、步行距离增加两成。移速优先取此前 8 秒内至少 3 段合格行进的中位数。
+    施法目标、控制和落地安全仍需确认。</p>
+    <p>净靠近至少 300 或进圈才算明显靠近。单秒跨过 700 不连线。
+    兵线伤害、同类收款与可见死亡单独核对。
+    时间差包含绕行、停顿、估速误差和技能影响。无法从金钱、进圈或事后阵亡推断最佳操作。</p>
+    <p>事后对照固定队友实际路线，每秒朝当秒位置走一步。先停指定秒数，传塔另用 5 秒。没有地形、转身、控制或出手模拟，进入 1200 内不保证来得及救人。所有阈值用于复查，不是胜率或行动标准。</p>
+  </details>
+  <noscript>离线页需要启用 JavaScript，也可使用同时生成的文字报告。</noscript>
+</main>
+<footer class="wrap">一号位 · 10:00 至 25:00 前　/　离线运行，不保存选择</footer>
+<script>"use strict";
+const teams = [{"cases":[{"alert":{"actor":{"at_fountain":false,"cell":[-2,0],"friends":0,"hp":100,"last_seen_age":null,"mana":75,"near_line":3,"near_wild":0,"recent_hits":0,"threats":0},"advice":["可短收，随时走","身边有 3 个敌兵，队友生命95%、近期暂稳。","一旦两人集火、己方目标掉血或余量收紧就走。"],"at":690,"delays":[{"arrival":10.0,"stress":12.0,"wait":0},{"arrival":12.0,"stress":14.0,"wait":2},{"arrival":14.0,"stress":16.0,"wait":4},{"arrival":16.0,"stress":18.0,"wait":6}],"direction":"brief","distance":4200,"eta":10.0,"goals":[],"hp":95,"level":"watch","limits":[{"clock":6,"normal":null,"stress":null},{"clock":12,"normal":2,"stress":0},{"clock":20,"normal":6,"stress":6}],"markers":[],"method":"直走","notes":["相距 4200。直走 10 秒，只用移速字段 10 秒。","移速字段 300，近期 0 段有效位移，中位速度 待核。","本人蓝量 450，状态位未见已知标记。","传送卷轴 · 字段通过，耗蓝 75、数量 1、冷却字段为 0","最近可见友塔离接应点 7800，传塔再走 25 秒 至 27 秒。条件试算。"],"point":[2,0],"pressure":"队友生命 95%，前 4 秒净降 5 个百分点。前 4 秒有 1 名对手造成 1 次可见伤害。周围另见 0 友、1 敌。","remaining":20,"scope":"可见 1 处目标，接战处附近 0 处，能核 4 秒变化的共 1 处。只列掉血或附近有接触的重点。未见不等于安全。","tag":"暂稳","time":"11:30","timing":"按直走估计 10 秒。慢速绕行 12 秒，相对剩下的 20 秒余 8 秒。","tower":{"cell":[-6,0],"distance":7800,"eligible":true,"times":[25.0,27.0]},"walk":10.0},"contact":{"actor":{"at_fountain":false,"cell":[-2,0],"friends":0,"hp":100,"last_seen_age":null,"mana":75,"near_line":3,"near_wild":0,"recent_hits":0,"threats":0},"advice":["可短收，随时走","身边有 3 个敌兵，队友生命95%、近期暂稳。","一旦两人集火、己方目标掉血或余量收紧就走。"],"at":690,"delays":[{"arrival":10.0,"stress":12.0,"wait":0},{"arrival":12.0,"stress":14.0,"wait":2},{"arrival":14.0,"stress":16.0,"wait":4},{"arrival":16.0,"stress":18.0,"wait":6}],"direction":"brief","distance":4200,"eta":10.0,"goals":[],"hp":95,"level":"watch","limits":[{"clock":6,"normal":null,"stress":null},{"clock":12,"normal":2,"stress":0},{"clock":20,"normal":6,"stress":6}],"markers":[],"method":"直走","notes":["相距 4200。直走 10 秒，只用移速字段 10 秒。","移速字段 300，近期 0 段有效位移，中位速度 待核。","本人蓝量 450，状态位未见已知标记。","传送卷轴 · 字段通过，耗蓝 75、数量 1、冷却字段为 0","最近可见友塔离接应点 7800，传塔再走 25 秒 至 27 秒。条件试算。"],"point":[2,0],"pressure":"队友生命 95%，前 4 秒净降 5 个百分点。前 4 秒有 1 名对手造成 1 次可见伤害。周围另见 0 友、1 敌。","remaining":20,"scope":"可见 1 处目标，接战处附近 0 处，能核 4 秒变化的共 1 处。只列掉血或附近有接触的重点。未见不等于安全。","tag":"暂稳","time":"11:30","timing":"按直走估计 10 秒。慢速绕行 12 秒，相对剩下的 20 秒余 8 秒。","tower":{"cell":[-6,0],"distance":7800,"eligible":true,"times":[25.0,27.0]},"walk":10.0},"opportunity":"首次碰兵。沿用最初的计时起点，改以队友此刻的位置估时。","result":{"casts":[],"comparison":[{"note":"这段没有后续可核的队友受击。表内只列首次靠近。","rows":[["0 秒","11:40","11:40","11:42"],["2 秒","11:42","11:42","11:44"],["4 秒","11:44","11:44","11:46"],["6 秒","11:46","11:46","11:48"]],"title":"11:30 起按直走逐秒接应，核到 11:50"}],"details":["朝原点净靠近，信号前 2 秒 +0，后 3 秒 +0。首次明显靠近 11:35。","碰兵时可见 3 个敌兵，后来其中 3 个可见死亡。离开视野不计死，死亡不等于本人补到。","到 11:44 之前，兵线伤害 3 次，同类死亡记录 3 条，关联收款 3 笔共 102 金。有同类伤害与对账支持，整波归属未知。","11:30 至末次兵线伤害与付款 11:34，移动约 0，向碰兵时的接应点净靠近 0。相对直走时间差 +4 秒。","靠近移动中的队友 11:44，进入原受击范围 11:44。队友首次离开该范围 未见，最低可核生命 95%。","进入原范围时队友也在原点附近。共同在场期间本人首次打到原对手 11:45。","11:30 估计 10 秒，实际到这一固定位置附近用 14 秒，相差 +4 秒。","信号前 20 秒兵线 0 金、野怪 0 金，未见阵亡记录。后 20 秒兵线 102 金、野怪 0 金，未见阵亡记录。"],"fixed":704,"hits":[690,692,694],"judgment":["短收有依据","接触时压力可控，未见改判信号，处理时间差在试过的余量内，随后靠近。"],"moving":704,"pattern":"先收线再靠近","payments":[[690,32],[692,34],[694,36]],"points":[{"at":690,"fixed":4200,"jump":false,"moving":4200},{"at":691,"fixed":4200,"jump":false,"moving":4200},{"at":692,"fixed":4200,"jump":false,"moving":4200},{"at":693,"fixed":4200,"jump":false,"moving":4200},{"at":694,"fixed":4200,"jump":false,"moving":4200},{"at":695,"fixed":3900,"jump":false,"moving":3900},{"at":696,"fixed":3600,"jump":false,"moving":3600},{"at":697,"fixed":3300,"jump":false,"moving":3300},{"at":698,"fixed":3000,"jump":false,"moving":3000},{"at":699,"fixed":2700,"jump":false,"moving":2700},{"at":700,"fixed":2400,"jump":false,"moving":2400},{"at":701,"fixed":2100,"jump":false,"moving":2100},{"at":702,"fixed":1800,"jump":false,"moving":1800},{"at":703,"fixed":1500,"jump":false,"moving":1500},{"at":704,"fixed":1200,"jump":false,"moving":1200},{"at":705,"fixed":900,"jump":false,"moving":900},{"at":706,"fixed":600,"jump":false,"moving":600},{"at":707,"fixed":300,"jump":false,"moving":300},{"at":708,"fixed":0,"jump":false,"moving":0},{"at":709,"fixed":0,"jump":false,"moving":0},{"at":710,"fixed":0,"jump":false,"moving":0}],"shared":705,"switch":[]}},{"alert":{"actor":{"at_fountain":false,"cell":[-2,0],"friends":0,"hp":100,"last_seen_age":null,"mana":75,"near_line":3,"near_wild":0,"recent_hits":0,"threats":0},"advice":["倾向立即支援","队友 4 秒净降 57 个百分点，2 名对手打到队友，交战处己方建筑掉血。","确认落点安全，若队友已撤就改接应。 先确认友塔可传，若不能，直走需 10 秒。"],"at":780,"delays":[{"arrival":5.0,"stress":5.0,"wait":0},{"arrival":7.0,"stress":7.0,"wait":2},{"arrival":9.0,"stress":9.0,"wait":4},{"arrival":11.0,"stress":11.0,"wait":6}],"direction":"support","distance":4200,"eta":5.0,"goals":[["接战处","己方塔","生命 75%，净降 25 个百分点。附近敌方英雄 2，兵 0。"]],"hp":43,"level":"high","limits":[{"clock":6,"normal":0,"stress":0},{"clock":12,"normal":6,"stress":6},{"clock":20,"normal":6,"stress":6}],"markers":[{"cell":[2,0],"kind":"tower","pressure":"losing_hp","side":"own"}],"method":"传塔再走","notes":["相距 4200。直走 10 秒，只用移速字段 10 秒。","移速字段 300，近期 0 段有效位移，中位速度 待核。","本人蓝量 450，状态位未见已知标记。","传送卷轴 · 字段通过，耗蓝 75、数量 1、冷却字段为 0","最近可见友塔离接应点 0，传塔再走 3 秒 至 5 秒。条件试算。"],"point":[2,0],"pressure":"队友生命 43%，前 4 秒净降 57 个百分点。前 4 秒有 2 名对手造成 2 次可见伤害。周围另见 0 友、2 敌。","remaining":20,"scope":"可见 2 处目标，接战处附近 1 处，能核 4 秒变化的共 2 处。只列掉血或附近有接触的重点。未见不等于安全。","tag":"高压","time":"13:00","timing":"按传塔再走估计 5 秒。慢速绕行 5 秒，相对剩下的 20 秒余 15 秒。","tower":{"cell":[2,0],"distance":0,"eligible":true,"times":[3.0,5.0]},"walk":10.0},"contact":{"actor":{"at_fountain":false,"cell":[-2,0],"friends":0,"hp":100,"last_seen_age":null,"mana":75,"near_line":3,"near_wild":0,"recent_hits":0,"threats":0},"advice":["倾向立即支援","队友 4 秒净降 57 个百分点，2 名对手打到队友，交战处己方建筑掉血。","确认落点安全，若队友已撤就改接应。 先确认友塔可传，若不能，直走需 10 秒。"],"at":780,"delays":[{"arrival":5.0,"stress":5.0,"wait":0},{"arrival":7.0,"stress":7.0,"wait":2},{"arrival":9.0,"stress":9.0,"wait":4},{"arrival":11.0,"stress":11.0,"wait":6}],"direction":"support","distance":4200,"eta":5.0,"goals":[["接战处","己方塔","生命 75%，净降 25 个百分点。附近敌方英雄 2，兵 0。"]],"hp":43,"level":"high","limits":[{"clock":6,"normal":0,"stress":0},{"clock":12,"normal":6,"stress":6},{"clock":20,"normal":6,"stress":6}],"markers":[{"cell":[2,0],"kind":"tower","pressure":"losing_hp","side":"own"}],"method":"传塔再走","notes":["相距 4200。直走 10 秒，只用移速字段 10 秒。","移速字段 300，近期 0 段有效位移，中位速度 待核。","本人蓝量 450，状态位未见已知标记。","传送卷轴 · 字段通过，耗蓝 75、数量 1、冷却字段为 0","最近可见友塔离接应点 0，传塔再走 3 秒 至 5 秒。条件试算。"],"point":[2,0],"pressure":"队友生命 43%，前 4 秒净降 57 个百分点。前 4 秒有 2 名对手造成 2 次可见伤害。周围另见 0 友、2 敌。","remaining":20,"scope":"可见 2 处目标，接战处附近 1 处，能核 4 秒变化的共 2 处。只列掉血或附近有接触的重点。未见不等于安全。","tag":"高压","time":"13:00","timing":"按传塔再走估计 5 秒。慢速绕行 5 秒，相对剩下的 20 秒余 15 秒。","tower":{"cell":[2,0],"distance":0,"eligible":true,"times":[3.0,5.0]},"walk":10.0},"opportunity":"首次碰兵。沿用最初的计时起点，改以队友此刻的位置估时。","result":{"casts":[[780,"传送卷轴"]],"comparison":[{"note":"这段没有后续可核的队友受击。表内只列首次靠近。","rows":[["0 秒","13:05","13:05","13:05"],["2 秒","13:07","13:07","13:07"],["4 秒","13:09","13:09","13:09"],["6 秒","13:11","13:11","13:11"]],"title":"13:00 起按传塔再走逐秒接应，核到 13:20"}],"details":["朝原点净靠近，信号前 2 秒 +0，后 3 秒 +0。首次明显靠近 13:04。","位移记录有 13:00 传送卷轴。","观察中存在单秒大幅位移，不能从距离跳变确认使用了哪项技能。","碰兵时可见 3 个敌兵，后来其中 0 个可见死亡。离开视野不计死，死亡不等于本人补到。","到 13:04 之前，兵线伤害 0 次，同类死亡记录 0 条，关联收款 0 笔共 0 金。没有核实的关联付款，整波归属未知。","靠近移动中的队友 13:04，进入原受击范围 13:04。队友首次离开该范围 未见，最低可核生命 43%。","进入原范围时队友也在原点附近。共同在场期间本人首次打到原对手 13:05。","13:00 估计 5 秒，实际到这一固定位置附近用 4 秒，相差 -1 秒。","信号前 20 秒兵线 0 金、野怪 0 金，未见阵亡记录。后 20 秒兵线 0 金、野怪 0 金，未见阵亡记录。"],"fixed":784,"hits":[],"judgment":["及时接应有依据","早段有位移施放记录，随后出现跳变并靠近。无法确认施放与落点的因果。"],"moving":784,"pattern":"大幅位移后到达","payments":[],"points":[{"at":780,"fixed":4200,"jump":false,"moving":4200},{"at":781,"fixed":4200,"jump":false,"moving":4200},{"at":782,"fixed":4200,"jump":false,"moving":4200},{"at":783,"fixed":4200,"jump":false,"moving":4200},{"at":784,"fixed":0,"jump":true,"moving":0},{"at":785,"fixed":0,"jump":false,"moving":0},{"at":786,"fixed":0,"jump":false,"moving":0},{"at":787,"fixed":0,"jump":false,"moving":0},{"at":788,"fixed":0,"jump":false,"moving":0},{"at":789,"fixed":0,"jump":false,"moving":0},{"at":790,"fixed":0,"jump":false,"moving":0},{"at":791,"fixed":0,"jump":false,"moving":0},{"at":792,"fixed":0,"jump":false,"moving":0},{"at":793,"fixed":0,"jump":false,"moving":0},{"at":794,"fixed":0,"jump":false,"moving":0},{"at":795,"fixed":0,"jump":false,"moving":0},{"at":796,"fixed":0,"jump":false,"moving":0},{"at":797,"fixed":0,"jump":false,"moving":0},{"at":798,"fixed":0,"jump":false,"moving":0},{"at":799,"fixed":0,"jump":false,"moving":0},{"at":800,"fixed":0,"jump":false,"moving":0}],"shared":785,"switch":[]}},{"alert":{"actor":{"at_fountain":false,"cell":[-2,0],"friends":0,"hp":100,"last_seen_age":null,"mana":75,"near_line":3,"near_wild":0,"recent_hits":0,"threats":0},"advice":["倾向立即支援","队友 4 秒净降 57 个百分点，2 名对手打到队友，交战处己方建筑掉血。","确认落点安全，若队友已撤就改接应。"],"at":870,"delays":[{"arrival":10.0,"stress":12.0,"wait":0},{"arrival":12.0,"stress":14.0,"wait":2},{"arrival":14.0,"stress":16.0,"wait":4},{"arrival":16.0,"stress":18.0,"wait":6}],"direction":"support","distance":4200,"eta":10.0,"goals":[["接战处","己方塔","生命 75%，净降 25 个百分点。附近敌方英雄 2，兵 0。"]],"hp":43,"level":"high","limits":[{"clock":6,"normal":null,"stress":null},{"clock":12,"normal":2,"stress":0},{"clock":20,"normal":6,"stress":6}],"markers":[{"cell":[2,0],"kind":"tower","pressure":"losing_hp","side":"own"}],"method":"直走","notes":["相距 4200。直走 10 秒，只用移速字段 10 秒。","移速字段 300，近期 0 段有效位移，中位速度 待核。","本人蓝量 450，状态位未见已知标记。","传送卷轴 · 条件不符，正在冷却、耗蓝 75、数量 1、冷却字段 24 秒","最近可见友塔离接应点 0，传塔再走 3 秒 至 5 秒。条件未通过，不参与选择。"],"point":[2,0],"pressure":"队友生命 43%，前 4 秒净降 57 个百分点。前 4 秒有 2 名对手造成 2 次可见伤害。周围另见 0 友、2 敌。","remaining":20,"scope":"可见 2 处目标，接战处附近 1 处，能核 4 秒变化的共 2 处。只列掉血或附近有接触的重点。未见不等于安全。","tag":"高压","time":"14:30","timing":"按直走估计 10 秒。慢速绕行 12 秒，相对剩下的 20 秒余 8 秒。","tower":{"cell":[2,0],"distance":0,"eligible":false,"times":[3.0,5.0]},"walk":10.0},"contact":{"actor":{"at_fountain":false,"cell":[-2,0],"friends":0,"hp":100,"last_seen_age":null,"mana":75,"near_line":3,"near_wild":0,"recent_hits":0,"threats":0},"advice":["倾向立即支援","队友 4 秒净降 57 个百分点，2 名对手打到队友，交战处己方建筑掉血。","确认落点安全，若队友已撤就改接应。"],"at":870,"delays":[{"arrival":10.0,"stress":12.0,"wait":0},{"arrival":12.0,"stress":14.0,"wait":2},{"arrival":14.0,"stress":16.0,"wait":4},{"arrival":16.0,"stress":18.0,"wait":6}],"direction":"support","distance":4200,"eta":10.0,"goals":[["接战处","己方塔","生命 75%，净降 25 个百分点。附近敌方英雄 2，兵 0。"]],"hp":43,"level":"high","limits":[{"clock":6,"normal":null,"stress":null},{"clock":12,"normal":2,"stress":0},{"clock":20,"normal":6,"stress":6}],"markers":[{"cell":[2,0],"kind":"tower","pressure":"losing_hp","side":"own"}],"method":"直走","notes":["相距 4200。直走 10 秒，只用移速字段 10 秒。","移速字段 300，近期 0 段有效位移，中位速度 待核。","本人蓝量 450，状态位未见已知标记。","传送卷轴 · 条件不符，正在冷却、耗蓝 75、数量 1、冷却字段 24 秒","最近可见友塔离接应点 0，传塔再走 3 秒 至 5 秒。条件未通过，不参与选择。"],"point":[2,0],"pressure":"队友生命 43%，前 4 秒净降 57 个百分点。前 4 秒有 2 名对手造成 2 次可见伤害。周围另见 0 友、2 敌。","remaining":20,"scope":"可见 2 处目标，接战处附近 1 处，能核 4 秒变化的共 2 处。只列掉血或附近有接触的重点。未见不等于安全。","tag":"高压","time":"14:30","timing":"按直走估计 10 秒。慢速绕行 12 秒，相对剩下的 20 秒余 8 秒。","tower":{"cell":[2,0],"distance":0,"eligible":false,"times":[3.0,5.0]},"walk":10.0},"opportunity":"首次碰兵。沿用最初的计时起点，改以队友此刻的位置估时。","result":{"casts":[],"comparison":[{"note":"这段没有后续可核的队友受击。表内只列首次靠近。","rows":[["0 秒","14:40","14:40","14:42"],["2 秒","14:42","14:42","14:44"],["4 秒","14:44","14:44","14:46"],["6 秒","14:46","14:46","14:48"]],"title":"14:30 起按直走逐秒接应，核到 14:50"}],"details":["朝原点净靠近，信号前 2 秒 +0，后 3 秒 +0。首次明显靠近 14:35。","碰兵时可见 3 个敌兵，后来其中 3 个可见死亡。离开视野不计死，死亡不等于本人补到。","到 14:44 之前，兵线伤害 3 次，同类死亡记录 3 条，关联收款 3 笔共 102 金。有同类伤害与对账支持，整波归属未知。","14:30 至末次兵线伤害与付款 14:34，移动约 0，向碰兵时的接应点净靠近 0。相对直走时间差 +4 秒。","靠近移动中的队友 14:44，进入原受击范围 14:44。队友首次离开该范围 未见，最低可核生命 43%。","进入原范围时队友也在原点附近。共同在场期间本人首次打到原对手 14:45。","14:30 估计 10 秒，实际到这一固定位置附近用 14 秒，相差 +4 秒。","信号前 20 秒兵线 0 金、野怪 0 金，未见阵亡记录。后 20 秒兵线 102 金、野怪 0 金，未见阵亡记录。"],"fixed":884,"hits":[870,872,874],"judgment":["值得复查停留","接应优先时仍在处理兵线，距直走已有至少 2 秒差额。先试少打一刀。"],"moving":884,"pattern":"先收线再靠近","payments":[[870,32],[872,34],[874,36]],"points":[{"at":870,"fixed":4200,"jump":false,"moving":4200},{"at":871,"fixed":4200,"jump":false,"moving":4200},{"at":872,"fixed":4200,"jump":false,"moving":4200},{"at":873,"fixed":4200,"jump":false,"moving":4200},{"at":874,"fixed":4200,"jump":false,"moving":4200},{"at":875,"fixed":3900,"jump":false,"moving":3900},{"at":876,"fixed":3600,"jump":false,"moving":3600},{"at":877,"fixed":3300,"jump":false,"moving":3300},{"at":878,"fixed":3000,"jump":false,"moving":3000},{"at":879,"fixed":2700,"jump":false,"moving":2700},{"at":880,"fixed":2400,"jump":false,"moving":2400},{"at":881,"fixed":2100,"jump":false,"moving":2100},{"at":882,"fixed":1800,"jump":false,"moving":1800},{"at":883,"fixed":1500,"jump":false,"moving":1500},{"at":884,"fixed":1200,"jump":false,"moving":1200},{"at":885,"fixed":900,"jump":false,"moving":900},{"at":886,"fixed":600,"jump":false,"moving":600},{"at":887,"fixed":300,"jump":false,"moving":300},{"at":888,"fixed":0,"jump":false,"moving":0},{"at":889,"fixed":0,"jump":false,"moving":0},{"at":890,"fixed":0,"jump":false,"moving":0}],"shared":885,"switch":[]}},{"alert":{"actor":{"at_fountain":false,"cell":[-2,0],"friends":0,"hp":100,"last_seen_age":null,"mana":75,"near_line":0,"near_wild":0,"recent_hits":0,"threats":0},"advice":["两处目标要取舍","身边另一处己方建筑掉血。","先核实谁能接替守塔或推进。"],"at":960,"delays":[{"arrival":10.0,"stress":12.0,"wait":0},{"arrival":12.0,"stress":14.0,"wait":2},{"arrival":14.0,"stress":16.0,"wait":4},{"arrival":16.0,"stress":18.0,"wait":6}],"direction":"competing","distance":4200,"eta":10.0,"goals":[["本人附近","己方塔","生命 83%，净降 12.8 个百分点。附近敌方英雄 0，兵 0。"]],"hp":95,"level":"watch","limits":[{"clock":6,"normal":null,"stress":null},{"clock":12,"normal":2,"stress":0},{"clock":20,"normal":6,"stress":6}],"markers":[{"cell":[-2,0],"kind":"tower","pressure":"losing_hp","side":"own"}],"method":"直走","notes":["相距 4200。直走 10 秒，只用移速字段 10 秒。","移速字段 300，近期 0 段有效位移，中位速度 待核。","本人蓝量 450，状态位未见已知标记。","传送卷轴 · 字段通过，耗蓝 75、数量 1、冷却字段为 0","最近可见友塔离接应点 4500，传塔再走 14 秒 至 16 秒。条件试算。"],"point":[2,0],"pressure":"队友生命 95%，前 4 秒净降 5 个百分点。前 4 秒有 1 名对手造成 1 次可见伤害。周围另见 0 友、1 敌。","remaining":20,"scope":"可见 2 处目标，接战处附近 0 处，能核 4 秒变化的共 2 处。只列掉血或附近有接触的重点。未见不等于安全。","tag":"暂稳","time":"16:00","timing":"按直走估计 10 秒。慢速绕行 12 秒，相对剩下的 20 秒余 8 秒。","tower":{"cell":[-2,0],"distance":4500,"eligible":true,"times":[14.0,16.0]},"walk":10.0},"contact":{"actor":{"at_fountain":false,"cell":[-1,0],"friends":0,"hp":100,"last_seen_age":null,"mana":75,"near_line":3,"near_wild":0,"recent_hits":0,"threats":0},"advice":["两处目标要取舍","身边另一处己方建筑掉血。","先核实谁能接替守塔或推进。"],"at":964,"delays":[{"arrival":6.0,"stress":7.2,"wait":0},{"arrival":8.0,"stress":9.2,"wait":2},{"arrival":10.0,"stress":11.2,"wait":4},{"arrival":12.0,"stress":13.2,"wait":6}],"direction":"competing","distance":3000,"eta":6.0,"goals":[["本人附近","己方塔","生命 66%，净降 17 个百分点。附近敌方英雄 0，兵 0。"]],"hp":95,"level":"watch","limits":[{"clock":6,"normal":null,"stress":null},{"clock":12,"normal":2,"stress":0},{"clock":20,"normal":6,"stress":6}],"markers":[{"cell":[-2,0],"kind":"tower","pressure":"losing_hp","side":"own"}],"method":"直走","notes":["相距 3000。直走 6 秒，只用移速字段 6 秒。","移速字段 300，近期 4 段有效位移，中位速度 300.0。","本人蓝量 450，状态位未见已知标记。","传送卷轴 · 字段通过，耗蓝 75、数量 1、冷却字段为 0","最近可见友塔离接应点 4500，传塔再走 14 秒 至 16 秒。条件试算。"],"point":[2,0],"pressure":"队友生命 95%，前 4 秒净降 0 个百分点。前 4 秒有 0 名对手造成 0 次可见伤害。周围另见 0 友、1 敌。","remaining":16,"scope":"可见 2 处目标，接战处附近 0 处，能核 4 秒变化的共 2 处。只列掉血或附近有接触的重点。未见不等于安全。","tag":"暂稳","time":"16:04","timing":"按直走估计 6 秒。慢速绕行 7.2 秒，相对剩下的 16 秒余 8.8 秒。","tower":{"cell":[-2,0],"distance":4500,"eligible":true,"times":[14.0,16.0]},"walk":6.0},"opportunity":"首次碰兵。沿用最初的计时起点，改以队友此刻的位置估时。","result":{"casts":[],"comparison":[{"note":"这段没有后续可核的队友受击。表内只列首次靠近。","rows":[["0 秒","16:10","16:10","16:12"],["2 秒","16:12","16:12","16:14"],["4 秒","16:14","16:14","16:16"],["6 秒","16:16","16:16","16:18"]],"title":"16:00 起按直走逐秒接应，核到 16:20"},{"note":"这段没有后续可核的队友受击。表内只列首次靠近。","rows":[["0 秒","16:10","16:10","16:12"],["2 秒","16:12","16:12","16:14"],["4 秒","16:14","16:14","16:16"],["6 秒","16:16","16:16","16:18"]],"title":"16:04 起按直走逐秒接应，核到 16:20"}],"details":["朝原点净靠近，信号前 2 秒 +0，后 3 秒 +900。首次明显靠近 16:01。","碰兵时可见 3 个敌兵，后来其中 0 个可见死亡。离开视野不计死，死亡不等于本人补到。","到 16:20 之前，兵线伤害 0 次，同类死亡记录 0 条，关联收款 0 笔共 0 金。没有核实的关联付款，整波归属未知。","靠近移动中的队友 未见，进入原受击范围 未见。队友首次离开该范围 未见，最低可核生命 95%。","缺少原范围共同在场的完整核查，不能确认参战。","16:00 估计 10 秒，观察内未见到这一固定位置附近。","16:04 估计 6 秒，观察内未见到这一固定位置附近。","信号前 20 秒兵线 0 金、野怪 0 金，未见阵亡记录。后 20 秒兵线 0 金、野怪 0 金，未见阵亡记录。"],"fixed":null,"hits":[],"judgment":["保留两种选择","身边有另一处受压目标。核实队友能否代守、代推和撤离后再选。"],"moving":null,"pattern":"有靠近，未见到达","payments":[],"points":[{"at":960,"fixed":4200,"jump":false,"moving":4200},{"at":961,"fixed":3900,"jump":false,"moving":3900},{"at":962,"fixed":3600,"jump":false,"moving":3600},{"at":963,"fixed":3300,"jump":false,"moving":3300},{"at":964,"fixed":3000,"jump":false,"moving":3000},{"at":965,"fixed":3300,"jump":false,"moving":3300},{"at":966,"fixed":3600,"jump":false,"moving":3600},{"at":967,"fixed":3900,"jump":false,"moving":3900},{"at":968,"fixed":4200,"jump":false,"moving":4200},{"at":969,"fixed":4500,"jump":false,"moving":4500},{"at":970,"fixed":4800,"jump":false,"moving":4800},{"at":971,"fixed":5100,"jump":false,"moving":5100},{"at":972,"fixed":5400,"jump":false,"moving":5400},{"at":973,"fixed":5400,"jump":false,"moving":5400},{"at":974,"fixed":5400,"jump":false,"moving":5400},{"at":975,"fixed":5400,"jump":false,"moving":5400},{"at":976,"fixed":5400,"jump":false,"moving":5400},{"at":977,"fixed":5400,"jump":false,"moving":5400},{"at":978,"fixed":5400,"jump":false,"moving":5400},{"at":979,"fixed":5400,"jump":false,"moving":5400},{"at":980,"fixed":5400,"jump":false,"moving":5400}],"shared":null,"switch":[]}},{"alert":{"actor":{"at_fountain":false,"cell":[-2,0],"friends":0,"hp":100,"last_seen_age":null,"mana":75,"near_line":3,"near_wild":0,"recent_hits":0,"threats":0},"advice":["可短收，随时走","身边有 3 个敌兵，队友生命95%、近期暂稳。","一旦两人集火、己方目标掉血或余量收紧就走。"],"at":1080,"delays":[{"arrival":10.0,"stress":12.0,"wait":0},{"arrival":12.0,"stress":14.0,"wait":2},{"arrival":14.0,"stress":16.0,"wait":4},{"arrival":16.0,"stress":18.0,"wait":6}],"direction":"brief","distance":4200,"eta":10.0,"goals":[],"hp":95,"level":"watch","limits":[{"clock":6,"normal":null,"stress":null},{"clock":12,"normal":2,"stress":0},{"clock":20,"normal":6,"stress":6}],"markers":[],"method":"直走","notes":["相距 4200。直走 10 秒，只用移速字段 10 秒。","移速字段 300，近期 0 段有效位移，中位速度 待核。","本人蓝量 450，状态位未见已知标记。","传送卷轴 · 字段通过，耗蓝 75、数量 1、冷却字段为 0","最近可见友塔离接应点 7800，传塔再走 25 秒 至 27 秒。条件试算。"],"point":[2,0],"pressure":"队友生命 95%，前 4 秒净降 5 个百分点。前 4 秒有 1 名对手造成 1 次可见伤害。周围另见 0 友、1 敌。","remaining":20,"scope":"可见 1 处目标，接战处附近 0 处，能核 4 秒变化的共 1 处。只列掉血或附近有接触的重点。未见不等于安全。","tag":"暂稳","time":"18:00","timing":"按直走估计 10 秒。慢速绕行 12 秒，相对剩下的 20 秒余 8 秒。","tower":{"cell":[-6,0],"distance":7800,"eligible":true,"times":[25.0,27.0]},"walk":10.0},"contact":{"actor":{"at_fountain":false,"cell":[-2,0],"friends":0,"hp":100,"last_seen_age":null,"mana":75,"near_line":3,"near_wild":0,"recent_hits":0,"threats":0},"advice":["可短收，随时走","身边有 3 个敌兵，队友生命95%、近期暂稳。","一旦两人集火、己方目标掉血或余量收紧就走。"],"at":1080,"delays":[{"arrival":10.0,"stress":12.0,"wait":0},{"arrival":12.0,"stress":14.0,"wait":2},{"arrival":14.0,"stress":16.0,"wait":4},{"arrival":16.0,"stress":18.0,"wait":6}],"direction":"brief","distance":4200,"eta":10.0,"goals":[],"hp":95,"level":"watch","limits":[{"clock":6,"normal":null,"stress":null},{"clock":12,"normal":2,"stress":0},{"clock":20,"normal":6,"stress":6}],"markers":[],"method":"直走","notes":["相距 4200。直走 10 秒，只用移速字段 10 秒。","移速字段 300，近期 0 段有效位移，中位速度 待核。","本人蓝量 450，状态位未见已知标记。","传送卷轴 · 字段通过，耗蓝 75、数量 1、冷却字段为 0","最近可见友塔离接应点 7800，传塔再走 25 秒 至 27 秒。条件试算。"],"point":[2,0],"pressure":"队友生命 95%，前 4 秒净降 5 个百分点。前 4 秒有 1 名对手造成 1 次可见伤害。周围另见 0 友、1 敌。","remaining":20,"scope":"可见 1 处目标，接战处附近 0 处，能核 4 秒变化的共 1 处。只列掉血或附近有接触的重点。未见不等于安全。","tag":"暂稳","time":"18:00","timing":"按直走估计 10 秒。慢速绕行 12 秒，相对剩下的 20 秒余 8 秒。","tower":{"cell":[-6,0],"distance":7800,"eligible":true,"times":[25.0,27.0]},"walk":10.0},"opportunity":"首次碰兵。沿用最初的计时起点，改以队友此刻的位置估时。","result":{"casts":[],"comparison":[{"note":"窗内队友末次可见受击 18:01，实距约 4200，在圈外。表中时刻为首次靠近，圈内外按该次受击时另查。","rows":[["0 秒","18:10 · 圈外","18:10 · 圈外","18:12 · 圈外"],["2 秒","18:12 · 圈外","18:12 · 圈外","18:14 · 圈外"],["4 秒","18:14 · 圈外","18:14 · 圈外","18:16 · 圈外"],["6 秒","18:16 · 圈外","18:16 · 圈外","18:18 · 圈外"]],"title":"18:00 起按直走逐秒接应，核到 18:20"}],"details":["朝原点净靠近，信号前 2 秒 +0，后 3 秒 +0。首次明显靠近 18:05。","碰兵时可见 3 个敌兵，后来其中 3 个可见死亡。离开视野不计死，死亡不等于本人补到。","到 18:14 之前，兵线伤害 3 次，同类死亡记录 3 条，关联收款 3 笔共 102 金。有同类伤害与对账支持，整波归属未知。","18:00 至末次兵线伤害与付款 18:04，移动约 0，向碰兵时的接应点净靠近 0。相对直走时间差 +4 秒。","18:02 改为“倾向立即支援”。队友生命 43%，高压。还剩 18 秒，预计 10 秒，慢速绕行 12 秒。改判同秒有 1 次兵线伤害，随后至区间结束有 1 次，另收 36 金。","靠近移动中的队友 18:14，进入原受击范围 18:14。队友首次离开该范围 未见，最低可核生命 43%。","队友随后仍有可见受击，窗内末次为 18:01。","进入原范围时队友也在原点附近。共同在场期间本人首次打到原对手 18:15。","18:00 估计 10 秒，实际到这一固定位置附近用 14 秒，相差 +4 秒。","信号前 20 秒兵线 0 金、野怪 0 金，未见阵亡记录。后 20 秒兵线 102 金、野怪 0 金，未见阵亡记录。"],"fixed":1094,"hits":[1080,1082,1084],"judgment":["值得复查停留","接应优先时仍在处理兵线，距直走已有至少 2 秒差额。先试少打一刀。"],"moving":1094,"pattern":"先收线再靠近","payments":[[1080,32],[1082,34],[1084,36]],"points":[{"at":1080,"fixed":4200,"jump":false,"moving":4200},{"at":1081,"fixed":4200,"jump":false,"moving":4200},{"at":1082,"fixed":4200,"jump":false,"moving":4200},{"at":1083,"fixed":4200,"jump":false,"moving":4200},{"at":1084,"fixed":4200,"jump":false,"moving":4200},{"at":1085,"fixed":3900,"jump":false,"moving":3900},{"at":1086,"fixed":3600,"jump":false,"moving":3600},{"at":1087,"fixed":3300,"jump":false,"moving":3300},{"at":1088,"fixed":3000,"jump":false,"moving":3000},{"at":1089,"fixed":2700,"jump":false,"moving":2700},{"at":1090,"fixed":2400,"jump":false,"moving":2400},{"at":1091,"fixed":2100,"jump":false,"moving":2100},{"at":1092,"fixed":1800,"jump":false,"moving":1800},{"at":1093,"fixed":1500,"jump":false,"moving":1500},{"at":1094,"fixed":1200,"jump":false,"moving":1200},{"at":1095,"fixed":900,"jump":false,"moving":900},{"at":1096,"fixed":600,"jump":false,"moving":600},{"at":1097,"fixed":300,"jump":false,"moving":300},{"at":1098,"fixed":0,"jump":false,"moving":0},{"at":1099,"fixed":0,"jump":false,"moving":0},{"at":1100,"fixed":0,"jump":false,"moving":0}],"shared":1095,"switch":[1082]}}],"role":"五人分路可核。优势路两人中，15:00 正补领先 25。入选者存活的 541 秒里，有 540 秒在优势路。"},{"cases":[],"role":"两人正补只差 24，未到 25。身份未定，不生成替代路线。"}];
+const $ = id => document.getElementById(id);
+const asTime = t => t === null ? "未见" : [Math.floor(t/60), t%60].map(x => String(x).padStart(2, "0")).join(":");
+const seconds = t => t === null ? "待核" : t + " 秒";
+const percent = n => n === null ? "未知" : n + "%";
+function el(tag, cls, ...parts) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  node.append(...parts);
+  return node;
+}
+const div = (cls, ...parts) => el("div", cls, ...parts);
+const text = s => el("p", "", s);
+const note = s => el("p", "small", s);
+const b = s => el("b", "", s);
+function button(label, action, cls = "", selected = null) {
+  const item = el("button", cls, label);
+  item.type = "button";
+  if (selected !== null) item.setAttribute("aria-pressed", String(selected));
+  item.addEventListener("click", action);
+  return item;
+}
+function group(name, ...children) {
+  const box = div("group", ...children);
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", name);
+  return box;
+}
+function graph(tag, props, caption = "") {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(props)) node.setAttribute(name, value);
+  if (caption) node.textContent = caption;
+  return node;
+}
+function svg(w, h, title) {
+  return graph("svg", {viewBox: "0 0 " + w + " " + h, role: "img", "aria-label": title});
+}
+function table(head, rows) {
+  const node = el("table", "ledger", el("thead", "", el("tr", "", ...head.map(v => el("th","",v)))));
+  node.append(el("tbody", "", ...rows.map(row => el("tr", "", ...row.map(v => el("td", "", v))))));
+  return node;
+}
+function details(title, ...children) {
+  return el("details", "fold", el("summary", "", title), ...children);
+}
+const current = {side: 0, index: 0, step: 0, answers: [null, null], wait: 0};
+const active = () => teams[current.side].cases[current.index];
+const outside = v => !["unlocated", "on_site"].includes(v.direction);
+const kind = v => v.direction === "unlocated" ? "未定位" : v.direction === "on_site" ? "已在场" : v.tag;
+const latest = c => c.contact && c.contact.at > c.alert.at;
+const locationTag = c => "#" + (current.side ? "b" : "a") + "-" + c.alert.at;
+const choices = ["现在支援", "短收再走", "先看情况"];
+function pool() {
+  return teams[current.side].cases.map((c,i) => i).filter(i => {
+    const v = teams[current.side].cases[i].alert;
+    if ($("filter").value === "outside") return outside(v);
+    if ($("filter").value === "lane") return outside(v) && v.actor.near_line > 0;
+    return true;
+  });
+}
+function loadSide(index, time = null) {
+  current.side = index;
+  $("filter").value = "all";
+  const list = teams[index].cases;
+  const found = list.findIndex(c => time !== null ? c.alert.at === time : outside(c.alert));
+  select(found >= 0 ? found : list.length ? 0 : -1, false);
+}
+function select(index, focus = true) {
+  Object.assign(current, {index, step:0, wait:0, answers:[null,null]});
+  if (active() && location.hash !== locationTag(active())) {
+    try { history.replaceState(null, "", locationTag(active())); } catch { /* optional on file URLs */ }
+  }
+  sidebar();
+  render(focus);
+}
+function sidebar() {
+  const list = pool(), data = teams[current.side];
+  $("teams").replaceChildren(...teams.map((t,i) =>
+    button("甲乙"[i] + "方", () => loadSide(i), "", i === current.side)));
+  $("identity").textContent = data.role;
+  $("navigation").hidden = !data.cases.length;
+  $("sideNote").textContent = data.cases.length ? "共 " + data.cases.length + " 处 · 按时间排列" : "没有可核的受击信号";
+  $("picker").replaceChildren();
+  $("cases").replaceChildren(...list.map(i => {
+    const c = data.cases[i], v = c.alert;
+    const item = button("", () => select(i), "stamp", i === current.index);
+    item.append(el("time", "", v.time), el("span", "dot " + v.level), kind(v));
+    if (i === current.index) item.setAttribute("aria-current", "true");
+    const opt = el("option", "", v.time + "　" + kind(v));
+    opt.value = i;
+    $("picker").append(opt);
+    return item;
+  }));
+  $("picker").value = current.index;
+  const order = list.indexOf(current.index);
+  $("prev").disabled = order < 1;
+  $("next").disabled = order < 0 || order === list.length-1;
+  $("restart").disabled = !active();
+  const selected = $("cases").querySelector("[aria-current]");
+  if (selected) $("cases").scrollTop = Math.max(0,selected.offsetTop - $("cases").clientHeight/2);
+}
+function map(v) {
+  const drawing = svg(188,134,"本方可见目标粗格，橙色为队友，青色为本人。");
+  const xy = (p) => [94 + p[0]*7, 67 - p[1]*7];
+  for (let i=-8; i<=8; ++i) {
+    const pos = 67 + 7*i;
+    drawing.append(graph("path",{d:"M26 "+pos+"h136 M"+(pos+27)+" 5v124", class:"gridline"}));
+  }
+  for (const g of v.markers) {
+    const [x,y] = xy(g.cell);
+    drawing.append(graph("rect",{x:x-2.7,y:y-2.7,width:5.4,height:5.4,rx:1,
+      class:"site " + g.side + (g.pressure === "losing_hp" ? " loss" : "")}));
+  }
+  const [x,y] = xy(v.point);
+  if (v.actor) {
+    const [a,c] = xy(v.actor.cell);
+    drawing.append(graph("line",{x1:a,y1:c,x2:x,y2:y,class:"aim"}),
+      graph("circle",{cx:a,cy:c,r:4.7,class:"self"}));
+  }
+  drawing.append(graph("circle",{cx:x,cy:y,r:8.4,class:"ring"}),
+    graph("circle",{cx:x,cy:y,r:3,class:"ally"}));
+  return div("map", drawing, div("keys",el("span","k-self","本人"),el("span","k-ally","队友"),
+    el("span","k-site","目标")));
+}
+function situation(v) {
+  const status = el("span","pill " + v.level,v.tag);
+  const hp = el("meter","hp");
+  hp.max = 100;
+  hp.value = v.hp || 0;
+  hp.setAttribute("aria-label","队友剩余生命百分比");
+  const card = div("card pressure " + v.level,div("row",el("h3","","队友承压"),status),
+    div("life",b(percent(v.hp)),hp),text(v.pressure));
+  if (v.actor) {
+    const a = v.actor;
+    const metric = (cap,n) => div("",el("span","",cap),b(n));
+    card.append(div("stats",metric("本人生命",percent(a.hp)),metric("身边敌兵",a.near_line),metric("身边敌人",a.threats)));
+    if (a.last_seen_age !== null) card.append(note(a.last_seen_age+" 秒前身边曾见敌人，现已丢失视野。"));
+  } else card.append(note("本人此刻无法定位。"));
+  const list = div("goals", el("h3","","地图目标"));
+  for (const [scope,name,detail] of v.goals.slice(0,2)) {
+    list.append(b(scope+" · "+name),text(detail));
+  }
+  if (!v.goals.length) list.append(text("未核到重点目标受压。"),note(v.scope.split("。")[0]+"。"));
+  const extra = v.goals.slice(2).map(row => text(row.join(" · ")));
+  const right = div("card geography",div("local",map(v),list),
+    details("目标范围与证据"+(extra.length?" · 另有 "+extra.length+" 处":""),...extra,text(v.scope),
+      note("每格约 1000，正上方为纵坐标增加方向。标记可能重合，虚线仅示方向。")));
+  return div("context",card,right);
+}
+
+function trip(v) {
+  const title = div("row",el("h3","","多停几秒，还能赶上吗？"),el("span","counter","观察剩余 " + v.remaining + " 秒"));
+  const panel = div("card trip",title);
+  if (!v.actor || !outside(v) || v.eta === null) {
+    panel.append(text(v.timing));
+  } else {
+    const control = group("额外等待秒数");
+    const answer = div("choice-result");
+    answer.setAttribute("aria-live","polite");
+    const track = div("bars");
+    const draw = i => {
+      current.wait = i;
+      const d = v.delays[i];
+      for (let j=0;j<control.children.length;j++) control.children[j].setAttribute("aria-pressed",String(i===j));
+      const max = Math.max(v.remaining, v.delays.at(-1).stress);
+      function row(label,n,cls) {
+        const bar = svg(300,16,label + " " + seconds(n));
+        bar.setAttribute("preserveAspectRatio","none");
+        const ux = x => x*296/max;
+        bar.append(graph("rect",{x:0,y:3,width:296,height:10,rx:3,class:"rail"}),
+          graph("rect",{x:0,y:3,width:ux(n),height:10,rx:3,class:cls}),
+          graph("rect",{x:0,y:3,width:ux(d.wait),height:10,rx:2,class:"waiting"}),
+          graph("line",{x1:ux(v.remaining),y1:0,x2:ux(v.remaining),y2:16,class:"deadline"}));
+        return div("bar-row",el("span","",label),bar,b(seconds(n)));
+      }
+      track.replaceChildren(row(v.method, d.arrival, "fast"),row("慢速绕行",d.stress,"slow"));
+      const delta = +(v.remaining-d.stress).toFixed(1);
+      const eta = asTime(Math.ceil(v.at+d.arrival));
+      answer.replaceChildren(b(eta+" 左右靠近"),el("span",delta < 0 ? "risk" : "",
+        "慢速绕行" + (delta<0 ? "超出 ":"还余 ") + seconds(Math.abs(delta))));
+    };
+    v.delays.forEach((d,i) => control.append(button(d.wait ? "再等 "+d.wait+" 秒" : "现在走",()=>draw(i))));
+    draw(current.wait);
+    panel.append(div("comparison", control,answer),track,
+      note("金色为额外等待，竖线为观察边界。用时从当前暂停点算起，不预测队友生存。"));
+
+    const wait = x => x === null ? "直接走也超时" : x === 0 ? "仅立即走" : "可等至 "+seconds(x);
+    panel.append(details("假如接战只持续 6 秒或 12 秒",
+      note("以最初受击信号起算，列出四种等待方案中仍可赶上的最长等待。"),
+      table(["总时长","参考移速","慢速绕行"],v.limits.map(d=>[seconds(d.clock),wait(d.normal),wait(d.stress)]))));
+  }
+  if (v.actor) {
+    const tp = v.tower;
+    const tpSummary = tp && tp.eligible && tp.times ? tp.times.join("–")+" 秒" : "未核准";
+    panel.append(details("位移核对　直走 " + seconds(v.walk) + "　/　传塔 " + tpSummary,
+      ...v.notes.map(text), note("条件试算保留较慢的读条情景。真实技能、落点、控制、距离和路径仍需核实。")));
+  }
+  return panel;
+}
+function advice(v, answer) {
+  const [title,reason,flip] = v.advice;
+  const picked = answer === null ? "" : "　/　你选了“"+choices[answer]+"”";
+  return div("advisor",el("span","caption",v.time+" 判断"+picked),el("h3","",title),
+    text(reason+" "+v.timing),text("改判条件　"+flip));
+}
+function ask(v) {
+  const phase = current.step;
+  const question = div("card ask");
+  const responded = current.answers[phase] !== null;
+  const options = group("选择下一步");
+  function respond(i) {
+    current.answers[phase] = i;
+    for (let j=0;j<options.children.length;j++) options.children[j].setAttribute("aria-pressed",String(i===j));
+    feedback.replaceChildren(advice(v,i));
+    onward.textContent = current.step === 1 ? "揭晓实际走向 →" : "看途中变化 →";
+  }
+  const feedback = div("feedback");
+  feedback.setAttribute("aria-live","polite");
+  const onward = button("看途中变化 →",()=>change(phase+1),"primary");
+  choices.forEach((a,i)=> options.append(button(a,()=>respond(i),"",i===current.answers[phase])));
+  if (outside(v)) {
+    question.append(div("row",el("h3","","你会怎么选？"),options));
+  } else feedback.append(advice(v,null));
+  if (responded) respond(current.answers[phase]);
+  if (phase===1) onward.textContent = "揭晓实际走向 →";
+  const back = phase===1 ? button("← 回到受击时",()=>change(0),"link") : button("直接复盘",()=>change(2),"link");
+  question.append(feedback,div("row actions",back,onward));
+  return question;
+}
+function change(step) {
+  current.step=step;
+  current.wait=0;
+  render(true);
+}
+function trace(c) {
+  const v=c.result, samples=v.points;
+  if (samples.length < 2) return div("");
+  const frame = div("card trace", div("row",el("h3","","距接应点还有多远"),
+      div("keys",el("span","k-self","移动队友"),el("span","k-ally","原点"))));
+  const start=c.alert.at, end=samples.at(-1).at;
+  const top = Math.max(2000,...samples.flatMap(r=>[r.fixed,r.moving || 0]));
+  const chart = svg(660,172,"随时间变化的两条距离曲线，阴影为进入 1200 内。逐秒数据见下表。");
+  const x = t=>55+(t-start)/(end-start)*575;
+  const y = d=>139-116*d/top;
+  chart.append(graph("rect",{x:x(start),y:y(1200),width:575,height:139-y(1200),class:"reach"}));
+  for (const d of [top,1200,0]) {
+    chart.append(graph("line",{x1:55,y1:y(d),x2:630,y2:y(d),class:"guide"}),
+      graph("text",{x:47,y:y(d)+4,"text-anchor":"end"},String(d)));
+  }
+  for (let t=start; t<=end; t+=Math.max(1, Math.ceil((end-start)/4))) {
+    chart.append(graph("text",{x:x(t),y:163,"text-anchor":"middle"},asTime(t)));
+  }
+  const marks = new Set(v.payments.map(p=>p[0]));
+  for (const key of ["fixed","moving"]) {
+    samples.forEach((r,i)=>{
+      if (r[key]===null) return;
+      const prev = samples[i-1];
+      const cx=x(r.at),cy=y(r[key]);
+      if (i && !r.jump && prev[key]!==null) chart.append(graph("line",{
+        x1:x(prev.at),y1:y(prev[key]),x2:cx,y2:cy,class:key}));
+      chart.append(graph("circle",{cx,cy,r:2.3,class:key}));
+      if (key==="fixed" && marks.has(r.at)) chart.append(graph("circle",{cx,cy:9,r:4,class:"waiting"}));
+    });
+  }
+  const first = (caption,t)=>div("",el("span","",caption),b(asTime(t)));
+  frame.append(chart,note("阴影为 1200 内。金点表示该秒关联收款。本人单秒跳变处断线。"),
+    div("stats",first("靠近队友",v.moving),first("进入原点范围",v.fixed),first("同场打到原对手",v.shared)));
+  const rows = samples.map(s=>{
+    const labels = [];
+    if (s.jump) labels.push("跳变");
+    if (v.switch.includes(s.at)) labels.push("改判");
+    if (v.hits.includes(s.at)) labels.push("打兵 ×"+v.hits.filter(t=>t===s.at).length);
+    for (const [at,name] of v.casts) if (at===s.at) labels.push(name);
+    const money = v.payments.reduce((sum,[t,g])=>sum+(s.at===t?g:0),0);
+    if (money) labels.push("+"+money+" 金");
+    if (v.shared===s.at) labels.push("打到原对手");
+    return [asTime(s.at),s.fixed,s.moving===null?"未知":s.moving,labels.join(" · ")||"—"];
+  });
+  frame.append(details("逐秒距离、打兵和收款",table(["时刻","原点","队友","记录"],rows)));
+  return frame;
+}
+function reveal(c) {
+  const [title,why] = c.result.judgment;
+  const box = div("result",div("verdict",el("span","caption","实际走向　/　"+c.result.pattern),
+    el("h2","",title),text(why)));
+  const comparisons=div("decisions",advice(c.alert,current.answers[0]));
+  if (latest(c)) comparisons.append(advice(c.contact,current.answers[1]));
+  box.append(comparisons,trace(c));
+  if (c.result.comparison.length) {
+    const section = div("card pursuit",el("h3","","如果少停两秒呢？"),
+      text("固定队友实际路线，每秒朝当时可见的位置走一步。传塔按 5 秒估计。"));
+    for (const item of c.result.comparison) {
+      section.append(el("h4","",item.title),note(item.note),
+        table(["等待","参考移速","字段移速","慢速绕行"],item.rows));
+    }
+    section.append(note("只做事后对照。未模拟地形、控制或出手，无法据此断定能救下队友。"));
+    box.append(section);
+  }
+  box.append(div("card facts",el("h3","","证据与局限"),text(c.opportunity),
+    el("ul","",...c.result.details.map(s=>el("li","",s)))));
+  return box;
+}
+function render(focus) {
+  const c=active(),stage=$("stage"),desk=$("desk");
+  if (!c) {
+    stage.replaceChildren(el("h2","","没有匹配的信号"));
+    desk.replaceChildren(div("card",text(teams[current.side].cases.length ?
+      "可以切回全部信号查看。" : teams[current.side].role)));
+    return;
+  }
+  const v=current.step===1 && c.contact ? c.contact : c.alert;
+  const heading=["队友受击","途中碰兵","实际走向"][current.step];
+  const steps=group("复盘进度",...["受击","碰兵","揭晓"].map((s,i)=>{
+    const btn=button((i+1)+" "+s,()=>change(i),"",i===current.step);
+    btn.disabled=i>current.step;
+    return btn;
+  }));
+  stage.replaceChildren(div("row",div("stage-title",el("time","",v.time),el("h2","",heading)),steps));
+  if (current.step===2) desk.replaceChildren(reveal(c));
+  else if (current.step===1 && !latest(c)) {
+    const message = c.contact ? "受击这一秒身边就有兵。两次判断共用同一份证据。" : c.opportunity;
+    desk.replaceChildren(div("card",text(message),advice(c.alert,current.answers[0]),
+      div("row actions",button("← 回到受击时",()=>change(0),"link"),
+        button("揭晓实际走向 →",()=>change(2),"primary"))));
+  } else {
+    desk.replaceChildren(situation(v),trip(v),ask(v));
+    if (current.step===1) desk.prepend(div("hint",c.alert.time + " 队友受击。"+c.opportunity));
+  }
+  if (focus) {
+    stage.focus({preventScroll:true});
+    if (stage.getBoundingClientRect().top<0 || stage.getBoundingClientRect().top>innerHeight/2)
+      stage.scrollIntoView({block:"start"});
+  }
+}
+function fromHash() {
+  const match=/^#([ab])-(\d{3,4})$/.exec(location.hash);
+  if (match) loadSide(match[1]==="b"?1:0,Number(match[2]));
+  else if (location.hash!=="#rules") loadSide(teams[0].cases.length ? 0 : 1);
+}
+$("filter").addEventListener("change",()=>select(pool()[0]??-1,false));
+$("picker").addEventListener("change",()=>select(Number($("picker").value)));
+$("prev").addEventListener("click",()=>select(pool()[pool().indexOf(current.index)-1]));
+$("next").addEventListener("click",()=>select(pool()[pool().indexOf(current.index)+1]));
+$("restart").addEventListener("click",()=>select(current.index));
+$("how").addEventListener("click",event=>{
+  event.preventDefault();
+  $("rules").open=true;
+  $("rules").scrollIntoView();
+  $("rules").querySelector("summary").focus({preventScroll:true});
+});
+window.addEventListener("hashchange",fromHash);
+if (location.hash==="#rules") loadSide(0);
+else fromHash();
+</script>
+</body>
+</html>

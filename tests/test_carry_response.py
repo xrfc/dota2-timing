@@ -210,3 +210,30 @@ def test_opportunity_requires_unbroken_team_contact():
     f[t + 1]["heroes"][ALLY]["visibility"]["radiant"] = "unknown"
     track = _track(f, e)
     assert opportunity(track, track.alerts[3]) == (None, "interrupted")
+
+
+def test_late_lane_cannot_explain_a_window_already_lost():
+    h, f, e = example()
+    units = f[DIVIDED + 4]["units"]
+    for d in range(-4, 22):
+        frame = f[DIVIDED + d]
+        frame["objectives"] = frame["objectives"][:1]
+        frame["heroes"][ACTOR]["x"] = 16384 - 2100
+        frame["heroes"][ALLY]["health"] = 300
+        frame["units"] = []
+    f[DIVIDED + 17]["units"] = [dict(u, x=16384 - 2100) for u in units]
+    case = review(h, f, e)["teams"][0]["cases"][3]
+    assert case["alert"]["choice"]["direction"] == "support"
+    assert case["contact"]["choice"]["remaining"] == 3
+    assert case["assessment"] == "window_closed"
+
+
+def test_money_after_the_turn_is_not_an_extra_hit():
+    h, f, e = example()
+    e = [ev for ev in e if not (ev["t"] == SHIFT + 4 and ev["log_type"] == "DAMAGE")]
+    case = review(h, f, e)["teams"][0]["cases"][-1]
+    (change,) = case["changes"]
+    assert change["later_gold"] > 0 and change["later_hits"] == 0 and change["same_hits"] == 1
+    assert case["actual"]["until_hit"]["end"] == SHIFT + 2
+    assert case["actual"]["during"]["end"] == SHIFT + 4
+    assert case["assessment"] == "recheck_release"
