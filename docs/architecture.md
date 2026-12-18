@@ -1,5 +1,9 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-18）
 
+## 从分路到中期的连续发育
+
+[角色与路线采样](../src/dota_items/sources/carry_journey_replay.py)复用既有双遍原生时钟与本方可见性。60–599 秒只取所选英雄的分路、生命和身份对齐字段，600 秒起与复盘共用采样。正补只取 900 秒。[角色核对](../src/dota_items/data/carry_journey_role.py)调用原协议的 `infer_position_one`，另计两边的分路票数、候选人数和正补差。两种判断必须一致。跟踪键只在内存中使用。见[范围与许可](decisions/2026-12-18-carry-journey.md)。
+
 ## 发育与支援的真实证据
 
 [只读入口](../scripts/review_carry_macro.py)把两类来源分开。默认由[工作流](../src/dota_items/workflow/carry_macro.py)校验公开方案和六个文件的内容摘要，交给[覆盖复算](../src/dota_items/data/carry_macro_coverage.py)检查共同分母、同场重叠和缺失上界。默认路径不加载 Gem。[离线页](../src/dota_items/workflow/carry_macro_report.py)只填入具名的匿名计数，不嵌入输入文件、逐秒记录或脚本。公开页不含单场输出。
@@ -215,7 +219,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 294 / 3 | 142 |
+| `awareness` | 路线B 意识决策 | 296 / 3 | 142 |
 <!-- /track-table -->
 
 依赖规则：
