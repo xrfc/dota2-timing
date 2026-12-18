@@ -231,6 +231,46 @@ def check_all_wave_windows(page) -> None:
     assert result == {"position": 85, "other": 11}, result
 
 
+def check_macro_report(browser) -> None:
+    """The public aggregate page works on disk without scripts or a network."""
+    report = (ROOT / "exercises/carry-macro.html").as_uri()
+    for width, height in ((1440, 960), (1280, 900), (768, 1024), (390, 844), (320, 740)):
+        context = browser.new_context(
+            viewport={"width": width, "height": height},
+            offline=True,
+            is_mobile=width <= 768,
+            has_touch=width <= 768,
+        )
+        page = context.new_page()
+        errors, requests = [], []
+        page.on("pageerror", lambda error, errors=errors: errors.append(str(error)))
+        page.on("request", lambda request, requests=requests: requests.append(request.url))
+        page.goto(report)
+        expect(page.locator("script, #support, #lane, #farm")).to_have_count(0)
+        for key, counts in (
+            ("horizon", ("925", "930", "927")),
+            ("distance", ("316", "152", "164")),
+            ("span", ("362,768", "326,887", "303,036")),
+        ):
+            group = page.locator(f"fieldset:has(input[name={key}])")
+            view = group.locator(".pane:visible")
+            for index, count in enumerate(counts):
+                target = group.locator("label").nth(index)
+                target.tap() if width <= 768 else target.click()
+                expect(view).to_have_count(1)
+                expect(view).to_contain_text(count)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            group.locator("input").last.focus()
+            page.keyboard.press("ArrowRight")
+            expect(group.locator("input").first).to_be_checked()
+        for summary in page.locator("summary").all():
+            summary.click()
+        expect(page.locator("details[open]")).to_have_count(2)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert requests == [report] and not errors, (width, requests, errors)
+        context.close()
+
+
 def main() -> None:
     (ROOT / "output").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="browser-") as folder:
@@ -260,8 +300,9 @@ def main() -> None:
             check_page(context.new_page(), output)
             context.close()
             check_wave_lesson(browser)
+            check_macro_report(browser)
             browser.close()
-    print("Browser checks passed for learning, progress, labs and the 96 offline wave windows.")
+    print("Browser checks passed for learning, progress, labs, 96 wave windows and macro review.")
 
 
 if __name__ == "__main__":

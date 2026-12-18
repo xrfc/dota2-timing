@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none';
+ form-action 'none'; img-src data:; style-src 'sha256-Qw6d4+YRGXpWQ08n+wj3wlMIcA/AQY41ZL8pjaOKD4s='">
+<link rel="icon" href="data:,">
+<title>一号位发育路线与支援 · 真实录像复盘</title>
+<style>* { box-sizing: border-box; }
+:root {
+  color-scheme: light;
+  --ink: #102e32; --dim: #496364; --sea: #006451; --leaf: #057962; --line: #d5e0da;
+  --sand: #f6f6ef; --mint: #d8f4e6; --gold: #995019; --plum: #514a74;
+  font-family: "Inter","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-variant-numeric: tabular-nums; color: var(--ink); background: var(--sand);
+  line-height: 1.65; scroll-padding-top: 1rem;
+}
+body,h1,h2,h3,p,figure,fieldset { margin: 0; }
+h1,h2,h3 { line-height: 1.34; text-wrap: balance; }
+.frame { margin-inline: auto; max-width: 1060px; width: 91%; }
+header { background: #0c3536; color: #fff; padding: 28px 0 32px; }
+.brand, nav, .key, .heading { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.brand { color: #a9efcd; font-weight: 650; letter-spacing: .05em; gap: 11px; font-size: 15px; }
+.brand span { border-left: 1px solid #61958a; padding-left: 12px; color: #ebf8f0; }
+h1 { font-size: clamp(28px,3.9vw,43px); margin: 16px 0 8px; }
+header p { color: #d5e8df; }
+nav { margin-top: 24px; gap: 8px; }
+nav a { padding: 9px 16px; border: 1px solid #72968d; color: #fff; border-radius: 12px; text-decoration: none; }
+nav a:hover,nav a:focus-visible { color: #123431; background: #b5edd1; border-color: #b5edd1; }
+a:focus-visible,summary:focus-visible,.options input:focus-visible + label {
+  outline: 3px solid #d17022; outline-offset: 3px;
+}
+section { margin-top: 36px; }
+section:target .tag { outline: 2px solid var(--leaf); outline-offset: 3px; }
+.heading { align-items: baseline; margin-bottom: 9px; gap: 9px; }
+.tag { font-size: 14px; font-weight: bold; color: var(--sea); background: #d9eee2;
+  border-radius: 7px; padding: 4px 10px; }
+h2 { font-size: clamp(23px, 2.5vw, 29px); }
+h3 { font-size: 19px; margin-bottom: 10px; }
+p { overflow-wrap: anywhere; }
+p + p { margin-top: 9px; }
+.muted,.caption,footer { color: var(--dim); }
+.caption { font-size: 14px; margin: 10px 0; }
+.card,.twin > article { background: white; border: 1px solid var(--line);
+  border-radius: 18px; padding: clamp(17px,2.5vw,30px); margin: 16px 0; }
+.twin { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+.twin > article { margin: 0; min-width: 0; }
+.options { position: relative; border: none; padding: 0; min-width: 0; }
+.options legend { padding: 0; font-size: 14px; color: var(--dim); font-weight: bold; }
+.options input { opacity: 0; position: absolute; height: 1px; width: 1px; margin: 0; }
+.options label { display: inline-block; min-height: 44px; text-align:center; font-weight: 650;
+  font-size: 15px; padding: 9px 18px; border: 1px solid #bbcec7; border-radius: 10px;
+  margin: 8px 6px 2px 0; cursor: pointer; }
+.options label:hover,summary:hover { color: var(--sea); background: #edf9f2; }
+.options input:checked + label { background: var(--sea); border-color: var(--sea); color: white; }
+.pane { display: none; margin-top: 19px; }
+.options > input:nth-of-type(1):checked ~ .pane:nth-of-type(1),
+.options > input:nth-of-type(2):checked ~ .pane:nth-of-type(2),
+.options > input:nth-of-type(3):checked ~ .pane:nth-of-type(3) { display: block; }
+.path { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 19px; grid-template-columns: repeat(3,1fr); }
+.path li { background: #eff5f0; padding: 17px; border-radius: 13px; position: relative; }
+.path li:first-child { background: #103d3b; color: white; }
+.path li:last-child { background: var(--mint); color: #0a5144; }
+.path b { display: block; font-size: clamp(29px,3.6vw,42px); line-height: 1.18; }
+.path li + li::before { content: "›"; font-size: 24px; position: absolute; top: 50%; left: -14px;
+  line-height: 1; transform: translateY(-50%); color: #527269; }
+.path small { font-size: 15px; display: block; margin-top: 6px; }
+.rule { background: #fbf3df; border-radius: 10px; padding: 14px 18px; color: #654111; margin-top: 14px; }
+.rule b { padding-right: .6em; }
+.em { color: var(--sea); font-weight: 700; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 14px; }
+caption { text-align: left; font-weight: bold; margin: 2px 0 7px; }
+th,td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+th { font-weight: 620; }
+thead th { font-size: 14px; color: var(--dim); background: #f2f6f4; }
+th:first-child { text-align: left; }
+tbody tr:hover { background: #f5faf7; }
+details { margin-top: 12px; border-top: 1px solid var(--line); }
+summary { padding: 12px 0 8px; min-height: 44px; cursor: pointer; font-weight: 650; color: var(--sea); }
+figure { margin: 16px 0 12px; }
+figure svg { display: block; width: 100%; height: 13px; border-radius: 5px; }
+.key { font-size: 14px; gap: 4px 18px; margin: 9px 0; }
+.key span::before { content:""; display: inline-block; width: 10px; height: 10px; margin-right: 6px;
+  background: var(--leaf); border-radius: 3px; }
+.key span:nth-child(2)::before { background: #ecae54; }
+.key span:nth-child(3)::before { background: #7c7399; }
+footer { font-size: 14px; border-top: 1px solid #c5d3ca; padding: 23px 0 45px; margin-top: 34px; }
+@media(max-width: 760px) {
+  .twin { grid-template-columns: 1fr; }
+  .path { gap: 15px; }
+  .path li { padding: 13px; }
+  .path li + li::before { left: -11px; }
+  .wide thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wide tbody { display: grid; gap: 11px; }
+  .wide tr { display: block; padding: 10px; border-radius: 10px; background: #f5f8f6; }
+  .wide th { display: block; font-size: 16px; color: var(--sea); }
+  .wide td { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .wide td::before { content: attr(data-col); color: var(--dim); font-size: 14px; }
+  .wide td,.wide th { padding: 3px 5px; border: none; }
+}
+@media(max-width: 540px) {
+  .brand { font-size: 13px; }
+  nav { gap: 7px; }
+  nav a { font-size: 14px; padding: 10px 12px; }
+  .options label { padding: 9px 11px; }
+  .path { grid-template-columns: 1fr; gap: 17px; }
+  .path li { display: flex; align-items: center; gap: 16px; }
+  .path b { min-width: 2.1em; }
+  .path small { margin: 0; }
+  .path li + li::before { top: -11px; left: 50%; transform: translate(-50%,-15%) rotate(90deg); }
+  th,td { padding: 9px 4px; }
+}
+@media print {
+  body { background: white; }
+  header, header p, .brand, .brand span, .path li:first-child { color: var(--ink); }
+  nav { display: none; }
+  section, .card, article, figure, table { break-inside: avoid; }
+  .card { padding: 12px; }
+}
+</style>
+</head>
+<body>
+<header><div class="frame">
+<div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
+<path d="M5 26L16 6L27 26M5 26H27" fill="none" stroke="currentColor" stroke-width="2"/>
+<g fill="currentColor"><circle cx="5" cy="26" r="4"/><circle cx="16" cy="6" r="4"/></g>
+<circle cx="27" cy="26" r="4" fill="#ffd184"/></svg>
+DOTA 2 <span>真实录像复盘</span></div>
+<h1>一号位发育路线与支援</h1><p>原 140 场开发组 · 公开计数复核。用接线时的可见条件和事后证据判断哪些问题值得回看。</p>
+<nav aria-label="跳到复盘问题"><a href="#position-one">一号位决策</a><a href="#receipts">野怪收入</a><a href="#context">地图与视野</a><a href="#early">前期定位</a></nav>
+</div></header>
+<main class="frame">
+<section id="position-one" aria-labelledby="position-one-title">
+  <div class="heading"><span class="tag">开发组 · 15:00 起</span><h2 id="position-one-title">接线之后，哪些选择能回到录像核实？</h2></div>
+  <p class="muted">140 场 · 7.42a · 统计包含 25 分钟以后的决策。切换观察时长，查看同一起点的实际走法、兵线和野怪收入及生死记录。</p><div class="card"><fieldset class="options"><legend>哪些时段要能核对后果</legend><input type="radio" name="horizon" id="horizon-0" checked><label for="horizon-0">两段都查</label><input type="radio" name="horizon" id="horizon-1"><label for="horizon-1">20 秒</label><input type="radio" name="horizon" id="horizon-2"><label for="horizon-2">30 秒</label><div class="pane">
+<ol class="path"><li><b>2,074</b><small>一号位代理起点</small></li><li><b>2,041</b><small>两类收入和生死可查</small></li><li><b>925</b><small>还可识别实际走法</small></li></ol><figure><svg aria-hidden="true" viewBox="0 0 2074 1" preserveAspectRatio="none"><rect x="0" width="925" height="1" fill="#057962"/><rect x="925" width="1116" height="1" fill="#ecae54"/><rect x="2041" width="33" height="1" fill="#7c7399"/></svg><figcaption class="key"><span>两者齐全 925</span><span>有后果，走向未明 1,116</span><span>后果欠缺 33</span></figcaption></figure><table class="wide"><caption>同一批起点，分别检查移动和后果</caption><thead><tr><th scope="col">六秒走法</th><th scope="col">起点</th><th scope="col">后果可查</th><th scope="col">后果欠缺</th><th scope="col">可查场数</th></tr></thead><tbody><tr><th scope="row">贴近兵线</th><td data-col="起点">757</td><td data-col="后果可查">745</td><td data-col="后果欠缺">12</td><td data-col="可查场数">135</td></tr>
+<tr><th scope="row">朝营地走</th><td data-col="起点">180</td><td data-col="后果可查">180</td><td data-col="后果欠缺">0</td><td data-col="可查场数">98</td></tr>
+<tr><th scope="row">走向未明</th><td data-col="起点">1,137</td><td data-col="后果可查">1,116</td><td data-col="后果欠缺">21</td><td data-col="可查场数">138</td></tr>
+</tbody></table>
+<p class="caption">可查场数按行去重。同一场可能先贴线，后来转野，也可能是两边的不同玩家。
+其中 96 场同时见到两种走法和对应后果。</p>
+<div class="rule"><b>先看哪些片段</b>后果可查、走向未明的 1,116 个起点中，
+870 个移动轨迹不够明确，225 个发生跳移，21 个观察中断。
+可优先回看第一组后续接了哪一处资源。</div></div><div class="pane">
+<ol class="path"><li><b>2,074</b><small>一号位代理起点</small></li><li><b>2,052</b><small>两类收入和生死可查</small></li><li><b>930</b><small>还可识别实际走法</small></li></ol><figure><svg aria-hidden="true" viewBox="0 0 2074 1" preserveAspectRatio="none"><rect x="0" width="930" height="1" fill="#057962"/><rect x="930" width="1122" height="1" fill="#ecae54"/><rect x="2052" width="22" height="1" fill="#7c7399"/></svg><figcaption class="key"><span>两者齐全 930</span><span>有后果，走向未明 1,122</span><span>后果欠缺 22</span></figcaption></figure><table class="wide"><caption>同一批起点，分别检查移动和后果</caption><thead><tr><th scope="col">六秒走法</th><th scope="col">起点</th><th scope="col">后果可查</th><th scope="col">后果欠缺</th><th scope="col">可查场数</th></tr></thead><tbody><tr><th scope="row">贴近兵线</th><td data-col="起点">757</td><td data-col="后果可查">750</td><td data-col="后果欠缺">7</td><td data-col="可查场数">136</td></tr>
+<tr><th scope="row">朝营地走</th><td data-col="起点">180</td><td data-col="后果可查">180</td><td data-col="后果欠缺">0</td><td data-col="可查场数">98</td></tr>
+<tr><th scope="row">走向未明</th><td data-col="起点">1,137</td><td data-col="后果可查">1,122</td><td data-col="后果欠缺">15</td><td data-col="可查场数">138</td></tr>
+</tbody></table>
+<p class="caption">可查场数按行去重。同一场可能先贴线，后来转野，也可能是两边的不同玩家。
+其中 96 场同时见到两种走法和对应后果。</p>
+<div class="rule"><b>先看哪些片段</b>后果可查、走向未明的 1,122 个起点中，
+873 个移动轨迹不够明确，228 个发生跳移，21 个观察中断。
+可优先回看第一组后续接了哪一处资源。</div></div><div class="pane">
+<ol class="path"><li><b>2,074</b><small>一号位代理起点</small></li><li><b>2,046</b><small>两类收入和生死可查</small></li><li><b>927</b><small>还可识别实际走法</small></li></ol><figure><svg aria-hidden="true" viewBox="0 0 2074 1" preserveAspectRatio="none"><rect x="0" width="927" height="1" fill="#057962"/><rect x="927" width="1119" height="1" fill="#ecae54"/><rect x="2046" width="28" height="1" fill="#7c7399"/></svg><figcaption class="key"><span>两者齐全 927</span><span>有后果，走向未明 1,119</span><span>后果欠缺 28</span></figcaption></figure><table class="wide"><caption>同一批起点，分别检查移动和后果</caption><thead><tr><th scope="col">六秒走法</th><th scope="col">起点</th><th scope="col">后果可查</th><th scope="col">后果欠缺</th><th scope="col">可查场数</th></tr></thead><tbody><tr><th scope="row">贴近兵线</th><td data-col="起点">757</td><td data-col="后果可查">747</td><td data-col="后果欠缺">10</td><td data-col="可查场数">135</td></tr>
+<tr><th scope="row">朝营地走</th><td data-col="起点">180</td><td data-col="后果可查">180</td><td data-col="后果欠缺">0</td><td data-col="可查场数">98</td></tr>
+<tr><th scope="row">走向未明</th><td data-col="起点">1,137</td><td data-col="后果可查">1,119</td><td data-col="后果欠缺">18</td><td data-col="可查场数">138</td></tr>
+</tbody></table>
+<p class="caption">可查场数按行去重。同一场可能先贴线，后来转野，也可能是两边的不同玩家。
+其中 96 场同时见到两种走法和对应后果。</p>
+<div class="rule"><b>先看哪些片段</b>后果可查、走向未明的 1,119 个起点中，
+873 个移动轨迹不够明确，225 个发生跳移，21 个观察中断。
+可优先回看第一组后续接了哪一处资源。</div></div></fieldset>
+<details><summary>一号位是怎样判断的</summary>
+<p>按 1–10 分钟的位置判断优势路。只有两名稳定候选且 15 分钟正补差至少 25 时，
+才用正补更多的玩家代表一号位。角色是代理判断，不能提前到第 10 分钟使用。</p>
+<p>共 2,067 个场次时刻、2,074 个玩家起点。
+只有 20 秒可查的有 11 个，只有 30 秒可查的有
+5 个，两段都不全的有 17 个。
+沿用原研究的后果可用口径，未要求每一段的累计增量都与事件合计相等。</p>
+</details></div>
+</section>
+<section id="receipts" aria-labelledby="receipts-title">
+  <div class="heading"><span class="tag">开发组 · 固定看 30 秒</span><h2 id="receipts-title">朝营地走，后来收到野怪金币了吗？</h2></div>
+  <p class="muted">两个窗口从同一个起点开始。用前六秒识别走向，用前 30 秒核对野怪金币。</p><div class="card"><fieldset class="options"><legend>当时距最近营地</legend><input type="radio" name="distance" id="distance-0" checked><label for="distance-0">全部</label><input type="radio" name="distance" id="distance-1"><label for="distance-1">较近</label><input type="radio" name="distance" id="distance-2"><label for="distance-2">较远</label><div class="pane">
+<table class="wide"><caption>只看野怪金币的累计增量</caption><thead><tr><th scope="col">开头六秒</th><th scope="col">可核对</th><th scope="col">有收入</th><th scope="col">零收入</th><th scope="col">缺少终点</th></tr></thead><tbody><tr><th scope="row">朝营地走</th><td data-col="可核对">180</td><td data-col="有收入">129</td><td data-col="零收入">51</td><td data-col="缺少终点">0</td></tr>
+<tr><th scope="row">贴近兵线</th><td data-col="可核对">747</td><td data-col="有收入">316</td><td data-col="零收入">431</td><td data-col="缺少终点">10</td></tr>
+</tbody></table><p>朝营地走的起点中，<b class="em">51 个</b>没有野怪收入。
+反过来看，445 个有野怪收入的起点里，
+开头六秒仍贴线的有 <b class="em">316 个</b>。</p>
+<p class="caption">按各自可核对的起点计算，有野怪收入的比例分别为朝营地走 71.7%、
+贴线 42.3%。缺少终点的留在最后一列。两组当时的局面不同，不能用比例差估计改道收益。</p></div><div class="pane">
+<table class="wide"><caption>只看野怪金币的累计增量</caption><thead><tr><th scope="col">开头六秒</th><th scope="col">可核对</th><th scope="col">有收入</th><th scope="col">零收入</th><th scope="col">缺少终点</th></tr></thead><tbody><tr><th scope="row">朝营地走</th><td data-col="可核对">85</td><td data-col="有收入">68</td><td data-col="零收入">17</td><td data-col="缺少终点">0</td></tr>
+<tr><th scope="row">贴近兵线</th><td data-col="可核对">304</td><td data-col="有收入">152</td><td data-col="零收入">152</td><td data-col="缺少终点">0</td></tr>
+</tbody></table><p>朝营地走的起点中，<b class="em">17 个</b>没有野怪收入。
+反过来看，220 个有野怪收入的起点里，
+开头六秒仍贴线的有 <b class="em">152 个</b>。</p>
+<p class="caption">按各自可核对的起点计算，有野怪收入的比例分别为朝营地走 80.0%、
+贴线 50.0%。缺少终点的留在最后一列。两组当时的局面不同，不能用比例差估计改道收益。</p></div><div class="pane">
+<table class="wide"><caption>只看野怪金币的累计增量</caption><thead><tr><th scope="col">开头六秒</th><th scope="col">可核对</th><th scope="col">有收入</th><th scope="col">零收入</th><th scope="col">缺少终点</th></tr></thead><tbody><tr><th scope="row">朝营地走</th><td data-col="可核对">95</td><td data-col="有收入">61</td><td data-col="零收入">34</td><td data-col="缺少终点">0</td></tr>
+<tr><th scope="row">贴近兵线</th><td data-col="可核对">443</td><td data-col="有收入">164</td><td data-col="零收入">279</td><td data-col="缺少终点">10</td></tr>
+</tbody></table><p>朝营地走的起点中，<b class="em">34 个</b>没有野怪收入。
+反过来看，225 个有野怪收入的起点里，
+开头六秒仍贴线的有 <b class="em">164 个</b>。</p>
+<p class="caption">按各自可核对的起点计算，有野怪收入的比例分别为朝营地走 64.2%、
+贴线 37.0%。缺少终点的留在最后一列。两组当时的局面不同，不能用比例差估计改道收益。</p></div></fieldset>
+<p class="rule"><b>同场回看</b>原 140 场里，
+有 67 场在不同起点分别见到贴线和朝营地走，两种走法后都出现过野怪收入。
+先贴线仍可能随后去刷野，朝营地走也可能改道。
+不能用金币推断本人在哪个营地动手，或比较没走的路线。</p></div>
+</section>
+<section id="context" aria-labelledby="context-title">
+  <div class="heading"><span class="tag">开发组 · 15:00 起</span><h2 id="context-title">决定前，先查地图和视野</h2></div>
+  <p class="muted">分组沿用同一批一号位代理决策。两张汇总没有逐例对应关系。</p><div class="twin"><article><h3>营地在附近，里面有野吗？</h3><p class="caption">按原研究各折的距离阈值分组，尚未筛选后果完整性。</p><table class="wide"><caption>从兵线到最近营地</caption><thead><tr><th scope="col">距离</th><th scope="col">起点</th><th scope="col">认出走法</th><th scope="col">朝营地走</th><th scope="col">两种都见的场数</th></tr></thead><tbody><tr><th scope="row">较近</th><td data-col="起点">776</td><td data-col="认出走法">389</td><td data-col="朝营地走">85</td><td data-col="两种都见的场数">54</td></tr>
+<tr><th scope="row">较远</th><td data-col="起点">1,298</td><td data-col="认出走法">548</td><td data-col="朝营地走">95</td><td data-col="两种都见的场数">65</td></tr>
+</tbody></table><p class="caption">同一场在近、远两组内都出现两种走法的有
+23–54 场。汇总表能给出范围，
+无法确认具体是哪几场。</p>
+<p>先核对当时能看见什么，再看走过去以后有没有收入。距离只说明地图位置。</p></article><article><h3>看不见敌人，能继续接线吗？</h3><p class="caption">当前没有敌方位置，可能包括敌人死亡或位置资料不全。</p><p><b class="em">774 个起点</b>没有当前敌方位置。
+其中还能核对两段后果的有 741–774 个。</p>
+<p>另按可见位判断，五名敌人全部隐藏的有 484 个起点。
+其中 8 个还能在本人或兵线附近
+800 范围内确认有敌方一塔。</p>
+<p class="rule"><b>回看条件</b>检查最后露头、队友接应和撤离路线。视野空白不能证明安全。</p></article></div>
+</section>
+<section id="early" aria-labelledby="early-title">
+  <div class="heading"><span class="tag">开发组 · 10:00–14:59</span><h2 id="early-title">能连续跟住同一名玩家吗？</h2></div>
+  <p class="muted">1,400 个场次槽位，覆盖双方所有位置。每秒都可作为起点，相邻窗口会重叠。</p><div class="card"><fieldset class="options"><legend>连续跟踪多长时间</legend><input type="radio" name="span" id="span-0" checked><label for="span-0">6 秒</label><input type="radio" name="span" id="span-1"><label for="span-1">20 秒</label><input type="radio" name="span" id="span-2"><label for="span-2">30 秒</label><div class="pane"><figure><svg aria-hidden="true" viewBox="0 0 420000 1" preserveAspectRatio="none"><rect x="0" width="362768" height="1" fill="#057962"/><rect x="362768" width="48832" height="1" fill="#ecae54"/><rect x="411600" width="8400" height="1" fill="#7c7399"/></svg><figcaption class="key"><span>可连续定位 362,768</span><span>有观察缺口 48,832</span><span>越过边界 8,400</span></figcaption></figure><p>要求同一实体连续 7 个采样点可定位。
+扣除单秒位移超过 700 的片段后，有 <b>335,342–362,025</b> 个起点仍可用。
+原表只给出跳移总数，无法精确定位每次跳移。</p></div><div class="pane"><figure><svg aria-hidden="true" viewBox="0 0 420000 1" preserveAspectRatio="none"><rect x="0" width="326887" height="1" fill="#057962"/><rect x="326887" width="65113" height="1" fill="#ecae54"/><rect x="392000" width="28000" height="1" fill="#7c7399"/></svg><figcaption class="key"><span>可连续定位 326,887</span><span>有观察缺口 65,113</span><span>越过边界 28,000</span></figcaption></figure><p>要求同一实体连续 21 个采样点可定位。
+扣除单秒位移超过 700 的片段后，有 <b>235,467–326,797</b> 个起点仍可用。
+原表只给出跳移总数，无法精确定位每次跳移。</p></div><div class="pane"><figure><svg aria-hidden="true" viewBox="0 0 420000 1" preserveAspectRatio="none"><rect x="0" width="303036" height="1" fill="#057962"/><rect x="303036" width="74964" height="1" fill="#ecae54"/><rect x="378000" width="42000" height="1" fill="#7c7399"/></svg><figcaption class="key"><span>可连续定位 303,036</span><span>有观察缺口 74,964</span><span>越过边界 42,000</span></figcaption></figure><p>要求同一实体连续 31 个采样点可定位。
+扣除单秒位移超过 700 的片段后，有 <b>165,906–303,036</b> 个起点仍可用。
+原表只给出跳移总数，无法精确定位每次跳移。</p></div></fieldset>
+<details><summary>另看进入营地后的六秒</summary>
+<ol class="path"><li><b>11,378</b><small>进入营地范围</small></li><li><b>10,536</b><small>六秒内接近可见野怪</small></li><li><b>3,242</b><small>还能核到伤害和实收</small></li></ol><p>首次接近按 650 范围内的可见野怪计。入营时已接近的有 8,903 次，
+稍后才接近的有 1,633 次。后者仍按原六秒截止。
+同类伤害与收款可以并存，具体击杀哪只野怪仍不确定。</p></details></div>
+</section></main>
+<footer class="frame">匿名汇总 · 各节分母单独计算。移动方向、实际收入和支援意图要分开判断。
+没有训练或读取封存集。此页离线可用，不发送任何数据。</footer>
+</body>
+</html>
