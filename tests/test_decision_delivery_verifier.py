@@ -26,11 +26,33 @@ def test_manifests_bind_original_inputs_fixed_outputs_and_the_same_eleven_comman
     reference = delivery.manifest(raw("002"), "002")
     body = delivery.manifest(raw(edition), edition)
     assert len(body["sources"]) >= 142
-    if edition == "009":
-        assert body["base"] == "a7944c0808ebac7fadd4e26d303ce5d91b5016fc"
-        assert body["wave_plan"] == "d32561770ad5435f8b2df62f226e267a331c98a0"
-        assert len(body["sources"]) == 186 and len(body["commands"]) == 19
+    if edition == "010":
+        assert body["base"] == "d48143b71736a96eddd64801012417a8b3875851"
+        assert body["attack_plan"] == "6c333d433ec59495629048b2498690ce6e084e8f"
+        assert len(body["sources"]) == 201 and len(body["commands"]) == 22
         assert delivery.commands_for(edition) == (
+            *delivery.commands_for("009"),
+            "attack-audit",
+            "attack-audit --details",
+            "attack-audit --html",
+        )
+        for k in ("plan", "examples"):
+            name = f"docs/acceptance/decision-attack-{k}-001.json"
+            assert body["inputs"].pop(name) == delivery.digest(delivery.local(ROOT, name))
+        path = "docs/acceptance/decision-attack-001.json"
+        digest = body["outputs"].pop(path)
+        assert digest == delivery.digest(delivery.local(ROOT, path))
+        assert digest == body["commands"][delivery.LABEL + "attack-audit"]
+        for command in delivery.ATTACK:
+            assert len(body["commands"].pop(delivery.LABEL + command)) == 64
+        assert body["commands"] == delivery.manifest(raw("009"), "009")["commands"]
+    if edition in ("009", "010"):
+        if edition == "009":
+            assert body["base"] == "a7944c0808ebac7fadd4e26d303ce5d91b5016fc"
+            assert len(body["sources"]) == 186
+        assert body["wave_plan"] == "d32561770ad5435f8b2df62f226e267a331c98a0"
+        assert len(body["commands"]) == 19
+        assert delivery.commands_for("009") == (
             *delivery.commands_for("008"),
             "wave-audit",
             "wave-audit --details",
@@ -46,7 +68,7 @@ def test_manifests_bind_original_inputs_fixed_outputs_and_the_same_eleven_comman
         for command in delivery.WAVE:
             assert len(body["commands"].pop(delivery.LABEL + command)) == 64
         assert body["commands"] == delivery.manifest(raw("008"), "008")["commands"]
-    if edition in ("008", "009"):
+    if edition in ("008", "009", "010"):
         assert body["transfer_preregistration"] == "90de053cf45bb294815b874f4cd9e295459bc325"
         assert body["transfer_fixtures"] == "b5fbef69b5c8655e27813e674bb0e42bffa56559"
         if edition == "008":
@@ -70,7 +92,7 @@ def test_manifests_bind_original_inputs_fixed_outputs_and_the_same_eleven_comman
         for command in delivery.TRANSFER:
             assert len(body["commands"].pop(delivery.LABEL + command)) == 64
         assert body["commands"] == delivery.manifest(raw("007"), "007")["commands"]
-    if edition in ("007", "008", "009"):
+    if edition in ("007", "008", "009", "010"):
         if edition == "007":
             assert len(body["sources"]) == 164
         assert body["coaching_preregistration"] == "9376d792e6c36b18029078bb53e457f4394c0b97"
@@ -104,7 +126,7 @@ def test_manifests_bind_original_inputs_fixed_outputs_and_the_same_eleven_comman
                 assert expected in body["commands"].values()
 
 
-@pytest.mark.parametrize("edition", ["002", "007", "008", "009"])
+@pytest.mark.parametrize("edition", ["002", "007", "008", "009", "010"])
 @pytest.mark.parametrize(
     "change", ["purpose", "command", "path", "fewer", "edit", "revision", "line"]
 )
@@ -284,9 +306,10 @@ def test_rejects_unregistered_exports(edition, name, tmp_path):
     ("edition", "changed"),
     [
         (edition, name)
-        for edition in ("008", "009")
-        for name in ("START.txt", "REPORT.html", "pytest.ini", "WAVES.html")
-        if edition == "009" or name != "WAVES.html"
+        for edition in ("008", "009", "010")
+        for name in ("START.txt", "REPORT.html", "pytest.ini", "WAVES.html", "ATTACKS.html")
+        if (edition != "008" or name != "WAVES.html")
+        and (edition == "010" or name != "ATTACKS.html")
     ],
 )
 def test_report_only_after_success_and_the_extracted_aliases_are_checked(
@@ -298,7 +321,7 @@ def test_report_only_after_success_and_the_extracted_aliases_are_checked(
     body = delivery.manifest(data, edition)
     with ZipFile(path) as archive:
         all_files = {k for group in delivery.FILES for k in body[group]}
-        assert len(all_files) == (189 if edition == "008" else 207)
+        assert len(all_files) == {"008": 189, "009": 207, "010": 225}[edition]
         aliases = {
             "START.txt",
             "REPORT.html",
@@ -306,7 +329,13 @@ def test_report_only_after_success_and_the_extracted_aliases_are_checked(
             "pytest.ini",
             "docs/acceptance/" + delivery.EDITIONS[edition][0] + "/manifest.json",
         }
-        if edition == "009":
+        if edition == "010":
+            aliases.add("ATTACKS.html")
+            assert (
+                delivery.digest(archive.read("ATTACKS.html"))
+                == body["commands"][delivery.LABEL + delivery.ATTACKS]
+            )
+        if edition in ("009", "010"):
             aliases.add("WAVES.html")
             assert (
                 delivery.digest(archive.read("WAVES.html"))
@@ -320,7 +349,7 @@ def test_report_only_after_success_and_the_extracted_aliases_are_checked(
         )
         expected_verifier = (
             delivery.VERIFIER.encode()
-            if edition == "008"
+            if edition in ("008", "009")
             else delivery.local(ROOT, delivery.VERIFIER)
         )
         assert archive.read(delivery.VERIFIER) == expected_verifier
@@ -343,7 +372,14 @@ def test_report_only_after_success_and_the_extracted_aliases_are_checked(
 
 @pytest.mark.parametrize(
     ("edition", "report"),
-    [("008", "transfer-audit"), ("009", "transfer-audit"), ("009", "wave-audit")],
+    [
+        ("008", "transfer-audit"),
+        ("009", "transfer-audit"),
+        ("009", "wave-audit"),
+        ("010", "transfer-audit"),
+        ("010", "wave-audit"),
+        ("010", "attack-audit"),
+    ],
 )
 def test_changed_report_cannot_be_exported(tmp_path, monkeypatch, edition, report):
     _snapshot(edition, tmp_path, monkeypatch)
@@ -358,7 +394,7 @@ def test_changed_report_cannot_be_exported(tmp_path, monkeypatch, edition, repor
     assert not path.exists()
 
 
-@pytest.mark.parametrize("edition", ["007", "008"])
+@pytest.mark.parametrize("edition", ["007", "008", "009"])
 def test_cannot_repackage_a_new_verifier_as_the_historical_one(tmp_path, monkeypatch, edition):
     _snapshot(edition, tmp_path, monkeypatch)
     monkeypatch.setitem(delivery.HISTORICAL, edition, ("historic", "0" * 64))
@@ -376,6 +412,8 @@ def test_cannot_repackage_a_new_verifier_as_the_historical_one(tmp_path, monkeyp
         ("008", False, Path("unused.zip")),
         ("009", True, None),
         ("009", False, Path("unused.zip")),
+        ("010", True, None),
+        ("010", False, Path("unused.zip")),
     ],
 )
 def test_unpacked_requires_only_local_files(edition, recorded, bundle, tmp_path):

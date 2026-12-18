@@ -54,6 +54,11 @@ EDITIONS = {
         "ea36dccf6f3283b50118d03d2dda6aa107c72c1d24f2f08391578072ecda3116",
         "5cadc722a6fa28ae41bbb726798c6a118c36021beb201ceac6a42fcb9c3b860e",
     ),
+    "010": (
+        "decision-progression-20261218-010",
+        "104b6e90eaf3af6ef03a7e8e5ed66db9918d9d65d55c1a9bd3b6c892f99cfae0",
+        "f96c04d5aace36006d1fb0287e8cb60beb41287878ac91062ff543a48629e181",
+    ),
 }
 FILES = ("sources", "inputs", "outputs")
 LABEL = "PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py "
@@ -76,7 +81,9 @@ REPORT = "transfer-audit --html"
 TRANSFER = ("transfer-audit", "transfer-audit --details", REPORT)
 WAVES = "wave-audit --html"
 WAVE = ("wave-audit", "wave-audit --details", WAVES)
-PAGES = {REPORT: "REPORT.html", WAVES: "WAVES.html"}
+ATTACKS = "attack-audit --html"
+ATTACK = ("attack-audit", "attack-audit --details", ATTACKS)
+PAGES = {REPORT: "REPORT.html", WAVES: "WAVES.html", ATTACKS: "ATTACKS.html"}
 VERIFIER = "scripts/verify_decision_delivery.py"
 # Earlier archives included a then-current verifier outside their own manifest.
 HISTORICAL = {
@@ -87,6 +94,10 @@ HISTORICAL = {
     "008": (
         "a7944c0808ebac7fadd4e26d303ce5d91b5016fc",
         "537086e573665536f4dc2e7591a938d74cfdf7c0b576a3efcf3b5e89adbe434f",
+    ),
+    "009": (
+        "d48143b71736a96eddd64801012417a8b3875851",
+        "de2ab2195ecb02f8ce3d3e64c0a3b43d600ac28b35d1bb5ff3fa754f68b20641",
     ),
 }
 # Some registered tests also document the full checkout and require its
@@ -103,6 +114,7 @@ def commands_for(edition):
         "007": COMMANDS + COACHING,
         "008": COMMANDS + COACHING + TRANSFER,
         "009": COMMANDS + COACHING + TRANSFER + WAVE,
+        "010": COMMANDS + COACHING + TRANSFER + WAVE + ATTACK,
     }.get(edition, COMMANDS)
 
 
@@ -128,19 +140,22 @@ def manifest(data, edition):
     body = json.loads(data)
     groups = (*FILES, "commands")
     metadata = {"schema", "purpose", "base", "code", "preregistration"}
-    if edition in ("007", "008", "009"):
+    commands = commands_for(edition)
+    if COACHING[0] in commands:
         metadata.add("coaching_preregistration")
-    if edition in ("008", "009"):
+    if REPORT in commands:
         metadata.update(("transfer_preregistration", "transfer_fixtures"))
-    if edition == "009":
+    if WAVES in commands:
         metadata.add("wave_plan")
+    if ATTACKS in commands:
+        metadata.add("attack_plan")
     if (
         type(body) is not dict
         or set(body) != metadata.union(groups)
         or body["schema"] != "public-exercise-manifest/1"
         or body["purpose"] != "invented_only"
         or any(type(body[key]) is not dict for key in groups)
-        or set(body["commands"]) != {LABEL + c for c in commands_for(edition)}
+        or set(body["commands"]) != {LABEL + c for c in commands}
     ):
         raise Mismatch("changed manifest scope, purpose or commands")
     names = json.dumps({k: sorted(body[k]) for k in groups}, sort_keys=True, separators=(",", ":"))
@@ -252,16 +267,14 @@ def _bundle(copy, manifest_path, data, body, target, verifier, reports):
 
 
 def verify(edition, use_recorded, root=ROOT, *, bundle=None, unpacked=False):
-    if bundle is not None and (
-        edition not in ("007", "008", "009") or bundle.suffix.lower() != ".zip"
-    ):
-        raise Mismatch("--bundle requires release 007, 008 or 009 and a new .zip path")
-    if unpacked and (edition not in ("008", "009") or use_recorded or bundle is not None):
-        raise Mismatch("--unpacked requires the extracted 008 or 009 files only")
+    commands = commands_for(edition)
+    if bundle is not None and (COACHING[0] not in commands or bundle.suffix.lower() != ".zip"):
+        raise Mismatch("--bundle requires release 007 through 010 and a new .zip path")
+    if unpacked and (REPORT not in commands or use_recorded or bundle is not None):
+        raise Mismatch("--unpacked requires extracted release 008 through 010 files only")
     path = "docs/acceptance/" + EDITIONS[edition][0] + "/manifest.json"
     data = local(root, path)
     body = manifest(data, edition)
-    commands = commands_for(edition)
     if unpacked:
         start = path.removesuffix("manifest.json") + "START.txt"
         compare("START.txt", local(root, "START.txt"), body["sources"][start])
@@ -306,12 +319,12 @@ def main():
         "--bundle",
         type=Path,
         metavar="NEW.zip",
-        help="Export a verified 007, 008 or 009 public copy without overwriting",
+        help="Export a verified public copy (007 through 010) without overwriting",
     )
     parser.add_argument(
         "--unpacked",
         action="store_true",
-        help="Also check extracted 008 or 009 reports and aliases",
+        help="Also check extracted reports and aliases (008 through 010)",
     )
     parser.add_argument(
         "--recorded", action="store_true", help="Read public blobs at the pinned Git commit"
