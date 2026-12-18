@@ -122,7 +122,10 @@ def _arrival(track, start):
         return "respawn"
     if row.position is None or track.views[start - 1].fountain != track.views[start].fountain:
         return "unknown"
-    if track.at_home(start - 1):
+    if (
+        track.at_home(start - 1)
+        or track.obs.life(track.name, start - 1, start) != "no_death_record"
+    ):
         return "unknown"
     return "jump" if start in track.breaks else "continuous"
 
@@ -147,6 +150,10 @@ def homes(track):
         recovered = any(v is not None and v >= RESTORE for v in gains.values())
         if visit["arrival"] == "respawn":
             kind = "respawn"
+            before = start - 1
+            while before > START and track.rows[before].status in ("dead", "dying"):
+                before -= 1
+            visit["death_confirmed"] = track.obs.life(track.name, before, start) == "death"
         elif visit["arrival"] in ("continuous", "jump") and recovered:
             kind = "refill"
         else:
@@ -165,14 +172,25 @@ def _shared(track, signal, entry):
     counts = Counter()
     _together(track.obs, signal, track.name, entry, counts)
     ally = next(k for k in ("ally_present", "ally_interrupted", "ally_elsewhere") if counts[k])
+    first_hit = None
+    if counts["actor_hit_enemy"]:
+        # _together confirmed a hit within the initial shared interval. Its first
+        # reception after entry is therefore also in that uninterrupted interval.
+        t, team, _, opponent, _ = signal
+        first_hit = next(
+            s
+            for s in range(entry, t + RESPONSE)
+            if (track.name, opponent) in track.obs.damage.get((team, s), ())
+        )
     return dict(
         ally=ally,
+        first_hit=first_hit,
         ally_hit_again=bool(counts["ally_hit_again"]) if ally == "ally_present" else None,
         actor_hit_enemy=bool(counts["actor_hit_enemy"]) if ally == "ally_present" else None,
     )
 
 
-def responses(track):
+def responses(track, receipts=()):
     result = []
     for signal in track.alerts:
         t, _, _, enemy, point = signal
@@ -185,6 +203,14 @@ def responses(track):
         else:
             status, jumped, entry = _response(track.obs, t, track.name, enemy, point)
         shared = None if entry is None else _shared(track, signal, entry)
+        on_way = None
+        if entry is not None:
+            on_way = outcome(track, t, entry)
+            on_way["receipts"] = [
+                i
+                for i, p in enumerate(receipts)
+                if p["status"] == "linked" and t <= p["contact"] <= p["paid"] < entry
+            ]
         result.append(
             dict(
                 signal=t,
@@ -195,6 +221,7 @@ def responses(track):
                 jumped=jumped,
                 entry=entry,
                 shared=shared,
+                on_way=on_way,
                 before=outcome(track, t - RESPONSE, t),
                 after=outcome(track, t, t + RESPONSE),
             )

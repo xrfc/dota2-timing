@@ -226,8 +226,10 @@ class Track:
             threats=sum(dist(pos, q) <= RADIUS for q in view.enemies.values()),
             last_seen_age=min((t - s for s, _ in disappeared), default=None),
             friends=sum(dist(pos, q) <= RADIUS for q in view.allies),
+            history_seconds=len(before),
             recent_hits=hits,
             alert_age=t - alert[0] if alert else None,
+            alert_cell=grid(alert[4]) if alert else None,
             alert_distance=round(dist(pos, alert[4])) if alert else None,
             at_fountain=None if view.fountain is None else self.at_home(t),
         )

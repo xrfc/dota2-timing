@@ -272,6 +272,75 @@ def check_macro_report(browser) -> None:
         context.close()
 
 
+def check_journey_report(browser) -> None:
+    """Exercise only the published fictional route, even on a machine with local files."""
+    report = (ROOT / "exercises/carry-journey.html").as_uri()
+    for width, height in (
+        (1440, 960),
+        (1280, 900),
+        (768, 1024),
+        (760, 900),
+        (390, 844),
+        (320, 740),
+    ):
+        context = browser.new_context(
+            viewport={"width": width, "height": height},
+            offline=True,
+            is_mobile=width <= 768,
+            has_touch=width <= 768,
+        )
+        page = context.new_page()
+        errors, requests = [], []
+        page.on("pageerror", lambda error, errs=errors: errs.append(str(error)))
+        page.on("request", lambda request, urls=requests: urls.append(request.url))
+        page.goto(report)
+        page.set_default_timeout(3000)
+
+        def choose(title, p=page, mobile=width <= 768):
+            control = p.get_by_role("button", name=title, exact=True)
+            control.tap() if mobile else control.click()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        expect(page.locator(".kicker")).to_contain_text("独立构造练习")
+        expect(page.locator("#outcome")).to_be_hidden()
+        choose("转野")
+        expect(page.locator(".practice p")).to_contain_text("野怪")
+        choose("下一步")
+        expect(page.locator("#outcome")).to_be_hidden()
+        expect(page.locator("#stepTitle")).to_be_focused()
+        choose("查看实际走向与依据")
+        expect(page.locator("#outcome")).to_contain_text("收线后转野")
+        choose("全程路线")
+        expect(page.locator(".entry")).to_have_count(31)
+        page.locator(".chapter").last.click()
+        assert 0 < page.locator(".entry").count() < 31
+        page.get_by_label("按活动筛选").select_option(label="泉水与重生")
+        expect(page.locator(".entry")).to_have_count(2)
+        choose("回补")
+        expect(page.locator("#outcome")).to_contain_text("生命净变 +77%")
+        choose("支援机会")
+        expect(page.locator(".signal")).to_have_count(3)
+        page.locator(".signal summary").first.click()
+        expect(page.locator(".signal .board")).to_have_count(3)
+        choose("回到第 5 段")
+        expect(page.locator("#outcome")).to_contain_text("共同在场期间打到原对手")
+        choose("收入核对")
+        page.locator("#content summary").click()
+        expect(page.locator("#content table").first.locator("tbody tr")).to_have_count(29)
+        expect(page.locator("#content table").last.locator("tbody tr")).to_have_count(30)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        choose("乙方")
+        expect(page.locator("#content")).to_contain_text("未到 25")
+        expect(page.locator("#sections")).to_be_hidden()
+        page.get_by_role("button", name="甲方").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#outcome")).to_be_hidden()
+        page.locator("#method summary").click()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert requests == [report] and not errors, (width, requests, errors)
+        context.close()
+
+
 def main() -> None:
     (ROOT / "output").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="browser-") as folder:
@@ -302,8 +371,9 @@ def main() -> None:
             context.close()
             check_wave_lesson(browser)
             check_macro_report(browser)
+            check_journey_report(browser)
             browser.close()
-    print("Browser checks passed for learning, progress, labs, 96 wave windows and macro review.")
+    print("Browser checks passed for lessons, 96 wave windows, macro and journey review.")
 
 
 if __name__ == "__main__":

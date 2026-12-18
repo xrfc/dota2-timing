@@ -2,11 +2,12 @@
 
 from math import dist
 
-from dota_items.sources.carry_journey_replay import START
+from dota_items.sources.carry_journey_replay import START, STOP
 
 from .carry_journey_map import AREA, grid
 from .carry_journey_proof import outcome
 from .carry_macro import RADIUS, RESPONSE
+from .transition_receipts import RESOURCES
 from .whole_wave_review import ACCESS
 
 
@@ -91,7 +92,66 @@ def _site(track, pause, end):
     )
 
 
-def explain(track, stages, signals):
+def _neighbors(track, stages, receipts, visits, signals):
+    """Flank an activity with verified farm, preserving income received after a contact."""
+    by_receipt = {i: s["number"] for s in stages for i in s["receipts"]}
+    for stage in stages:
+        end = stage["last"]
+        if stage["visit"] is not None:
+            end = max(end, visits[stage["visit"]]["last"])
+        if stage["response"] is not None:
+            hit = signals[stage["response"]]["shared"]["first_hit"]
+            if hit is not None:
+                end = max(end, hit)
+        prior = [i for i in by_receipt if receipts[i]["paid"] < stage["start"]]
+        future = [i for i in by_receipt if receipts[i]["contact"] > end]
+        links = dict(until=end, prior=None, following=None)
+        for indices, label, field, select in (
+            (prior, "prior", "paid", max),
+            (future, "following", "contact", min),
+        ):
+            if not indices:
+                continue
+            at = select(receipts[i][field] for i in indices)
+            found = sorted(i for i in indices if receipts[i][field] == at)
+            a, b = (at, stage["start"]) if label == "prior" else (end, at)
+            links[label] = dict(
+                at=at,
+                receipts=found,
+                numbers=sorted({by_receipt[i] for i in found}),
+                edge=leg(track, a, b),
+            )
+        stage["neighbors"] = links
+
+
+def phases(stages, receipts, signals):
+    """Three fixed chapters. Count money by receipt time, not by overlapping outcome windows."""
+    sections = []
+    for a in range(START, STOP, 300):
+        b = a + 300
+        group = [s for s in stages if a <= s["start"] < b]
+        packets = [r for r in receipts if a <= r["paid"] < b]
+        linked = [r for r in packets if r["status"] == "linked"]
+        income = {k: sum(r["gold"] for r in linked if r["kind"] == k) for k in RESOURCES}
+        sections.append(
+            dict(
+                start=a,
+                end=b,
+                linked=income,
+                payments=len(packets),
+                attached=len(linked),
+                changes=sum(
+                    s["resource_change"] is not None and s["resource_change"]["relation"] == "zone"
+                    for s in group
+                ),
+                alerts=sum(a <= r["signal"] < b for r in signals),
+                activities=[s["number"] for s in group],
+            )
+        )
+    return sections
+
+
+def explain(track, stages, signals, receipts, visits):
     casts = {j["at"]: j["cast"] for j in track.jumps() if j["cast"] is not None}
     previous = last_farm = None
     for i, stage in enumerate(stages, 1):
@@ -110,6 +170,7 @@ def explain(track, stages, signals):
         previous = stage
         if stage["farm"]:
             last_farm = stage
+    _neighbors(track, stages, receipts, visits, signals)
 
 
 def bookmarks(stages):

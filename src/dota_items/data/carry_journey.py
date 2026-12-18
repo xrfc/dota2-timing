@@ -5,7 +5,7 @@ from math import dist
 
 from dota_items.sources.carry_journey_replay import START, STOP
 
-from .carry_journey_context import bookmarks, explain
+from .carry_journey_context import bookmarks, explain, phases
 from .carry_journey_map import AREA, Track
 from .carry_journey_proof import homes, reconcile, responses
 from .carry_journey_role import identify
@@ -129,11 +129,11 @@ def _stages(track, moments, receipts):
 
 def _journey(track, events):
     ledger = reconcile(track, events)
-    visits, signals = homes(track), responses(track)
     receipts = ledger["receipts"]
+    visits, signals = homes(track), responses(track, receipts)
     spans, moments = _moments(track, receipts, visits, signals)
     stages = _stages(track, moments, receipts)
-    explain(track, stages, signals)
+    explain(track, stages, signals, receipts, visits)
     return dict(
         coverage=track.coverage(),
         ledger=ledger,
@@ -143,6 +143,7 @@ def _journey(track, events):
         spans=spans,
         stages=stages,
         bookmarks=bookmarks(stages),
+        phases=phases(stages, receipts, signals),
     )
 
 

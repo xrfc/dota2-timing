@@ -85,11 +85,27 @@ def test_signal_arrival_shared_damage_and_staying_are_distinct(journey):
     signals = journey["teams"][0]["route"]["signals"]
     a, b, c = signals
     assert a["status"] == "near_then_damage"
-    assert a["shared"] == dict(ally="ally_present", actor_hit_enemy=True, ally_hit_again=False)
+    assert a["shared"] == dict(
+        ally="ally_present", actor_hit_enemy=True, ally_hit_again=False, first_hit=668
+    )
     assert a["before"]["amounts"] == {"creep": 36, "neutral": 0}
     assert a["after"]["amounts"] == {"creep": 0, "neutral": 0}
     assert b["status"] == "not_seen_near" and b["after"]["amounts"]["creep"] == 108
     assert c["status"] == "already_near" and c["entry"] is None
+
+
+def test_arrival_second_and_earlier_contacts_are_not_on_the_way():
+    _, frames, events = example()
+    rows = [
+        dict(status="linked", contact=659, paid=660),
+        dict(status="linked", contact=660, paid=660),
+        dict(status="linked", contact=662, paid=665),
+        dict(status="linked", contact=665, paid=666),
+        dict(status="unlocated", contact=None, paid=664),
+    ]
+    arrival = responses(_track(frames, events), rows)[0]
+    assert arrival["on_way"]["end"] == 666
+    assert arrival["on_way"]["receipts"] == [1, 2]
 
 
 def test_displaced_ally_is_not_a_shared_fight():
@@ -226,6 +242,65 @@ def test_same_target_and_teleport_are_not_continuous_zone_changes():
     assert leg(actor, 670, 716)["status"] == "jump"
     assert leg(actor, 860, 900)["status"] == "life"
     assert leg(actor, 950, 960)["status"] == "gap"
+
+
+def test_death_state_needs_its_own_packet_and_alive_arrival_excludes_a_death_packet():
+    _, frames, events = example()
+    assert homes(_track(frames, events))[1]["death_confirmed"]
+    no_death = [e for e in events if e["log_type"] != "DEATH"]
+    second = homes(_track(frames, no_death))[1]
+    assert second["kind"] == "respawn" and not second["death_confirmed"]
+    conflict = sorted(events + [_event(682, 5, 0, "DEATH")], key=lambda e: e["tick"])
+    first = homes(_track(frames, conflict))[0]
+    assert first["kind"] == "fountain" and first["arrival"] == "unknown"
+
+
+def test_mixed_activity_never_asserts_a_within_second_order():
+    h, frames, events = example()
+    neutral = next(u for u in frames[604]["units"] if u["team"] == 4)
+    neutral.update(x=frames[604]["heroes"][P]["x"], y=frames[604]["heroes"][P]["y"])
+    for t in range(605, 1500):
+        frames[t]["heroes"][P]["counters"]["neutral"] += 20
+    events.extend([_event(604, 5, 0), dict(_event(604, 0, 0, "GOLD"), gold_reason=14, value=20)])
+    route = review(h, frames, sorted(events, key=lambda e: e["tick"]))["teams"][0]["route"]
+    by_start = {s["start"]: s for s in route["stages"]}
+    assert by_start[600]["kind"] == "sighting" and not by_start[600]["receipts"]
+    first = by_start[604]
+    assert first["kind"] == "mixed" and first["farm"] == ["creep", "neutral"]
+    assert first["incoming"] == 1 and len(first["receipts"]) == 2
+    assert by_start[606]["kind"] == "creep"
+
+
+def test_observation_boundaries_have_no_off_by_one_meters():
+    _, frames, events = example()
+    x = frames[600]["heroes"][P]["x"]
+    for t, dx in ((601, 700), (602, 1000), (603, 1701)):
+        frames[t]["heroes"][P]["x"] = x + dx
+    track = _track(frames, events)
+    assert track.continuous(600, 602)
+    assert leg(track, 600, 603)["status"] == "jump"
+    a = dict(last=600, farm=["creep"], number=1)
+    b = dict(start=602, farm=["creep"])
+    assert compare_farms(track, a, b)["relation"] == "near"
+
+
+def test_qualified_carry_with_no_resource_or_combat_evidence_keeps_coverage():
+    h, frames, _ = example()
+    for f in frames.values():
+        f["fountains"], f["units"] = [], []
+        f["heroes"][P]["counters"].update(creep=0, neutral=0)
+    route = review(h, frames, [])["teams"][0]["route"]
+    assert route["stages"] == route["signals"] == route["visits"] == []
+    assert sum(s["end"] - s["start"] for s in route["spans"]) == 900
+    assert all(p["attached"] == 0 and p["payments"] == 0 for p in route["phases"])
+
+
+def test_friendly_and_non_neutral_camp_bodies_are_not_farming_opportunities():
+    a, frames, e = example()
+    neutral = next(u for u in frames[604]["units"] if u["team"] == 4)
+    frames[604]["units"].append(dict(neutral, team=2, entity_index=1300))
+    report = review(a, frames, e)
+    assert report["teams"][0]["route"]["payments"] == {"linked": 29}
 
 
 def test_a_path_loop_is_not_a_change_of_area():
