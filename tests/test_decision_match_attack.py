@@ -204,6 +204,33 @@ def test_projectiles_and_amounts_are_individual(cases):
     assert final(cases, "life-two")["attacks"][0]["life"] == 2
 
 
+def test_every_full_payment_cites_only_its_own_enemy_and_the_fighting_creep(cases, source):
+    for c in cases.values():
+        for v in c["starts"]:
+            wave = v["wave"]
+            events = {r["id"]: r for r in wave["events"]}
+            for refs, target in zip(wave["witnesses"], v["frames"][-1]["targets"], strict=True):
+                assert bool(refs) == (target["upstream"] == "ready")
+                assert refs or target["whole"]["status"] != "yes"
+                if not refs:
+                    continue
+                assert len(refs) == len(set(refs))
+                rows = [events[k] for k in refs]
+                assert all(r["known"] <= v["at"] for r in rows)
+                (enemy,) = [r for r in rows if r["kind"] == "opposing"]
+                assert enemy["target"] == target["target"]
+                assert len([r for r in rows if r["kind"] == "position"]) == 1
+                entrants = [
+                    r["target"] for r in rows if r["kind"] == "pulling" and r["site"] == "camp"
+                ]
+                assert len(entrants) == 2 and entrants[0] != entrants[1]
+                (contact,) = [r for r in rows if r["kind"] == "engaged"]
+                assert contact["target"] in entrants
+    first = cases["finish"]["starts"][0]["wave"]["witnesses"][0]
+    window = source[0]["401-46"]["starts"][0]["windows"][-1]
+    assert [*first, *window["chain"]["paid"]] == window["chain"]["refs"]
+
+
 def test_only_known_events_even_when_dependent_facts_come_first(source):
     for key in source[1]:
         context, facts = inputs(source, key)
@@ -292,6 +319,16 @@ def test_reject_invalid_provenance_and_references_before_clipping(source):
     (_, double) = inputs(source, "both")
     with pytest.raises(ValueError):
         checked(inputs(source, "both")[0], change(double, 60, ref=19))
+
+
+def test_no_shot_can_hit_an_already_dead_creep(source):
+    ctx, facts = inputs(source)
+    for k in ("order", "windup", "release", "impact"):
+        e = next(r for r in facts if r.kind == k)
+        extra = replace(e, id=98, seq=2, projectile=82 if e.projectile else None, **at(ctx, 21))
+        (f,) = snapshots(ctx, (*facts, extra), [90])
+        assert f["targets"][0]["lethal"]["reason"] == "dead_target"
+        assert f["raw"] == 38 and f["linked"] is None
 
 
 def test_collisions_are_not_resolved_by_filtering_first(source):

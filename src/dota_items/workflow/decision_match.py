@@ -79,6 +79,36 @@ class MatchBook(RevealBook):
         report = windows(s, current.point.state, current.action, outcome)
         return _layer(current.point, "outcome", events=[r.wire() for r in outcome], windows=report)
 
+    def attacks(self, request):
+        """Only the current completed tab may request its same-start supplement."""
+        from .decision_attack_report import revealed
+
+        if not (
+            type(request) is dict
+            and request.keys() == {"tab", "revision", "number", "selection_id", "case_id"}
+            and type(request["tab"]) is str
+            and type(request["number"]) is type(request["revision"]) is int
+        ):
+            raise ValueError("Invalid attack review request")
+        tab = request["tab"]
+        with self._lock:
+            view = self._views.get(tab)
+            if not (
+                view
+                and view.next_stage == "done"
+                and view.number == request["number"]
+                and view.revision == request["revision"]
+                and view.point.case_id == request["case_id"]
+                and view.point.selection.topic == "wave"
+                and view.point.selection.selection_id == request["selection_id"]
+            ):
+                raise OutOfSequence("No completed wave in this tab")
+        sheet = revealed(view.point.case_id)
+        with self._lock:
+            if self._views.get(tab) is not view:
+                raise OutOfSequence("Superseded attack review")
+        return sheet
+
     def freeze(self, match=None):
         """Seal all scheduled claims before any command, result or selector runs."""
         frozen = []

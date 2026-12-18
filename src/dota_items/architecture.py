@@ -496,6 +496,7 @@ MODULES = {
     "workflow.transition_validation": ("awareness", "active"),
     "workflow.decision_attack_audit": ("awareness", "active"),
     "workflow.decision_attack_examples": ("awareness", "active"),
+    "workflow.decision_attack_report": ("awareness", "active"),
     "workflow.decision_case": ("awareness", "active"),
     "workflow.decision_match": ("awareness", "active"),
     "workflow.decision_match_audit": ("awareness", "active"),

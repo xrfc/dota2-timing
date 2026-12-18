@@ -44,6 +44,22 @@ def _upstream(window, by_id, enemy):
     return "ready" if distance <= 500**2 else "far"
 
 
+def _witness(window, by_id, enemy):
+    """Cite the fighting creep, a second entrant and only this enemy's pairs."""
+    fight = next(p for p in window["fight"]["pairs"] if by_id[p[1]].occurred < enemy.occurred)
+    routes = {
+        by_id[b].target: (a, b)
+        for a, b in window["pull"]["routes"]
+        if by_id[b].occurred < enemy.occurred
+    }
+    first = routes.pop(by_id[fight[1]].target)
+    second = next(iter(routes.values()))
+    pairs = [
+        k for a, b in window["crossing"]["pairs"] if by_id[b].target == enemy.target for k in (a, b)
+    ]
+    return list(dict.fromkeys([*first, *second, *fight, *pairs, window["position"]["here"]]))
+
+
 def background(view, key, base):
     item, state = view["item"], view["state"]
     s = Start(player(item["match_id"]), item["index"], item["second"])
@@ -92,6 +108,10 @@ def background(view, key, base):
         item=brief,
         state=state,
         events=[r.wire() for r in rows],
+        witnesses=[
+            _witness(window, by_id, enemy) if why == "ready" else []
+            for enemy, why in zip(enemies.values(), encounter.upstream, strict=True)
+        ],
         window=window,
     )
 

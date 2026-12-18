@@ -22,6 +22,7 @@ NODES = (
     "tests/test_decision_match_transfer_service.py::test_transfer_browser",
     "tests/test_decision_match_transfer_report.py::test_offline_report_browser",
     "tests/test_decision_match_wave_report.py::test_wave_browser",
+    "tests/test_decision_match_attack_report.py::test_attack_browser",
 )
 VIEWS = ((1440, 960), (1280, 900), (768, 1024), (390, 844), (320, 740))
 
@@ -104,7 +105,7 @@ def release(port):
         raise RuntimeError("Chromium version changed during acceptance")
     print(
         f"{browser} completed {len(NODES)} browser tests, "
-        f"{len(VIEWS)} viewports on three routes and both offline reports, "
+        f"{len(VIEWS)} viewports on three routes and three offline reports, "
         "recovery and 5 paired changes."
     )
     return 0

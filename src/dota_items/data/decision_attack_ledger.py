@@ -32,6 +32,11 @@ def _lethal(encounter, facts, attacks, changes, by_id):
         return _result("no_lethal_ref")
     if any(r.occurred > hit.occurred for r in damage):
         return _result("later_damage", "conflict")
+    if any(
+        r.kind in ("order", "windup", "release", "impact") and r.occurred > kill.occurred
+        for r in facts
+    ):
+        return _result("dead_target", "conflict")
     impact = by_id.get(hit.ref)
     if not impact:
         return _result("no_direct_ref")

@@ -6,6 +6,8 @@
 
 [合成题构造](../src/dota_items/workflow/decision_attack_examples.py)复核首次交汇，截去此前题目的结果和收齐记录，只继承交汇及以前已知的背景。后续根据[手写记录](acceptance/decision-attack-examples-001.json)展开，按两个起点分别截断。[汇总](../src/dota_items/workflow/decision_attack_audit.py)分开统计原题与副本，核对两类明细的独立指纹。
 
+[本机入口](../src/dota_items/workflow/decision_match.py)沿用原揭晓顺序。`POST /match/attacks` 和 `POST /transfer/attacks` 只接受同一页签、版本、题号、选择和已完成的整波题。生成[补充内容](../src/dota_items/workflow/decision_attack_report.py)前后都查页签是否已换题。静态资源只有通用逻辑，补充内容只有当前起点。已解锁的原题在前，用户自行切换到独立练习。[浏览器](../src/dota_items/workflow/review_casebook_ui/match-attack.js)比对原题身份、状态与已揭晓的全部记录，重算交汇、每只敌兵的上游引用、每个确认步的出刀与金额。[同一组界面](../src/dota_items/workflow/review_casebook_ui/match-attack-view.js)用于包含答案的离线页与本机揭晓。自测选择留在页面内存，不进入读请求。
+
 ## 整波核对只在揭晓后运行
 
 [逐步核对](../src/dota_items/data/decision_wave_chain.py)的 `snapshots` 接受公开的 `Start`、起点状态、指令和结果。复用既有 `windows` 对来源、实体、生命段、三种时间和收齐记录的检查。按最早交汇的全部配对保留目标身份，先按同一目标查重，再查时间、地点和批次。当前只讨论合成事件。没有新增训练特征、预测或排序规则。
@@ -207,7 +209,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 287 / 3 | 141 |
+| `awareness` | 路线B 意识决策 | 288 / 3 | 141 |
 <!-- /track-table -->
 
 依赖规则：

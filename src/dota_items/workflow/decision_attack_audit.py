@@ -139,7 +139,13 @@ def attack_audit(*, details=False):
 
 def verify_report(report):
     """Only publish the sealed public data, including all intermediate frames."""
-    baseline = json.loads(read_source_bytes(ROOT / "decision-attack-001.json"))
+    data = read_source_bytes(ROOT / "decision-attack-001.json")
+    if (
+        sha256(data).hexdigest()
+        != "fac41c0b783d90ae5d7f2c2d0865a389ca7d25febd5bb81da8962bca5f74d16b"
+    ):
+        raise ValueError("Changed public attack register")
+    baseline = json.loads(data)
     summary = {k: v for k, v in report.items() if k not in ("originals", "examples")}
     if (
         _digest(summary) != _digest(baseline)

@@ -96,6 +96,9 @@ def make_center_server(port, *, with_local=False, book=None, journey=None):
         "match-wave-scene.js",
         "match-wave-view.js",
         "match-wave.css",
+        "match-attack.js",
+        "match-attack-view.js",
+        "match-attack.css",
         "center.html",
         "center.js",
         "center-schema.js",
@@ -364,7 +367,8 @@ def _serve(
             active = books.get(prefix, book)
             path = self.path.removeprefix(prefix)
             review = path == "/highlights" and retrospective is not None
-            if not review and path not in ("/observation", "/action", "/outcome"):
+            shots = path == "/attacks" and prefix in ("/match", "/transfer")
+            if not (review or shots) and path not in ("/observation", "/action", "/outcome"):
                 return self.reject_post(404, size)
             if self.headers.get_all("Content-Type") != ["application/json"] or size is None:
                 return self.reject_post(400, size)
@@ -377,11 +381,12 @@ def _serve(
             except (ValueError, OSError, RecursionError):
                 return self.send_error(400)
             try:
-                body, ticket = (
-                    (active.retrospective(request), None)
-                    if review
-                    else active.reveal(path[1:], request)
-                )
+                if shots:
+                    body, ticket = active.attacks(request), None
+                elif review:
+                    body, ticket = active.retrospective(request), None
+                else:
+                    body, ticket = active.reveal(path[1:], request)
                 data = json_bytes(body)
             except OutOfSequence:
                 return self.send_error(409)
@@ -414,6 +419,7 @@ def main():
             "coaching-audit",
             "transfer-audit",
             "wave-audit",
+            "attack-audit",
             "evidence-audit",
             "continuous-audit",
             "continuous-trace",
@@ -430,15 +436,15 @@ def main():
     parser.add_argument(
         "--details", action="store_true", help="展开合成筛选明细或输出第 2 版覆盖报告"
     )
-    parser.add_argument("--html", action="store_true", help="输出跨场或整波赛后报告，含答案")
+    parser.add_argument("--html", action="store_true", help="输出跨场、整波或出刀复盘，含答案")
     args = parser.parse_args()
-    if args.html and (args.command not in ("transfer-audit", "wave-audit") or args.details):
-        parser.error("--html 只适用于 transfer-audit 或 wave-audit，与 --details 分开使用。")
+    exports = ("transfer-audit", "wave-audit", "attack-audit")
+    if args.html and (args.command not in exports or args.details):
+        parser.error("--html 只适用于跨场、整波和出刀复盘，与 --details 分开使用。")
     if args.details and args.command not in (
         "match-audit",
         "coaching-audit",
-        "transfer-audit",
-        "wave-audit",
+        *exports,
         "continuous-trace",
         "feasibility-empty",
         "feasibility-synthetic",
@@ -454,8 +460,7 @@ def main():
             "center-audit",
             "match-audit",
             "coaching-audit",
-            "transfer-audit",
-            "wave-audit",
+            *exports,
             "evidence-audit",
             "continuous-audit",
             "continuous-trace",
@@ -471,6 +476,16 @@ def main():
         sys.stdout.buffer.write(
             rehearsal(empty=args.command == "feasibility-empty", details=args.details)
         )
+        return
+    if args.command == "attack-audit":
+        from dota_items.workflow.decision_attack_audit import attack_audit
+
+        if args.html:
+            from dota_items.workflow.decision_attack_report import render
+
+            sys.stdout.buffer.write(render(attack_audit(details=True)))
+            return
+        sys.stdout.buffer.write(json_bytes(attack_audit(details=args.details)))
         return
     if args.command == "wave-audit":
         from dota_items.workflow.decision_wave_audit import wave_audit

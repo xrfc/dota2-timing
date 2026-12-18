@@ -44,6 +44,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         "coaching-audit": "3eb3a5ae0a3e0a7f640ce77db72104eee213c7e24ac492fc5eedfc00c1a0916c",
         "transfer-audit": "9aea55081cd059e5a744aa6b3191218e1b0d63d8bdc95acabcc573d33470d270",
         "wave-audit": "a26bf857ed0f9956eb55a2e7783c33f371fcdc7e478b54470df6beb25c78c4e6",
+        "attack-audit": "fac41c0b783d90ae5d7f2c2d0865a389ca7d25febd5bb81da8962bca5f74d16b",
     }
     cli = [sys.executable, "-B", "-S", "-c", bootstrap, "scripts/review_casebook.py"]
     for command, digest in expected.items():
@@ -102,6 +103,23 @@ def observe(port, route, item, tab):
             assert token != request.get("ticket")
             request["ticket"] = token
         layers.append(body)
+    if route in ("/match", "/transfer") and item["topic"] == "wave":
+        del request["ticket"]
+        sheet, token = fetch(port, route + "/attacks", request)
+        assert token is None and sheet["case_id"] == request["case_id"]
+        (card,) = sheet["originals"]
+        (view,) = card["starts"]
+        p, a, o = layers
+        assert view["state"] == p["state"] and view["item"] == item
+        assert {e["id"]: e for e in view["events"]} == {
+            e["id"]: e for e in a["events"] + o["events"]
+        }
+        for c in sheet["examples"]:
+            assert c["original"] == card["key"]
+            (example,) = c["starts"]
+            assert example["wave"]["item"]["second"] == item["second"]
+            cutoff = view["state"]["clock"][1] + 900
+            assert all(r["known"][1] <= cutoff for r in example["events"])
     return layers
 
 
@@ -117,6 +135,9 @@ def inspect_mode(port, route, tab):
             "/match-wave-scene.js",
             "/match-wave-view.js",
             "/match-wave.css",
+            "/match-attack.js",
+            "/match-attack-view.js",
+            "/match-attack.css",
         } <= assets
         assert route + "-contract.js" in assets
     for name in sorted(assets):

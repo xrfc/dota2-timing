@@ -98,7 +98,7 @@ def test_no_port_skips_in_pytest_and_fails_for_release(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "scenario", ["match", "continuous", "challenge", "transfer", "report", "wave"]
+    "scenario", ["match", "continuous", "challenge", "transfer", "report", "wave", "attack"]
 )
 def test_finished_viewports_are_checked_by_identity_and_count(scenario):
     def receipt(name, w, h):

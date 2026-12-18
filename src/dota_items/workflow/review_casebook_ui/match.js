@@ -47,7 +47,17 @@
     check(hash===r.headers.get("X-Review-SHA256") && (!pin||hash===pin));
     return {data:JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes)),ticket:r.headers.get("X-Review-Ticket")};
   }
+  let supplement=null;
+  async function attacks(s) {
+    check(current===s&&s.step===3&&s.item.topic==="wave"&&s.o);
+    supplement?.abort();
+    const controller=supplement=new AbortController();
+    const {data,ticket}=await request("attacks",controller.signal,{...s.req,case_id:s.p.case_id});
+    check(!ticket&&current===s&&s.step===3&&supplement===controller);
+    return MatchAttackView.create(data,s);
+  }
   function clear() {
+    supplement?.abort();supplement=null;
     ++serial; pending?.abort(); pending=null;
     current=null;
     $("panel").inert=false;
@@ -114,8 +124,9 @@
     if(pending||!current)return;
     const s=current;
     const next=following(s.item);
+    supplement?.abort();supplement=null;
     view.draw(s,n,{
-      show, go:(index,m=s.item.match_id)=>navigate(at(m,index,index===s.item.index?s.item.second:null)),
+      show, attacks, go:(index,m=s.item.match_id)=>navigate(at(m,index,index===s.item.index?s.item.second:null)),
       nextLabel:()=>next.index===0?"重新从接线开始 →":"下一题 · "+g.topics[next.topic].title+" →"
     },via,move);
   }

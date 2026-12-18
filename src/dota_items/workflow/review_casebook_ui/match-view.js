@@ -253,7 +253,7 @@ const MatchView=(()=>{
     }
     return box;
   }
-  function outcome(s,jump) {
+  function outcome(s,jump,attacks) {
     const f=s.p.forecast, verdict=s.o.windows.find(w=>w.span===f.span).goals[f.goal];
     const {locate}=locator(s,timeline(s),fullSpan);
     locate(0);
@@ -274,8 +274,31 @@ const MatchView=(()=>{
         const wave=MatchWaveView.create({item:s.item,state:s.p.state,events:timeline(s)},w.span*rate);
         const inspect=button("核对整波经过 ↓",()=>focus(wave),"text");
         inspect.dataset.wave="open";
-        body.append(inspect);
-        $("expanded").prepend(wave);
+        const extra=el("div"), note=el("p","","note");
+        note.setAttribute("role","status");
+        note.dataset.attack="status";
+        async function open(event) {
+          if(extra.firstChild)return focus(extra.firstChild);
+          event.currentTarget.after(note);
+          more.disabled=below.disabled=true;
+          note.textContent="正在核对本题的出刀依据…";
+          try {
+            const panel=await attacks(s);
+            if(!extra.isConnected)return;
+            extra.replaceChildren(panel);
+            note.textContent="";
+            focus(panel);
+          } catch {
+            if(extra.isConnected)note.textContent="本题的补充记录未能核实。可重试，或重新进入本题。";
+          } finally {
+            more.disabled=below.disabled=false;
+          }
+        }
+        const more=button("核对交汇后的出刀 ↓",open,"text");
+        more.dataset.attack="open";
+        const below=button("继续核对出刀与收款 ↓",open,"text");
+        body.append(inspect,more);
+        $("expanded").prepend(wave,below,extra);
       }
     }
     for (const w of s.o.windows) {
@@ -406,7 +429,7 @@ const MatchView=(()=>{
     if(n===0)start(s);
     if(n===1)decide(s);
     if(n===2)action(s);
-    if(n===3)outcome(s,jump);
+    if(n===3)outcome(s,jump,api.attacks);
     if(n===4)evidence(s,via,()=>api.show(3));
     if(n===5)lesson(s,api.go);
     if(!move)return;
