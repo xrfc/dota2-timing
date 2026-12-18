@@ -11,6 +11,7 @@ ROOT = Path(__file__).absolute().parents[3]
 PLAN = "e923bbd85f87babb8812b397a7bfb50650cde1f02b59a11d1b62898daa8e9b8e"
 LOCAL = "reports/macro-20261218/private"
 RELEASE = "docs/acceptance/carry-macro-20261218-001"
+MANIFEST = f"{RELEASE}/manifest-002.json"
 PAGE = "learning/exercises/carry-macro.html"
 
 
@@ -62,7 +63,7 @@ def verify(public_data):
     expected = {
         f"{RELEASE}/coverage.json": json_bytes(public_data),
         PAGE: html,
-        f"{RELEASE}/manifest.json": json_bytes(publication(public_data, html)),
+        MANIFEST: json_bytes(publication(public_data, html)),
     }
     for name, contents in expected.items():
         path = inside(ROOT, name)

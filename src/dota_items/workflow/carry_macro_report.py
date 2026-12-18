@@ -291,6 +291,34 @@ def _coverage(public):
     )
 
 
+def _first_activity(later, horizon):
+    columns = (
+        ("first_creep", "兵线类收款"),
+        ("first_neutral", "野怪收款"),
+        ("first_hero", "打到英雄"),
+        ("first_same_second", "同秒多类"),
+        ("none_before_cut", "途中中断"),
+        ("none_continuous", "全程未见"),
+    )
+    rows = []
+    for key, label in ROUTES.items():
+        group = later.get(f"{key.removesuffix('_route')}_{horizon}", {})
+        values = [group.get(field, 0) for field, _ in columns]
+        if sum(values) != group.get("checked", 0):
+            raise ValueError("Expected one first activity per checked route")
+        rows.append((label, *values))
+    table = _table(
+        "每个后果可查的起点只进一栏",
+        ["走向", *(label for _, label in columns)],
+        rows,
+    )
+    return f"""<details><summary>第 6 秒起，最先核实了哪件事？</summary>
+{table}<p>按收款或本人打到敌方英雄的记录到达顺序查。收款还要在此前六秒内接近过同类可见资源，
+接触也要在第 6 秒或以后。同一秒出现多类不分先后。</p>
+<p>先有记录再中断时保留首项。最后两栏都未见这些活动，分别表示提前中断和持续跟到截止前。
+没见到记录也可能在赶路、回补或用其他方式支援。</p></details>"""
+
+
 def _observed(lane, horizon):
     outcomes = lane["outcomes"]
     later = lane["after_six"]
@@ -338,7 +366,8 @@ def _observed(lane, horizon):
 <p class="rule"><b>走向不明还能看什么</b>后果可查的 {_n(unclear.get("checked", 0))} 个起点里，
 有 {_n(unclear.get("any_activity", 0))} 个能核到接触资源后收款或对英雄造成伤害，
 两者都有也只计一次。另有 {_n(unclear.get("none_before_cut", 0))} 个到中断时仍缺证，
-{_n(unclear.get("none_continuous", 0))} 个跟完也未见这两类记录。保留原来的未知走向。</p>"""
+{_n(unclear.get("none_continuous", 0))} 个跟完也未见这两类记录。保留原来的未知走向。</p>
+{_first_activity(later, horizon)}"""
 
 
 def _lane(local):
@@ -414,6 +443,44 @@ def _farm(local):
     )
 
 
+def _resource_order(support):
+    order = support["resource_order"]
+    keys = (
+        "payment_first",
+        "arrival_first",
+        "same_second",
+        "payment_only",
+        "arrival_only",
+        "neither",
+    )
+    seen = [order.get(key, 0) for key in keys]
+    excluded = ("truncated", "life_or_position_gap", "income_unknown", "jump")
+    unknown = sum(order.get(key, 0) for key in excluded)
+    if sum(seen) + unknown != support["together"].get("resource_at_signal", 0):
+        raise ValueError("Expected one ordering per nearby resource observation")
+    if not sum(seen):
+        conclusion = "没有符合连续跟踪和收入核对条件的观察。"
+    elif not sum(seen[:3]):
+        conclusion = "没有同时核到这两件事的观察，因此不能比较谁先发生。"
+    else:
+        conclusion = f"两件事都能确认的有 {_n(sum(seen[:3]))} 个，同秒发生时保留先后未知。"
+    table = _table(
+        "信号出现后 20 秒，每个观察只进一栏",
+        ["可核对", "先收款", "先到场", "同秒", "只收款", "只到场", "两者未见"],
+        [(f"{_n(sum(seen))} 个", *seen)],
+    )
+    return f"""<details><summary>身边有资源时，先收了钱还是先到场？</summary>
+<p>固定信号出现时本人附近可见的资源类别。首次接近队友受击地点算到场。
+首次同类收款还要能在当时或此前六秒内查到同类可见接触，接触从信号出现时算起。</p>
+{table}
+<p>另有 {_n(unknown)} 个观察无法比较。其中 {_n(order.get("truncated", 0))} 个超过边界，
+{_n(order.get("life_or_position_gap", 0))} 个生命或位置不连续，
+{_n(order.get("income_unknown", 0))} 个无法对账，
+{_n(order.get("jump", 0))} 个有大位移。前面到场的核对仍保留能定位的跳移。</p>
+<p class="rule"><b>{conclusion}</b>只收款也可能在别处交战，只到场也可能收到别类金币。
+收款可能延迟，同类目标也可能已经换过，不能把这些钱直接当作支援的代价。</p></details>"""
+
+
 def _support(local):
     support = local["support"]
     joint = support["together"]
@@ -441,6 +508,7 @@ def _support(local):
 <p>遇袭信号出现时，有 {_n(joint.get("resource_at_signal", 0))} 个观察能在本人附近看到敌兵或野怪。
 其中 {_n(joint.get("from_resource_near", 0))} 个接近原地点，
 {_n(joint.get("from_resource_then_damage", 0))} 个随后还击中了原攻击者。</p>
+{_resource_order(support)}
 <details open><summary>赶到时，受击队友还在附近吗？</summary>
 <p>首次进入范围时，{_n(joint.get("ally_present", 0))} 个观察能确认队友还在，
 {_n(joint.get("ally_elsewhere", 0))} 个能确认队友已在别处，
@@ -460,6 +528,51 @@ def _support(local):
     )
 
 
+def _choice(public):
+    """Prompts for reviewing a choice. Only the two historical margins are observations."""
+    rows = public["neutral_income_30"]["all"]
+    stay, move = rows["stay_lane"], rows["move_to_jungle"]
+    choices = [
+        (
+            "再收一波",
+            f"""<h3>再等这波兵，还能赶到吗？</h3>
+<p><b>先暂停。</b> 查兵线的方向、下一波到达时间、敌方最后露头与撤退路线。
+队友还有哪些保命手段？如果需要传送，先查可用性和落点。缺一项就写明哪件事还不知道。</p>
+<p><b>再回放。</b> 分开找第一次接兵后收款、离开原地点、赶到队友身边和实际交战。
+队友已经撤走时，仍要看有没有接上别的资源或帮忙守塔。</p>
+<p class="rule"><b>为什么要继续看</b>开发组有 {_n(stay["positive"])} 个起点开头六秒贴线，
+30 秒内也收到野怪金币。前六秒的位置不能代表整段路线。</p>""",
+        ),
+        (
+            "先刷附近的野",
+            f"""<h3>顺路的营地真有野吗？</h3>
+<p><b>先暂停。</b> 分清地图上的营地、己方看见的野怪和本人能安全到达的位置。
+绕这段路要多久？若敌人封住出口，下一波兵和队友的退路在哪？</p>
+<p><b>再回放。</b> 看本人是否接近可见野怪、随后有无野怪实收，再查是回来接兵、
+继续换区还是转入交战。途中失去定位就保留缺口。</p>
+<p class="rule"><b>为什么要对账</b>开发组朝营地走的 {_n(move["observed"])} 个可查起点中，
+有 {_n(move["zero"])} 个在 30 秒内没收到野怪金币。不能用走向估算支援会放弃多少收入。</p>""",
+        ),
+        (
+            "马上支援",
+            """<h3>能到原地点，能赶上队友吗？</h3>
+<p><b>先暂停。</b> 用本方看得见的受击或接战判断紧迫性。分别估计步行和可用传送的到场时间，
+检查落点、控制技能和队友可能撤离的方向。保留不去时能碰到的资源和风险。</p>
+<p><b>再回放。</b> 在第一次进范围时查队友是否仍在，接着查双方的伤害、控制、治疗、救援或撤离。
+核实刚才有没有收钱、接下来能接哪条线。缺某类记录不能据此断言没有贡献。</p>
+<p class="rule"><b>判断的边界</b>开发组公开汇总不能把受击信号和一号位的到场逐次配对。
+没有未走路线的结果，无法从事后输赢给决定打分。</p>""",
+        ),
+    ]
+    return _section(
+        "choice",
+        "复盘提纲",
+        "刷钱时队友被打，先查什么？",
+        "先选当时考虑过的做法，再换一个选项，看哪些条件会改变决定。这里不提供胜率或打法排名。",
+        '<div class="card">' + _switch("choice-path", "当时可考虑的选择", choices) + "</div>",
+    )
+
+
 def render(public, local=None):
     css = read_source_bytes(inside(ROOT, "learning/assets/carry-macro.css")).decode()
     if "</style" in css.lower():
@@ -469,6 +582,8 @@ def render(public, local=None):
     links = []
     chapters = []
     if local is not None:
+        if local.get("schema") != "carry-macro-replay/2":
+            raise ValueError("Expected the registered replay summary version")
         intro = (
             "一场公开测试录像 · 900 个游戏秒 · 十个槽位。缺少开局分路史，角色未知。"
             "下方另列原 140 场的一号位代理决策。"
@@ -480,10 +595,19 @@ def render(public, local=None):
             ("position-one", "一号位决策"),
             ("receipts", "野怪收入"),
             ("context", "地图与视野"),
+            ("choice", "刷钱或支援"),
             ("early", "前期定位"),
         ]
     )
-    chapters.extend([_position_one(public), _income(public), _context(public), _coverage(public)])
+    chapters.extend(
+        [
+            _position_one(public),
+            _income(public),
+            _context(public),
+            _choice(public),
+            _coverage(public),
+        ]
+    )
     nav = "".join(f'<a href="#{key}">{title}</a>' for key, title in links)
     return f"""<!doctype html>
 <html lang="zh-CN">

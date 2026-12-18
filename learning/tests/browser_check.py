@@ -250,6 +250,7 @@ def check_macro_report(browser) -> None:
         for key, counts in (
             ("horizon", ("925", "930", "927")),
             ("distance", ("316", "152", "164")),
+            ("choice-path", ("还能赶到吗", "营地真有野吗", "能赶上队友吗")),
             ("span", ("362,768", "326,887", "303,036")),
         ):
             group = page.locator(f"fieldset:has(input[name={key}])")

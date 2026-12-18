@@ -22,13 +22,25 @@ def _mix(amounts):
     return "mixed" if len(paid) == 2 else paid[0] if paid else "none"
 
 
-def _after_six(obs, name, t, end, amounts, counts):
+def _contact_payments(obs, name, start, end, kinds):
+    """Receipt seconds with recent visible contact inside this interval, after reconciliation."""
+    rows = obs.samples[name]
+    result = defaultdict(set)
+    for kind in kinds:
+        for s, box in enumerate(obs.payments(name, kind, start, end), start=start):
+            if box.payments and any(kind in rows[u].near for u in range(max(start, s - 6), s + 1)):
+                result[s].add(kind)
+    return result
+
+
+def _after_six(obs, name, t, end, counts):
     """Explore what follows the route observation, never what determines the route."""
     team = obs.roster[name].observer_team
     rows = obs.samples[name]
-    last_contact, paid = {}, set()
+    seen, paid = set(), set()
     pvp = cut = False
-    payments = {k: obs.payments(name, k, t, end) for k in SINGLE}
+    payments = _contact_payments(obs, name, t + 6, end, SINGLE)
+    first = None
     counts["checked"] += 1
     for s in range(t + 1, end):
         row = rows[s]
@@ -42,14 +54,18 @@ def _after_six(obs, name, t, end, amounts, counts):
             break
         if s < t + 6:
             continue
-        pvp |= any(attacker == name for attacker, _ in obs.damage.get((team, s), ()))
-        for kind in row.near:
-            last_contact[kind] = s
-        for kind, previous in last_contact.items():
-            if amounts[kind] > 0 and s - previous <= 6 and payments[kind][s - t].payments:
-                paid.add(kind)
+        hit = any(attacker == name for attacker, _ in obs.damage.get((team, s), ()))
+        now = payments.get(s, set())
+        seen.update(row.near)
+        paid.update(now)
+        pvp |= hit
+        if first is None and (hit or now):
+            kinds = now | ({"hero"} if hit else set())
+            first = next(iter(kinds)) if len(kinds) == 1 else "same_second"
+    if first is not None:
+        counts["first_" + first] += 1
     for kind in SINGLE:
-        counts["seen_near_" + kind] += int(kind in last_contact)
+        counts["seen_near_" + kind] += int(kind in seen)
         counts["contact_then_paid_" + kind] += int(kind in paid)
     counts["outgoing_hero_damage"] += int(pvp)
     counts["paid_and_hero_damage"] += int(bool(paid) and pvp)
@@ -65,13 +81,13 @@ def _outcome(obs, name, t, h, counts, *, continuation=None):
     counts["income_" + status] += 1
     counts["life_" + life] += 1
     if amounts is None or life not in ("death", "no_death_record"):
-        return False
+        return False, amounts, life
     counts["complete"] += 1
     counts["confirmed_" + _mix(amounts)] += 1
     counts["confirmed_deaths"] += int(life == "death")
     if continuation is not None:
-        _after_six(obs, name, t, t + h, amounts, continuation)
-    return True
+        _after_six(obs, name, t, t + h, continuation)
+    return True, amounts, life
 
 
 def _departures(rows):
@@ -106,7 +122,8 @@ def _routes(obs):
             complete = []
             for h in (20, 30):
                 key = f"{action}_{h}"
-                complete.append(_outcome(obs, name, t, h, counts[key], continuation=later[key]))
+                ok, _, _ = _outcome(obs, name, t, h, counts[key], continuation=later[key])
+                complete.append(ok)
             if all(complete):
                 counts["both"][action] += 1
     return dict(
@@ -132,12 +149,7 @@ def _leg(obs, name, t, status, amounts):
     kind = _mix(amounts)
     if kind not in SINGLE:
         return kind
-    for second, box in enumerate(obs.payments(name, kind, t, end), start=t):
-        if box.payments and any(
-            kind in rows[s].near for s in range(max(t, second - 6), second + 1)
-        ):
-            return kind
-    return "no_contact"
+    return kind if _contact_payments(obs, name, t, end, (kind,)) else "no_contact"
 
 
 def _farming(obs):
@@ -242,12 +254,36 @@ def _together(obs, signal, name, entry, counts):
     counts["both_damage_records"] += int(pressure and engagement)
 
 
+def _resource_order(obs, name, t, entry, amounts, life):
+    """Compare receipt and arrival only on complete paths. Neither implies intent."""
+    end = t + RESPONSE
+    if end >= STOP:
+        return "truncated"
+    if life != "no_death_record":
+        return "life_or_position_gap"
+    if amounts is None:
+        return "income_unknown"
+    rows = obs.samples[name]
+    if any(dist(rows[s - 1].position, rows[s].position) > 700 for s in range(t + 1, end + 1)):
+        return "jump"
+    payments = _contact_payments(obs, name, t, end, rows[t].near)
+    if not payments:
+        return "neither" if entry is None else "arrival_only"
+    if entry is None:
+        return "payment_only"
+    first = min(payments)
+    if first == entry:
+        return "same_second"
+    return "payment_first" if first < entry else "arrival_first"
+
+
 def _support(obs):
     candidates = Counter()
     responses = Counter()
     farming = Counter()
     outcomes = Counter()
     together = Counter()
+    order = Counter()
     for signal in _signals(obs):
         t, team, ally, enemy, point = signal
         candidates["signals"] += 1
@@ -265,7 +301,9 @@ def _support(obs):
             before = _mix(obs.income(name, t - RESPONSE, t)[1])
             response, jumped, entry = _response(obs, t, name, enemy, point)
             responses[response] += 1
+            _, amounts, life = _outcome(obs, name, t, RESPONSE, outcomes)
             if obs.samples[name][t].near:
+                order[_resource_order(obs, name, t, entry, amounts, life)] += 1
                 together["resource_at_signal"] += 1
                 together["from_resource_near"] += int(entry is not None)
                 together["from_resource_then_damage"] += int(response == "near_then_damage")
@@ -273,11 +311,10 @@ def _support(obs):
                 _together(obs, signal, name, entry, together)
                 if jumped:
                     candidates["jump_before_or_at_entry"] += 1
-            _outcome(obs, name, t, RESPONSE, outcomes)
             farming["before_" + before] += 1
             if before not in ("none", "unknown"):
                 farming["paid_before_" + response] += 1
-                after = _mix(obs.income(name, t, t + RESPONSE)[1])
+                after = _mix(amounts)
                 if after not in ("none", "unknown"):
                     farming["paid_both_" + response] += 1
     return dict(
@@ -286,6 +323,7 @@ def _support(obs):
         candidates=candidates,
         responses=responses,
         together=together,
+        resource_order=order,
         farming=farming,
         outcomes=outcomes,
     )
@@ -294,7 +332,7 @@ def _support(obs):
 def review(frames, events):
     obs = Observations(frames, events)
     return dict(
-        schema="carry-macro-replay/1",
+        schema="carry-macro-replay/2",
         source="single_public_test_replay",
         build=BUILD,
         start=START,

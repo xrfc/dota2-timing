@@ -316,6 +316,121 @@ def test_projection_ignores_hidden_coordinates_and_future_payment():
     assert Observations(fs, [_gold(fs, 610)]).samples[P][600] == unseen
 
 
+def _support_window(*, approach=True, at_resource=True):
+    fs = _frames()
+    if at_resource:
+        _lane(fs, 630)
+    if approach:
+        for s in range(631, 651):
+            _move(fs, s, min(5000, (s - 630) * 500))
+        # Leave another visible wave at the destination. This is the same
+        # resource class, not evidence that the original creep was killed.
+        fs[638]["units"].append(_unit(3, 12, 4000, "Creep_Lane"))
+    return fs
+
+
+@pytest.mark.parametrize(
+    ("approach", "receipt", "expected"),
+    (
+        (True, 630, "payment_first"),
+        (True, 636, "payment_first"),
+        (True, 637, "arrival_only"),  # last visible contact seven seconds earlier
+        (True, 638, "same_second"),
+        (True, 642, "arrival_first"),
+        (True, 650, "arrival_only"),  # right endpoint excluded for events
+        (False, 634, "payment_only"),
+        (False, None, "neither"),
+    ),
+)
+def test_order_at_the_resource_present_when_the_ally_was_hit(approach, receipt, expected):
+    fs = _support_window(approach=approach)
+    events = [_damage(629)]
+    if receipt:
+        events.append(_gold(fs, receipt))
+    result = macro._support(Observations(fs, events))
+    assert result["resource_order"] == {expected: 1}
+    assert result["together"]["resource_at_signal"] == 1
+
+
+def test_order_is_never_recovered_from_later_resource_types_or_hidden_units():
+    fs = _support_window()
+    _neutral(fs, 631, 500)
+    events = [_damage(629), _gold(fs, 632, "neutral")]
+    # Only a creep was visible to this player at the decision.
+    assert macro._support(Observations(fs, events))["resource_order"] == {"arrival_only": 1}
+    fs[630]["units"][1]["visibility"]["radiant"] = "hidden"
+    result = macro._support(Observations(fs, events))
+    assert not result["resource_order"]
+    assert result["responses"]["near_only"] == 1
+
+
+def test_resource_order_requires_a_complete_path_even_after_both_events():
+    fs = _support_window()
+    events = [_damage(629), _gold(fs, 633)]
+    obs = Observations(fs, events)
+    actor = obs.samples[P]
+    saved = actor[650]
+    for change, reason in (
+        ({"position": (5701, 0)}, "jump"),
+        ({"position": None, "status": "dead"}, "life_or_position_gap"),
+        ({"entity": (99, 1)}, "life_or_position_gap"),
+        ({"counters": {"creep": 31, "neutral": 0}}, "income_unknown"),
+    ):
+        actor[650] = replace(saved, **change)
+        result = macro._support(obs)
+        assert result["resource_order"] == {reason: 1}
+        assert result["together"]["from_resource_near"] == 1
+    actor[650] = replace(saved, position=(5700, 0))
+    assert macro._support(obs)["resource_order"] == {"payment_first": 1}
+    _lane(fs, 1480)
+    assert macro._support(Observations(fs, [_damage(1479)]))["resource_order"] == {"truncated": 1}
+
+
+def test_first_confirmed_activity_is_a_partition_not_an_imputed_destination():
+    fs = _frames()
+    events = []
+    for i, order in enumerate(("hero", "creep", "neutral", "same_second", "both_kinds")):
+        t = 600 + 30 * i
+        for s in (t, t + 5, t + 6):
+            _lane(fs, s)
+        _neutral(fs, t + 6, 500)
+        events.append(_gold(fs, t + 5))  # earlier than the follow-up
+        if order == "both_kinds":
+            events += [_gold(fs, t + 6), _gold(fs, t + 6, "neutral")]
+        else:
+            events.extend(
+                [
+                    _gold(
+                        fs,
+                        t + 6 + int(order == "hero"),
+                        "neutral" if order == "neutral" else "creep",
+                    ),
+                    _damage(t + 6 + int(order in ("creep", "neutral")), P, FOE),
+                ]
+            )
+        _move(fs, t + 8, 701)
+    result = macro._routes(Observations(fs, sorted(events, key=lambda e: e["tick"])))
+    for h in (20, 30):
+        follow = result["after_six"][f"stay_lane_{h}"]
+        assert follow["first_same_second"] == 2
+        assert follow["first_hero"] == follow["first_creep"] == follow["first_neutral"] == 1
+        assert follow["any_activity"] == follow["path_cut"] == 5
+        assert follow["none_before_cut"] == follow["none_continuous"] == 0
+        assert follow["paid_and_hero_damage"] == 4
+
+
+def test_activity_never_crosses_a_missing_position_or_the_six_second_boundary():
+    fs = _frames()
+    _lane(fs, 600)
+    _neutral(fs, 605, 0)
+    _lane(fs, 611)
+    _move(fs, 610, 800)
+    result = macro._routes(Observations(fs, [_gold(fs, 606, "neutral"), _gold(fs, 612)]))
+    follow = result["after_six"]["stay_lane_20"]
+    assert follow["none_before_cut"] == 1
+    assert not any(k.startswith("first_") for k in follow)
+
+
 def test_identity_and_tick_drift_fail_closed():
     fs = _frames()
     row = fs[600]["heroes"][P]

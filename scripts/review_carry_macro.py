@@ -29,6 +29,8 @@ def main(argv=None):
         public = carry_macro.public()
         local = None
         if args.fixture:
+            # Check the registered source closure before the opt-in decoder touches local bytes.
+            carry_macro.verify(public)
             level = logging.root.manager.disable
             logging.disable(logging.CRITICAL)
             try:
