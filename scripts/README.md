@@ -2,7 +2,7 @@
 
 [一号位发育与支援](../docs/carry-macro.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_macro.py --check` 核对六份公开汇总、源码指纹和[离线页](../learning/exercises/carry-macro.html)。去掉 `--check` 输出 JSON，改为 `--html` 输出自包含页面。另有[仅供本轮单场的本地核对](../docs/validation-and-delivery.md#单场核验和恢复)，不搜索录像、不联网。
 
-运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 核对[公开练习 010](../docs/validation-and-delivery.md#出刀复盘验收)的四个入口、固定输入和 22 条命令的输出。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py`。追加 `--bundle dota-review-public-010.zip` 在全部检查通过后导出新的独立包，不覆盖同名文件。解压后读 `START.txt`，在解压目录用 `python -B -S scripts/verify_decision_delivery.py --release 010 --unpacked` 复核三份含答案的报告及根目录副本。另备 pytest 和 Node 时可用 `python -m pytest -q -rs tests` 做公开专项。独立包的 `pytest.ini` 只收集按场练习、专用浏览器验收及标准库交付测试。
+运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 010 --recorded` 从登记提交核对[公开练习 010](../docs/validation-and-delivery.md#出刀复盘验收)的四个入口、固定输入和 22 条命令的输出。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py --release 010 --recorded`。追加 `--bundle dota-review-public-010.zip` 在全部检查通过后导出新的独立包，不覆盖同名文件。解压后读 `START.txt`，在解压目录用 `python -B -S scripts/verify_decision_delivery.py --release 010 --unpacked` 复核三份含答案的报告及根目录副本。另备 pytest 和 Node 时可用 `python -m pytest -q -rs tests` 做公开专项。独立包的 `pytest.ini` 只收集按场练习、专用浏览器验收及标准库交付测试。
 
 [出刀与收款](../docs/carry-integration.md#交汇后的这一刀)用 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py attack-audit` 分开汇总 68 道整波原题和 42 道手编副本。`--details` 列出两个起点的原始记录与逐次确认的依据。`--html` 导出含答案的 `ATTACKS.html`。两个选项分开使用。
 
@@ -10,7 +10,7 @@
 
 [另编 24 场](../docs/carry-integration.md#跨场练习与赛后查证)的复算命令为 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py transfer-audit`。加 `--details` 核对 384 个起点、两种预判和三种选例。单独加 `--html` 将完整的离线报告以 UTF-8 字节写到标准输出。练习页面和赛后报告分开，后者含全部答案。
 
-[verify_decision_delivery.py](verify_decision_delivery.py) 在空目录核对[公开交付](../docs/carry-integration.md#复算已登记的公开交付)。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded` 从本机 Git 取 003 的指定文件。把版本换成 002、004、005、006、007、008、009 或 010 可按相同方式核对其他登记。重建 007、008 或 009 的原包请同时指定版本和 `--recorded`，如 `--release 009 --recorded --bundle dota-review-public-009.zip`。省略 `--recorded` 会严格核对当前目录，已维护的文件与旧版不同时会失败。命令清单仅用于比对，实际执行参数在脚本中列明。
+[verify_decision_delivery.py](verify_decision_delivery.py) 在空目录核对[公开交付](../docs/carry-integration.md#复算已登记的公开交付)。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded` 从本机 Git 取 003 的指定文件。把版本换成 002、004、005、006、007、008、009 或 010 可按相同方式核对其他登记。重建 007、008、009 或 010 的原包请同时指定版本和 `--recorded`，如 `--release 009 --recorded --bundle dota-review-public-009.zip`。省略 `--recorded` 会严格核对当前目录，已维护的文件与旧版不同时会失败。命令清单仅用于比对，实际执行参数在脚本中列明。
 
 [预判与选例](../docs/carry-integration.md#两种预判在哪些题上不同)用 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py coaching-audit`。加 `--details` 查看 160 个原起点、时间条件、主窗依据、选例次序和替换明细。仅合成题，不接受档案目录。
 

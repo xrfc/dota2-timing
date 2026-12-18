@@ -1,6 +1,6 @@
 # Dota 2 离线分析与机器学习实践
 
-**[一号位发育路线与支援](learning/exercises/carry-macro.html)**　直接打开离线页。先切换 20 秒和 30 秒，再看“野怪收入”。原 140 场开发组里，180 个朝营地走的起点有 51 个随后 30 秒没有野怪收入。贴线后也可能刷到野。[真实录像复盘说明](docs/carry-macro.md)分开记录单场匿名解析和一号位代理汇总。单场文件不随仓库分发。
+**[一号位发育路线与支援](learning/exercises/carry-macro.html)**　直接打开离线页。先切换 20 秒和 30 秒，再看“野怪收入”。原 140 场开发组里，180 个朝营地走的起点有 51 个随后 30 秒没有野怪收入。贴线后也可能刷到野。用[刷钱或支援](learning/exercises/carry-macro.html#choice)对照继续收线、顺路刷野和立即靠近队友的前提。[真实录像复盘说明](docs/carry-macro.md)分开记录单场匿名解析和一号位代理汇总。单场文件不随仓库分发。
 
 **[一号位复盘中心](docs/carry-integration.md#沿一局从接线走到回守)** 从同一局的第一波兵练到后期回守。先做判断和估时，再看操作、结果与事件依据。也可主动打开赛后重点或本场总结。四个公开入口都用合成场景，不需要录像，不保存作答。当前未提供个人录像导入或实时辅助。
 
@@ -24,7 +24,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 
 **[007 的预判与分题复习](docs/carry-integration.md#先猜结果再改等待时间)**　试 401 场 19:00 支援，先猜能否参战，再拖动等待时间。从 7 秒改到 8 秒，看传送估计怎样越过截止点。对照 405 场 38:10 的撤离，估时有余也会失败。做完再点“本场总结”，比较原顺序与分题复习。
 
-在仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py`，可在空目录核对[公开副本、22 条命令和全部起点](docs/carry-integration.md#复算已登记的公开交付)。加 `--bundle dota-review-public-010.zip` 可导出[独立包](docs/validation-and-delivery.md#出刀复盘验收)。解压后先读 `START.txt`。三份离线报告都含答案。`ATTACKS.html` 可对照 68 道原题和 42 道出刀练习，`WAVES.html` 可复查整波经过，`REPORT.html` 可看跨场结果。
+在仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 010 --recorded`，从本机登记提交 `33ace6ef` 提取文件，在空目录核对[公开副本、22 条命令和全部起点](docs/carry-integration.md#复算已登记的公开交付)。加 `--bundle dota-review-public-010.zip` 可导出[独立包](docs/validation-and-delivery.md#出刀复盘验收)。解压后先读 `START.txt`。三份离线报告都含答案。`ATTACKS.html` 可对照 68 道原题和 42 道出刀练习，`WAVES.html` 可复查整波经过，`REPORT.html` 可看跨场结果。
 
 [维护版 006](docs/acceptance/decision-progression-20261216-006/manifest.json) 逐题隔离相邻后果，[从原始事件核对行程与收款](docs/carry-integration.md#同时核对过程和结果)，区分[当前窗口和 30 秒估时对照](docs/carry-integration.md#从估时表回到原窗口)。
 

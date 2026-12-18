@@ -334,7 +334,7 @@ Windows 上的[公开浏览器发布命令](../tests/decision_cdp.py)只导入[�
 
 ### 复算已登记的公开交付
 
-[010 公开练习](acceptance/decision-progression-20261218-010/manifest.json)对应 `33ace6ef`，默认核对这版。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --bundle dota-review-public-010.zip`，在 22 条命令和四个入口通过后导出新包。解压后按 [START.txt](acceptance/decision-progression-20261218-010/START.txt) 复核三份离线报告、说明和测试配置。`ATTACKS.html` 从一次交汇查到一发攻击，`WAVES.html` 和 `REPORT.html` 与 009 相同。详见[出刀复盘验收](validation-and-delivery.md#出刀复盘验收)。
+[010 公开练习](acceptance/decision-progression-20261218-010/manifest.json)对应 `33ace6ef`。新增发育路线模块后，当前架构登记与旧版有差异。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 010 --recorded --bundle dota-review-public-010.zip`，在 22 条命令和四个入口通过后导出新包。解压后按 [START.txt](acceptance/decision-progression-20261218-010/START.txt) 复核三份离线报告、说明和测试配置。`ATTACKS.html` 从一次交汇查到一发攻击，`WAVES.html` 和 `REPORT.html` 与 009 相同。详见[出刀复盘验收](validation-and-delivery.md#出刀复盘验收)。
 
 [历史版 009](acceptance/decision-progression-20261217-009/manifest.json)对应 `c4de95ac`。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 009 --recorded --bundle dota-review-public-009.zip`，在 19 条命令和四个入口核验通过后生成独立包。解压后按 [START.txt](acceptance/decision-progression-20261217-009/START.txt) 复核说明、测试配置和两份离线报告。详见[整波复盘验收](validation-and-delivery.md#整波复盘验收)。
 

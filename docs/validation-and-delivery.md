@@ -9,9 +9,9 @@ PYTHONPATH=src python3 -B -S scripts/review_carry_macro.py --check
 PYTHONPATH=src python3 -B -S scripts/review_carry_macro.py
 ```
 
-- 第一条按[已登记方案](acceptance/carry-macro-plan-001.json)复算六份公开汇总，检查[依赖和产物指纹](acceptance/carry-macro-20261218-001/manifest.json)，逐字节比较[结果](acceptance/carry-macro-20261218-001/coverage.json)与[离线页](../learning/exercises/carry-macro.html)。第二条打印汇总，另加 `--html` 则打印同一页面。可直接打开仓库内的 HTML，样式在页内，切换时长和组别不用脚本。
-- [方案](acceptance/carry-macro-plan-001.json)始于 `dc7aa777`。首版实现与固定输出在 `bdfd92ca`。要还原该版，在仓库里用 `git archive bdfd92ca` 解包至**新的空目录**，再从该目录运行第一条命令。没有该对象时用完整提交取回相应目录，不能混用两版清单。清单核查读到的文件是否与登记版一致，不认证一套被整体替换的仓库。
-- 首版用只含 67 个文件的副本复验。包括 56 份 Python 源文件、样式、方案、六份输入、两个输出和清单。没有 `data/` 和 `reports/`，Python 3.12 与 3.13 关闭第三方包后结果一致。改变样式再验，被拒绝。
+- 第一条按[已登记方案](acceptance/carry-macro-plan-001.json)复算六份公开汇总，检查[依赖和产物指纹](acceptance/carry-macro-20261218-001/manifest-002.json)，逐字节比较[结果](acceptance/carry-macro-20261218-001/coverage.json)与[离线页](../learning/exercises/carry-macro.html)。第二条打印汇总，另加 `--html` 则打印同一页面。可直接打开仓库内的 HTML，样式在页内，切换时长、组别和备选行动不用脚本。
+- [方案](acceptance/carry-macro-plan-001.json)始于 `dc7aa777`。首版实现和[首版清单](acceptance/carry-macro-20261218-001/manifest.json)在 `bdfd92ca`。`d58aae27` 增记[顺序检查](carry-macro.md#怎样判断收款和到场的先后)。`1835214f` 实现新版，沿用相同的公开计数，更新页面和清单。要还原任一版，在仓库里用 `git archive 1835214f` 或 `git archive bdfd92ca` 解包至**新的空目录**，再从该目录运行第一条命令。没有该对象时用完整提交取回相应目录，不能混用两版清单。清单核查读到的文件是否与登记版一致，不认证一套被整体替换的仓库。
+- 两版各用只含 67 个文件的副本复验。包括 56 份 Python 源文件、样式、方案、六份输入、两个输出和清单。没有 `data/` 和 `reports/`，Python 3.12 与 3.13 关闭第三方包后结果一致。改变样式再验，被拒绝。缺少本地文件时单场命令退出，无结果或异常堆栈泄出。
 
 ### 单场核验和恢复
 
@@ -22,10 +22,10 @@ PYTHONPATH=src .venv/bin/python -B scripts/review_carry_macro.py --fixture
 PYTHONPATH=src .venv/bin/python -B scripts/review_carry_macro.py --fixture --html
 ```
 
-1. 获取时按发行方的文件记录核对解压后的字节数和 SHA-256。入口固定读本地私有目录中的 `fixture.json` 和 `fixture.dem`。本机记录可以发现漂移，无法认证被一起替换的文件对。原件、来源清单或许可不可用时，仍能查公开汇总，不能自动下载替代材料。
+1. 获取时按发行方的文件记录核对解压后的字节数和 SHA-256。新版先检查公开源码和产物，再固定读 `reports/macro-20261218/private/` 中的 `fixture.json` 和 `fixture.dem`。本机记录可以发现漂移，无法认证被一起替换的文件对。原件、来源清单或许可不可用时，仍能查公开汇总，不能自动下载替代材料。
 2. 直接使用 Gem 0.10.0 的首次解码提前报 `BufferReadError`，未当作完整记录。按[登记环境](review-study-recovery.md#ad5-固定解析环境的重建与预检)的 `scripts/build_replay_compat.py --output` 方式在新目录构建了独立的 `compat-v1`，含 fixed8 和 64 位标识修复，固定清单、190 个 Python 源文件和 102 份包资源。不改 site-packages。新进程使用这份已验证的本地副本，先读服务器构建号再选实体解码方案。
-3. 两遍核对原生时钟、暂停、回调和终局，只在 `[600, 1500)` 秒取复盘所需的观察。另用相同采样和接收包独立复算接线、走向、对账、生命和到场，改变各方不可见单位的坐标后逐项比较 9,000 个玩家秒，结果一致。这是对同一解码结果的交叉检查，没有第二个独立解析器参与。
-4. 以 `50fff00c` 的[单场核对口径](carry-macro.md#单场核对口径)为起点，补充检查分开记。该场 build 6986，不能认证原研究的 build 6999，不能给十个槽位补一号位标签。仅在工作区保留匿名输出和检验记录。原始文件和可回查的信息不进入仓库或发布包。
+3. 两遍核对原生时钟、暂停、回调和终局，只在 `[600, 1500)` 秒取复盘所需的观察。另用相同采样和接收包独立复算接线、走向、对账、生命、到场与收款次序，改变各方不可见单位的坐标后逐项比较 9,000 个玩家秒，结果一致。这是对同一解码结果的交叉检查，没有第二个独立解析器参与。
+4. 以 `50fff00c` 的[单场核对口径](carry-macro.md#单场核对口径)为起点，补充检查分开记。该场 build 6986，不能认证原研究的 build 6999，不能给十个槽位补一号位标签。新版匿名输出 `carry-macro-replay/2`、独立核对和本地清单均留在工作区。旧版没有先后次序，读取时不能把缺项当作零。原始文件和可回查的信息不进入仓库或发布包。
 
 ### 工程回归
 
@@ -34,7 +34,7 @@ PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_macro*.py tests
 .venv/bin/python -B learning/tests/browser_check.py
 ```
 
-首版专项含架构检查共 72 项通过。学习区浏览器检查覆盖原 96 个兵线窗口和新页。两种页面另在离线浏览器中从 320 到 1440 像素各查六种宽度，核对切换、展开、锚点、溢出和网络请求。工程测试用构造输入。全仓串行验收和远端检查按[草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)的提交核对。
+首版专项含架构检查共 72 项通过。新版加测先后、同秒、边界、缺口及旧公开口径。上述首条命令另加 `tests/test_docs_links.py tests/test_carry_public_metrics.py tests/test_verify_carry_public.py tests/test_transition_resources_public.py`，共 216 项通过。学习区浏览器检查覆盖原 96 个兵线窗口和新页。两种页面另在离线浏览器中从 320 到 1440 像素各查六种宽度，核对切换、展开、锚点、溢出和网络请求。工程测试用构造输入。全仓串行验收和远端检查按[草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)的提交核对。
 
 ## 出刀复盘验收
 
@@ -42,11 +42,12 @@ PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_macro*.py tests
 
 ### 导出和恢复出刀练习
 
-从仓库根运行。第一行按当前目录检查 201 份源码及相关文件、13 份输入和 11 份固定输出，复算 22 条命令并核对四个本机入口。全部通过后导出新文件，不覆盖同名包。第二行从本机登记提交独立重建，需要对应 Git 对象。要回到旧版，请按下节的[009 恢复命令](#导出和恢复整波练习)另行导出。
+当前从仓库根用 `--recorded` 重建 010。它从本机登记提交检查 201 份源码及相关文件、13 份输入和 11 份固定输出，复算 22 条命令并核对四个本机入口。需要对应 Git 对象。全部通过后导出新文件，不覆盖同名包。要回到旧版，请按下节的[009 恢复命令](#导出和恢复整波练习)另行导出。
+
+**本轮复验。** 省略 `--recorded` 是原版按当前目录逐字节检查的入口。登记发育复盘模块后，当前 `architecture.py` 与 010 不同，严格校验会拒绝该副本。用以下命令已重建原 232 个文件并核对整包摘要，和下表一致。旧清单和校验器均未修改。
 
 ```bash
-.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 010 --bundle dota-review-public-010.zip
-.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 010 --recorded --bundle dota-review-recorded-010.zip
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 010 --recorded --bundle dota-review-public-010.zip
 ```
 
 先与下表核对 ZIP 的 SHA-256。解压后在含 `START.txt` 的目录运行。第一条只需 Python 3.11 或更新版本的标准库，可核验三份报告、根目录副本、清单、命令和入口。后两条仅用于开发验收，分别需要 pytest 和 Node.js 22 或更新版本、再加 Playwright 及相应的 Chromium。浏览器必须使用独立的临时配置。普通测试在没有专用端口时会明确跳过 8 项，第三条会启动专用浏览器并补跑这 8 项。

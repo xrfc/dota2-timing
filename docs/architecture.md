@@ -4,7 +4,7 @@
 
 [只读入口](../scripts/review_carry_macro.py)把两类来源分开。默认由[工作流](../src/dota_items/workflow/carry_macro.py)校验公开方案和六个文件的内容摘要，交给[覆盖复算](../src/dota_items/data/carry_macro_coverage.py)检查共同分母、同场重叠和缺失上界。默认路径不加载 Gem。[离线页](../src/dota_items/workflow/carry_macro_report.py)只填入具名的匿名计数，不嵌入输入文件、逐秒记录或脚本。公开页不含单场输出。
 
-显式 `--fixture` 才读取工作区内已核准的唯一文件。[采样器](../src/dota_items/sources/carry_macro_replay.py)按 build 6986 和 30 Hz 的原生时钟，从同一份内存字节解码两遍。复用固定兼容包和实体、原生时钟基础函数，未改变只接受 6999 的研究入口。[本方观察与收支](../src/dota_items/data/carry_macro_evidence.py)核对名单、实体代次和接收包区间。[宏观复核](../src/dota_items/data/carry_macro.py)按玩家分别核接线、连续收入和遇袭后的实际行动。单场记录不进入学习数据、训练契约、案例库或旧练习的成绩。[证据范围](carry-macro.md) · [复验](validation-and-delivery.md#真实发育复盘验收)
+显式 `--fixture` 才读取工作区内已核准的唯一文件。[采样器](../src/dota_items/sources/carry_macro_replay.py)按 build 6986 和 30 Hz 的原生时钟，从同一份内存字节解码两遍。复用固定兼容包和实体、原生时钟基础函数，未改变只接受 6999 的研究入口。[本方观察与收支](../src/dota_items/data/carry_macro_evidence.py)核对名单、实体代次和接收包区间。[宏观复核](../src/dota_items/data/carry_macro.py)按玩家分别核接线、连续收入和遇袭后的实际行动。三处共用同类接触与收款核对。`carry-macro-replay/2` 增加各走向的首项活动和遇袭时的收款到场顺序。缺项不能按零解释。单场记录不进入学习数据、训练契约、案例库或旧练习的成绩。[证据范围](carry-macro.md) · [复验](validation-and-delivery.md#真实发育复盘验收)
 
 ## 交汇后的攻击与付款
 
