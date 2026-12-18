@@ -54,8 +54,7 @@ for i in (0, 1):
     paid = [t for t in targets if t["payment"]["status"] == "yes"]
     whole = [t for t in paid if t["whole"]["status"] == "yes"]
     assert all(r["attack"] is None and r["crossing"] == "matched" for r in receipts)
-    print(i, len(receipts), sum(r["amount"] for r in receipts),
-          len(targets), len(paid), len(whole))
+    print(i, len(receipts), sum(r["amount"] for r in receipts), len(targets), len(paid), len(whole))
 
 steps = sum(v["end"] + 1 for c in report["examples"] for v in c["starts"])
 assert steps == 7587
