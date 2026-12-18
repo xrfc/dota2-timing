@@ -1,5 +1,39 @@
 # 验证与交付
 
+## 到场和退出交战复验
+
+[方法与练习导航](carry-exit.md) · [边界](decisions/2026-12-18-carry-exit.md) · [公开清单](acceptance/carry-exit-20261218-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
+
+### 独立复算到场练习
+
+在仓库根目录使用 Python 3.11 以上标准库。默认 JSON 和 HTML 只来自[独立构造输入](../src/dota_items/workflow/carry_exit_examples.py)。校验失败时先检查公开页、源码和清单的版本，不能直接把当前值写回清单。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_exit.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_exit.py
+PYTHONPATH=src python3 -B -S scripts/review_carry_exit.py --html
+```
+
+核查约定见 `0c191d07`，到场、交手和收款逻辑见 `b73cd2e9`，门槛对照见 `d8d7bdbd`，公开交付见 `f2632530`。从 Git 仅导出清单中 92 个源码和资产文件、离线页及清单本身。Python 3.12 与 3.13 在独立目录重算练习、文字和 HTML。改变副本脚本内容会拒绝校验，恢复后通过。没有原工作区的私有输入时，受限入口拒绝生成报告。
+
+### 限原工作区的证据复核
+
+仅在[授权](decisions/2026-12-18-carry-exit.md)仍覆盖同一份材料与问题时，原工作区可运行 `PYTHONPATH=src .venv/bin/python -B scripts/review_carry_exit.py --fixture`。没有自选输入、自动下载或外部输出路径。以下为恢复说明，不自动延长读取许可。
+
+1. 新进程先核本阶段和[上轮](#支援时机复验)以前的公开清单。核原件、兼容解析器、资源、依赖和双遍时钟，逐字节对照原宏观记录、角色和路线、支援与收款投影。缺少登记文件或任一前序输出不符就停止，不另寻样本。
+2. 另用受限审计去掉每次暂停当秒及以后事件、未来位置和收入索引，扰动隐藏的对手、目标与单位，核对暂停结果。按原接收顺序独立复核局部交手的边界、首笔并列、后续路线秒数和账目。复用同一材料与解析器，不作外部评估。
+3. 输出仅在 `reports/exit-20261218/anonymous/`，含 `exit.json`、`exit.md`、`carry-exit.html`。目录权限 `0700`、文件 `0600`。拒绝软链接、硬链接、权限过宽或内容不同的旧文件。新进程独立重算与字节对照，不覆盖旧报告。不要把原件、统计、时间、逐例结论或截图发到 Git、CI 或公开作业。
+
+### 到场和收款回归
+
+```bash
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_exit*.py tests/test_architecture.py tests/test_docs_links.py
+PYTHONPATH=src .venv/bin/python -B learning/tests/browser_check.py
+PYTHONPATH=src .venv/bin/python -B scripts/check.py --scope all
+```
+
+专项覆盖未到场、原已在场、只到原点、同目标动作、隐藏与未来证据、危险持续、同秒收款、窗口截断、跳变、死亡、对账与只读交付。浏览器以 320、390、560、768、1024、1440 六种宽度离线回归，另核键盘、触摸、切换信号清空结果与三种安静时长。全量验收前后串行比较 Git 与未跟踪源码指纹，最终报告随草稿 PR 的对应提交登记。工程验证不能替代实际玩家的使用反馈。
+
 ## 支援时机复验
 
 [复盘方法](carry-response.md) · [许可边界](decisions/2026-12-18-carry-response.md) · [公开清单](acceptance/carry-response-20261218-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)

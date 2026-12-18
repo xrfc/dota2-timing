@@ -1,5 +1,7 @@
 # 文档索引
 
+**一号位到场和退出交战**　[从交手追到下一笔收入](carry-exit.md) · [九个独立构造情景](../learning/exercises/carry-exit.html) · [核查约定](decisions/2026-12-18-carry-exit.md) · [复验与恢复](validation-and-delivery.md#到场和退出交战复验)
+
 **一号位支援时机**　[先收兵还是现在走](carry-response.md) · [五个构造情景](../learning/exercises/carry-response.html) · [核查约定](decisions/2026-12-18-carry-response.md) · [支援时机复验](validation-and-delivery.md#支援时机复验) · [当前优先级](development-plan-2026-10-30.md#2026-12-18-队友接战后的支援时机)。
 
 **一号位身份与连续发育**　[逐段暂停和全程路线](../learning/exercises/carry-journey.html) · [角色、改道与后续收款](carry-journey.md) · [连续路线复验](validation-and-delivery.md#连续路线复验) · [当时排期](development-plan-2026-10-30.md#2026-12-18-一号位身份与连续发育)。

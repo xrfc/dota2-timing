@@ -1,5 +1,13 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-18）
 
+## 从到场到下一笔收入
+
+[支援之后](carry-exit.md)只读原有时钟和三份先前投影，保留原身份、信号与两种到场时间。代码没有另取地图或解析字段。
+
+- [逐秒暂停](../src/dota_items/data/carry_exit_context.py)查本人、队友、敌人、控制、线野与塔区。[动作条件](../src/dota_items/data/carry_exit_actions.py)先比较去路，另查暂停之后收到的事件。
+- [范围和时钟](../src/dota_items/data/carry_exit_window.py)与[移动和伤害](../src/dota_items/data/carry_exit_evidence.py)核对直接交手、附近交手、追击和掩护。[后续路线](../src/dota_items/data/carry_exit_farm.py)沿用双通道账目，为同一付款保留唯一编号。[复盘入口](../src/dota_items/data/carry_exit.py)把交手分段、风险提示与首笔查询串起来。
+- [工作流](../src/dota_items/workflow/carry_exit.py)只为[构造输入](../src/dota_items/workflow/carry_exit_examples.py)生成 `carry-exit/1` 公开清单。[当时判断](../src/dota_items/workflow/carry_exit_notes.py)与[事后叙述](../src/dota_items/workflow/carry_exit_story.py)分别投影给[离线页](../src/dota_items/workflow/carry_exit_report.py)。单场资料只走受限分支。
+
 ## 支援时机的两次暂停
 
 [原生补读](../src/dota_items/sources/carry_response_replay.py)沿用原双遍时钟，10:00 起才增加位移字段、可见建筑、肉山和受限的位移施放类型。[支援复核](../src/dota_items/data/carry_response.py)按 U8 与上轮连续路线逐队、逐条对齐。可定位受击信号和途中首次可见兵各冻结一次。第二次更新接应点，继续沿用首个观察窗。
@@ -333,6 +341,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
+| [review_carry_exit.py](../scripts/review_carry_exit.py) | 独立构造练习及受限原工作区 | [比较追击、掩护、转塔、撤出与后续收款](carry-exit.md)。[复验](validation-and-delivery.md#到场和退出交战复验) |
 | [verify_decision_delivery.py](../scripts/verify_decision_delivery.py) | 已登记的纯合成练习 | [独立公开副本](carry-integration.md#复算已登记的公开交付)逐版核对范围和命令。010 检查四条回环路径和三份离线报告，可导出新 ZIP 或核验解压目录。007、008 和 009 可按登记版本重建。 |
 | [build_replay_fact_report.py](../scripts/build_replay_fact_report.py) | 7.42a/6999三场事实 | 全知事实报告与严格读回。[接口](replay-fact-report.md) |
 | [build_mechanics_review.py](../scripts/build_mechanics_review.py) | 7.42a首批41行 | 按登记的证据构建审阅结果。[接口](mechanics-review-consumer.md) |

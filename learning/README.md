@@ -1,5 +1,7 @@
 # 独立学习区
 
+**[到了以后，该继续追吗？](exercises/carry-exit.html)**　从甲方 11:00 的掩护题开始，按秒前进，再揭晓路线。到 14:20 比较三秒和五秒的首笔收入。[观察起点与判断偏差](docs/project-ml-notes.md#什么时候才知道交战结束了) · [规则和空白](../docs/carry-exit.md)
+
 **[队友挨打了，还收吗？](exercises/carry-response.html)**　试选不同等待时长，再看位移和目标压力。比较同样收到 102 金的两道构造题。后续走向、当时判断与改判条件分开呈现。[练习说明](../docs/carry-response.md) · [学习笔记](docs/project-ml-notes.md#同样的钱不同的选择)
 
 **[下一站去哪](exercises/carry-journey.html)**　直接打开独立构造的离线练习。试着在 11:00 暂停，判断队友受击后能否先收一笔，再看哪一秒到场、哪一秒真正打到原对手。[学习笔记](docs/project-ml-notes.md#先暂停再看后果) · [证据范围](../docs/carry-journey.md)。

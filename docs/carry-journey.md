@@ -1,5 +1,7 @@
 # 从对线末期跟到中期的发育路线
 
+**把支援接回发育**　[何时停追与下一笔实收](carry-exit.md)沿用本页的线野对账，另查交手同秒、最后交手之后和暂时脱离之后的付款。
+
 **接续阅读**　[队友接战后先收兵还是立即支援](carry-response.md)沿用同一套角色、信号和收入对账。另核位移、压力和途中首次遇兵的条件。旧页与旧清单保留，可独立复验。
 
 [直接打开构造练习](../learning/exercises/carry-journey.html) · [复验与恢复](validation-and-delivery.md#连续路线复验) · [用户决定与范围](decisions/2026-12-18-carry-journey.md) · [下一项](development-plan-2026-10-30.md#2026-12-18-一号位身份与连续发育)

@@ -1,5 +1,7 @@
 # 队友接战后，先收线还是立即支援
 
+**接着看**　[到场后何时停追](carry-exit.md)沿用本页的角色与信号，区分靠近队友、进原地点和实际交手，追到下一笔收款。
+
 [打开独立构造练习](../learning/exercises/carry-response.html) · [核查约定](decisions/2026-12-18-carry-response.md) · [复验与恢复](validation-and-delivery.md#支援时机复验) · [前一阶段的连续发育路线](carry-journey.md)
 
 先问一件具体的事。**如果再花两秒处理身边的兵，靠近队友时还能做什么？** 先按本方当时所见回答，再打开实际走向。如果接战开始时还没有兵，途中第一次碰兵要再算一次。两次共用同一个计时起点。
@@ -64,4 +66,4 @@
 
 默认入口只运行[独立练习](../src/dota_items/workflow/carry_response_examples.py)。[文字说明](../src/dota_items/workflow/carry_response_notes.py)和[离线页](../src/dota_items/workflow/carry_response_report.py)共用判断。选择只留在页内存。揭晓前隐藏后果是复盘顺序，网页源文件本身含揭晓数据，不是考试保密措施。
 
-本轮不改标签、训练、推荐、评估划分或封存集。规则外的角色、未知控制和无法核实的落点仍会影响结论。工程复算不能评定真实角色准确率、高手决策质量或使用体验。[验证与恢复](validation-and-delivery.md#支援时机复验) · [阶段总结](stage-summaries.md#12-月-18-日队友接战后的支援时机) · [当前排期](development-plan-2026-10-30.md#2026-12-18-队友接战后的支援时机)
+本轮不改标签、训练、推荐、评估划分或封存集。规则外的角色、未知控制和无法核实的落点仍会影响结论。工程复算不能评定真实角色准确率、高手决策质量或使用体验。[验证与恢复](validation-and-delivery.md#支援时机复验) · [阶段总结](stage-summaries.md#12-月-18-日队友接战后的支援时机) · [该阶段记录](development-plan-2026-10-30.md#2026-12-18-队友接战后的支援时机)
