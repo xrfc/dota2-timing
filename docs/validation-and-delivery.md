@@ -1,5 +1,39 @@
 # 验证与交付
 
+## 支援时机复验
+
+[复盘方法](carry-response.md) · [许可边界](decisions/2026-12-18-carry-response.md) · [公开清单](acceptance/carry-response-20261218-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
+
+### 复现五个构造情景
+
+在仓库根目录运行。默认 JSON 和 HTML 都只从[独立练习](../src/dota_items/workflow/carry_response_examples.py)产生。只需 Python 3.11 以上的标准库。检查不通过时，先核对当前代码、清单和离线页是否来自同一版本，不能直接刷新指纹盖过差异。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_response.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_response.py
+PYTHONPATH=src python3 -B -S scripts/review_carry_response.py --html
+```
+
+核查约定见 `8bb9e450`，补读与双暂停比较见 `8017acef`，逐秒跟随、离线页和验收清单见 `9f0a5753c6db9502edf6b8f512ca97f7a805ccfb`。从该交付提交用 `git archive` 导出 [清单](acceptance/carry-response-20261218-001.json) 本身、`source_sha256` 的 81 个文件和 `outputs` 中的网页，到一个新空目录，合计 83 个文件。原工作区无须切换提交。在导出目录重复以上命令，检查构造 JSON、文字说明和 HTML 指纹。Python 3.12 与 3.13 在无第三方包和无本地资料时均可复现。改动脚本会拒绝通过，缺少本地登记的受限模式停止且不写报告。清单只检查一致性，不能认证被整体替换的文件。
+
+### 原工作区的受限复核
+
+只适用于[本轮许可](decisions/2026-12-18-carry-response.md)覆盖的同一份原件与时段。本文记录方法，不延长或扩大许可。只有在许可仍有效且先前核验文件完整的工作区，才可用 `PYTHONPATH=src .venv/bin/python -B scripts/review_carry_response.py --fixture`。没有独立输入路径、自动下载或任意输出选项。
+
+1. 新进程先查本轮和前两轮公开清单，再核原件、元数据、解析器、资源、依赖与双遍游戏时钟。只在原有时段补读。逐字节比对上轮[宏观复盘](#单场核验和恢复)及[连续路线](#受限核查与恢复)，含角色和账目。缺少登记、旧输出或环境不一致时停止，不能自动另找材料。
+2. 独立删除暂停后的投影、当秒开始以后的事件和收款索引，再扰动本方不可见的英雄、单位和目标，重算受击与首次碰兵条件，查信号序列、首次进圈和改判时刻。对照仍共用原解码器、角色规则与观察窗口，不能当作外部盲评。
+3. 生成受限目录下的 `response.json`、`response.md` 和 `carry-response.html`。目录 `0700`、文件 `0600`。只接受相同内容的安全旧文件，不替换不同内容、硬链接或软链接。用独立进程重读后核验字节。禁止将原件、单场摘要、逐次判断和截图带入 Git、CI 或公开交付。
+
+### 支援时机回归
+
+```bash
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_response*.py
+PYTHONPATH=src .venv/bin/python -B learning/tests/browser_check.py
+PYTHONPATH=src .venv/bin/python -B scripts/check.py --scope all
+```
+
+专项测试检查等时等额的相反选择、位移与控制、可见性、时间截断、迟到的付款、改判与转向、原目标丢失、发布隔离和输出权限。浏览器回归需要已装好的 Playwright 与 Chromium，按 320、390、560、768、1024、1440 像素覆盖触控、键盘、选项对比、筛选、暂不判断、揭晓前不展示后果和离线请求。使用仓库配置的浏览器路径。最终全量验收串行执行，前后核对包括未跟踪源码的指纹。全量状态和未执行项在草稿 PR 中列明，专项数字不另加到全量。
+
 ## 连续路线复验
 
 [从对线末期跟到中期](carry-journey.md) · [范围与许可](decisions/2026-12-18-carry-journey.md) · [源码与产物指纹](acceptance/carry-journey-20261218-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)

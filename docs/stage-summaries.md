@@ -1,5 +1,15 @@
 # 阶段总结索引与完整性
 
+## 12 月 18 日队友接战后的支援时机
+
+[用户要求与范围](decisions/2026-12-18-carry-response.md) · [方法和局限](carry-response.md) · [离线入口](../learning/exercises/carry-response.html) · [复验与恢复](validation-and-delivery.md#支援时机复验) · [学习笔记](../learning/docs/project-ml-notes.md#同样的钱不同的选择)
+
+| 复盘问题 | 交付与证据 | 局限与接续 |
+|---|---|---|
+| 赶得上吗 | 原角色和受击信号逐条对齐。冻结起点和第一次途中碰兵的本方信息，核对直走、传塔、压力与其他地图任务 | 6、12、20 秒和绕行情景供比较。队友能撑多久、落点是否安全均未知 |
+| 收兵是否误事 | 分清首次明显靠近、同类伤害、收款、进圈和共同在场。事后沿实际队友路线逐秒对照。用等额、等时的构造题核不同判断 | 无法确认整波归属、指令、真实替代收益或是否能救人。单场信息只留工作区 |
+| 如何独立复核 | 公开文件独立导出，双版本标准库复验，浏览器按六种宽度回归。未扩样、未训练、未解封 | 见[草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)。后续按[计划 §7](development-plan-2026-10-30.md#2026-12-18-队友接战后的支援时机)推进 |
+
 ## 12 月 18 日一号位身份与连续发育
 
 [范围与许可](decisions/2026-12-18-carry-journey.md) · [完整说明](carry-journey.md) · [独立构造练习](../learning/exercises/carry-journey.html) · [证据、复验和恢复](validation-and-delivery.md#连续路线复验) · [学习笔记](../learning/docs/project-ml-notes.md#先暂停再看后果)

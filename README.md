@@ -1,5 +1,7 @@
 # Dota 2 离线分析与机器学习实践
 
+**[队友接战，还要再收一波吗？](learning/exercises/carry-response.html)**　先对比立即支援和再等两秒，再检查第一次碰兵时的位移、预计到场时间、队友承压和地图目标。离线页有五个独立构造的对照情景。[判断依据与边界](docs/carry-response.md) · [复验](docs/validation-and-delivery.md#支援时机复验)
+
 **[从对线末期跟到中期](learning/exercises/carry-journey.html)**　先在第 2 段试选下一站，再到“全程路线”看换区、回补与支援前后的收款。构造练习可以离线操作。[角色核对和每次改道的依据](docs/carry-journey.md) · [复验方法](docs/validation-and-delivery.md#连续路线复验)。
 
 **[一号位发育路线与支援](learning/exercises/carry-macro.html)**　直接打开离线页。先切换 20 秒和 30 秒，再看“野怪收入”。原 140 场开发组里，180 个朝营地走的起点有 51 个随后 30 秒没有野怪收入。贴线后也可能刷到野。用[刷钱或支援](learning/exercises/carry-macro.html#choice)对照继续收线、顺路刷野和立即靠近队友的前提。[真实录像复盘说明](docs/carry-macro.md)分开记录单场匿名解析和一号位代理汇总。单场文件不随仓库分发。

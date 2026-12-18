@@ -1,5 +1,13 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-18）
 
+## 支援时机的两次暂停
+
+[原生补读](../src/dota_items/sources/carry_response_replay.py)沿用原双遍时钟，10:00 起才增加位移字段、可见建筑、肉山和受限的位移施放类型。[支援复核](../src/dota_items/data/carry_response.py)按 U8 与上轮连续路线逐队、逐条对齐。可定位受击信号和途中首次可见兵各冻结一次。第二次更新接应点，继续沿用首个观察窗。
+
+[队友与目标压力](../src/dota_items/data/carry_response_context.py)、[条件估时](../src/dota_items/data/carry_response_mobility.py)进入 [choose](../src/dota_items/data/carry_response_choices.py)，只读暂停时及此前的投影。[实际走向](../src/dota_items/data/carry_response_route.py)与 [assess](../src/dota_items/data/carry_response_choices.py)另按接触、对账、移动和改判核路线。[逐秒跟随](../src/dota_items/data/carry_response_follow.py)只供事后敏感性比较，不能进入这两个判断。
+
+[交付入口](../src/dota_items/workflow/carry_response.py)只为[独立构造输入](../src/dota_items/workflow/carry_response_examples.py)生成 `carry-response/1` 清单。[文字说明](../src/dota_items/workflow/carry_response_notes.py)与[离线页](../src/dota_items/workflow/carry_response_report.py)都从匿名字段生成。原工作区受限入口需核对旧身份、账目及路线，私有输出禁止替换。见[边界与验证](validation-and-delivery.md#支援时机复验)。
+
 ## 从分路到中期的连续发育
 
 [角色与路线采样](../src/dota_items/sources/carry_journey_replay.py)复用既有双遍原生时钟与本方可见性。60–599 秒只取所选英雄的分路、生命和身份对齐字段，600 秒起与复盘共用采样。正补只取 900 秒。[角色核对](../src/dota_items/data/carry_journey_role.py)调用原协议的 `infer_position_one`，另计两边的分路票数、候选人数和正补差。两种判断必须一致。跟踪键只在内存中使用。见[范围与许可](decisions/2026-12-18-carry-journey.md)。

@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[一号位支援时机](../docs/carry-response.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_response.py --check` 复验构造练习。不加参数输出练习 JSON，`--html` 输出完整离线页。受限模式只用原工作区登记的材料，边界见[复验与恢复](../docs/validation-and-delivery.md#支援时机复验)。
+
 [一号位连续路线](../docs/carry-journey.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_journey.py --check` 核对独立构造练习、页内样式与脚本、文字说明和源码指纹。默认输出构造数据，`--html` 输出构造页。两者均不读录像。受限入口与恢复条件见[连续路线复验](../docs/validation-and-delivery.md#连续路线复验)。
 
 [一号位发育与支援](../docs/carry-macro.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_macro.py --check` 核对六份公开汇总、源码指纹和[离线页](../learning/exercises/carry-macro.html)。去掉 `--check` 输出 JSON，改为 `--html` 输出自包含页面。另有[仅供本轮单场的本地核对](../docs/validation-and-delivery.md#单场核验和恢复)，不搜索录像、不联网。
