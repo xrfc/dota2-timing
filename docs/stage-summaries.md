@@ -1,5 +1,15 @@
 # 阶段总结索引与完整性
 
+## 12 月 18 日一号位出刀与收款
+
+[任务与工程选择](decisions/2026-12-18-carry-wave-attack.md) · [使用与对照](carry-integration.md#交汇后的这一刀) · [复验与恢复](validation-and-delivery.md#出刀复盘验收) · [学习笔记](../learning/docs/project-ml-notes.md#把一刀和一笔钱连起来需要什么) · [接续](development-plan-2026-10-30.md#2026-12-18-一号位出刀与收款)
+
+| 工作 | 可复核的结果 | 局限 |
+|---|---|---|
+| 保留原题依据 | 34 场、68 道合成题，首秒 30 秒内 12 笔款共 456 金可归到交汇敌兵，9 笔还有前段依据 | 12 笔都缺攻击经过，无法判定具体一发 |
+| 从交汇查到一刀 | 另编 42 道练习，逐发看指令、前摇、发射、在途、命中、扣血、归属和结算。首窗 46 个目标有 15 个能确认付款来自本人一发，其中 10 个能接回整波 | 其余 5 个中，2 个站位太远，3 个缺前段拉野证据。未用真实录像，未比较打法 |
+| [010 独立包](acceptance/decision-progression-20261218-010/START.txt) | 两套题库揭晓后可核对当前题和自测。22 条命令、四个本机入口、三份离线报告，保留旧版成绩和重建方式 | 合成副本不加入原题统计。全仓与远端验收随[草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)记录 |
+
 ## 12 月 17 日一号位整波复盘
 
 [用户要求与工程选择](decisions/2026-12-17-carry-wave-chain.md) · [整波核对与入口](carry-integration.md#从拉野到收款) · [复验与恢复](validation-and-delivery.md#整波复盘验收) · [学习笔记](../learning/docs/project-ml-notes.md#两项都成立为什么不能接在一起) · [接续](development-plan-2026-10-30.md#2026-12-17-一号位整波复盘)

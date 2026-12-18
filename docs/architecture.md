@@ -315,7 +315,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
-| [verify_decision_delivery.py](../scripts/verify_decision_delivery.py) | 已登记的纯合成练习 | [独立公开副本](carry-integration.md#复算已登记的公开交付)逐版核对范围和命令。009 检查四条回环路径和两份离线报告，可导出新 ZIP 或核验解压目录。007 和 008 可按登记版本重建。 |
+| [verify_decision_delivery.py](../scripts/verify_decision_delivery.py) | 已登记的纯合成练习 | [独立公开副本](carry-integration.md#复算已登记的公开交付)逐版核对范围和命令。010 检查四条回环路径和三份离线报告，可导出新 ZIP 或核验解压目录。007、008 和 009 可按登记版本重建。 |
 | [build_replay_fact_report.py](../scripts/build_replay_fact_report.py) | 7.42a/6999三场事实 | 全知事实报告与严格读回。[接口](replay-fact-report.md) |
 | [build_mechanics_review.py](../scripts/build_mechanics_review.py) | 7.42a首批41行 | 按登记的证据构建审阅结果。[接口](mechanics-review-consumer.md) |
 | [build_mechanics_parameter_review.py](../scripts/build_mechanics_parameter_review.py) | 7.42a第二批21行 | 核对冷却、耗魔与原作用域。[接口](mechanics-parameter-review.md) |
@@ -326,7 +326,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [outcome_viewer.py](../scripts/outcome_viewer.py) | 旧B5玩家样例 | 展示证据与动作取舍，分步揭示实况。[接口](b5-trial-notebook.md) |
 | [review_lane_trade.py](../scripts/review_lane_trade.py) | 路线 B，对线机会地图 | `workflow.lane_trade_sources` 绑定原开发集，`data.lane_trade_waves` 从当时证据选例，`workflow.lane_trade_book` 打包、校验，`workflow.review_player_map_terrain` 重建静态底图。[入口和命令](lane-trade-review.md) |
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
-| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，[合成中心](#复盘中心的读写边界)及开发比赛只读复盘 | `center` 默认只用合成记录。[复算、追溯与覆盖演练](#连续练习和来源演练)使用 `center-audit`、`continuous-audit`、`continuous-trace`、`feasibility-empty` 和 `feasibility-synthetic`。后三个命令支持 `--details`。`match-audit`、`coaching-audit`、`transfer-audit`、`wave-audit` 分别复算原六段、预判、跨场与整波练习，均支持 `--details`。后两项可用 `--html` 生成[离线报告](#整波核对只在揭晓后运行)。`workflow.review_casebook.read_book` 校验原归档。`read_viewer` 对指定发布版本提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
+| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，[合成中心](#复盘中心的读写边界)及开发比赛只读复盘 | `center` 默认只用合成记录。[复算、追溯与覆盖演练](#连续练习和来源演练)使用 `center-audit`、`continuous-audit`、`continuous-trace`、`feasibility-empty` 和 `feasibility-synthetic`。后三个命令支持 `--details`。`match-audit`、`coaching-audit`、`transfer-audit`、`wave-audit`、`attack-audit` 分别复算原六段、预判、跨场、整波与[出刀练习](#交汇后的攻击与付款)，均支持 `--details`。后三项可用 `--html` 生成[离线报告](#整波核对只在揭晓后运行)。`workflow.review_casebook.read_book` 校验原归档。`read_viewer` 对指定发布版本提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
 | [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。地图版 `--map` 按原帧、底图和展示包分工，独立冻结。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
 | [evaluate_lane_forecasts.py](../scripts/evaluate_lane_forecasts.py) | 路线 B，兵线预测 | `workflow.lane_forecast_study` 分离历史档案与独立试跑，`data` 生成决策特征与原版标签，`modeling.awareness` 按比赛分折比较。[范围、复验和结果](lane-forecast.md) |

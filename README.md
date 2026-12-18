@@ -10,6 +10,8 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 
 只有源码时也能用[系统 Python 或 Windows PowerShell 启动](docs/carry-integration.md#沿一局从接线走到回守)。打开[按对局进程](http://127.0.0.1:18773/match/)，走完 [401 场六段练习](docs/carry-integration.md#六段练习逐题核对)。换 402 场只改一个前提，试 403 场的缺证与空场，最后在 410 场看回守。十场共 160 个起点，另有 03:08 的支援和 35:40 的整波。[复算与对照](docs/carry-integration.md#先锁问题再看结果)保留了预判和选例未胜过简单办法的结果。
 
+**[010 交汇后的这一刀](docs/carry-integration.md#交汇后的这一刀)**　401 场 00:46，揭晓后点“核对交汇后的出刀”。原题能确认收到了 38 金，无法查出哪一发致死。点“查看对应练习”，在独立副本中从指令、前摇、发射追到命中、扣血、正补和收款。把确认时刻往回调一步，试一次“本步自测”。
+
 **[009 从拉野到收款](docs/carry-integration.md#从拉野到收款)**　选 401 场 00:46，揭晓实况后点“核对整波经过”。同一只兵单独一行，上一批和下一批分开。试着把截止调到 20 秒，再跳到下一条确认。切换 408 场，看看为什么同样收到 38 金，前面却连不上。
 
 **[008 跨场练习](docs/carry-integration.md#跨场练习与赛后查证)**　进入[另外 24 场合成对局](http://127.0.0.1:18773/transfer/)。先练 501 场 00:18 的接线，切到 508 场比较 00:41 和 00:42 的收款依据。做完打开 511 场的“本场总结”，从分题复习找回没进前五的 19:00 支援风险。时间估计和分题复习都没通过预设的跨场检查，默认保留原顺序。
@@ -20,7 +22,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 
 **[007 的预判与分题复习](docs/carry-integration.md#先猜结果再改等待时间)**　试 401 场 19:00 支援，先猜能否参战，再拖动等待时间。从 7 秒改到 8 秒，看传送估计怎样越过截止点。对照 405 场 38:10 的撤离，估时有余也会失败。做完再点“本场总结”，比较原顺序与分题复习。
 
-在仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py`，可在空目录核对[公开副本、19 条命令和全部起点](docs/carry-integration.md#复算已登记的公开交付)。加 `--bundle dota-review-public-009.zip` 可导出[独立包](docs/validation-and-delivery.md#整波复盘验收)。解压后先读 `START.txt`。看答案时直接打开 `WAVES.html`，逐题复查 68 道整波题和 25 道改题。`REPORT.html` 保留 008 的跨场报告。两份报告都可离线使用。
+在仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py`，可在空目录核对[公开副本、22 条命令和全部起点](docs/carry-integration.md#复算已登记的公开交付)。加 `--bundle dota-review-public-010.zip` 可导出[独立包](docs/validation-and-delivery.md#出刀复盘验收)。解压后先读 `START.txt`。三份离线报告都含答案。`ATTACKS.html` 可对照 68 道原题和 42 道出刀练习，`WAVES.html` 可复查整波经过，`REPORT.html` 可看跨场结果。
 
 [维护版 006](docs/acceptance/decision-progression-20261216-006/manifest.json) 逐题隔离相邻后果，[从原始事件核对行程与收款](docs/carry-integration.md#同时核对过程和结果)，区分[当前窗口和 30 秒估时对照](docs/carry-integration.md#从估时表回到原窗口)。
 

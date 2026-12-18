@@ -1,15 +1,85 @@
 # 验证与交付
 
+## 出刀复盘验收
+
+先读[010 使用说明](acceptance/decision-progression-20261218-010/START.txt)和[四十三点生命的例子](carry-integration.md#从-43-点生命到-38-金)。[核对约定](acceptance/decision-attack-plan-001.json)固定在 `6c333d43`。代码与副本取自 `33ace6ef`，[清单](acceptance/decision-progression-20261218-010/manifest.json)和校验器为 `989167ab`。限公开合成练习。原题的 12 张回执与另编副本的攻击各自核算。
+
+### 导出和恢复出刀练习
+
+从仓库根运行。第一行按当前目录检查 201 份源码及相关文件、13 份输入和 11 份固定输出，复算 22 条命令并核对四个本机入口。全部通过后导出新文件，不覆盖同名包。第二行从本机登记提交独立重建，需要对应 Git 对象。要回到旧版，请按下节的[009 恢复命令](#导出和恢复整波练习)另行导出。
+
+```bash
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 010 --bundle dota-review-public-010.zip
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 010 --recorded --bundle dota-review-recorded-010.zip
+```
+
+先与下表核对 ZIP 的 SHA-256。解压后在含 `START.txt` 的目录运行。第一条只需 Python 3.11 或更新版本的标准库，可核验三份报告、根目录副本、清单、命令和入口。后两条仅用于开发验收，分别需要 pytest 和 Node.js 22 或更新版本、再加 Playwright 及相应的 Chromium。浏览器必须使用独立的临时配置。普通测试在没有专用端口时会明确跳过 8 项，第三条会启动专用浏览器并补跑这 8 项。
+
+```bash
+python3 -B -S scripts/verify_decision_delivery.py --release 010 --unpacked
+PYTHONPATH=src python3 -B -m pytest -q -rs tests
+PYTHONPATH=src python3 -B tests/decision_cdp.py --launch
+```
+
+在源码或解压目录中单独核对。以下以 Bash 为例。首条是分组汇总，第二条给出每只兵的引用记录和不同截止时刻的结果，第三条输出单文件离线页。Windows 可以按使用说明设置 `PYTHONPATH`，用 `py -3` 代替 `python3`，直接打开包中含答案的报告。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_casebook.py attack-audit
+PYTHONPATH=src python3 -B -S scripts/review_casebook.py attack-audit --details
+PYTHONPATH=src python3 -B -S scripts/review_casebook.py attack-audit --html > review-010-attacks.html
+```
+
+| 文件 | SHA-256 |
+|---|---|
+| 010 清单 | `104b6e90eaf3af6ef03a7e8e5ed66db9918d9d65d55c1a9bd3b6c892f99cfae0` |
+| [汇总](acceptance/decision-attack-001.json) | `fac41c0b783d90ae5d7f2c2d0865a389ca7d25febd5bb81da8962bca5f74d16b` |
+| `attack-audit --details` | `5596d4d23399f8ed44fc92074ba4d5dade788f4fa7d894af5aca1d3fc74eb3d4` |
+| `ATTACKS.html` | `0f2809ed539758936b39347da65f4ce334e0794eab995562df7d7fd1edffc3c7` |
+| `WAVES.html`、`REPORT.html` | 与 [009 的两份报告](#导出和恢复整波练习)逐字节相同 |
+| `dota-review-public-010.zip`，232 个文件，8,019,355 字节 | `56b2df4658509f7c50262326e744af8d298cc846e030a870e951446eab752ac1` |
+
+### 从记录复算付款与出刀
+
+在源码或解压目录中设置 `PYTHONPATH=src`。以下代码只取各自窗口的最后一步，分别打印起点偏移秒数、原题回执笔数和金额、另编副本的目标数、能连回本人攻击的目标数和其中能追到整波的目标数。
+
+```python
+from dota_items.workflow.decision_attack_audit import attack_audit, verify_report
+
+report = attack_audit(details=True)
+verify_report(report)
+for i in (0, 1):
+    receipts = [r for c in report["originals"] for r in c["starts"][i]["receipts"]]
+    frames = [c["starts"][i]["frames"][-1] for c in report["examples"]]
+    targets = [t for f in frames for t in f["targets"]]
+    paid = [t for t in targets if t["payment"]["status"] == "yes"]
+    whole = [t for t in paid if t["whole"]["status"] == "yes"]
+    assert all(r["attack"] is None and r["crossing"] == "matched" for r in receipts)
+    print(i, len(receipts), sum(r["amount"] for r in receipts),
+          len(targets), len(paid), len(whole))
+
+steps = sum(v["end"] + 1 for c in report["examples"] for v in c["starts"])
+assert steps == 7587
+```
+
+结果是 `0 12 456 46 15 10` 和 `1 12 456 46 16 11`。相邻起点复用同一背景，不相加。原题里缺具体攻击依据，不能把副本的 15 个目标挪到原题。另见[重复付款示例](carry-integration.md#同一时刻有两只兵死亡)。
+
+### 010 的复核范围
+
+- [逐发检查](../tests/test_decision_match_attack.py)核对同刻争夺、断帧、代次、位置、缺少直接引用、死亡和到账先后。[报告与入口检查](../tests/test_decision_match_attack_report.py)让浏览器脚本逆序接收记录，按每个截止重算，再剔除未来记录重算。共 7,587 个截止，结果与 Python 一致。[本机公开交付检查](../tests/test_decision_public_delivery.py)逐个核对原题的 136 个起点。未揭晓、换题、错页签、错版本或超出当前选择均不得取得其他题的补充记录。
+- Linux 上以 Python 3.12 从目录导出、3.13 从登记提交恢复，两份 ZIP 逐字节一致。解压后用两版 Python 各核对全部命令和入口。另在含中文和空格的路径下禁止套接字和子进程，复算新三条命令与另外两份报告，文件前后摘要相同。另从成品 HTML 读取事件，以 SQLite 独立核对 733 组当时可见记录对应的 7,587 个截止，逐目标付款和前段归属一致。009 从登记版本恢复后与原包相同。
+- 独立包普通测试 730 项通过，8 项专用浏览器测试由 HeadlessChrome 160.0.8195.19 单独运行，全部通过。核对三条练习路径和三份离线报告，宽度 320、390、768、1280、1440。包含触控、键盘、相邻起点、异常响应与重试。解压测试记录位于本机忽略目录 `reports/attack-public-20261218/` 的 `unpacked-*.log`、`cdp-unpacked/` 和 `independent.log`。全仓和远端验收随[草稿 #173](https://github.com/xrfc/dota2-timing/pull/173)记录。
+- 未做原生 Windows、实体手机、真人教学或真实录像验收。没有解封 60 场、重新拟合、改动原题评分或部署。
+
 ## 整波复盘验收
 
 [009 使用说明](acceptance/decision-progression-20261217-009/START.txt)和[核对方法](carry-integration.md#从拉野到收款)适用于两个题库。输入只含合成设定。[事后核对约定](acceptance/decision-wave-plan-001.json)固定在 `d3256177`。以 `c4de95ac` 的源码和改题为准，[清单](acceptance/decision-progression-20261217-009/manifest.json)和校验器为 `8048ac81`。这版不重新给预判或选例计分。
 
 ### 导出和恢复整波练习
 
-在仓库根执行。第一行用工作目录生成新文件，不覆盖已有包。第二行需要本机已有登记的 Git 对象，独立核对当时内容。第三行生成旧版。查看摘要时对照下表。
+以下是历史版的恢复方式。需本机已有登记的 Git 对象。第一行按登记内容生成 009 原包，不覆盖同名文件。第二行只核对，第三行重建 008。查看摘要时对照下表。
 
 ```bash
-.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 009 --bundle dota-review-public-009.zip
+.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 009 --recorded --bundle dota-review-public-009.zip
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 009 --recorded
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 008 --recorded --bundle dota-review-public-008.zip
 ```

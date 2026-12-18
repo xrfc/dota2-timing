@@ -1,5 +1,7 @@
 # 文档索引
 
+**010 出刀与收款**　[从 43 点生命到 38 金](carry-integration.md#从-43-点生命到-38-金) · [两只兵同刻死亡](carry-integration.md#同一时刻有两只兵死亡) · [原题能查到哪里](carry-integration.md#原题与出刀练习的证据范围) · [核对约定](acceptance/decision-attack-plan-001.json) · [离线包与复验](validation-and-delivery.md#出刀复盘验收)
+
 **009 整波复盘**　[从拉野到收款](carry-integration.md#从拉野到收款) · [同一只兵的依据](carry-integration.md#401-场的-38-金能追到哪里) · [改题对照](carry-integration.md#用改题查证据边界) · [核对约定](acceptance/decision-wave-plan-001.json) · [离线包与复验](validation-and-delivery.md#整波复盘验收)
 
 **008 跨场练习**　[从 501 场开始](carry-integration.md#跨场练习与赛后查证) · [按场与按题](carry-integration.md#每场等权以后还有优势吗) · [前五漏掉的风险](carry-integration.md#前五条换掉了哪些风险) · [独立包和离线报告](validation-and-delivery.md#跨场练习验收) · [启动说明](acceptance/decision-progression-20261217-008/START.txt) · [整波对照图](../learning/exercises/transfer-waves.html)
