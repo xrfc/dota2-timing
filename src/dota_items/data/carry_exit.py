@@ -4,7 +4,7 @@ from collections import Counter
 
 from dota_items.sources.carry_response_replay import START, STOP
 
-from .carry_exit_actions import choose, observe
+from .carry_exit_actions import BURST, LOW_HP, choose, danger, observe
 from .carry_exit_context import freeze
 from .carry_exit_evidence import strikes, visible_losses
 from .carry_exit_farm import accounts, route
@@ -35,11 +35,11 @@ def _runs(pauses):
     return periods
 
 
-def _warnings(pauses):
+def _warnings(pauses, *, low_hp=LOW_HP, burst=BURST):
     """Require a second observed risk pause to flag persistent exposure. Do not backdate."""
     spans = []
     for p in pauses:
-        if p["choice"]["call"] != "withdraw":
+        if danger(p, low_hp=low_hp, burst=burst) in (None, "missing"):
             continue
         t = p["at"]
         if not spans or t > spans[-1]["last"] + 1:
@@ -52,6 +52,38 @@ def _warnings(pauses):
             if not p["choice"]["unavailable"] and warning["free"] is None:
                 warning["free"] = t
     return spans
+
+
+def stress(pauses, actions):
+    """Change thresholds only. Neither an additional sample nor a recalibration."""
+    variants = []
+    for hp, loss in ((30, 25), (LOW_HP, BURST), (40, 15)):
+        alarms = _warnings(pauses, low_hp=hp, burst=loss)
+        variants.append(
+            dict(
+                hp=hp,
+                loss=loss,
+                spans=[[w["confirmed"], w["last"]] for w in alarms if w["confirmed"] is not None],
+            )
+        )
+    motion = {}
+    for kind in ("cover", "chase"):
+        base = set()
+        strict = set()
+        for row in actions:
+            t = row["at"]
+            for clue in row["clues"]:
+                if clue["kind"] != kind:
+                    continue
+                base.add(t)
+                if kind == "cover":
+                    passes = clue["home_gain"] >= 300 and t - clue["threat"] <= 3
+                else:
+                    passes = min(clue["away"], clue["advance"]) >= 300
+                if passes:
+                    strict.add(t)
+        motion[kind] = dict(base=sorted(base), strict=sorted(strict))
+    return dict(alerts=variants, motion=motion)
 
 
 def _timing(group, rows, warnings, available):
@@ -174,6 +206,7 @@ def _case(track, frames, events, signal, old, hits, book):
             bouts=groups,
             trail=trail,
             switches=_switches(pauses, observed, trail),
+            stress=stress(pauses, observed),
         ),
     )
 

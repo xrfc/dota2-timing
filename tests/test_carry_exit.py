@@ -5,7 +5,7 @@ from copy import deepcopy
 
 import pytest
 
-from dota_items.data.carry_exit import from_response, pause, review
+from dota_items.data.carry_exit import from_response, pause, review, stress
 from dota_items.data.carry_exit_actions import choose, observe
 from dota_items.data.carry_exit_evidence import strikes, visible_losses
 from dota_items.data.carry_exit_window import bouts, entry, limit
@@ -218,6 +218,28 @@ def test_nearby_fight_and_incomplete_horizon(cases):
     f[FARM + 1]["heroes"][ACTOR]["visibility"]["radiant"] = "hidden"
     assert limit(_track(f, e), FARM) == (FARM + 1, "gap")
     assert limit(_track(f, e), STOP - 1) == (STOP - 1, "truncated")
+
+
+def test_tightening_motion_and_risk_conditions_is_a_separate_check(cases):
+    s = cases[SCREEN]["study"]
+    assert s["stress"]["motion"]["cover"] == dict(
+        base=[SCREEN + 2, SCREEN + 3], strict=[SCREEN + 2]
+    )
+    for case in cases.values():
+        if not (clip := case["study"]):
+            continue
+        assert clip["stress"]["alerts"][1]["spans"] == [
+            [w["confirmed"], w["last"]] for w in clip["warnings"] if w["confirmed"] is not None
+        ]
+        for variant in clip["stress"]["motion"].values():
+            assert set(variant["strict"]) <= set(variant["base"])
+    views = deepcopy(s["pauses"][:2])
+    for view in views:
+        view["actor"]["hp"] = 32
+    strict, normal, early = stress(views, [])["alerts"]
+    assert not strict["spans"]
+    assert normal["spans"] == early["spans"] == [[SCREEN + 1, SCREEN + 1]]
+    assert all(p["choice"]["call"] == "cover" for p in views)
 
 
 def test_every_second_and_every_gap_exactly_once(cases):

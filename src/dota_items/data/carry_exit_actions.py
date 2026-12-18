@@ -14,15 +14,15 @@ WEAK_TARGET = 45
 FARM_REACH = 1800
 
 
-def _danger(v):
+def danger(v, *, low_hp=LOW_HP, burst=BURST):
     p = v["actor"]
     if p["hp"] is None:
         return "missing"
-    if p["hp"] <= LOW_HP:
+    if p["hp"] <= low_hp:
         return "low"
     if v["recent"]["tower_in"]:
         return "fire"
-    if p["loss"] is not None and p["loss"] >= BURST and v["recent"]["incoming"]:
+    if p["loss"] is not None and p["loss"] >= burst and v["recent"]["incoming"]:
         return "burst"
     if p["foes"] > p["friends"] + 1:
         return "numbers"
@@ -102,7 +102,7 @@ def _farm(v):
 
 
 def choose(v):
-    risk = _danger(v)
+    risk = danger(v)
     options = dict(chase=_chase(v), cover=_cover(v), push=_push(v), farm=_farm(v))
     last = v["recent"]["last_local"]
     hot = last is not None and v["at"] - last <= 2
@@ -176,12 +176,12 @@ def _clues(track, frames, signal, start, v):
             before = next(
                 (
                     s
-                    for s in range(max(t - LOOK, signal[0] - 1), t)
+                    for s in range(contact[-1][0] - 1, max(t - LOOK, signal[0] - 1) - 1, -1)
                     if (key, signal[2]) in track.obs.damage.get((track.team, s), ())
                 ),
                 None,
             )
-            if before is not None and contact[-1][0] > before:
+            if before is not None:
                 details.append(
                     dict(
                         kind="cover",
