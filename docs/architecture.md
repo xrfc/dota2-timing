@@ -2,6 +2,8 @@
 
 ## 换区后的下一波兵
 
+[接线工作流](../src/dota_items/workflow/carry_relay.py)把独立练习与上一阶段练习送进同一个复盘入口。[文字复盘](../src/dota_items/workflow/carry_relay_notes.py)列出换区与交接依据，[离线图页](../src/dota_items/workflow/carry_relay_report.py)用分开的表保存暂停条件、28 组试算和揭晓证据。受限分支另核五份前序结果，只写原工作区。
+
 [接线复盘](../src/dota_items/data/carry_relay.py)沿用原赛后身份、战后路线和同一采样。先按[本人打野与换区证据](../src/dota_items/data/carry_relay_camps.py)开非重叠片段。用[同代来兵](../src/dota_items/data/carry_relay_wave.py)、[队友连续位置](../src/dota_items/data/carry_relay_heroes.py)与[本方地图](../src/dota_items/data/carry_relay_context.py)冻结每秒输入。[三路比较](../src/dota_items/data/carry_relay_choice.py)只使用这些条件。揭晓后才对照[接线与转身](../src/dota_items/data/carry_relay_evidence.py)和[后续动作与实收](../src/dota_items/data/carry_relay_trail.py)。[构造场景](../src/dota_items/workflow/carry_relay_examples.py)与上一阶段同走数据入口。
 
 ## 从交战结束到下一处资源
@@ -245,7 +247,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 343 / 3 | 146 |
+| `awareness` | 路线B 意识决策 | 346 / 3 | 147 |
 <!-- /track-table -->
 
 依赖规则：
@@ -351,6 +353,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
+| [review_carry_relay.py](../scripts/review_carry_relay.py) | 独立构造练习及受限原工作区 | [换区后的接线分工](carry-relay.md)。[复验](validation-and-delivery.md#换区接线复验) |
 | [review_carry_routes.py](../scripts/review_carry_routes.py) | 独立构造练习及受限原工作区 | [战后等兵、清线与换区](carry-routes.md)。[复验](validation-and-delivery.md#战后选路复验) |
 | [review_carry_exit.py](../scripts/review_carry_exit.py) | 独立构造练习及受限原工作区 | [比较追击、掩护、转塔、撤出与后续收款](carry-exit.md)。[复验](validation-and-delivery.md#到场和退出交战复验) |
 | [verify_decision_delivery.py](../scripts/verify_decision_delivery.py) | 已登记的纯合成练习 | [独立公开副本](carry-integration.md#复算已登记的公开交付)逐版核对范围和命令。010 检查四条回环路径和三份离线报告，可导出新 ZIP 或核验解压目录。007、008 和 009 可按登记版本重建。 |

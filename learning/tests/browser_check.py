@@ -610,6 +610,123 @@ def check_routes_report(browser) -> None:
         ctx.close()
 
 
+def check_relay_report(browser) -> None:
+    """Try one more camp, make a handoff, lose it, and walk the same clock without a reveal."""
+    report = (ROOT / "exercises/carry-relay.html").as_uri()
+    for width, height in (
+        (1440, 960),
+        (1024, 768),
+        (768, 1024),
+        (560, 800),
+        (390, 844),
+        (320, 740),
+    ):
+        small = width <= 768
+        ctx = browser.new_context(
+            viewport={"width": width, "height": height},
+            offline=True,
+            is_mobile=small,
+            has_touch=small,
+        )
+        page = ctx.new_page()
+        errors, requests = [], []
+        page.on("pageerror", lambda e, items=errors: items.append(str(e)))
+        page.on("request", lambda req, items=requests: items.append(req.url))
+        page.goto(report)
+
+        def click(selector, p=page, touch=small):
+            control = p.locator(selector)
+            control.tap() if touch else control.click()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        expect(page.locator("#lesson option")).to_have_count(24)
+        expect(page.locator("#stamp")).to_have_text("11:00")
+        expect(page.locator("#answer")).to_be_hidden()
+        expect(page.locator("#reveal")).to_be_hidden()
+        expect(page.locator("#coverage")).to_be_hidden()
+        expect(page.locator(".route .deadline")).to_have_count(3)
+        expect(page.locator(".camp .stat strong")).to_have_text("20 秒")
+        expect(page.locator("#eta")).to_contain_text("22 秒")
+        assert "11:22" not in page.locator("#desk").inner_text()
+        click("#team summary")
+        expect(page.locator(".mate")).to_have_count(4)
+        page.locator(".camp .pick").press("Space")
+        expect(page.locator("#verdict")).to_be_focused()
+        expect(page.locator("#call")).to_have_text("多打一组再回线")
+        expect(page.locator("#threshold")).to_contain_text("最迟 11:08")
+        page.locator("#dwell").press("ArrowRight")
+        expect(page.locator("#value")).to_have_text("6 秒")
+        expect(page.locator("#call")).to_have_text("自己接线")
+        click("#defaults")
+        click("#longer")
+        expect(page.locator("#call")).to_have_text("自己接线")
+        expect(page.locator("#threshold")).to_contain_text("少于 2.8 秒")
+        click("#open")
+        expect(page.locator("#after")).to_be_focused()
+        expect(page.locator("#first")).to_contain_text("其他收入 +17")
+        expect(page.locator("#earned")).to_contain_text("野区 +26、野区 +15")
+        expect(page.locator("#window-note")).to_contain_text("3 秒后")
+        expect(page.locator("#entries")).to_contain_text("11:22")
+        click("#ledger summary")
+        expect(page.locator("#packets")).to_contain_text("兵线 +43")
+        range_value(page, "#time", 5)
+        page.locator("#time").press("ArrowRight")
+        expect(page.locator("#clock")).to_have_text("11:06")
+        click("#retry")
+        expect(page.locator("#stamp")).to_have_text("11:06")
+        expect(page.locator("#answer")).to_be_hidden()
+        expect(page.locator("#longer")).not_to_be_checked()
+        expect(page.locator("#call,#earned,#course,#scope,#window-note")).to_have_text([""] * 5)
+        click(".back .pick")
+        click("#open")
+        expect(page.locator("#earned")).to_contain_text("兵线 +43")
+        expect(page.locator("#total")).to_have_text("野区 +72 · 兵线 +77")
+        click("#again")
+        click("#related button:first-child")
+        expect(page.locator("#eta")).to_contain_text("16 秒")
+        click(".camp .pick")
+        expect(page.locator("#call")).to_have_text("自己接线")
+        click("#next")
+        click(".split .pick")
+        expect(page.locator("#call")).to_have_text("队友接线，自己留在对侧")
+        expect(page.locator("#fallback")).to_contain_text("建议自己接线")
+        click("#open")
+        expect(page.locator("#handoff")).to_contain_text("13:16")
+        expect(page.locator("#total")).to_have_text("野区 +57 · 兵线 +0")
+        click("#next")
+        click("#later")
+        expect(page.locator("#stamp")).to_have_text("14:01")
+        expect(page.locator("#nearest")).to_contain_text("正在远离")
+        expect(page.locator("#changes button,#actions button")).to_have_count(0)
+        click(".split .pick")
+        expect(page.locator("#call")).to_have_text("自己接线")
+        expect(page.locator("#threshold")).to_contain_text("余 0.9 秒")
+        click("#earlier")
+        click("#defer")
+        click("#open")
+        expect(page.locator("#window-note")).to_contain_text("14:01")
+        click("#changes .event:nth-child(2) button")
+        expect(page.locator("#stamp")).to_have_text("14:01")
+        expect(page.locator("#reveal")).to_be_hidden()
+        page.locator("#lesson").select_option("exercise-a-900")
+        click(".split .pick")
+        click("#strict")
+        expect(page.locator("#call")).to_have_text("多打一组再回线")
+        click("#reset")
+        page.goto(report + "#exercise-a-960-969")
+        expect(page.locator("#stamp")).to_have_text("16:09")
+        click("#defer")
+        expect(page.locator("#why")).to_contain_text("落后前兵")
+        click("#open")
+        expect(page.locator("#entries")).to_contain_text("净掉 9 个百分点")
+        page.locator("#lesson").select_option("prior-a-688")
+        expect(page.locator("#eta")).to_contain_text("未知")
+        click("#defer")
+        expect(page.locator("#call")).to_have_text("先确认分工与资源")
+        assert not errors and requests == [report], (errors, requests)
+        ctx.close()
+
+
 def main() -> None:
     (ROOT / "output").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="browser-") as folder:
@@ -644,9 +761,10 @@ def main() -> None:
             check_response_report(browser)
             check_exit_report(browser)
             check_routes_report(browser)
+            check_relay_report(browser)
             browser.close()
     print(
-        "Browser checks passed for lessons, wave windows, macro, journey, support, exit and routes."
+        "Browser checks passed for lessons, waves, macro, journey, support, exit, routes and relay."
     )
 
 
