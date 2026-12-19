@@ -92,7 +92,7 @@ def _blocked(view, costs, stay, ally):
     return dict(camp=camp, back=back, split=split)
 
 
-def _decide(view, costs, blocked, ally):
+def _decide(view, costs, blocked, ally, factor):
     me, p = view["actor"], view["pressure"]
     if me["warnings"] or me["risks"]:
         danger = (me["warnings"] or me["risks"])[0]
@@ -123,12 +123,7 @@ def _decide(view, costs, blocked, ally):
         if p["push"]:
             return "split", "push", available
         return "split", "handoff" if ally["state"] == "approaching" else "covered", available
-    if (
-        ally
-        and ally["state"] in ("stationed", "beside")
-        and not falling
-        and not view["direct"]["already"]
-    ):
+    if ally and ally["state"] != "approaching" and not falling and not view["direct"]["already"]:
         return "watch", "avoid_double", []
     if "camp" in available:
         return "camp", "finish" if view["started"] is not None else "spare", available
@@ -138,6 +133,8 @@ def _decide(view, costs, blocked, ally):
         return "back", "contact", available
     if falling:
         return "back", "falling", available
+    if ally and ally["state"] == "approaching" and costs["leave"] > _walk(ally, factor):
+        return "watch", "check_arrival", []
     if wave["eta"] == 0:
         return "back", "now", available
     if wave["eta"] is None:
@@ -160,9 +157,20 @@ def decide(view, stay=DEFAULT, *, factor=1, strict=False):
     costs = clocks(view, factor)
     ally = _receiver(view, factor, strict)
     blocked = _blocked(view, costs, stay, ally)
-    choice, reason, available = _decide(view, costs, blocked, ally)
+    choice, reason, available = _decide(view, costs, blocked, ally, factor)
+    fallback = None
+    if ally and choice in ("split", "watch"):
+        # Keep the tower, support and threat evidence. Withdraw only the coverage assumption.
+        alone = _blocked(view, costs, stay, None)
+        plan, why, _ = _decide(view, costs, alone, None, factor)
+        fallback = dict(call=plan, reason=why)
     return dict(
-        call=choice, reason=reason, available=available, ally=ally and ally["label"], blocks=blocked
+        call=choice,
+        reason=reason,
+        available=available,
+        ally=ally and ally["label"],
+        blocks=blocked,
+        fallback=fallback,
     )
 
 

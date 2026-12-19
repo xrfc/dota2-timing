@@ -207,13 +207,18 @@ class _Before:
         return self.source.get(k, default)
 
 
-def test_each_pause_rebuilds_when_futures_and_payment_indices_are_removed(sample):
+@pytest.mark.parametrize("previous", [False, True])
+def test_each_pause_rebuilds_when_futures_and_payment_indices_are_removed(sample, previous):
     from copy import copy
 
     from dota_items.data.carry_relay_choice import compare
     from dota_items.data.carry_relay_context import Boards, World
 
     w, _, cases = sample
+    if previous:
+        h, f, e = old.example()
+        cases = {c["at"]: c for c in r.review(h, f, e)["teams"][0]["cases"]}
+        w = _world(f, e)
     _, prompts, contacts = stops(w.track, w.hits[w.track.name], w.boards)
     checked = 0
     for start, origin, _, _, _ in prompts:
@@ -246,7 +251,7 @@ def test_each_pause_rebuilds_when_futures_and_payment_indices_are_removed(sample
             assert blind == before
             assert compare(blind) == row["decision"]
             checked += 1
-    assert checked == 399
+    assert checked == (280 if previous else 399)
 
 
 def test_loss_of_tower_visibility_blocks_the_entry_check_but_not_same_wave_contact():
@@ -292,3 +297,69 @@ def test_no_eligible_carry_on_either_side_is_reportable():
     f[900]["heroes"]["fake-0"]["counters"]["last_hits"] = 70
     with pytest.raises(ValueError, match="full route"):
         r.from_routes(previous, h, f, e)
+
+
+def test_first_return_instruction_is_not_a_proven_mistake_or_a_future_label(sample):
+    def first_window(t):
+        return _actual(sample, t)["later"][0]["return_window"]
+
+    a = first_window(x.MORE)
+    assert a["at"] == x.MORE + 3 and a["late"] is None
+    assert a["began"] == dict(at=x.MORE + 6, lag=3, leave=2.2)
+    b = first_window(x.PASS)
+    assert b["at"] == x.PASS + 3 and b["last_fit"] == x.PASS + 8 and b["late"] == x.PASS + 9
+    assert b["began"] == dict(at=x.PASS + 13, lag=10, leave=-4.8)
+    c = first_window(x.TURN)
+    assert c["at"] == x.TURN + 1 and c["leave"] == 0.9
+    assert c["teammate"] == 1 and c["state"] == "leaving"
+    assert c["began"]["lag"] == 0
+    assert first_window(x.SPLIT) is first_window(x.CONTEST) is None
+    assert first_window(x.REPLACE)["last_fit"] == x.REPLACE + 1
+    assert first_window(x.BATTLE)["last_fit"] == x.BATTLE + 7
+    assert _actual(sample, x.BATTLE)["later"][-1]["return_window"] is None
+
+
+def _opposite(row):
+    if "team" in row and row["team"] in (2, 3):
+        row["team"] = 5 - row["team"]
+    if "player_slot" in row:
+        row["player_slot"] ^= 128
+    if "visibility" in row:
+        seen = row["visibility"]
+        row["visibility"] = dict(radiant=seen["dire"], dire=seen["radiant"])
+    row["x"], row["y"] = row["y"], row["x"]
+
+
+def test_both_sides_obey_the_same_rules_on_reflected_maps(sample):
+    h, f, e = x.example()
+    for line in h.values():
+        for person in line.values():
+            _opposite(person)
+    for scene in f.values():
+        for row in [
+            *scene["heroes"].values(),
+            *scene["units"],
+            *scene["objectives"],
+            *scene["camps"],
+            *scene["fountains"],
+        ]:
+            _opposite(row)
+    for ev in e:
+        ev.update(visible_radiant=False, visible_dire=True)
+        for key in ("attacker", "target"):
+            field = key + "_team"
+            if ev[field] in (2, 3):
+                ev[field] = 5 - ev[field]
+            ev[key + "_name"] = ev[key + "_name"].replace("badguys", "goodguys")
+    a, b = r.review(h, f, e)["teams"]
+    assert a["role"] == "small_gap" and not a["cases"]
+    assert b["role"] == "qualified"
+    assert b["summary"]["points"] == len(x.STOPS)
+    for c in b["cases"]:
+        original = sample[2][c["at"]]
+        assert c["actual"] == original["actual"]
+        for p, q in zip(c["pauses"], original["pauses"], strict=True):
+            assert p["decision"] == q["decision"]
+            assert p["view"]["pressure"] == q["view"]["pressure"]
+        assert c["pauses"][0]["view"]["actor"]["lane"] == "top"
+        assert c["pauses"][0]["view"]["wave"]["lane"] == "bot"

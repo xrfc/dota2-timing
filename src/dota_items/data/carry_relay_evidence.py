@@ -164,3 +164,61 @@ def trace(world, t, end, targets, origin, contacts, labels):
     visit = result["visits"] if result else []
     course = _classify(visit, extra, across, wild_at)
     return dict(at=t, wave=result, wild=wild_at, extra=extra, across=across, course=course)
+
+
+def return_window(rows, targets, result, end):
+    """Compare default prompts for the original lead and tower with the actual first approach.
+
+    Re-evaluate after play, not in the recommendation. A new line, lost forecast, changed
+    task or renewed coverage ends a return instruction. Do not splice windows together.
+    """
+    t = result["at"]
+    original = targets[t].wave
+    if not original or not original.eta or not result["wave"]:
+        return None
+    turn = result["wave"]["turn"]
+    cue = None
+    last = None
+    for p in rows:
+        v, d = p["view"], p["decision"]
+        s = v["at"]
+        w = targets[s].wave
+        if (
+            s >= end
+            or not w
+            or not w.eta
+            or w.key != original.key
+            or not same_tower(w.tower, original.tower)
+            or v["direct"]["already"]
+        ):
+            break
+        if d["call"] != "back":
+            if cue or d["call"] not in ("camp", "split", "watch"):
+                break
+            last = d["ally"]
+            continue
+        slack = d["clocks"]["1"]["leave"]
+        if cue is None:
+            prior = next((m["state"] for m in v["allies"] if m["label"] == last), None)
+            cue = dict(
+                at=s,
+                reason=d["reason"],
+                leave=slack,
+                teammate=last,
+                state=prior,
+                last_fit=None,
+                late=None,
+                began=None,
+                moving=False,
+            )
+            if turn and turn["at"] < s:
+                cue["moving"] = True
+                break
+        if slack < 0 and cue["late"] is None:
+            cue["late"] = s
+        if slack >= 0 and cue["late"] is None:
+            cue["last_fit"] = s
+        if turn and s == turn["at"]:
+            cue["began"] = dict(at=s, lag=s - cue["at"], leave=slack)
+            break
+    return cue

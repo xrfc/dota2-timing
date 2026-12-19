@@ -8,13 +8,14 @@ from .carry_exit_actions import BURST, LOW_HP
 from .carry_exit_context import _vitals
 from .carry_exit_evidence import MOVE, STEP
 from .carry_macro import RADIUS
+from .carry_relay_wave import continued
 from .carry_response_context import LOOK
 from .carry_response_mobility import BLOCKING, _speed
 from .carry_routes_context import _crosses, _gap, _time, _toward
 from .unit_state import decode
 from .whole_wave_review import ACCESS
 
-READY = ("beside", "stationed", "approaching")
+READY = ("working", "beside", "stationed", "approaching")
 
 
 def risk(start, end, target, enemies, lost, towers):
@@ -82,6 +83,30 @@ def on_wave(board, wave, p):
     return min(dist(p, board.creeps[k]) for k in wave.members)
 
 
+def _task(world, tr, t, wave):
+    """Has this teammate been working on the same visible wave or doing something else?"""
+    hits = world.hits[tr.name]
+    busy = False
+    compatible = None
+    members = wave.members
+    for u in range(t - 1, max(START, t - STEP) - 1, -1):
+        b = world.boards[u]
+        members = continued(world.boards[u + 1], b, members)
+        actions = hits.get(u, {})
+        if any(actions.get(k) for k in ("neutral", "tower", "travel_cast")) or any(
+            a == tr.name for a, _ in tr.obs.damage.get((tr.team, u), ())
+        ):
+            busy = True
+        if actions.get("creep"):
+            here = tr.point(u)
+            near = {k for k, p in b.creeps.items() if here and dist(here, p) <= ACCESS}
+            if not near or not near <= members:
+                busy = True
+            elif compatible is None:
+                compatible = u
+    return busy, compatible
+
+
 def _ally(world, name, t, wave, danger):
     tr = world.people[name]
     point = tr.point(t)
@@ -98,9 +123,7 @@ def _ally(world, name, t, wave, danger):
         delta = round(dist(tr.point(t - STEP), wave.point) - dist(point, wave.point))
     close = gap <= ACCESS
     previous = range(max(START, t - STEP), t)
-    busy = any(
-        hits.get(u, {}).get(k) for u in previous for k in ("neutral", "tower", "travel_cast")
-    )
+    busy, prior = _task(world, tr, t, wave)
     if status["warnings"]:
         reason = "unavailable"
     elif not stable:
@@ -110,7 +133,10 @@ def _ally(world, name, t, wave, danger):
     elif busy:
         reason = "busy"
     elif close:
-        reason = "beside" if not risk(point, point, point, *danger) else "guarded"
+        if risk(point, point, point, *danger):
+            reason = "guarded"
+        else:
+            reason = "working" if prior is not None else "beside"
     elif trip["risks"]:
         reason = "guarded"
     elif wave.eta is None:
@@ -133,6 +159,7 @@ def _ally(world, name, t, wave, danger):
         front=round(gap),
         gain=delta,
         busy=busy,
+        previous=prior if stable else None,
         state=reason,
         ready=reason in READY,
         eta=0 if close else fit,

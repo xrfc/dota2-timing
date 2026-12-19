@@ -4,7 +4,7 @@ from math import dist
 
 from .carry_journey_map import AREA
 from .carry_relay_camps import separation
-from .carry_relay_evidence import trace
+from .carry_relay_evidence import return_window, trace
 from .carry_routes_trail import _money
 
 
@@ -59,12 +59,13 @@ def _moves(world, start, end, origin, contacts, money):
     return events
 
 
-def reveal(world, start, end, reason, origin, contacts, labels, targets, payments):
+def reveal(world, start, end, reason, origin, contacts, labels, targets, payments, pauses):
     actions = {t: world.hits[world.track.name].get(t, {}) for t in range(start, end)}
     money = _money(payments, actions, start, end)
     later = []
-    for t, target in targets.items():
+    for i, (t, target) in enumerate(targets.items()):
         actual = trace(world, t, end, target, origin, contacts, labels)
+        actual["return_window"] = return_window(pauses[i:], targets, actual, end)
         actual.update(
             first=first(money["rows"], t, strict=False), earned=first(money["rows"], t, strict=True)
         )

@@ -257,3 +257,69 @@ def test_avoid_double_collection_without_a_verifiable_split(lessons):
     assert decide(v)["reason"] == "avoid_double"
     assert decide(v)["available"] == []
     assert decide(dict(v, direct=dict(v["direct"], already=True)))["reason"] == "contact"
+
+
+def test_lost_handoff_has_a_live_fallback_without_changing_team_pressure(lessons):
+    v = _v(lessons, x.CLOSING)
+    assert decide(v)["fallback"] == dict(call="camp", reason="spare")
+    assert decide(v, 6)["fallback"] == dict(call="back", reason="tight")
+    assert decide(v, factor=1.2)["fallback"]["call"] == "back"
+    assert decide(v, strict=True)["fallback"] is None
+    assert decide(_v(lessons, x.SPLIT))["fallback"]["call"] == "back"
+    p = _v(lessons, x.CLOSING, 7)
+    assert decide(p)["reason"] == "check_arrival"
+    assert decide(p)["fallback"]["call"] == "back"
+    assert decide(p, strict=True)["call"] == "back"
+    assert decide(dict(v, pressure=dict(v["pressure"], other=1)))["fallback"] is None
+
+
+@pytest.mark.parametrize("target", [5, x.CAMP, x.WAVE])
+def test_receiver_busy_elsewhere_is_not_assigned_on_past_position(target):
+    _, f, e = x.example()
+    t = x.SPLIT
+    if target == x.WAVE:
+        f[t - 1]["units"].append(x._placed(x._unit(510, 0, 3), x.ENTRY))
+
+    def with_action(s):
+        return _view(f, sorted([*e, x._event(s, 1, target)], key=lambda z: z["tick"]), t)
+
+    assert decide(with_action(t))["call"] == "split"
+    v = with_action(t - 1)
+    assert v["allies"][0]["state"] == "busy"
+    assert decide(v)["call"] == "back"
+
+
+def test_distinguish_prior_same_wave_contact_from_future_ally_action(lessons):
+    p = _v(lessons, x.SPLIT, 16)["allies"][0]
+    q = _v(lessons, x.SPLIT, 17)["allies"][0]
+    assert p["state"] == "beside" and p["previous"] is None
+    assert q["state"] == "working" and q["previous"] == x.SPLIT + 16
+    assert q["label"] == p["label"] and q["ready"]
+
+
+def test_unseen_speed_and_tower_evidence_do_not_create_extra_farm_time():
+    _, f, e = x.example()
+    t = x.MORE
+    for s in range(t - 8, t + 1):
+        f[s]["heroes"]["fake-0"].update(x=16384 + 1800, y=16384 - 1500)
+    f[t]["heroes"]["fake-0"]["movement"]["speed"] = None
+    v = _view(f, e)
+    assert clocks(v)["leave"] is None
+    assert decide(v)["reason"] == "blocked"
+    assert all(r["call"] != "camp" for r in compare(v)["trials"].values())
+    f[t]["objectives"] = []
+    v = _view(f, e)
+    assert not v["wave"]["tower"] and v["wave"]["eta"] is None
+    assert not decide(v)["available"]
+
+
+def test_other_tower_must_have_observed_health_loss():
+    _, f, e = x.example()
+    t = x.MORE
+    for s in range(t - 4, t + 1):
+        hp = 1500 - 100 * (s - t + 4)
+        f[s]["objectives"].append(x._placed(x._tower(86, 0, hp), (1800, -2300)))
+    v = _view(f, e)
+    assert v["pressure"]["local"] == 1 and decide(v)["reason"] == "local"
+    f[t - 1]["objectives"][-1]["entity_serial"] += 1
+    assert decide(_view(f, e))["call"] == "camp"

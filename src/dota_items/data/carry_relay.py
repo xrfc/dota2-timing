@@ -84,7 +84,7 @@ def _case(world, previous, prompt, contacts, ledger):
     pauses, targets = _pauses(world, start, end, reason, origin, contacts, labels)
     if not pauses or pauses[0]["view"]["at"] != origin.at + 1:
         raise ValueError("Invalid farm decision clock")
-    actual = reveal(world, start, end, reason, origin, contacts, labels, targets, ledger)
+    actual = reveal(world, start, end, reason, origin, contacts, labels, targets, ledger, pauses)
     return dict(
         at=start,
         hit=origin.at,
