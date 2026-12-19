@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from dota_items.sources.carry_response_replay import START, STOP
 
 from .carry_exit import review as exit_review
+from .carry_exit_actions import FARM_REACH
 from .carry_exit_window import HORIZON, QUIET, bouts
 from .carry_journey_map import Track
 from .carry_journey_role import identify
@@ -127,6 +128,11 @@ def _side(side, geometry):
     summary = dict(
         seconds=len(pauses),
         visible=sum(all(p["view"]["options"].values()) for p in pauses),
+        nearby=sum(
+            all(r and r["distance"] <= FARM_REACH for r in p["view"]["options"].values())
+            for p in pauses
+        ),
+        unblocked=sum(all(not r["block"] for r in p["decision"]["costs"].values()) for p in pauses),
         comparable=sum(len(p["decision"]["available"]) == len(ROUTES) for p in pauses),
         initial_comparable=sum(
             len(c["pauses"][0]["decision"]["available"]) == len(ROUTES) for c in rows

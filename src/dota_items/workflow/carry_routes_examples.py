@@ -31,6 +31,7 @@ def _path(stop, d):
         pts = ((0, 0, 0), (1, 280, 0), (6, -1100, 0), (8, -1100, 0), (15, 0, depth))
     else:
         pts = ((0, 0, 0), (4, -1100, 0), (6, -1100, 0), (13, 0, depth))
+    pts += ((19, 0, depth), (25, 0, 0))
     return tuple(_position([(p[0], p[i]) for p in pts], d) for i in (1, 2))
 
 

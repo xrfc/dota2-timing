@@ -114,6 +114,8 @@ def _available(v, costs, budget):
 def _select(v, costs, priority, options):
     farm = _farm(v, costs)
     if "tower" not in options:
+        if not farm and costs["tower"]["block"] == ["return"]:
+            return "hold", "check_return"
         return farm or ("hold", "none")
     tower = v["options"]["tower"]
     push = costs["tower"]
@@ -136,6 +138,25 @@ def _select(v, costs, priority, options):
     return "tower", "wait" if push["wait"] else "converge"
 
 
+def _one_second(v, costs, key, priority, budget):
+    """Change one clock by one sample. This is not a confidence interval."""
+    if key not in ROUTES or not costs[key]["ready"]:
+        return None
+    candidate = v["options"][key]
+    if key == "tower" and candidate["eta"]:
+        subject = "wave"
+        delayed = dict(candidate, eta=round(candidate["eta"] + 1, 1))
+        v = dict(v, options=dict(v["options"], tower=delayed))
+    else:
+        subject = "walk"
+        delayed = dict(candidate, walk=round(candidate["walk"] + 1, 1))
+        v = dict(v, options={**v["options"], key: delayed})
+    trial = {**costs, key: _cost(v, key)}
+    options, fixed = _available(v, trial, budget)
+    call, _ = fixed or _select(v, trial, priority, options)
+    return dict(subject=subject, call=call)
+
+
 def compare(v):
     """Keep all three costs even when safety or defense takes precedence."""
     costs = {k: _cost(v, k) for k in ROUTES}
@@ -146,7 +167,9 @@ def compare(v):
         variants[str(n)] = {}
         for priority in PRIORITIES:
             call, reason = fixed or _select(v, costs, priority, allowed[str(n)])
-            variants[str(n)][priority] = dict(call=call, reason=reason)
+            variants[str(n)][priority] = dict(
+                call=call, reason=reason, late=_one_second(v, costs, call, priority, n)
+            )
     return dict(
         **variants[str(LOOK)]["balanced"],
         costs=costs,

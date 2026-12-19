@@ -517,6 +517,99 @@ def check_exit_report(browser) -> None:
         ctx.close()
 
 
+def check_routes_report(browser) -> None:
+    """Change only the current assumptions. Revealing the same clip must not change its facts."""
+    report = (ROOT / "exercises/carry-routes.html").as_uri()
+    for width, height in (
+        (1440, 960),
+        (1024, 768),
+        (768, 1024),
+        (560, 800),
+        (390, 844),
+        (320, 740),
+    ):
+        small = width <= 768
+        ctx = browser.new_context(
+            viewport={"width": width, "height": height},
+            offline=True,
+            is_mobile=small,
+            has_touch=small,
+        )
+        page = ctx.new_page()
+        errors, requests = [], []
+        page.on("pageerror", lambda e, items=errors: items.append(str(e)))
+        page.on("request", lambda req, items=requests: items.append(req.url))
+        page.goto(report)
+
+        def click(selector, p=page, touch=small):
+            control = p.locator(selector)
+            control.tap() if touch else control.click()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        expect(page.locator("#case option")).to_have_count(16)
+        expect(page.locator("#cards .pick")).to_have_count(3)
+        expect(page.locator("#stamp")).to_have_text("11:15")
+        expect(page.locator("#answer")).to_be_hidden()
+        expect(page.locator("#outcome")).to_be_hidden()
+        expect(page.locator("#coverage")).to_be_hidden()
+        expect(page.locator(".tower .meter .wait")).to_have_count(1)
+        assert "11:27" not in page.locator("#lesson").inner_text()
+        page.locator(".tower .pick").press("Space")
+        expect(page.locator("#judgment")).to_be_focused()
+        expect(page.locator("#verdict h3")).to_have_text("等兵推塔")
+        expect(page.locator("#verdict .trial")).to_contain_text("会改选清线再走")
+        click("[data-goal=farm]")
+        expect(page.locator("#verdict h3")).to_have_text("清线再走")
+        click("[data-goal=map]")
+        page.locator("#budget").select_option("0")
+        expect(page.locator("#verdict h3")).to_have_text("清线再走")
+        expect(page.locator("#reasons")).to_contain_text("超出设定")
+        page.locator("#budget").select_option("4")
+        click("#detour summary")
+        range_value(page, "#siege", 7)
+        expect(page.locator("#onward")).to_contain_text("多 10.2 秒")
+        click("#reveal")
+        expect(page.locator("#after")).to_be_focused()
+        expect(page.locator("#first")).to_contain_text("其他收入 +38")
+        expect(page.locator("#proved")).to_contain_text("11:27")
+        expect(page.locator("#forecasts")).to_contain_text("同一只兵")
+        click("#ledger summary")
+        expect(page.locator("#packets")).to_contain_text("野区 +36")
+        range_value(page, "#time", 12)
+        page.locator("#time").press("ArrowRight")
+        expect(page.locator("#clock")).to_have_text("11:28")
+        click("#retry")
+        expect(page.locator("#stamp")).to_be_focused()
+        expect(page.locator("#outcome")).to_be_hidden()
+        expect(page.locator("#changes button,#legs button,#packets p")).to_have_count(0)
+        click(".neutral .pick")
+        click("#reveal")
+        expect(page.locator("#first")).to_contain_text("11:29")
+        expect(page.locator("#sum")).to_contain_text("野区 +63")
+        click("#again")
+        click("#next")
+        click(".creep .pick")
+        expect(page.locator("#verdict h3")).to_have_text("清线再走")
+        click("#reveal")
+        expect(page.locator("#legs")).to_contain_text("已移开超过")
+        page.locator("#case").select_option("forks-a-1485")
+        expect(page.locator("#verdict")).to_have_text("")
+        expect(page.locator("#coverage")).to_be_hidden()
+        click("#defer")
+        expect(page.locator("#verdict h3")).to_have_text("直接转野换区")
+        click("#reset")
+        page.goto(report + "#forks-a-1125-1126")
+        expect(page.locator("#stamp")).to_have_text("18:46")
+        click(".tower .pick")
+        expect(page.locator("#reasons")).to_contain_text("可见对手")
+        click("#reveal")
+        click("#changes .row:first-child button")
+        expect(page.locator("#stamp")).to_have_text("18:45")
+        expect(page.locator("#answer")).to_be_hidden()
+        assert not errors and requests == [report], (errors, requests)
+        ctx.close()
+
+
 def main() -> None:
     (ROOT / "output").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="browser-") as folder:
@@ -550,8 +643,11 @@ def main() -> None:
             check_journey_report(browser)
             check_response_report(browser)
             check_exit_report(browser)
+            check_routes_report(browser)
             browser.close()
-    print("Browser checks passed for lessons, 96 wave windows, macro, journey, support and exit.")
+    print(
+        "Browser checks passed for lessons, wave windows, macro, journey, support, exit and routes."
+    )
 
 
 if __name__ == "__main__":

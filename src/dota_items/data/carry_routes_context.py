@@ -108,6 +108,7 @@ def _tower(goal):
         edge=None,
         inside=None,
         teammates=max(0, goal["heroes"] - int(goal["gap"] <= RADIUS)),
+        exit_allies=None,
         hp=goal["hp"],
         loss=goal["loss"],
     )
@@ -155,6 +156,15 @@ def _goals(track, frames, t):
     return enemy, own, distant
 
 
+def _crosses(tower, start, finish):
+    """Already inside? Only movement away for the *whole* segment counts as retreat."""
+    gap = _gap(tower, start, finish)
+    initial = dist(start, tower)
+    return gap <= TOWER_DANGER and (
+        initial > TOWER_DANGER or gap < initial or dist(finish, tower) <= initial
+    )
+
+
 def _path(info, target, here, speed, view, unseen, towers, *, push):
     approach = _toward(here, target, ACCESS)
     # Withdrawal retraces to the departure point then goes one area toward home.
@@ -172,13 +182,23 @@ def _path(info, target, here, speed, view, unseen, towers, *, push):
             default=None,
         ),
         crossing=any(
-            _gap(pos, here, approach) <= TOWER_DANGER
-            and (dist(pos, here) > TOWER_DANGER or dist(pos, approach) <= dist(pos, here))
-            for pos, _ in towers
-            if not push or pos != target
+            _crosses(pos, here, approach) for pos, _ in towers if not push or pos != target
         ),
     )
     if back is not None:
+        if push:
+            # A nearby ally can indicate another exit direction. Do not use this
+            # to clear a warning on the direct line or infer a willingness to help.
+            info["exit_allies"] = sum(
+                dist(here, q) <= RADIUS
+                and dist(q, home) < dist(here, home)
+                and all(
+                    dist(q, g) > TOWER_DANGER and not _crosses(g, approach, q) for g, _ in towers
+                )
+                and all(_gap(p, approach, q) > RADIUS for p in view.enemies.values())
+                and all(age > LOOK or _gap(p, approach, q) > RADIUS for age, p in unseen)
+                for q in view.allies
+            )
 
         def retreat_gap(p):
             return min(_gap(p, approach, here), _gap(p, here, back))
@@ -187,10 +207,8 @@ def _path(info, target, here, speed, view, unseen, towers, *, push):
             return_foes=sum(retreat_gap(p) <= RADIUS for p in view.enemies.values()),
             return_fog=min((age for age, p in unseen if retreat_gap(p) <= RADIUS), default=None),
             return_tower=any(
-                retreat_gap(pos) <= TOWER_DANGER
-                and (dist(pos, approach) > TOWER_DANGER or dist(pos, back) <= dist(pos, approach))
+                (approach != here and _crosses(pos, approach, here)) or _crosses(pos, here, back)
                 for pos, _ in towers
-                if not push or pos != target
             ),
         )
     return approach
@@ -278,14 +296,7 @@ class Map:
                         age <= LOOK and min(dist(wild, p), _gap(p, stance, onward)) <= RADIUS
                         for age, p in seen
                     )
-                    or any(
-                        _gap(pos, stance, onward) <= TOWER_DANGER
-                        and (
-                            dist(stance, pos) > TOWER_DANGER
-                            or dist(onward, pos) <= dist(stance, pos)
-                        )
-                        for pos, _ in towers
-                    )
+                    or any(_crosses(pos, stance, onward) for pos, _ in towers)
                 )
 
 

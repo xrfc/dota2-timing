@@ -5,7 +5,7 @@ from copy import deepcopy
 import pytest
 
 from dota_items.data import carry_routes as routes
-from dota_items.data.carry_routes_trail import _money, _moved
+from dota_items.data.carry_routes_trail import _legs, _money, _moved
 from dota_items.workflow import carry_exit_examples as old
 from dota_items.workflow import carry_routes_examples as x
 
@@ -131,6 +131,14 @@ def test_grid_boundary_is_not_a_change_of_area():
     p = [{"actor": {"cell": [i, i]}} for i in range(3)]
     assert not _moved(p, None, 0, 1)
     assert _moved(p, None, 0, 2)
+
+
+def test_leaving_and_returning_cannot_merge_two_farming_stops():
+    pauses = [{"actor": {"cell": [x, 0]}} for x in (0, 1, 2, 3, 2, 1, 0)]
+    steps = [dict(at=t, kinds=["neutral"]) for t in (0, 6)]
+    decisions = [{"decision": {"call": "neutral"}} for _ in pauses]
+    result = _legs(steps, pauses, None, 0, len(pauses), dict(rows=[], total={}), decisions)
+    assert [leg["left"] for leg in result] == [3, None]
 
 
 def test_tied_and_delayed_receipts_do_not_turn_into_a_clear():

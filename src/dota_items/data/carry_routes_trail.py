@@ -71,17 +71,20 @@ def _moved(pauses, geometry, a, b):
     return 1000 * hypot(max(0, abs(u - x) - 1), max(0, abs(v - y) - 1)) > AREA
 
 
-def _wave(geometry, at, end):
-    """Reveal the first observed wave at the original tower. Never bridge loss of sight."""
+def _approach(geometry, at, end):
+    """At the same visible tower, did the actor step inside before any allied wave?"""
     if not geometry or at >= end or not (tower := geometry.tower_key(at)):
-        return None
+        return None, None
+    early = None
     for t in range(at, end):
         wave = geometry.wave_at(tower, t)
         if wave is None:
             break
         if wave:
-            return t
-    return None
+            return t, early
+        if early is None and dist(geometry.track.point(t), tower[0]) <= TOWER_DANGER:
+            early = t
+    return None, early
 
 
 def _forecasts(geometry, judgments, end):
@@ -100,7 +103,8 @@ def _forecasts(geometry, judgments, end):
         estimates = _advance(frames, team, t, pos)
         keys = {k for k, v in estimates.items() if v == opt["eta"]}
         prev = allies(frames[t], team)
-        entry = match = None
+        entry, early = _approach(geometry, t, end)
+        match = None
         reason = "cut"
         for s in range(t + 1, end):
             count = geometry.wave_at(target, s)
@@ -109,8 +113,6 @@ def _forecasts(geometry, judgments, end):
                 break
             now = allies(frames[s], team)
             keys = {k for k in keys if k in now and dist(prev[k], now[k]) <= JUMP}
-            if count and entry is None:
-                entry = s
             if any(dist(now[k], pos) <= RADIUS for k in keys):
                 reason = "matched"
                 match = s
@@ -119,7 +121,9 @@ def _forecasts(geometry, judgments, end):
                 reason = "unit"
                 break
             prev = now
-        result.append(dict(at=t, eta=opt["eta"], entry=entry, matched=match, reason=reason))
+        result.append(
+            dict(at=t, eta=opt["eta"], entry=entry, early=early, matched=match, reason=reason)
+        )
     return result
 
 
@@ -139,7 +143,7 @@ def _zone(pauses, geometry, at, end, actions):
     shifted = next((t for t in range(at + 1, end) if _moved(pauses, geometry, at, t)), None)
     wild = touched["neutral"]
     siege = touched["tower"]
-    wave = _wave(geometry, at, end)
+    wave, early = _approach(geometry, at, end)
     stage = next(
         (
             t
@@ -153,6 +157,7 @@ def _zone(pauses, geometry, at, end, actions):
         and siege
         and stage is not None
         and wave is not None
+        and early is None
         and stage < wave <= siege[0]
         and (target := geometry.tower_key(at))
         and all(
@@ -222,7 +227,10 @@ def _legs(steps, pauses, geometry, at, end, money, judgments):
         if (
             not legs
             or legs[-1]["kinds"] != step["kinds"]
-            or _moved(pauses, geometry, legs[-1]["last"], t)
+            or any(
+                _moved(pauses, geometry, legs[-1]["last"], s)
+                for s in range(legs[-1]["last"] + 1, t + 1)
+            )
         ):
             legs.append(
                 dict(

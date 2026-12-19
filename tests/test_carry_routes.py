@@ -11,7 +11,7 @@ from dota_items.data.carry_exit_evidence import strikes
 from dota_items.data.carry_journey_map import Track
 from dota_items.data.carry_macro_evidence import Observations
 from dota_items.data.carry_routes_choice import PRIORITIES, ROUTES, compare
-from dota_items.data.carry_routes_context import Map, _arrival, _eta, _gap, freeze
+from dota_items.data.carry_routes_context import Map, _arrival, _crosses, _eta, _gap, freeze
 from dota_items.workflow import carry_routes_examples as x
 
 
@@ -81,7 +81,7 @@ def test_separate_walk_wait_and_extra_travel(cases):
     for t in cases:
         for row in cases[t]["pauses"]:
             d = row["decision"]
-            assert {k: d[k] for k in ("call", "reason")} == d["variants"]["4"]["balanced"]
+            assert {k: d[k] for k in ("call", "reason", "late")} == d["variants"]["4"]["balanced"]
             for row in d["variants"].values():
                 assert set(row) == set(PRIORITIES)
 
@@ -116,6 +116,16 @@ def test_three_viable_alternatives_and_three_different_recommendations(cases):
                         assert not d["allowed"][n]
 
 
+def test_one_second_sensitivity_changes_only_the_selected_clock(cases):
+    p = _p(cases, x.SOON)
+    assert p["decision"]["late"] == dict(subject="wave", call="creep")
+    assert p["decision"]["variants"]["4"]["map"]["late"] == dict(subject="wave", call="tower")
+    assert _p(cases, x.CLOSE)["decision"]["late"] == dict(subject="walk", call="neutral")
+    assert _p(cases, x.LATER)["decision"]["late"] == dict(subject="walk", call="neutral")
+    assert p["decision"]["costs"]["tower"]["ready"] == 2.9
+    assert p["view"]["options"]["tower"]["eta"] == 2
+
+
 def test_no_wait_advice_inside_an_empty_tower_zone():
     _, f, e = x.example()
     t = x.SOON
@@ -133,8 +143,29 @@ def test_recheck_ties_the_forecast_to_the_creep_not_just_the_tower():
     c = routes.review(h, f, e)["teams"][0]["cases"][0]
     assert c["actual"]["zone"]["wave"] == x.SOON + 2
     first = c["actual"]["forecasts"][0]
-    assert first == dict(at=x.SOON, eta=2, entry=x.SOON + 2, matched=None, reason="unit")
+    assert first == dict(
+        at=x.SOON, eta=2, entry=x.SOON + 2, early=None, matched=None, reason="unit"
+    )
     assert c["pauses"][0]["decision"]["reason"] == "wait"
+
+
+def test_stepping_inside_before_the_wave_is_visible_only_after_reveal(cases):
+    from dota_items.workflow.carry_routes_notes import story
+
+    h, f, e = x.example()
+    t = x.SOON
+    f[t + 1]["heroes"]["fake-0"]["x"] = 16384 + 360
+    c = routes.review(h, f, e)["teams"][0]["cases"][0]
+    assert c["pauses"][0] == cases[t]["pauses"][0]
+    assert c["pauses"][1]["decision"]["reason"] == "uncovered"
+    forecast = c["actual"]["forecasts"][0]
+    assert forecast["early"] == t + 1 < forecast["entry"] == forecast["matched"]
+    assert "11:16 本人已在这座塔近区" in story(c)["forecasts"][0][1]
+    assert c["actual"]["opening"] == "hit_tower"
+    assert cases[t]["actual"]["forecasts"][0]["early"] is None
+    f[t + 1]["objectives"] = []
+    cut = routes.review(h, f, e)["teams"][0]["cases"][0]["actual"]["forecasts"][0]
+    assert cut["reason"] == "tower" and cut["early"] is cut["entry"] is None
 
 
 def test_each_gold_packet_reappears_in_exactly_one_leg(cases):
@@ -214,6 +245,23 @@ def test_one_generation_progress_and_direction_required():
     assert _arrival([(-2800, 0), (-1700, 0), (-1600, 0)], (0, 0)) is None
     assert _arrival([(-1700, 0), (-1800, 0), (-1600, 0)], (0, 0)) is None
     assert _arrival([None, (-1800, 0), (-1600, 0)], (0, 0)) is None
+
+
+def test_return_through_first_tower_and_alternate_ally_do_not_cancel_each_other():
+    assert _crosses((0, 0), (-400, 0), (1200, 0))
+    assert not _crosses((0, 0), (-400, 0), (-1200, 0))
+    _, f, e = x.example()
+    t = x.READY
+    # The tower is on the direct path home. A second direction is visible.
+    f[t]["heroes"]["fake-0"]["x"] = 16384 + 1540
+    f[t]["heroes"]["fake-1"].update(x=16384 + 1550, y=16384 + 1100)
+    f[t]["fountains"][0]["y"] = 16384 + 4000
+    v = _snapshot(f, e, t)
+    offer = v["options"]["tower"]
+    assert offer["return_tower"] and offer["exit_allies"] == 1
+    assert compare(v)["reason"] == "check_return"
+    f[t]["heroes"]["fake-1"]["y"] = 16384 - 1100
+    assert _snapshot(f, e, t)["options"]["tower"]["exit_allies"] == 0
 
 
 def test_return_corridor_and_support_not_endpoint_only():

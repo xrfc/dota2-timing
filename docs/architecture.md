@@ -4,6 +4,8 @@
 
 [战后路线](../src/dota_items/data/carry_routes.py)沿用到场信号、安静时钟与原账本。同一阵营同一秒只打开一次比较。[当下地图](../src/dota_items/data/carry_routes_context.py)从本方可见的同代兵线、塔压和接应位置建立三个候选。[判断](../src/dota_items/data/carry_routes_choice.py)只读这一秒冻结的条件。[后续核对](../src/dota_items/data/carry_routes_trail.py)检查实际接触、改道和已入账金额，不能反向输入建议。
 
+[路线工作流](../src/dota_items/workflow/carry_routes.py)只为[独立构造题](../src/dota_items/workflow/carry_routes_examples.py)和上轮构造题生成公开清单。[文字](../src/dota_items/workflow/carry_routes_notes.py)与[图页](../src/dota_items/workflow/carry_routes_report.py)分别投影暂停和后续，移动暂停时另核首笔。受限分支沿用原采样，先核四份前序投影，结果只写工作区。
+
 ## 从到场到下一笔收入
 
 [支援之后](carry-exit.md)只读原有时钟和三份先前投影，保留原身份、信号与两种到场时间。代码没有另取地图或解析字段。
@@ -239,7 +241,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 331 / 3 | 145 |
+| `awareness` | 路线B 意识决策 | 334 / 3 | 146 |
 <!-- /track-table -->
 
 依赖规则：
@@ -345,6 +347,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
+| [review_carry_routes.py](../scripts/review_carry_routes.py) | 独立构造练习及受限原工作区 | [战后等兵、清线与换区](carry-routes.md)。[复验](validation-and-delivery.md#战后选路复验) |
 | [review_carry_exit.py](../scripts/review_carry_exit.py) | 独立构造练习及受限原工作区 | [比较追击、掩护、转塔、撤出与后续收款](carry-exit.md)。[复验](validation-and-delivery.md#到场和退出交战复验) |
 | [verify_decision_delivery.py](../scripts/verify_decision_delivery.py) | 已登记的纯合成练习 | [独立公开副本](carry-integration.md#复算已登记的公开交付)逐版核对范围和命令。010 检查四条回环路径和三份离线报告，可导出新 ZIP 或核验解压目录。007、008 和 009 可按登记版本重建。 |
 | [build_replay_fact_report.py](../scripts/build_replay_fact_report.py) | 7.42a/6999三场事实 | 全知事实报告与严格读回。[接口](replay-fact-report.md) |
