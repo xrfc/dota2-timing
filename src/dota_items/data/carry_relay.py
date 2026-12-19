@@ -125,14 +125,19 @@ def _side(world, previous, events):
 
 def from_routes(previous, history, frames, events):
     """Fresh team-visible frames are required. Counts in an old report do not restore routes."""
-    if previous.get("version") != 1 or previous.get("precise") is not True:
+    if previous.get("version") != 1 or not isinstance(previous.get("teams"), list):
         raise ValueError("Requires the registered, full route projection")
     obs = Observations(frames, events)
     roles, names = identify(history, frames, obs.roster)
+    # The upstream projection has no map exactly when neither side has an eligible actor.
+    if previous.get("precise") is not any(n is not None for n in names):
+        raise ValueError("Requires the registered, full route projection")
     teams = []
     for side, role, name in zip(previous["teams"], roles, names, strict=True):
         if side["role"] != role["status"] or (name is not None) != (role["status"] == "qualified"):
             raise ValueError("Position one changed")
+        if name is None and (side["cases"] or side["index"]):
+            raise ValueError("Activity on an unassigned side")
         world = None if name is None else observer(obs, frames, events, name)
         teams.append(_side(world, side, events))
     return dict(version=1, start=START, stop=STOP, teams=teams)

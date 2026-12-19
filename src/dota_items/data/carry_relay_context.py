@@ -97,6 +97,18 @@ def _direct(here, wave, b, speed, danger):
     return dict(**trip, already=False)
 
 
+def _rank(out, via):
+    """Prefer an unobstructed plan, then the shortest entire path at this instant."""
+    blocked = not out["near"] or out["back"] != [] or bool(out["risks"])
+    walks = [out["walk"]]
+    if via:
+        blocked |= bool(via["risks"])
+        walks.append(via["walk"])
+    if None in walks:
+        return True, float("inf"), out["distance"]
+    return blocked, sum(walks), out["distance"]
+
+
 def freeze(world, t, origin, second, labels):
     """Read positions up to t and hits strictly before t. No later ledger or assignment."""
     tr = world.track
@@ -107,28 +119,30 @@ def freeze(world, t, origin, second, labels):
     danger = (tuple(view.enemies.values()), _prior(tr, t), b.enemy)
     actor.update(lane=_lane(here), risks=risk(here, here, here, *danger))
     direct = _direct(here, wave, b, speed, danger)
-    (pack, basis), current = options(b, t, here, second or origin)
+    extra, current = options(b, t, here, second or origin)
     if second:
         # Already started the extra group. Do not budget a third on the same return plan.
-        pack, basis = (
-            (current, "started")
-            if current and dist(here, current.point) <= ACCESS
-            else (None, None)
-        )
-    camp, stance = _resource(here, pack, speed, danger, view.fountain)
-    onward = leg(stance, wave.point, speed, danger)[0] if camp and wave else None
-    # A known resource on the current side is necessary for a split. Merely having
-    # a teammate elsewhere is not a reason to stay on an empty side.
-    keep = None
-    stay = None
+        extra = [(current, "started")] if current and dist(here, current.point) <= ACCESS else []
+    # Keep the closest distant group as context, but never promote it to a nearby option.
+    nearby = [row for row in extra if dist(here, row[0].point) <= FARM_REACH]
+    trips = []
+    for candidate, proof in nearby or extra[:1]:
+        out, stance = _resource(here, candidate, speed, danger, view.fountain)
+        via = leg(stance, wave.point, speed, danger)[0] if wave else None
+        cost = _rank(out, via)
+        trips.append((cost, candidate, proof, out, via))
+    pack = basis = camp = onward = None
+    if trips:
+        _, pack, basis, camp, onward = min(trips, key=lambda x: x[0])
+    # A split may have a different best camp. It never needs the return leg.
+    keep = stay = None
     if wave and opposite(here, wave.point):
-        local = [p for p in (current, pack) if p and opposite(p.point, wave.point)]
-        for option in sorted(local, key=lambda x: dist(here, x.point)):
-            travel, _ = _resource(here, option, speed, danger, view.fountain)
-            if not keep or (travel["near"] and not travel["risks"] and travel["back"] == []):
-                keep, stay = option, dict(**travel, current=option == current)
-                if travel["near"] and not travel["risks"] and travel["back"] == []:
-                    break
+        local = [(p, trip) for _, p, _, trip, _ in trips if opposite(p.point, wave.point)]
+        if current and opposite(current.point, wave.point):
+            local.append((current, _resource(here, current, speed, danger, view.fountain)[0]))
+        if local:
+            keep, travel = min(local, key=lambda x: _rank(x[1], None))
+            stay = dict(**travel, current=keep == current)
     scene = dict(
         at=t,
         actor=actor,

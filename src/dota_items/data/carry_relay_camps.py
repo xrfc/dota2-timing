@@ -58,16 +58,19 @@ def separation(origin, pack):
 def options(b, t, here, origin):
     """Find a real, visible next group. Never use a refresh schedule or hidden neutrals."""
     extra = []
+    used = set()
     current = []
     for p in sorted(b.wild.values(), key=lambda p: (dist(here, p), p)):
         pack = _pack(b, t, p)
         if basis := separation(origin, pack):
-            extra.append((pack, basis))
+            if not used.intersection(pack.members):
+                extra.append((pack, basis))
+                used.update(pack.members)
         elif origin.members & pack.members or (
             origin.site is not None and origin.site == pack.site
         ):
             current.append(pack)
-    return (extra[0] if extra else (None, None)), (current[0] if current else None)
+    return extra, (current[0] if current else None)
 
 
 def _prior(track, hits, t):

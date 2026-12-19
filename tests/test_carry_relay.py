@@ -224,3 +224,36 @@ def test_different_group_proof_needs_more_than_two_neutrals():
     assert separation(p, Pack(13, (2000, 0), frozenset({2}), None)) == "apart"
     assert separation(p, Pack(13, (2000, 0), frozenset({2}), (2000, 0))) == "sites"
     assert separation(p, Pack(13, (2200, 0), frozenset({2}), None, True)) is None
+
+
+def test_check_another_group_if_the_nearest_one_is_exposed():
+    _, f, e = x.example()
+    t = x.FOG
+    v = _view(f, e, t)
+    assert v["camp"]["risks"] == ["fog"]
+    far = (1800, -3180)
+    f[t]["camps"].append(x._placed({}, far))
+    f[t]["units"].append(x._placed(x._unit(509, 0, 4), far))
+    v = _view(f, e, t)
+    assert v["camp"]["distance"] == v["stay"]["distance"] == 1680
+    assert v["camp"]["risks"] == [] and decide(v)["call"] == "split"
+
+
+def test_two_plans_can_favor_different_camps():
+    _, f, e = x.example()
+    t = x.MORE
+    other = (700, -400)
+    f[t]["camps"].append(x._placed({}, other))
+    f[t]["units"].append(x._placed(x._unit(509, 0, 4), other))
+    v = _view(f, e)
+    assert v["camp"]["distance"] == 1556 and v["camp"]["lane"] == "mid"
+    assert v["stay"]["distance"] == 1200 and v["stay"]["lane"] == "bot"
+    assert clocks(v)["room"] > 6
+
+
+def test_avoid_double_collection_without_a_verifiable_split(lessons):
+    a, b = _v(lessons, x.MORE), _v(lessons, x.SPLIT)
+    v = dict(a, allies=b["allies"], across=False, stay=None)
+    assert decide(v)["reason"] == "avoid_double"
+    assert decide(v)["available"] == []
+    assert decide(dict(v, direct=dict(v["direct"], already=True)))["reason"] == "contact"

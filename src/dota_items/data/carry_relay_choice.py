@@ -123,6 +123,13 @@ def _decide(view, costs, blocked, ally):
         if p["push"]:
             return "split", "push", available
         return "split", "handoff" if ally["state"] == "approaching" else "covered", available
+    if (
+        ally
+        and ally["state"] in ("stationed", "beside")
+        and not falling
+        and not view["direct"]["already"]
+    ):
+        return "watch", "avoid_double", []
     if "camp" in available:
         return "camp", "finish" if view["started"] is not None else "spare", available
     if "back" not in available:
@@ -131,8 +138,6 @@ def _decide(view, costs, blocked, ally):
         return "back", "contact", available
     if falling:
         return "back", "falling", available
-    if ally and ally["state"] in ("stationed", "beside"):
-        return "watch", "avoid_double", []
     if wave["eta"] == 0:
         return "back", "now", available
     if wave["eta"] is None:

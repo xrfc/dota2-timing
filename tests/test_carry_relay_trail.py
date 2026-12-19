@@ -277,3 +277,18 @@ def test_ally_current_hit_is_revealed_only_afterwards():
     assert decide(at)["call"] == "split"
     assert decide(before)["call"] == "back"
     assert before["allies"][0]["warnings"] == ["hit"]
+
+
+def test_no_eligible_carry_on_either_side_is_reportable():
+    h, f, e = x.example()
+    f[900]["heroes"]["fake-0"]["counters"]["last_hits"] = 69
+    neither = r.review(h, f, e)
+    assert neither["teams"] == [dict(role="small_gap", cases=[], index=[], summary=None)] * 2
+    previous = r.previous_review(h, f, e)
+    assert previous["precise"] is False
+    previous["teams"][1]["cases"].append({"at": 601})
+    with pytest.raises(ValueError, match="unassigned"):
+        r.from_routes(previous, h, f, e)
+    f[900]["heroes"]["fake-0"]["counters"]["last_hits"] = 70
+    with pytest.raises(ValueError, match="full route"):
+        r.from_routes(previous, h, f, e)
