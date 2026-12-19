@@ -854,6 +854,112 @@ def check_defense_report(browser) -> None:
         ctx.close()
 
 
+def check_pace_report(browser) -> None:
+    """Follow the same seconds across touch, keyboard, income clocks and blind links."""
+    report = (ROOT / "exercises/carry-pace.html").as_uri()
+    for width in (1440, 1024, 768, 560, 390, 320):
+        mobile = width <= 768
+        ctx = browser.new_context(
+            viewport={"width": width, "height": 840},
+            is_mobile=mobile,
+            has_touch=mobile,
+            offline=True,
+        )
+        page = ctx.new_page()
+        errors, requests = [], []
+        page.on("pageerror", lambda e, items=errors: items.append(str(e)))
+        page.on("request", lambda req, items=requests: items.append(req.url.split("#")[0]))
+
+        def click(selector, p=page, touch=mobile):
+            control = p.locator(selector)
+            control.tap() if touch else control.click()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        page.goto(report + "#exercise-a-660-pause")
+        expect(page.locator("#blindTime")).to_contain_text("11:00")
+        expect(page.locator("#scene")).to_contain_text("步行约 13.4 秒")
+        expect(page.locator("#role")).to_be_hidden()
+        expect(page.locator("#desk")).to_be_hidden()
+        expect(page.locator("#advice")).to_be_empty()
+        assert all(
+            s not in page.locator("body").inner_text()
+            for s in ("1667", "兵线 +43", "交 TP 补位", "相符落地", "15:00 正补", "11:10")
+        )
+        click('[data-vote="交 TP 回防"]')
+        expect(page.locator("#advice strong").first).to_have_text("交 TP 补位")
+        expect(page.locator("#advice")).to_contain_text("3.5 秒")
+        assert "+32" not in page.locator("body").inner_text()
+        click("#reveal")
+        expect(page.locator("#stats")).to_contain_text("1667 金")
+        expect(page.locator("#overview svg")).to_have_count(3)
+        expect(page.locator("#source option")).to_have_count(4)
+        expect(page.locator("#interval option")).to_have_count(53)
+        expect(page.locator("#parts")).to_contain_text("有任务证据 7 秒")
+        expect(page.locator("#picks article")).to_have_count(3)
+        expect(page.locator("#cursor")).to_have_attribute("min", "659")
+        expect(page.locator("#cursor")).to_have_attribute("max", "670")
+        page.locator("#cursor").press("ArrowRight")
+        expect(page.locator("#now")).to_contain_text("11:01")
+        click("#back")
+        click("#all")
+        expect(page.locator("#now")).to_contain_text("11:00")
+        expect(page.locator("#stats")).to_contain_text("1747 金")
+        expect(page.locator("#interval option")).to_have_count(55)
+        expect(page.locator("#edges")).to_contain_text("其他 +18")
+        click("#farm")
+        click("#receipts summary")
+        expect(page.locator("#book")).to_contain_text("兵线 +43")
+        expect(page.locator("#book")).to_contain_text("兵线 +32")
+        expect(page.locator("#book")).to_contain_text("其他 +18")
+        range_value(page, "#cursor", 665)
+        expect(page.locator("#moment")).to_contain_text("跳变与传塔相符")
+        click("#moments summary")
+        expect(page.locator("#trace .stamp")).to_have_count(12)
+        click("#trail summary")
+        page.select_option("#topic", "defense")
+        expect(page.locator("#milestones")).to_contain_text("原接线条件失效")
+        click("#milestones .stamp:first-child button")
+        expect(page.locator("#now")).to_contain_text("11:00")
+        page.select_option("#topic", "money")
+        expect(page.locator("#milestones .stamp")).to_have_count(53)
+        click("#trail summary")
+        click("#jump button:text-is('等长对照')")
+        expect(page.locator("#duel .short")).to_have_count(2)
+        expect(page.locator("#duel .short").first).to_contain_text("本人交战 5 秒")
+        expect(page.locator("#duel .short").last).to_contain_text("兵旁出手 20 秒")
+        click("#duel button")
+        expect(page.locator("#fromto")).to_contain_text("14:40")
+        click("#restart summary")
+        expect(page.locator("#recheck button")).to_have_count(1)
+        click("#recheck button")
+        expect(page.locator("#now")).to_contain_text("10:49")
+        expect(page.locator("#readout")).to_contain_text("同一只敌兵")
+        click("#picks .longest")
+        expect(page.locator("#fromto")).to_contain_text("47 秒")
+        expect(page.locator("#diagnosis")).to_have_text("全程无法接通")
+        page.select_option("#interval", "9")
+        expect(page.locator("#diagnosis")).to_have_text("同秒分批")
+        expect(page.locator("#cursor")).to_be_disabled()
+        expect(page.locator("#detail")).to_contain_text("没有可分配")
+        page.reload()
+        expect(page.locator("#interval")).to_have_value("9")
+        click("#next")
+        expect(page.locator("#parts")).to_contain_text("至收款 2 秒")
+        page.select_option("#source", "1")
+        expect(page.locator("#empty")).to_be_visible()
+        expect(page.locator("#desk")).to_be_hidden()
+        page.select_option("#source", "2")
+        expect(page.locator("#audit")).to_contain_text("回防比较 14 次")
+        expect(page.locator("#interval option")).to_have_count(25)
+        page.select_option("#source", "0")
+        click("#practice")
+        expect(page.locator("#advice")).to_be_empty()
+        expect(page.locator("#scene")).to_contain_text("队友生命")
+        expect(page.locator("#desk")).to_be_hidden()
+        assert not errors and requests == [report, report]
+        ctx.close()
+
+
 def main() -> None:
     (ROOT / "output").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="browser-") as folder:
@@ -890,10 +996,11 @@ def main() -> None:
             check_routes_report(browser)
             check_relay_report(browser)
             check_defense_report(browser)
+            check_pace_report(browser)
             browser.close()
     print(
         "Browser checks passed for lessons, waves, macro, journey, support, exit, "
-        "routes, relay and defense."
+        "routes, relay, defense and pace."
     )
 
 
