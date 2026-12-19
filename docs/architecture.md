@@ -2,6 +2,8 @@
 
 ## 接线失效后的回防
 
+[回防工作流](../src/dota_items/workflow/carry_defense.py)默认只运行两组构造题。[文字说明](../src/dota_items/workflow/carry_defense_notes.py)和[离线图页](../src/dota_items/workflow/carry_defense_report.py)共用同一暂停与试算。受限分支在同一份内存观察上追加核对上轮交接投影，保持前序清单与脚本不变。
+
 [回防入口](../src/dota_items/data/carry_defense.py)从同一份换区观察核验[原分工与失效时点](../src/dota_items/data/carry_defense_handoff.py)。[两侧压力与资源](../src/dota_items/data/carry_defense_map.py)和[卷轴与各塔路线](../src/dota_items/data/carry_defense_teleport.py)仅使用当时可见信息。[比较](../src/dota_items/data/carry_defense_choice.py)返回各假设下的选择与暂缓原因。揭晓后单独核[到场、同批兵、同塔](../src/dota_items/data/carry_defense_evidence.py)和[实收](../src/dota_items/data/carry_defense_trail.py)，谨慎衔接一次符合传塔特征的跳变。沿用原解析、可见性、身份与记账接口。新增[构造场景](../src/dota_items/workflow/carry_defense_examples.py)不依赖单场资料。
 
 ## 换区后的下一波兵
@@ -251,7 +253,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 354 / 3 | 147 |
+| `awareness` | 路线B 意识决策 | 357 / 3 | 148 |
 <!-- /track-table -->
 
 依赖规则：
@@ -357,6 +359,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
+| [review_carry_defense.py](../scripts/review_carry_defense.py) | 独立构造练习及受限原工作区 | [交接失效后的回防](carry-defense.md)。[复验](validation-and-delivery.md#回防取舍复验) |
 | [review_carry_relay.py](../scripts/review_carry_relay.py) | 独立构造练习及受限原工作区 | [换区后的接线分工](carry-relay.md)。[复验](validation-and-delivery.md#换区接线复验) |
 | [review_carry_routes.py](../scripts/review_carry_routes.py) | 独立构造练习及受限原工作区 | [战后等兵、清线与换区](carry-routes.md)。[复验](validation-and-delivery.md#战后选路复验) |
 | [review_carry_exit.py](../scripts/review_carry_exit.py) | 独立构造练习及受限原工作区 | [比较追击、掩护、转塔、撤出与后续收款](carry-exit.md)。[复验](validation-and-delivery.md#到场和退出交战复验) |

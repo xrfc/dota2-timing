@@ -727,6 +727,133 @@ def check_relay_report(browser) -> None:
         ctx.close()
 
 
+def check_defense_report(browser) -> None:
+    """Audit the blind cursor, alternative towers and receipts on desktop and touch."""
+    report = (ROOT / "exercises/carry-defense.html").as_uri()
+    for width, height in (
+        (1440, 960),
+        (1024, 768),
+        (768, 1024),
+        (560, 800),
+        (390, 844),
+        (320, 740),
+    ):
+        small = width <= 768
+        ctx = browser.new_context(
+            viewport={"width": width, "height": height},
+            offline=True,
+            is_mobile=small,
+            has_touch=small,
+        )
+        page = ctx.new_page()
+        errors, requests = [], []
+        page.on("pageerror", lambda e, items=errors: items.append(str(e)))
+        page.on("request", lambda req, items=requests: items.append(req.url))
+        page.goto(report)
+
+        def click(selector, p=page, touch=small):
+            control = p.locator(selector)
+            control.tap() if touch else control.click()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        def choose(t, p=page):
+            p.select_option("#lesson", f"exercise-a-{t}")
+            expect(p.locator("#actual")).to_be_hidden()
+            expect(p.locator("#analysis")).to_be_hidden()
+            expect(p.locator("#outcome")).to_be_empty()
+            expect(p.locator("#scope")).to_be_empty()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        expect(page.locator("#lesson option")).to_have_count(14)
+        expect(page.locator("#stamp")).to_have_text("11:00")
+        expect(page.locator("#analysis")).to_be_hidden()
+        expect(page.locator("#coverage")).to_be_hidden()
+        expect(page.locator("#actual")).to_be_hidden()
+        expect(page.locator("#stats")).to_contain_text("预计晚 3.4 秒")
+        click("#before summary")
+        expect(page.locator("#history")).to_contain_text("队友接战")
+        click("#evidence summary")
+        expect(page.locator("#details .track")).to_have_count(2)
+        expect(page.locator("#details")).to_contain_text("脚程 0 秒")
+        click("[data-pick=tp]")
+        expect(page.locator("#verdict h3")).to_have_text("交 TP 补位 · 塔 1")
+        expect(page.locator("#budget")).to_contain_text("余 3.5 秒")
+        click("#flips button:first-of-type")
+        expect(page.locator("#verdict h3")).to_have_text("先叫人协防")
+        click("#reset")
+        expect(page.locator("#verdict h3")).to_contain_text("交 TP")
+        expect(page.locator("#outcome")).to_be_empty()
+        click("#reveal")
+        expect(page.locator("#outcome")).to_contain_text("兵线 +43、兵线 +32")
+        expect(page.locator("#outcome")).to_contain_text("实际用时 7 秒")
+        click("#coverage summary")
+        expect(page.locator("#scope")).to_contain_text("上轮分线练习")
+        click("#again")
+        expect(page.locator("#changes")).to_be_empty()
+        expect(page.locator("#coverage")).to_be_hidden()
+        click("#forward")
+        expect(page.locator("#stamp")).to_have_text("11:01")
+        expect(page.locator("#analysis")).to_be_hidden()
+        click("#wait")
+        expect(page.locator("#verdict")).to_contain_text("去向还未核清")
+        click("#reveal")
+        click("#back")
+        expect(page.locator("#stamp")).to_have_text("11:00")
+        click("[data-pick=cover]")
+        click("#pairs button:first-of-type")
+        expect(page.locator("#stamp")).to_have_text("12:00")
+        click("[data-pick=cover]")
+        expect(page.locator("#verdict")).to_contain_text("队友 2")
+        expect(page.locator("#verdict")).to_contain_text("等候的上限")
+        page.select_option("#cover", "none")
+        expect(page.locator("#verdict h3")).to_contain_text("交 TP")
+        click("#reveal")
+        expect(page.locator("#outcome")).to_contain_text("12:10")
+        choose(780)
+        click("[data-pick=trade]")
+        expect(page.locator("#verdict h3")).to_contain_text("压塔")
+        click("#pairs button")
+        expect(page.locator("#stamp")).to_have_text("23:00")
+        click("[data-pick=trade]")
+        expect(page.locator("#verdict h3")).to_contain_text("交 TP")
+        choose(840)
+        click("[data-pick=farm]")
+        expect(page.locator("#verdict")).to_contain_text("先收当前资源")
+        choose(900)
+        click("[data-pick=tp]")
+        expect(page.locator("#budget .risky")).to_contain_text("塔 1 待核")
+        expect(page.locator("#verdict h3")).to_contain_text("塔 2")
+        page.select_option("#detour", "1")
+        expect(page.locator("#budget")).to_contain_text("8.3 秒")
+        choose(1020)
+        click("[data-pick=tp]")
+        expect(page.locator("#verdict h3")).to_contain_text("协防")
+        page.select_option("#channel", "3")
+        expect(page.locator("#verdict h3")).to_contain_text("交 TP")
+        choose(1140)
+        click("[data-pick=tp]")
+        click("#reveal")
+        expect(page.locator("#outcome")).to_contain_text("无法区分取消")
+        choose(1200)
+        click("[data-pick=cover]")
+        page.select_option("#cover", "present")
+        expect(page.locator("#verdict h3")).to_contain_text("交 TP")
+        choose(1320)
+        click("[data-pick=tp]")
+        expect(page.locator("#verdict")).to_contain_text("立即减压")
+        choose(1441)
+        click("#forward")
+        page.reload()
+        expect(page.locator("#stamp")).to_have_text("24:02")
+        expect(page.locator("#verdict")).to_be_empty()
+        click("#restart")
+        expect(page.locator("#stamp")).to_have_text("24:01")
+        click("#next")
+        expect(page.locator("#stamp")).to_have_text("11:00")
+        assert not errors and [url.split("#")[0] for url in requests] == [report, report]
+        ctx.close()
+
+
 def main() -> None:
     (ROOT / "output").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="browser-") as folder:
@@ -762,9 +889,11 @@ def main() -> None:
             check_exit_report(browser)
             check_routes_report(browser)
             check_relay_report(browser)
+            check_defense_report(browser)
             browser.close()
     print(
-        "Browser checks passed for lessons, waves, macro, journey, support, exit, routes and relay."
+        "Browser checks passed for lessons, waves, macro, journey, support, exit, "
+        "routes, relay and defense."
     )
 
 
