@@ -1,5 +1,7 @@
 # 文档索引
 
+**换区后的接线分工**　[什么时候该回线](carry-relay.md) · [逐秒重选](../learning/exercises/carry-relay.html) · [核查约定](decisions/2026-12-19-carry-relay.md) · [复验与恢复](validation-and-delivery.md#换区接线复验)
+
 **战后路线选择**　[三条路线怎么比](carry-routes.md) · [逐秒重选](../learning/exercises/carry-routes.html) · [核查约定](decisions/2026-12-19-carry-routes.md) · [复验与恢复](validation-and-delivery.md#战后选路复验) · [本轮计划](development-plan-2026-10-30.md#2026-12-19-战后路线选择)
 
 **一号位到场和退出交战**　[从交手追到下一笔收入](carry-exit.md) · [九个独立构造情景](../learning/exercises/carry-exit.html) · [核查约定](decisions/2026-12-18-carry-exit.md) · [复验与恢复](validation-and-delivery.md#到场和退出交战复验)

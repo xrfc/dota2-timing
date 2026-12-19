@@ -1,5 +1,9 @@
 # 一号位开局研究与跨图集成
 
+## 换区之后，下一波交给谁
+
+[接线复盘](carry-relay.md)取同一名一号位的打野命中，核对换区前的位置。若命中来自上一阶段，就能从[战后选路](../learning/exercises/carry-routes.html#forks-a-675)接到[打野次秒](../learning/exercises/carry-relay.html#prior-a-688)。上一阶段的目标计数缺少逐秒同代身份，不能直接还原来兵、队友方向或接线分工。新练习保留这一缺口，另用[只改来兵](../learning/exercises/carry-relay.html#exercise-a-720)和[只改队友](../learning/exercises/carry-relay.html#exercise-a-780)的场景验证差别。相同命中和收款可能在两个阶段被复查，不能跨阶段相加。
+
 ## 交手结束后怎么重新接上发育
 
 从[退出交战](carry-exit.md)保留同一人的信号、交手时钟和线野账目。[三条路线](carry-routes.md)共用同一暂停和观察边界。先看[兵快到](../learning/exercises/carry-routes.html#forks-a-675)，再对照[兵晚到](../learning/exercises/carry-routes.html#forks-a-1395)与[野更近](../learning/exercises/carry-routes.html#forks-a-1485)。等兵、接线和转野在一段里可以先后出现。分别核到塔、改道、离开与收款，同一笔只归一次。

@@ -28,8 +28,27 @@ def _actual(sample, t):
     return sample[2][t]["actual"]
 
 
+def _check_all_receipts(cases, events):
+    total = 0
+    for c in cases:
+        rows = c["actual"]["money"]["rows"]
+        expected = [
+            (e["t"], {13: "creep", 14: "neutral"}.get(e["gold_reason"], "other"), e["value"])
+            for e in events
+            if e["log_type"] == "GOLD"
+            and e["target_name"] == "fake-0"
+            and c["at"] <= e["t"] < c["actual"]["end"]
+            and e["value"] > 0
+        ]
+        assert [(p["paid"], p["kind"], p["gold"]) for p in rows] == expected
+        total += len(expected)
+    return total
+
+
 def test_all_prior_farming_arrivals_can_be_revisited_without_guessing_a_wave():
-    a, b = r.review(*old.example())["teams"]
+    h, f, e = old.example()
+    a, b = r.review(h, f, e)["teams"]
+    assert _check_all_receipts(a["cases"], e) == 10
     assert a["summary"]["linked"] == len(old.STOPS)
     assert [c["route"] for c in a["cases"]] == list(old.STOPS)
     assert {p["decision"]["call"] for c in a["cases"] for p in c["pauses"]} == {"watch"}
@@ -106,6 +125,7 @@ def test_same_second_battle_excludes_new_receipts_even_when_the_pause_exists(sam
 
 
 def test_one_receipt_per_segment_and_no_lost_hit_seconds(sample):
+    assert _check_all_receipts(sample[2].values(), sample[1]) == 28
     w, e, cases = sample
     hits = w.hits[w.track.name]
     index, starts, _ = stops(w.track, hits, w.boards)

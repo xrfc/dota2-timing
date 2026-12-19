@@ -129,12 +129,19 @@ def test_all_scenarios_on_every_pause_obey_their_own_clocks(lessons):
             assert len(d["trials"]) == len(STAYS) * len(SCALES) * 2
             for key, a in d["trials"].items():
                 stay, factor, strict = key.split("/")
+                if a["fallback"] is not None:
+                    helper = next(q for q in v["allies"] if q["label"] == a["ally"])
+                    if helper["state"] == "approaching":
+                        without = d["trials"][f"{stay}/{factor}/1"]
+                        assert a["fallback"] == dict(call=without["call"], reason=without["reason"])
                 if a["available"]:
                     assert a["call"] in a["available"]
                 else:
                     assert a["call"] not in ROUTES
                 if "camp" in a["available"]:
                     assert d["clocks"][factor]["room"] > int(stay)
+                    for shorter in range(0, int(stay), 2):
+                        assert "camp" in d["trials"][f"{shorter}/{factor}/{strict}"]["available"]
                 if "split" in a["available"]:
                     helper = next(q for q in v["allies"] if q["label"] == a["ally"])
                     assert v["across"] and v["stay"] and helper["ready"]
@@ -323,3 +330,50 @@ def test_other_tower_must_have_observed_health_loss():
     assert v["pressure"]["local"] == 1 and decide(v)["reason"] == "local"
     f[t - 1]["objectives"][-1]["entity_serial"] += 1
     assert decide(_view(f, e))["call"] == "camp"
+
+
+def test_wave_entry_against_a_bisected_straight_path():
+    """Oblique paths including misses, jumps, late arrivals and units already near the tower."""
+    from math import dist, hypot
+    from random import Random
+
+    from dota_items.data.carry_relay_wave import Board, Tower, forecast
+
+    center = (150, -250)
+    tower = Tower((11, 23), center, 50, 0, (1000, 2000))
+
+    def first_entry(px, py, dx, dy):
+        def gap(s):
+            return dist((px + s * dx, py + s * dy), center)
+
+        if gap(0) <= 1200:
+            return 0
+        if not 0 < hypot(dx, dy) <= 700:
+            return None
+        closest = ((center[0] - px) * dx + (center[1] - py) * dy) / (dx**2 + dy**2)
+        low, high = 0, max(0, min(30, closest))
+        if gap(high) > 1200:
+            return None
+        for _ in range(60):
+            mid = (low + high) / 2
+            if gap(mid) <= 1200:
+                high = mid
+            else:
+                low = mid
+        return high
+
+    rng = Random(507)
+    tested = set()
+    for _ in range(12000):
+        x, y = (rng.randint(-7000, 7000) for _ in range(2))
+        a, b = (rng.randint(-550, 550) for _ in range(2))
+        boards = {600 + j: Board({1: (x + j * a, y + j * b)}, {}, (), (), (), ()) for j in range(3)}
+        actual = forecast(boards, 602, 1, tower)
+        expected = first_entry(x + 2 * a, y + 2 * b, a, b)
+        if expected is None:
+            assert actual is None
+            tested.add("unavailable")
+        else:
+            assert actual is not None and expected - 1e-8 <= actual[0] < expected + 0.10000001
+            tested.add("now" if expected == 0 else "later")
+    assert tested == {"unavailable", "now", "later"}

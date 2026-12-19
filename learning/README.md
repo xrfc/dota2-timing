@@ -1,5 +1,7 @@
 # 独立学习区
 
+**[换区打野后，谁接下一波？](exercises/carry-relay.html)**　先试 11:00、12:00 和 13:00，再从 [14:00](exercises/carry-relay.html#exercise-a-840) 点“后一秒”。看队友离开后自己还剩几秒。选好再调打野时间和交接条件，最后核走位与实收。[复盘方法](../docs/carry-relay.md) · [学习笔记](docs/project-ml-notes.md#同一位置不一定是同一任务)
+
 **[打完架往哪走？](exercises/carry-routes.html)**　在 11:15、23:15、24:45 分别选路，再切换主任务和额外等兵时间。揭晓后点改判时刻重新试。先看谁有时间接钱，再看本人到底打了什么。[练习指南](../docs/carry-routes.md) · [只改一件事](docs/project-ml-notes.md#只改一件事建议会变吗)
 
 **[到了以后，该继续追吗？](exercises/carry-exit.html)**　从甲方 11:00 的掩护题开始，按秒前进，再揭晓路线。到 14:20 比较三秒和五秒的首笔收入。[观察起点与判断偏差](docs/project-ml-notes.md#什么时候才知道交战结束了) · [规则和空白](../docs/carry-exit.md)

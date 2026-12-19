@@ -1,5 +1,42 @@
 # 验证与交付
 
+## 换区接线复验
+
+[何时改道](carry-relay.md) · [授权边界](decisions/2026-12-19-carry-relay.md) · [公开清单](acceptance/carry-relay-20261219-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
+
+### 仅用仓库内容恢复练习
+
+在仓库根目录使用 Python 3.11 以上标准库。默认输出完整 JSON。公开入口固定使用[分线构造题](../src/dota_items/workflow/carry_relay_examples.py)与[战后构造题](../src/dota_items/workflow/carry_routes_examples.py)，不需要原始录像、个人配置或历史报告。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_relay.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_relay.py
+PYTHONPATH=src python3 -B -S scripts/review_carry_relay.py --text
+PYTHONPATH=src python3 -B -S scripts/review_carry_relay.py --html
+```
+
+从 `b96a5deb` 以 `git archive` 导出清单的 112 份源码和资产、清单本身与生成的 HTML。Python 3.12 与 3.13 分别核过 JSON、文字和 HTML 摘要。仅改副本脚本一行，校验拒绝，恢复后通过。空副本没有注册材料，受限入口拒绝写出。校验失败应检查版本和资产来源，不能直接覆盖旧指纹。
+
+### 交接与揭晓检查
+
+```bash
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_relay*.py tests/test_carry_routes*.py tests/test_architecture.py tests/test_docs_links.py
+PYTHONPATH=src .venv/bin/python -B learning/tests/browser_check.py
+PYTHONPATH=src .venv/bin/python -B scripts/check.py --scope all
+```
+
+- 对全部 679 个构造暂停限制位置读取上限，拒绝当秒和未来事件，清空收款索引，重建当前条件和 28 种试算。另核同前缀不同结局、视野遮挡、代际替换、己塔变化、无合格一号位和镜像阵营。
+- 用距离最近点与二分法独立核 12,000 条构造直行轨迹，覆盖已进圈、侧向掠过、不能及时进圈和移动跳变。对两组练习逐段按原始事件次序核本人 28 笔及 10 笔付款的秒、类别和金额。停留变短不能让原本可行的绕野路线失效。
+- 复验交接落空、第二组剩余时间、本人转身与实际站位、队友和本人分别命中、同批收入、重选后首笔及整段小计。截断秒另核。公开题和本地报告的页面范围、输出权限、覆盖拒绝使用构造替身检查。
+- 320、390、560、768、1024 和 1440 六种宽度检查离线、触摸、键盘与直达时刻。另在 320 和 1440 宽度逐一打开文档中 22 个直达位置，每种宽度分别渲染 679 个暂停与揭晓，核 19,012 组时间与交接设置的建议、理由、交接落空说明及清空旧结果。
+- 串行全量验收比较前后分支、提交、索引、状态、跟踪及未跟踪源码指纹。最终计数和远端结果按提交记入草稿 PR。
+
+### 受限录像分支的恢复条件
+
+本阶段没有重解析许可，未读取原件或工作区单场内容。上轮匿名结果没有保存足够的逐秒来兵及全部队友位置。不能用汇总计数补造接线轨迹。
+
+只有获得对应单场、目的和范围的单独许可，才可在原工作区新进程使用 `PYTHONPATH=src .venv/bin/python -B scripts/review_carry_relay.py --fixture`。命令没有路径参数或下载回退。先后核本轮与前序清单。一次原解析按原身份与时间窗检查宏观、连续路线、支援、到场退出、战后路线五份旧投影逐字节相同，再生成本地匿名复盘。只允许 `reports/relay-20261219/anonymous/` 内的 `relay.json`、`relay.md`、`carry-relay.html`，目录 `0700`、文件 `0600`。拒绝软链接、硬链接、宽权限文件和已有结果差异。单场内容、统计、结论及截图不进入仓库、PR 或 CI。
+
 ## 战后选路复验
 
 [比较方法](carry-routes.md) · [授权与实现选择](decisions/2026-12-19-carry-routes.md) · [独立构造清单](acceptance/carry-routes-20261219-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
