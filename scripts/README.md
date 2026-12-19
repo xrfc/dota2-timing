@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[交接失效后的回防](../docs/carry-defense.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_defense.py --check` 核验构造题、离线页与源码指纹。无参数输出 JSON，`--text` 输出文字，`--html` 输出离线练习。受限入口只在另获单独许可时按[复验说明](../docs/validation-and-delivery.md#回防取舍复验)使用。
+
 [换区后的接线分工](../docs/carry-relay.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_relay.py --check` 复验两组构造练习。无参数输出 JSON，`--text` 输出复盘文字，`--html` 输出离线页。单独授权才可使用受限入口，见[复验与恢复](../docs/validation-and-delivery.md#换区接线复验)。
 
 [战后选路](../docs/carry-routes.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_routes.py --check` 核对构造练习与源码。无参数输出 JSON，`--text` 输出文字复盘，`--html` 输出离线页。受限模式仅可按[原工作区核查条件](../docs/validation-and-delivery.md#战后选路复验)使用，不能指定输入、输出或联网补齐材料。

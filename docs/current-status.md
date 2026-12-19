@@ -1,6 +1,8 @@
 # 当前状态（2026-12-19）
 
-**[当前重点为换区后的接线分工](development-plan-2026-10-30.md#2026-12-19-换区后的接线分工)**　[多打一组、回线或交给队友](carry-relay.md)对齐来兵、脚程、接线人方向和两侧塔压。[离线练习](../learning/exercises/carry-relay.html)可以逐秒改选、试算交接落空的备选，核本人改道与实收。公开页只含构造题。另按许可复核同一场，单场索引与结论只留原工作区。[复验与恢复](validation-and-delivery.md#换区接线复验)
+**[当前重点为交接失效后的回防](development-plan-2026-10-30.md#2026-12-19-交接失效后的回防)**　[传塔、换人与对侧资源](carry-defense.md)沿同一波兵比较落点、赶到时间、两侧塔压与当前投入。[离线练习](../learning/exercises/carry-defense.html)先选择再看实际轨迹和本人收款。公开验证使用构造材料。按单独许可完成一次同一份原材料的受限核验，匿名索引与结论只在原工作区。本轮许可已用完。
+
+**[换区后的接线分工](development-plan-2026-10-30.md#2026-12-19-换区后的接线分工)**　[多打一组、回线或交给队友](carry-relay.md)对齐来兵、脚程、接线人方向和两侧塔压。[离线练习](../learning/exercises/carry-relay.html)可以逐秒改选、试算交接落空的备选，核本人改道与实收。公开页只含构造题。另按许可复核同一场，单场索引与结论只留原工作区。[复验与恢复](validation-and-delivery.md#换区接线复验)
 
 **[战后路线选择](development-plan-2026-10-30.md#2026-12-19-战后路线选择)**　[等兵、清线还是转野](carry-routes.md)对齐兵线到塔、本人接近、接应、退路、己塔压力和发育空档。[离线练习](../learning/exercises/carry-routes.html)可重选并核对实际命中与下一笔实收。单场结果仅留原工作区。[公开复验](validation-and-delivery.md#战后选路复验)
 

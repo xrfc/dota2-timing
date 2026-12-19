@@ -1,5 +1,42 @@
 # 验证与交付
 
+## 回防取舍复验
+
+[完整练习](../learning/exercises/carry-defense.html) · [三条路线的比较](carry-defense.md) · [用户要求与许可范围](decisions/2026-12-19-carry-defense.md) · [源码清单](acceptance/carry-defense-20261219-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
+
+### 从公开副本复原回防练习
+
+用 Python 3.11 以上标准库从仓库根目录运行。[脚本](../scripts/review_carry_defense.py)固定读取两组构造题，没有路径参数。默认输出完整 JSON，其他模式互斥。无需账号、原始录像、已生成的私有报告或网络。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_defense.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_defense.py
+PYTHONPATH=src python3 -B -S scripts/review_carry_defense.py --text
+PYTHONPATH=src python3 -B -S scripts/review_carry_defense.py --html
+```
+
+构造版固定在 `b5d97982`。用 `git archive` 仅导出清单内 123 份源码和资产、离线页、清单本身。Python 3.12、3.13 分别从 125 个文件的副本运行，JSON、文字与 HTML 的 SHA-256 均一致。分别改变副本中的页面、脚本、选择规则源码和清单，四次均拒绝，恢复后通过。不能绕开失配或直接覆盖已登记版本。
+
+### 时序、视野与交互
+
+```bash
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_defense*.py tests/test_carry_relay*.py tests/test_architecture.py tests/test_docs_links.py
+PYTHONPATH=src .venv/bin/python -B learning/tests/browser_check.py
+PYTHONPATH=src .venv/bin/python -B scripts/check.py --scope all
+```
+
+- 首次合并架构专项时，文档的路线 B 模块计数未同步，已按登记表更新并复验。旧阶段的投影、清单和指纹不变。
+- 14 道新构造题、187 个暂停。每秒移除未来位置、当秒及后续动作与收款索引，重建原分线、触发条件和全部 48 组试算。核对阵营镜像、敌方不可见位置、同一时刻不同后续、原人恢复、代际更换、塔与进圈时限中断。上轮 14 个换区起点复验，修正已出手队友被误判改道的四段。
+- 卷轴数量、栏位、激活与冷却、近期施放、蓝量和已知状态分别缺证。另用 200 组固定随机位置与速度检查落地后路程、直行和绕行。覆盖最近塔危险、后段才遇敌、刚丢视野、塔快撑不住、同段竞争位移、近处多座塔、新任务和第二次断点。对每个付款逐条核本人、接收顺序、同批并列、接触和命中，不能跨落地时刻借旧动作。
+- 浏览器回归覆盖 320、390、560、768、1024、1440 六种宽度，核无网、触屏、换段、直达秒、只改一项、重选和清空揭晓。另在 320、1440 宽度用键盘切题，逐一渲染 187 个暂停和揭晓，并对照每种宽度下的 8,976 组试算与 Python 结果。没有网络请求。属于程序验收，未做真人效果评估。
+- 串行全量检查前后比对分支、提交、树、索引、状态与跟踪及未跟踪源码指纹。全量结果、环境跳过和 GitHub 两类检查按提交记录在草稿 PR 中。
+
+### 受限回防核查
+
+前序汇总没有保存所有候选落点的逐秒证据。只有再次获得对应单场、范围与用途的明确许可，才可在原工作区用新进程运行 `PYTHONPATH=src .venv/bin/python -B scripts/review_carry_defense.py --fixture`。该分支使用已登记解析器、同一材料、同一身份规则与已有字段。先后复核公开清单，对比宏观、连续路线、支援、到场退出、战后选路及换区接线六份旧投影。没有下载回退。工作区固定输出到 `reports/defense-20261219/anonymous/`，内有 `defense.json`、`defense.md` 和 `carry-defense.html`，目录 `0700`，文件 `0600`。链接、权限和已有文件差异验证使用构造替身，不读取录像。
+
+本轮按许可分步调用同一工作流。原件只作一次既定的双遍时钟解析。先复现六份旧结果，后续只复用内存观察。核对完整入口与旧投影入口的一致性，另检本方视野、时间截断、分线与排除原因、时限、可核的动作和账目。缺证时保留空结果，不能把未触发的分支计作实战验证。已核匿名输出、重复保存、索引及无网页面的读取。进程已关闭，本次许可用完。单场的内容、是否触发、数量、判断和截图均不进入仓库、PR 或 CI。
+
 ## 换区接线复验
 
 [何时改道](carry-relay.md) · [授权边界](decisions/2026-12-19-carry-relay.md) · [公开清单](acceptance/carry-relay-20261219-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)

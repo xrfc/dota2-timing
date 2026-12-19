@@ -1,5 +1,9 @@
 # 一号位开局研究与跨图集成
 
+## 交接失效之后，花这张 TP 值不值
+
+[从接战到回防](../learning/exercises/carry-defense.html#exercise-a-660)把一号位接近队友、交手暂停、收线、换区和分线失效串到同一时钟。对比[另一人已经接替](../learning/exercises/carry-defense.html#exercise-a-720)和[对侧正在推塔](../learning/exercises/carry-defense.html#exercise-a-780)。旧阶段有独立的时刻编号，[新入口](carry-defense.md)在同一观察内通过命中、同代兵群和同一座塔重新关联。重新开题不能重复计算上一段的收入。各套独立练习恰好有相同分钟时也不跨练习拼接。
+
 ## 换区之后，下一波交给谁
 
 [接线复盘](carry-relay.md)取同一名一号位的打野命中，核对换区前的位置。若命中来自上一阶段，就能从[战后选路](../learning/exercises/carry-routes.html#forks-a-675)接到[打野次秒](../learning/exercises/carry-relay.html#prior-a-688)。上一阶段的目标计数缺少逐秒同代身份，不能直接还原来兵、队友方向或接线分工。新练习保留这一缺口，另用[只改来兵](../learning/exercises/carry-relay.html#exercise-a-720)和[只改队友](../learning/exercises/carry-relay.html#exercise-a-780)的场景验证差别。相同命中和收款可能在两个阶段被复查，不能跨阶段相加。

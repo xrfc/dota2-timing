@@ -1,5 +1,7 @@
 # Dota 2 离线分析与机器学习实践
 
+**[接线人撤走，值得交 TP 回防吗？](learning/exercises/carry-defense.html)**　走回去已经晚了。逐座检查落点和余程，看看换人接手、对侧换塔或继续打野的条件。先选再揭晓相符轨迹、到位和本人收款。[时间与判断依据](docs/carry-defense.md)
+
 **[换区打野后，下一波线谁来接？](learning/exercises/carry-relay.html)**　从一号位的视角，比较再打一组、现在回线和让队友接线。逐秒看队友转身时自己还来不来得及补位，核对本人后续实收。[复盘方法](docs/carry-relay.md) · [构造练习复验](docs/validation-and-delivery.md#换区接线复验)
 
 **[打完架，等兵推塔、清线再走还是转野？](learning/exercises/carry-routes.html)**　同一秒比较三条路，到塔外要等多久、收兵能否缓解塔压、转野后退路怎样。可以逐秒重选，再看本人命中和实际入账。[三题对照](docs/carry-routes.md) · [离线复验](docs/validation-and-delivery.md#战后选路复验)

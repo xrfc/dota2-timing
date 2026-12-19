@@ -1,5 +1,7 @@
 # 独立学习区
 
+**[走回去已晚，值得交 TP 吗？](exercises/carry-defense.html)**　先看 [11:00](exercises/carry-defense.html#exercise-a-660) 和 [12:00](exercises/carry-defense.html#exercise-a-720)。再去 [15:00](exercises/carry-defense.html#exercise-a-900) 比较两座落点，[17:00](exercises/carry-defense.html#exercise-a-1020) 换读条假设。最后对照 [13:00](exercises/carry-defense.html#exercise-a-780) 和 [23:00](exercises/carry-defense.html#exercise-a-1380)，看两侧都在掉血时该不该换塔。[判断依据](../docs/carry-defense.md)
+
 **[换区打野后，谁接下一波？](exercises/carry-relay.html)**　先试 11:00、12:00 和 13:00，再从 [14:00](exercises/carry-relay.html#exercise-a-840) 点“后一秒”。看队友离开后自己还剩几秒。选好再调打野时间和交接条件，最后核走位与实收。[复盘方法](../docs/carry-relay.md) · [学习笔记](docs/project-ml-notes.md#同一位置不一定是同一任务)
 
 **[打完架往哪走？](exercises/carry-routes.html)**　在 11:15、23:15、24:45 分别选路，再切换主任务和额外等兵时间。揭晓后点改判时刻重新试。先看谁有时间接钱，再看本人到底打了什么。[练习指南](../docs/carry-routes.md) · [只改一件事](docs/project-ml-notes.md#只改一件事建议会变吗)
