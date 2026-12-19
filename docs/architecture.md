@@ -1,5 +1,9 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-19）
 
+## 接线失效后的回防
+
+[回防入口](../src/dota_items/data/carry_defense.py)从同一份换区观察核验[原分工与失效时点](../src/dota_items/data/carry_defense_handoff.py)。[两侧压力与资源](../src/dota_items/data/carry_defense_map.py)和[卷轴与各塔路线](../src/dota_items/data/carry_defense_teleport.py)仅使用当时可见信息。[比较](../src/dota_items/data/carry_defense_choice.py)返回各假设下的选择与暂缓原因。揭晓后单独核[到场、同批兵、同塔](../src/dota_items/data/carry_defense_evidence.py)和[实收](../src/dota_items/data/carry_defense_trail.py)，谨慎衔接一次符合传塔特征的跳变。沿用原解析、可见性、身份与记账接口。新增[构造场景](../src/dota_items/workflow/carry_defense_examples.py)不依赖单场资料。
+
 ## 换区后的下一波兵
 
 [接线工作流](../src/dota_items/workflow/carry_relay.py)把独立练习与上一阶段练习送进同一个复盘入口。[文字复盘](../src/dota_items/workflow/carry_relay_notes.py)列出换区与交接依据，[离线图页](../src/dota_items/workflow/carry_relay_report.py)用分开的表保存暂停条件、28 组试算和揭晓证据。受限分支另核五份前序结果，只写原工作区。
@@ -247,7 +251,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 346 / 3 | 147 |
+| `awareness` | 路线B 意识决策 | 354 / 3 | 147 |
 <!-- /track-table -->
 
 依赖规则：
