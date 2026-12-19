@@ -71,6 +71,6 @@
 
 ## 验证范围
 
-[新题](../src/dota_items/workflow/carry_relay_examples.py)含 14 段、399 个暂停，297 个时刻有进圈时间，只有 3 个时刻同时满足默认三路条件。[上阶段构造题](../src/dota_items/workflow/carry_routes_examples.py)接上 10 段、280 个暂停，均无可靠时限。两组用于工程验证，不能估计实战发生率、胜率、策略优劣或未走路线的收益。没有新采集、扩大窗口、调整段位与版本口径、改标签、改划分或训练。真实录像的交接判断仍待单独授权核验。
+[新题](../src/dota_items/workflow/carry_relay_examples.py)含 14 段、399 个暂停，297 个时刻有进圈时间，只有 3 个时刻同时满足默认三路条件。[上阶段构造题](../src/dota_items/workflow/carry_routes_examples.py)接上 10 段、280 个暂停，均无可靠时限。两组用于工程验证，不能估计实战发生率、胜率、策略优劣或未走路线的收益。没有新采集、扩大窗口、调整段位与版本口径、改标签、改划分或训练。另按本轮许可在原工作区重解析同一材料，仅核上述窗口与原字段。重算前序结果和自身一致性不能证明打法正确。单场覆盖、事实与判断仅保留在原工作区。
 
 [阶段总结](stage-summaries.md#12-月-19-日换区后的接线分工) · [学习笔记](../learning/docs/project-ml-notes.md#同一位置不一定是同一任务) · [执行计划](development-plan-2026-10-30.md#2026-12-19-换区后的接线分工) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
