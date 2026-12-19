@@ -6,10 +6,11 @@ from .carry_exit_examples import CAMP, TOWER, _pay, _position, _unit
 from .carry_journey_examples import HITS, POSITIONS, _event, _identity
 from .carry_response_examples import OFF_MAP, WAVE, _tower
 
-SOON, SLOW, GROVE, DEFEND, ALONE, RETURN, LOST, READY, LATER = range(675, 1396, 90)
-STOPS = (SOON, SLOW, GROVE, DEFEND, ALONE, RETURN, LOST, READY, LATER)
-TOWER_X = 950
-LINE_X = -1350
+STOPS = tuple(range(675, 1486, 90))
+SOON, SLOW, GROVE, DEFEND, ALONE, RETURN, LOST, READY, LATER, CLOSE = STOPS
+TOWER_X = 1200
+LINE_X = -1580
+SIEGE = (3, 4, 6)
 
 
 def _fight(stop):
@@ -17,17 +18,17 @@ def _fight(stop):
 
 
 def _depth(stop):
-    return 1100 if stop in (GROVE, DEFEND) else 1650
+    return 1100 if stop in (GROVE, DEFEND, CLOSE) else 1650
 
 
 def _path(stop, d):
     depth = _depth(stop)
     if _fight(stop):
-        pts = ((0, 0, 0), (1, 300, 0), (6, 300, 0), (12, 0, depth))
-    elif stop == GROVE:
+        pts = ((0, 0, 0), (1, 280, 0), (2, 280, 0), (3, 560, 0), (6, 560, 0), (12, 0, depth))
+    elif stop in (GROVE, CLOSE):
         pts = ((0, 0, 0), (4, 0, depth))
     elif stop == RETURN:
-        pts = ((0, 0, 0), (1, 300, 0), (6, -1100, 0), (8, -1100, 0), (15, 0, depth))
+        pts = ((0, 0, 0), (1, 280, 0), (6, -1100, 0), (8, -1100, 0), (15, 0, depth))
     else:
         pts = ((0, 0, 0), (4, -1100, 0), (6, -1100, 0), (13, 0, depth))
     return tuple(_position([(p[0], p[i]) for p in pts], d) for i in (1, 2))
@@ -64,7 +65,7 @@ def _person(i, t, stop, d, gold):
 
 
 def _farm(stop):
-    if stop == GROVE:
+    if stop in (GROVE, CLOSE):
         return ((4, 14, 27), (6, 14, 36))
     if _fight(stop):
         return ((12, 14, 27), (14, 14, 36))
@@ -77,7 +78,7 @@ def _road(stop, d):
     towers = []
     units = []
     if -12 <= d <= 15:
-        damage = sum(1 for x in (2, 4, 6) if d > x) if _fight(stop) else 0
+        damage = sum(1 for x in SIEGE if d > x) if _fight(stop) else 0
         towers.append(dict(_tower(78, TOWER_X, 1550 - 90 * damage), team=3))
         if stop == DEFEND:
             towers.append(_tower(79, -1550, 1700 - 75 * max(0, min(10, d + 4))))
@@ -107,7 +108,7 @@ def example():
     for stop in STOPS:
         events.extend((_event(stop - 7, 5, 1), _event(stop - 6, 0, 5)))
         if _fight(stop):
-            events.extend(_event(stop + d, 0, TOWER) for d in (2, 4, 6))
+            events.extend(_event(stop + d, 0, TOWER) for d in SIEGE)
             events.append(_pay(stop + 7, 38, 9))
         for d, k, v in _farm(stop):
             events.extend((_event(stop + d, 0, WAVE if k == 13 else CAMP), _pay(stop + d, v, k)))

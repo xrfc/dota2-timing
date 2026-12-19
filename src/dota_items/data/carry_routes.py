@@ -9,7 +9,7 @@ from .carry_exit_window import HORIZON, QUIET, bouts
 from .carry_journey_map import Track
 from .carry_journey_role import identify
 from .carry_macro_evidence import Observations
-from .carry_routes_choice import compare
+from .carry_routes_choice import ROUTES, compare
 from .carry_routes_context import Map, freeze
 from .carry_routes_trail import cutoff, reveal
 
@@ -123,7 +123,14 @@ def _side(side, geometry):
     if len(paid) != len(set(paid)):
         raise ValueError("Payment counted twice")
     states = Counter(b["state"] for entry in index for b in entry["bouts"])
+    pauses = [p for c in rows for p in c["pauses"]]
     summary = dict(
+        seconds=len(pauses),
+        visible=sum(all(p["view"]["options"].values()) for p in pauses),
+        comparable=sum(len(p["decision"]["available"]) == len(ROUTES) for p in pauses),
+        initial_comparable=sum(
+            len(c["pauses"][0]["decision"]["available"]) == len(ROUTES) for c in rows
+        ),
         signals=len(index),
         arrived=sum(i["state"] != "absent" for i in index),
         bouts=states,

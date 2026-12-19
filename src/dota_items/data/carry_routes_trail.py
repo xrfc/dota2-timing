@@ -1,11 +1,15 @@
 """Reveal the evidence after a pause without attributing the next engagement's income."""
 
 from collections import Counter
-from math import hypot
+from math import dist, hypot
 
+from .carry_exit_context import TOWER_DANGER
 from .carry_exit_farm import after
-from .carry_journey_map import AREA
+from .carry_journey_map import AREA, JUMP
+from .carry_macro import RADIUS
 from .carry_routes_choice import ROUTES
+from .carry_routes_context import _advance
+from .carry_routes_context import _wave as allies
 from .whole_wave_review import ACCESS
 
 
@@ -80,6 +84,45 @@ def _wave(geometry, at, end):
     return None
 
 
+def _forecasts(geometry, judgments, end):
+    """Check the observed tower and predicted creep separately, including later replans."""
+    if not geometry:
+        return []
+    frames, team = geometry.frames, geometry.track.team
+    result = []
+    for row in judgments:
+        t = row["view"]["at"]
+        opt = row["view"]["options"]["tower"]
+        if not opt or not opt["eta"] or t >= end:
+            continue
+        target = geometry.tower_key(t)
+        pos = target[0]
+        estimates = _advance(frames, team, t, pos)
+        keys = {k for k, v in estimates.items() if v == opt["eta"]}
+        prev = allies(frames[t], team)
+        entry = match = None
+        reason = "cut"
+        for s in range(t + 1, end):
+            count = geometry.wave_at(target, s)
+            if count is None:
+                reason = "tower"
+                break
+            now = allies(frames[s], team)
+            keys = {k for k in keys if k in now and dist(prev[k], now[k]) <= JUMP}
+            if count and entry is None:
+                entry = s
+            if any(dist(now[k], pos) <= RADIUS for k in keys):
+                reason = "matched"
+                match = s
+                break
+            if not keys:
+                reason = "unit"
+                break
+            prev = now
+        result.append(dict(at=t, eta=opt["eta"], entry=entry, matched=match, reason=reason))
+    return result
+
+
 def _zone(pauses, geometry, at, end, actions):
     touched = {k: [t for t, h in actions.items() if h.get(k)] for k in ROUTES}
     nearby = {k: None for k in ROUTES}
@@ -94,42 +137,52 @@ def _zone(pauses, geometry, at, end, actions):
             if here and nearby[key] is None:
                 nearby[key] = t
     shifted = next((t for t in range(at + 1, end) if _moved(pauses, geometry, at, t)), None)
-    left = None
-    if touched["creep"]:
-        last = touched["creep"][-1]
-        left = next((t for t in range(last + 1, end) if _moved(pauses, geometry, last, t)), None)
     wild = touched["neutral"]
     siege = touched["tower"]
-    arrive = nearby["tower"]
+    wave = _wave(geometry, at, end)
+    stage = next(
+        (
+            t
+            for t in range(at, end)
+            if any(r["opposing"] and TOWER_DANGER < r["gap"] <= RADIUS for r in pauses[t]["towers"])
+        ),
+        None,
+    )
     held = bool(
         geometry
         and siege
-        and arrive is not None
-        and arrive < siege[0]
+        and stage is not None
+        and wave is not None
+        and stage < wave <= siege[0]
         and (target := geometry.tower_key(at))
         and all(
             geometry.tower_key(t) == target
             and sum(g["opposing"] for g in pauses[t]["towers"]) == 1
-            and any(g["opposing"] and g["gap"] <= ACCESS for g in pauses[t]["towers"])
-            for t in range(arrive, siege[0] + 1)
+            and any(
+                g["opposing"]
+                and g["gap"] <= RADIUS
+                and (g["gap"] > TOWER_DANGER if t < wave else g["creeps"])
+                for g in pauses[t]["towers"]
+            )
+            for t in range(stage, siege[0] + 1)
         )
     )
     return dict(
         held=held,
         nearby=nearby,
         hits=touched,
-        left=left,
         shifted=shifted,
         moved_to_wild=bool(wild) and _moved(pauses, geometry, at, wild[0]),
-        wave=_wave(geometry, at, end),
+        wave=wave,
+        stage=stage,
     )
 
 
-def _opening(steps, prior, zone, money, judgments):
+def _opening(legs, prior, zone, money, judgments):
     """Do not conflate a first hit, collection, leaving the area or a completed objective."""
-    if not steps:
+    if not legs:
         return "unobserved"
-    t, kinds = steps[0]["at"], steps[0]["kinds"]
+    kinds = legs[0]["kinds"]
     if len(kinds) != 1:
         return "mixed"
     kind = kinds[0]
@@ -140,20 +193,18 @@ def _opening(steps, prior, zone, money, judgments):
             return "continued"
         if goal and goal["wave"]:
             return "with_wave"
-        if (
-            not prior
-            and zone["wave"] is not None
-            and view["at"] < zone["wave"] <= t
-            and zone["held"]
-            and zone["nearby"]["tower"] < zone["wave"]
-        ):
+        if not prior and zone["held"]:
             return "wait_possible"
         return "hit_tower"
     if kind == "creep":
-        if zone["left"] is None:
+        left = legs[0]["left"]
+        if left is None:
             return "line"
         if any(
-            p["kind"] == "creep" and p["proof"] == "new" and p["paid"] < zone["left"]
+            p["kind"] == "creep"
+            and p["proof"] == "new"
+            and p["paid"] < left
+            and p["damage"] in legs[0]["hits"]
             for p in money["rows"]
         ):
             return "collected_left"
@@ -161,6 +212,43 @@ def _opening(steps, prior, zone, money, judgments):
     if prior:
         return "later_wild"
     return "wild_shift" if zone["moved_to_wild"] else "wild"
+
+
+def _legs(steps, pauses, geometry, at, end, money, judgments):
+    """Consecutive targets. A second wave in a new area must not hide an earlier exit."""
+    legs = []
+    for step in steps:
+        t = step["at"]
+        if (
+            not legs
+            or legs[-1]["kinds"] != step["kinds"]
+            or _moved(pauses, geometry, legs[-1]["last"], t)
+        ):
+            legs.append(
+                dict(
+                    first=t,
+                    kinds=step["kinds"],
+                    hits=[],
+                    gold=0,
+                    call=judgments[t - at]["decision"]["call"],
+                )
+            )
+        legs[-1]["hits"].append(t)
+        legs[-1]["last"] = t
+    for i, leg in enumerate(legs):
+        last = leg["last"]
+        until = legs[i + 1]["first"] + 1 if i + 1 < len(legs) else end
+        leg["left"] = next(
+            (s for s in range(last + 1, until) if _moved(pauses, geometry, last, s)), None
+        )
+        leg["gold"] = sum(
+            r["gold"]
+            for r in money["rows"]
+            if r["proof"] == "new" and r["damage"] in leg["hits"] and r["kind"] in leg["kinds"]
+        )
+    if sum(leg["gold"] for leg in legs) != sum(money["total"].values()):
+        raise ValueError("Missing or duplicated farm leg")
+    return legs
 
 
 def reveal(study, at, end, stop, payments, judgments, geometry):
@@ -173,6 +261,7 @@ def reveal(study, at, end, stop, payments, judgments, geometry):
     money = _money(payments, actions, at, end)
     steps = _hit_rows(actions)
     zone = _zone(pauses, geometry, at, end, actions)
+    legs = _legs(steps, pauses, geometry, at, end, money, judgments)
     check = None
     if steps:
         t = steps[0]["at"]
@@ -190,9 +279,11 @@ def reveal(study, at, end, stop, payments, judgments, geometry):
         stop=stop,
         cut=boundary,
         prior=prior,
+        forecasts=_forecasts(geometry, judgments, end),
+        legs=legs,
         steps=steps,
         zone=zone,
-        opening=_opening(steps, prior, zone, money, judgments),
+        opening=_opening(legs, prior, zone, money, judgments),
         check=check,
         fire=[t for t, h in actions.items() if h.get("tower_in")],
         travel=[t for t, h in actions.items() if h.get("travel_cast")],

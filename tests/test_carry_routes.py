@@ -39,6 +39,7 @@ def test_pressure_and_farm_pairs(cases):
         x.LOST: ("creep", "collected_left"),
         x.READY: ("tower", "with_wave"),
         x.LATER: ("creep", "collected_left"),
+        x.CLOSE: ("neutral", "wild_shift"),
     }
     for t, (call, opening) in expected.items():
         p = _p(cases, t)
@@ -72,9 +73,10 @@ def test_separate_walk_wait_and_extra_travel(cases):
     p = _p(cases)
     opt = p["view"]["options"]
     costs = p["decision"]["costs"]
-    assert opt["tower"]["walk"] == 1 and opt["tower"]["eta"] == 2
-    assert costs["tower"] == dict(block=[], ready=2, wait=1, extra=2.1)
-    assert costs["creep"] == dict(block=[], ready=2.4, wait=None, extra=2.9)
+    assert opt["tower"]["walk"] == 1.9 and opt["tower"]["eta"] == 2
+    assert opt["tower"]["edge"] == 1 and opt["tower"]["inside"] == 0.9
+    assert costs["tower"] == dict(block=[], ready=2.9, wait=1, extra=3.2)
+    assert costs["creep"] == dict(block=[], ready=3.1, wait=None, extra=3.9)
     assert costs["neutral"]["ready"] == 3.4 and costs["neutral"]["extra"] is None
     for t in cases:
         for row in cases[t]["pauses"]:
@@ -98,6 +100,53 @@ def test_budget_only_changes_the_cost_of_waiting(cases):
     assert calls(x.LATER, "map") == ["creep", "creep", "tower", "tower"]
 
 
+def test_three_viable_alternatives_and_three_different_recommendations(cases):
+    selected = [_p(cases, t)["decision"] for t in (x.SOON, x.LATER, x.CLOSE)]
+    assert [d["call"] for d in selected] == list(ROUTES)
+    assert all(d["available"] == list(ROUTES) for d in selected)
+    assert all(d["variants"]["4"]["map"]["call"] == "tower" for d in selected)
+    for case in cases.values():
+        for p in case["pauses"]:
+            d = p["decision"]
+            for n, policies in d["variants"].items():
+                for result in policies.values():
+                    if result["call"] in ROUTES:
+                        assert result["call"] in d["allowed"][n]
+                    else:
+                        assert not d["allowed"][n]
+
+
+def test_no_wait_advice_inside_an_empty_tower_zone():
+    _, f, e = x.example()
+    t = x.SOON
+    f[t]["heroes"]["fake-0"]["x"] = 16384 + 400
+    v = _snapshot(f, e, t)
+    assert v["exposed"] and v["options"]["tower"]["eta"] == 2
+    assert compare(v)["reason"] == "uncovered" and not compare(v)["available"]
+    assert compare(v)["call"] == "retreat"
+
+
+def test_recheck_ties_the_forecast_to_the_creep_not_just_the_tower():
+    h, f, e = x.example()
+    f[x.SOON + 2]["units"][0]["entity_serial"] += 1
+    f[x.SOON + 2]["units"].append(dict(x._unit(705, 100, 2), y=16384))
+    c = routes.review(h, f, e)["teams"][0]["cases"][0]
+    assert c["actual"]["zone"]["wave"] == x.SOON + 2
+    first = c["actual"]["forecasts"][0]
+    assert first == dict(at=x.SOON, eta=2, entry=x.SOON + 2, matched=None, reason="unit")
+    assert c["pauses"][0]["decision"]["reason"] == "wait"
+
+
+def test_each_gold_packet_reappears_in_exactly_one_leg(cases):
+    for c in cases.values():
+        a = c["actual"]
+        assert sum(leg["gold"] for leg in a["legs"]) == sum(a["money"]["total"].values())
+        assert [t for leg in a["legs"] for t in leg["hits"]] == [s["at"] for s in a["steps"]]
+    leg, wild = cases[x.SLOW]["actual"]["legs"]
+    assert leg["gold"] == 71 and wild["gold"] == 63 and leg["last"] < leg["left"] <= wild["first"]
+    assert cases[x.CLOSE]["actual"]["stop"] == "truncated"
+
+
 @pytest.mark.parametrize(
     ("updates", "call"),
     [
@@ -106,6 +155,7 @@ def test_budget_only_changes_the_cost_of_waiting(cases):
         (dict(danger="missing"), "hold"),
         (dict(controlled=True), "hold"),
         (dict(foes=1), "hold"),
+        (dict(exposed=True), "retreat"),
         (dict(fog=4), "hold"),
         (dict(defend=1), "defend"),
     ],

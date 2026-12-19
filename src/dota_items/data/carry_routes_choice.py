@@ -19,6 +19,8 @@ def _stop(v):
         return "retreat", v["danger"]
     if v["controlled"]:
         return "hold", "control"
+    if v["exposed"]:
+        return "retreat", "uncovered"
     if v["foes"]:
         return "hold", "nearby"
     if _fresh(v["fog"]):
@@ -62,7 +64,9 @@ def _cost(v, key):
             ready = None
             wait = 0 if eta == 0 else None
         else:
-            ready = max(eta, walk)
+            # Hold outside the danger zone. Enter only after the wave would be
+            # present, then account for the rest of the walk to the common radius.
+            ready = walk if not eta else max(walk, round(eta + r["inside"], 1))
             wait = round(ready - walk, 1)
     extra = None
     wild = v["options"]["neutral"]
@@ -86,25 +90,33 @@ def _farm(v, costs):
     return ("creep" if a <= b else "neutral"), "sooner" if a != b else "tie"
 
 
-def _select(v, costs, priority, budget):
+def _available(v, costs, budget):
     if stop := _stop(v):
-        return stop
-    lane = v["options"]["creep"]
+        return [], stop
+    options = [k for k in ROUTES if not costs[k]["block"]]
     if v["defend"]:
-        if not costs["creep"]["block"] and lane["relief"]:
-            return "creep", "defend_wave"
-        return "defend", "check_defense"
+        if "creep" in options and v["options"]["creep"]["relief"]:
+            return ["creep"], ("creep", "defend_wave")
+        return [], ("defend", "check_defense")
 
+    if "tower" in options:
+        if costs["tower"]["wait"] > budget:
+            options.remove("tower")
+            if not options:
+                return [], ("hold", "too_long")
+        elif v["distant"] and not v["options"]["tower"]["wave"]:
+            options.remove("tower")
+            farm = _farm(v, costs)
+            return options, (farm[0] if farm else "hold", "other_tower")
+    return options, None
+
+
+def _select(v, costs, priority, options):
+    farm = _farm(v, costs)
+    if "tower" not in options:
+        return farm or ("hold", "none")
     tower = v["options"]["tower"]
     push = costs["tower"]
-    farm = _farm(v, costs)
-    if push["block"] or push["wait"] > budget:
-        if farm:
-            return farm
-        return "hold", "too_long" if not push["block"] else "none"
-
-    if v["distant"] and not tower["wave"]:
-        return ("hold", "other_tower") if not farm else (farm[0], "other_tower")
     if priority == "farm" and farm:
         return farm
     if tower["wave"]:
@@ -128,9 +140,17 @@ def compare(v):
     """Keep all three costs even when safety or defense takes precedence."""
     costs = {k: _cost(v, k) for k in ROUTES}
     variants = {}
+    allowed = {}
     for n in DELAYS:
+        allowed[str(n)], fixed = _available(v, costs, n)
         variants[str(n)] = {}
         for priority in PRIORITIES:
-            call, reason = _select(v, costs, priority, n)
+            call, reason = fixed or _select(v, costs, priority, allowed[str(n)])
             variants[str(n)][priority] = dict(call=call, reason=reason)
-    return dict(**variants[str(LOOK)]["balanced"], costs=costs, variants=variants)
+    return dict(
+        **variants[str(LOOK)]["balanced"],
+        costs=costs,
+        variants=variants,
+        allowed=allowed,
+        available=allowed[str(LOOK)],
+    )

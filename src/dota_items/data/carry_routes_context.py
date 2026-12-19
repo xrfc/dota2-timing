@@ -66,18 +66,19 @@ def _wave(frame, team):
     return result
 
 
-def _eta(frames, team, t, tower):
+def _advance(frames, team, t, tower):
     if t - STEP < START:
-        return None
+        return {}
     history = [_wave(frames[s], team) for s in range(t - STEP, t + 1)]
-    return min(
-        (
-            eta
-            for key in history[-1]
-            if (eta := _arrival([row.get(key) for row in history], tower)) is not None
-        ),
-        default=None,
-    )
+    return {
+        key: eta
+        for key in history[-1]
+        if (eta := _arrival([row.get(key) for row in history], tower)) is not None
+    }
+
+
+def _eta(frames, team, t, tower):
+    return min(_advance(frames, team, t, tower).values(), default=None)
 
 
 def _time(length, rate):
@@ -104,6 +105,8 @@ def _tower(goal):
         **_option(goal["gap"], goal["defenders"]),
         wave=goal["creeps"],
         eta=0 if goal["creeps"] else None,
+        edge=None,
+        inside=None,
         teammates=max(0, goal["heroes"] - int(goal["gap"] <= RADIUS)),
         hp=goal["hp"],
         loss=goal["loss"],
@@ -246,6 +249,8 @@ class Map:
             ):
                 raise ValueError("Inconsistent tower")
             tower["teammates"] = sum(dist(pos, p) <= RADIUS for p in world.allies)
+            tower["edge"] = _time(dist(here, pos) - TOWER_DANGER, rate["reference"])
+            tower["inside"] = _time(min(dist(here, pos), TOWER_DANGER) - ACCESS, rate["reference"])
             nearest["tower"] = pos
             if not tower["wave"]:
                 tower["eta"] = _eta(self.frames, track.team, t, pos)
@@ -304,6 +309,7 @@ def freeze(pause, geometry=None):
         near_line=actor["near_line"],
         near_wild=actor["near_wild"],
         fire=recent["tower_in"],
+        exposed=any(g["opposing"] and g["gap"] <= TOWER_DANGER and not g["creeps"] for g in goals),
         pushing=recent["tower_out"],
         danger=danger(pause),
         controlled=actor["control"] is None
