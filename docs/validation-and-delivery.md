@@ -2,7 +2,7 @@
 
 ## 回防取舍复验
 
-[完整练习](../learning/exercises/carry-defense.html) · [三条路线的比较](carry-defense.md) · [用户要求与许可范围](decisions/2026-12-19-carry-defense.md) · [源码清单](acceptance/carry-defense-20261219-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
+[完整练习](../learning/exercises/carry-defense.html) · [三条路线的比较](carry-defense.md) · [用户要求与许可范围](decisions/2026-12-19-carry-defense.md) · [当前源码清单](acceptance/carry-defense-20261219-002.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
 
 ### 从公开副本复原回防练习
 
@@ -16,6 +16,10 @@ PYTHONPATH=src python3 -B -S scripts/review_carry_defense.py --html
 ```
 
 构造版固定在 `b5d97982`。用 `git archive` 仅导出清单内 123 份源码和资产、离线页、清单本身。Python 3.12、3.13 分别从 125 个文件的副本运行，JSON、文字与 HTML 的 SHA-256 均一致。分别改变副本中的页面、脚本、选择规则源码和清单，四次均拒绝，恢复后通过。不能绕开失配或直接覆盖已登记版本。
+
+首次提交 `144570c4` 的两组远端任务均报回防命令行脚本的 I001。本地已有 Ruff 缓存未发现。用 `.venv/bin/ruff check --no-cache .` 复现，原因是导入排序，已在 `e0feb049` 修正。[初版清单](acceptance/carry-defense-20261219-001.json)保持不变。需要复原初版时，从 `b5d97982` 导出初版登记的文件。新检出使用 [002](acceptance/carry-defense-20261219-002.json)，仅 CLI 和指定清单路径的工作流两份源码指纹变化。新增回归锁定首版清单与两版的输出一致性。规则、构造输入、文字和 HTML 均未变。受限核对用的是初版，修正时没有重读录像。
+
+按 002 从 `e0feb049` 重新导出 125 个文件，在相同的两个 Python 版本上分别复验，输出比对与四类改动检测均通过。完整检查使用新的 Ruff 缓存目录，另用 `.venv/bin/ruff format --no-cache --check .` 复核格式。
 
 ### 时序、视野与交互
 
