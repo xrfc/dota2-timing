@@ -14,7 +14,7 @@ from .carry_relay_examples import example as earlier_exercise
 
 ROOT = Path(__file__).absolute().parents[3]
 PAGE = "learning/exercises/carry-defense.html"
-MANIFEST = "docs/acceptance/carry-defense-20261219-001.json"
+MANIFEST = "docs/acceptance/carry-defense-20261219-002.json"
 OUTPUT = "reports/defense-20261219/anonymous"
 
 

@@ -7,11 +7,10 @@ import logging
 import sys
 from pathlib import Path
 
-from dota_items.workflow.carry_defense_report import render
-
 from dota_items.storage import inside, json_bytes
 from dota_items.workflow import carry_defense
 from dota_items.workflow.carry_defense_notes import notebook
+from dota_items.workflow.carry_defense_report import render
 
 
 def main(argv=None):

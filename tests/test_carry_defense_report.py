@@ -273,3 +273,21 @@ def test_no_private_release_with_unsafe_destination(lesson, monkeypatch, tmp_pat
     with pytest.raises(ValueError):
         workflow._save(data)
     assert not (folder / "defense.json").exists() and not (folder / "carry-defense.html").exists()
+
+
+def test_second_pin_preserves_the_original_material_and_changes_only_two_sources():
+    original = ROOT / "docs/acceptance/carry-defense-20261219-001.json"
+    current = ROOT / workflow.MANIFEST
+    assert current.name == "carry-defense-20261219-002.json"
+    raw = original.read_bytes()
+    assert (
+        sha256(raw).hexdigest()
+        == "6d97db4d4c7f35a021df8cb7f7f86b03c496610f0847cf86df3fb926af2eaf57"
+    )
+    a, b = json.loads(raw), json.loads(current.read_bytes())
+    old, new = a.pop("source_sha256"), b.pop("source_sha256")
+    assert a == b and old.keys() == new.keys()
+    assert {key for key in old if old[key] != new[key]} == {
+        "scripts/review_carry_defense.py",
+        "src/dota_items/workflow/carry_defense.py",
+    }
