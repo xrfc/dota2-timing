@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src '<!--STYLE_HASH-->'; script-src '<!--SCRIPT_HASH-->'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <title>从拉野到收款 · 一号位合成复盘 009</title>
+  <style><!--STYLE--></style>
+</head>
+<body>
+  <header>
+    <div class="wrap strip">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="31" height="31" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <circle cx="18" cy="18" r="16"/>
+          <path d="M7 20h5l4-9 4 15 4-9h5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        一号位复盘 <span>009</span>
+      </div>
+      <p>合成练习 · 含答案</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="title">
+      <h1>从拉野到收款</h1>
+      <div class="modes" role="group" aria-label="选择题库">
+        <button id="original">原题</button><button id="examples">改题</button>
+      </div>
+    </div>
+    <noscript>离线复盘需要浏览器支持 JavaScript。也可用 wave-audit --details 查阅原始记录。</noscript>
+    <p role="alert" id="failure">正在核对合成记录。如未显示题目，请重新核验离线文件。</p>
+    <div id="desk" hidden>
+      <nav class="chooser" aria-label="选择复盘片段">
+        <label id="group">筛选原题<select id="filter"></select></label>
+        <div><label for="case">选择片段</label>
+          <span class="switcher">
+            <button type="button" id="prev" aria-label="上一题">‹</button>
+            <select id="case" aria-label="选择片段"></select>
+            <button type="button" id="next" aria-label="下一题">›</button>
+          </span>
+        </div>
+        <div class="offsets">
+          <span>选择起点</span>
+          <div class="modes" role="group" aria-label="选择起点">
+            <button id="first"></button><button id="neighbor"></button>
+          </div>
+        </div>
+      </nav>
+      <div class="prompt"><p id="cue"></p><button type="button" id="compare" hidden>对照原题</button></div>
+      <div id="inspect"></div>
+      <details class="counts">
+        <summary>原题汇总和核对规则</summary>
+        <div class="summary" id="totals"></div>
+        <p>每场有 00:46 和 35:40 两道题。这里只统计首秒起点的 30 秒窗，后一秒单独复盘。改题从指定原题复制记录，只在本例改动。来源编号要连同题目一起看。</p>
+        <p>各项分别核对，不能把上面的数字当成逐项筛选。整段串联要求本批至少两只起点可见己方兵先在线上，后进营，至少一只与野怪交战。随后下一批兵在同一路、同一步相距至多 250。本人离其中一只敌兵至多 500，后来收到这只兵的唯一付款。缺帧或换命不跨过。</p>
+        <p>时钟从每秒第 0 步开始。只能使用截止步之前或当步已确认的记录，拖到下一步可能看到新的或互相冲突的证据。收齐仅覆盖对应的截止步。没收到全部记录时，金额只列已确认部分。</p>
+        <p>这是对已编合成题的核对，无法据此判断真实拉野收益、玩家水平或因果关系。旧题 401 至 410 和跨场题 501 至 524 的来源不同。</p>
+      </details>
+    </div>
+  </main>
+  <footer class="wrap">本页离线使用，不连接游戏。先练习可从独立包内的 START.txt 启动复盘中心。</footer>
+  <script><!--SCRIPT--></script>
+</body>
+</html>

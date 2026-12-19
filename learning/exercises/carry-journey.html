@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none';
+ form-action 'none'; style-src 'sha256-jI7AIj/vrQyvMjbMtZPrJaXSzFV/pj19040zb01nw5I='; script-src 'sha256-y7PTxl2kCbO92Sb59xD94WzVJ2AhtsSb7lXTYa15PCc='">
+<title>一号位发育路线 · 独立构造练习 · 无真实对局</title>
+<style>/* Self-contained review, designed for local desktop and touch use. */
+:root {
+  --ink: #142f38; --paper: #f6f5ef; --gray: #50646a; --line: #cbd6d4;
+  --teal: #075d55; --spruce: #0a7166; --aqua: #dbf2e9; --warm: #ffbc76;
+  --serif: "Noto Serif CJK SC","Songti SC",serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--paper); color:var(--ink); line-height:1.65;
+  font-family:system-ui,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:16px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.wrapper { max-width:1088px; margin-inline:auto; padding-inline:clamp(14px,3vw,40px); }
+h1, h2, h3, figure, dl, dd, p { margin:0; }
+h1, h2 { font-family:var(--serif); line-height:1.38; }
+h2 { font-size:clamp(1.35rem,2.6vw,1.8rem); }
+h3 { margin:1.15em 0 .35em; font-size:1.1rem; }
+p { margin:.5em 0; }
+small { font-size:.86rem; color:var(--gray); display:block; }
+button, select { min-height:44px; max-width:100%; padding:.5rem 1rem; font:inherit; font-weight:600;
+  color:var(--ink); background:white; border:1px solid #9cadaa; border-radius:9px; cursor:pointer; }
+select { padding-right:1.1rem; }
+button[aria-pressed=true], .primary { background:var(--teal); color:white; border-color:var(--teal); }
+button:disabled { opacity:.52; cursor:default; }
+button:not(:disabled):hover, select:hover { border-color:var(--teal); box-shadow:0 0 0 2px #0c786330; }
+:focus-visible { outline:3px solid #a84814; outline-offset:3px; }
+h2[tabindex="-1"]:focus { outline:none; }
+.group, figcaption { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; }
+header { background-color:#112f38; color:white; padding-block:24px 28px;
+  background-image:linear-gradient(110deg,#112f38 25%,#102e3799),
+    repeating-linear-gradient(135deg,#235258 0 1px,transparent 1px 18px); }
+.kicker, .lead, .headrow, .selector, .time, .dock {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:.7rem; align-items:center;
+}
+.kicker { color:#a3e5ce; font-size:.88rem; letter-spacing:.05em; }
+.kicker span { color:white; font-weight:500; }
+.lead { margin:1.1rem 0 .5rem; justify-content:flex-start; gap:.5rem 1.6rem; }
+h1 { font-size:clamp(1.85rem,4vw,2.85rem); letter-spacing:.025em; }
+.lead span { color:#ffcd91; font-size:1rem; font-weight:650; }
+header p { color:#d7e3e5; margin-bottom:0; }
+.selector { padding:1.25rem 0 1rem; }
+#teams button { min-width:5.25rem; }
+details { background:white; border:1px solid var(--line); border-radius:10px; margin:.75rem 0; padding:0 1rem; }
+details[open] { padding-bottom:1rem; }
+summary { min-height:44px; padding:.65rem 0; cursor:pointer; font-weight:600; color:var(--teal); }
+#role { margin:0; background:transparent; border:none; padding-inline:0; }
+#role[open] { width:100%; }
+nav { display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid var(--line);
+  gap:6px; margin-bottom:1.1rem; scroll-margin-top:.8rem; }
+nav button,nav button[aria-pressed=true] { border:0; border-bottom:3px solid transparent;
+  color:var(--gray); background:transparent; border-radius:0; padding:.7rem .3rem; }
+nav button[aria-pressed=true] { color:var(--teal); border-bottom-color:currentColor; }
+.stepline { display:flex; justify-content:center; gap:.7rem; margin-bottom:1rem; }
+.stepline select { text-align:center; min-width:14rem; }
+.sheet, .signal, .timeline {
+  padding:clamp(1rem,2.5vw,1.85rem); background:white; border:1px solid var(--line);
+  border-radius:16px; margin:1rem 0; box-shadow:0 3px 10px #163c4110;
+}
+.headrow { margin-bottom:1rem; }
+.headrow span { font-size:.89rem; font-weight:620; color:var(--teal); }
+.board { display:grid; grid-template-columns:minmax(245px,1fr) minmax(300px,2fr);
+  gap:clamp(12px,2vw,24px); align-items:center; }
+.diagram { color:white; background:#123840; padding:.7rem; border-radius:12px; }
+.diagram svg { display:block; width:100%; height:186px; }
+.grid { stroke:#2e555b; stroke-width:.7; }
+.axis { stroke:#759192; stroke-width:.95; }
+.north { fill:#c5e6dc; }
+.halo { fill:#c7e9ec33; stroke:#ddd; stroke-width:.6; }
+.diagram small { color:#c8e4df; font-size:.75rem; text-align:center; }
+figcaption { justify-content:center; font-size:.8rem; margin:.35rem auto; gap:.4rem 1rem; }
+figcaption span::before { content:""; display:inline-block; border-radius:50%; background:var(--tone);
+  width:.66rem; height:.66rem; vertical-align:.02rem; margin-right:.35rem; }
+svg .marker { fill:var(--tone); stroke:#123840; stroke-width:1; }
+.m0 { --tone:white; } .m1 { --tone:#ffb861; } .m2 { --tone:#68d8b8; } .m3 { --tone:#ff8785; }
+dl { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:.5rem; }
+dl div { background:#eff5f3; border-radius:9px; padding:.55rem .85rem; }
+dt { font-size:.86rem; color:var(--gray); }
+dd { font-size:1.32rem; font-weight:730; line-height:1.5; }
+.facts p { font-size:.95rem; }
+.risk { border-left:3px solid #c27728; padding-left:.7em; font-weight:550; margin-top:1rem; }
+.alert { color:#923c19; }
+.practice { border-top:1px solid var(--line); margin-top:1.2rem; }
+.practice p { color:var(--gray); font-size:.94rem; }
+.dock { justify-content:flex-start; margin-top:1.1rem; }
+.answer { margin-top:1.25rem; border-radius:12px; background:#edf6f1; padding:clamp(.8rem,2vw,1.6rem); }
+.answer { scroll-margin-top:1rem; }
+.answer > .group { margin-top:1rem; }
+.answer .time { color:var(--teal); font-size:.92rem; font-weight:700; margin-bottom:.5rem; }
+.answer .leadFact { font-weight:620; }
+.answer small { margin-top:.7rem; }
+.axis-labels { display:flex; justify-content:space-between; color:var(--gray); font-size:.85rem; }
+.timeline svg { display:block; width:100%; height:50px; margin:.45rem 0; }
+.timeline figcaption { margin:1rem auto; justify-content:flex-start; }
+.timeline svg rect { fill:var(--tone); }
+.creep { --tone:#d29031; } .neutral { --tone:#20886c; } .battle, .combat { --tone:#be5147; }
+.mixed { --tone:#99764e; } .home, .respawn, .refill { --tone:#5364af; }
+.dead { --tone:#394655; } .other { --tone:#c8d7d5; } .missing { --tone:#b398c0; }
+.pin { --tone:#173e44; } .support, .approach { --tone:#834190; }
+.flank { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem; margin-bottom:.7rem; }
+.flank p { flex:1 1 15rem; }
+.flank button { white-space:nowrap; font-size:.9rem; }
+.chapters { margin:1rem 0; align-items:stretch; }
+.chapter { flex:1 1 15rem; text-align:left; }
+.chapter span { display:block; font-size:.92rem; font-weight:430; margin:.35rem 0; }
+.group + .headrow { margin:1.5rem 0 1rem; }
+.headrow h3, .signal h3 { margin-top:.2rem; }
+.route { padding:0; list-style:none; display:grid; gap:.8rem; }
+.entry { display:grid; gap:.45rem; grid-template-columns:14rem 1fr; text-align:left;
+  border:1px solid var(--line); border-left:5px solid var(--tone,#658080); width:100%;
+  font-weight:450; padding:1rem; }
+.entry span,.entry small:last-child { grid-column:1 / -1; }
+.entry strong { color:var(--teal); }
+.signal p { margin:.4rem 0; }
+.signal > button { margin-top:.65rem; }
+table { font-size:.91rem; background:white; width:100%; border-collapse:collapse; margin:.8rem 0; }
+td,th { text-align:left; border-bottom:1px solid var(--line); padding:.7rem; }
+th { background:var(--teal); color:white; }
+tr:nth-child(even) td { background:#f4f7f5; }
+#method { background:transparent; margin-top:1.6rem; }
+footer { padding-block:1rem 2rem; font-size:.9rem; color:var(--gray); }
+@media (max-width:760px) {
+  .board { grid-template-columns:minmax(0,1fr); }
+  .diagram { display:grid; align-items:center; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+  .diagram svg { height:auto; max-height:172px; }
+  .diagram figcaption { display:grid; gap:.45rem; justify-content:start; margin:.25rem; }
+  .diagram small { grid-column:1/-1; }
+  .entry { grid-template-columns:1fr; }
+  table, tbody, tr, td { display:block; }
+  thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  td { display:grid; grid-template-columns:5.3rem minmax(0,1fr); gap:.5rem;
+    padding:.35rem .5rem; border-bottom:0; }
+  td::before { content:attr(data-col); font-weight:600; color:var(--teal); }
+  tr { border-bottom:1px solid var(--line); padding:.4rem 0; }
+}
+@media (max-width:540px) {
+  body { font-size:15px; }
+  header { padding-block:1rem; }
+  .kicker { font-size:.75rem; letter-spacing:0; }
+  .lead { margin:.75rem 0 0; }
+  .lead span { font-size:.88rem; }
+  button,select { padding:.45rem .75rem; }
+  .selector { gap:.1rem .6rem; padding:.75rem 0 .3rem; }
+  #teams button { min-width:3.35rem; }
+  #role summary { font-size:.82rem; }
+  nav { gap:2px; }
+  nav button { padding:.35rem .05rem; font-size:.88rem; }
+  .stepline { gap:.4rem; }
+  .stepline select { min-width:0; max-width:55%; padding-inline:.25rem; }
+  .stepline button { padding-inline:.55rem; white-space:nowrap; }
+  .headrow { gap:.25rem; }
+  .headrow span { font-size:.8rem; }
+  .diagram { padding:.45rem; }
+  .diagram figcaption { font-size:.73rem; }
+  dl { gap:4px; }
+  dl div { padding:.45rem; }
+  dt { font-size:.75rem; }
+  dd { font-size:1.03rem; }
+  .practice .group { gap:.35rem; }
+  .practice .option { flex:1 1 44px; padding-inline:.15rem; }
+  .dock button { width:100%; }
+  .axis-labels { font-size:.73rem; }
+  .sheet,.signal,.timeline,.entry { padding:.85rem; }
+  details { padding-inline:.65rem; }
+}
+@media (forced-colors:active) {
+  button[aria-pressed=true] { outline:2px solid Highlight; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrapper">
+    <div class="kicker"><b>复盘手册　/　01</b><span>独立构造练习 · 无真实对局</span></div>
+    <div class="lead"><h1>一号位发育路线</h1><span>10:00 — 25:00 前</span></div>
+    <p>从一波线出发，跟到下一笔收入。每段先看当时的视野，再核对后来发生的事。</p>
+  </div>
+</header>
+<main class="wrapper">
+  <div class="selector">
+    <div id="teams" class="group" role="group" aria-label="选择一方"></div>
+    <details id="role"><summary>一号位依据 · 赛后回选</summary>
+      <p id="proof"></p>
+      <p>1:00–10:00 按存活位置的主要分路核查。要求队内五人分路可定、优势路恰好两人，
+      15:00 正补差至少 25。推定身份仅用于选人，早段不据此解释选择。</p>
+    </details>
+  </div>
+  <nav id="sections" aria-label="复盘视图"></nav>
+  <div id="content"></div>
+  <noscript>请在本地浏览器中启用 JavaScript。本页不需要联网。</noscript>
+  <details id="method"><summary>怎么看这些证据</summary>
+    <p>本方视野下逐秒取样。暂停点按录像回看，通常衔接上一次活动，最多回看 20 秒。
+    受击信号从首次可定位时看起，位移线索从道具记录当秒前看起。换代、缺测和死亡后重新定位。
+    暂停画面不含当秒稍后收到的事件，也不代表下令时刻。</p>
+    <p>收线和刷野要求两类收入按 30 秒窗同时对账，收款时或此前 6 秒同一路段上有 650 内可见同类目标。
+    同类伤害另列，不能唯一确定击杀对象。相邻同类活动间隔至多 10 秒且未离开 1000 范围时可合并。
+    换区另要求两次已核收的接触点相距超过 1000、路径连续且目标不重合。</p>
+    <p>单秒超过 700 的位置变化单列。跨度至少 1500 且此前连续 10 秒内恰有一次传送类道具记录，
+    只作为线索。进入本方泉水 1000 内，生命或魔法在固定上限下净增至少 5% 才标恢复，重生单列。</p>
+    <p>按队每 30 秒冷却保留一个可见受击点，排除本人受击。固定该点核对后 20 秒是否进入 1200 内，
+    只认首次进入后连续共同在场期间对原对手的可见伤害。未到场不等于错失支援。</p>
+    <p>各段后 20 秒可能重叠，不能加总。标为未知的收入不能当作零。能核对先后和局部机会，
+    缺少指令、意图、完整技能状态和放弃另一路线的真实代价。</p>
+  </details>
+</main>
+<footer class="wrapper">本页离线运行，不保存你的选择。所有距离均为游戏单位。</footer>
+<script>"use strict";
+const teams = [{"role":"五人分路可核。优势路两人中，15:00 正补领先 25。入选者存活的 541 秒里，有 541 秒在优势路。","available":true,"stages":[{"number":1,"start":604,"time":"10:04–10:06","place":"格 (+3, -4)","kind":"creep","zone":false,"signal":null,"visit":null,"jumps":[],"pause":{"time":"10:00","facts":[["生命","100%"],["魔法","80%"],["敌方兵",1],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[3,-4],"敌方兵":[3,-4],"野怪":[3,-3]},"history":0,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"最近的敌方兵相距约 0，其附近可见敌人 0 名。核对兵线交汇和撤离方向。","转野":"最近的野怪相距约 762，其附近可见敌人 0 名。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"观察开始","title":"收线","path":"从 10:00 到 10:04 的位置连续，相隔 4 秒，两处相距约 0。","evidence":"10:04–10:06 核对到兵线 2 笔共 72 金，其中 2 笔还有同类伤害记录。2 笔接触时还看到本方兵线前沿。","flanks":[{"text":"从 10:06 往后 7 秒，10:13 再次接触资源，位置连续。10:13 收到野怪 1 笔共 28 金。","numbers":[2]}],"why":"暂停时在后来接触点 650 内已能看到 1 个敌方兵，该处附近可见敌人 0 名。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 72 金、野怪 28 金，未见阵亡记录"},{"number":2,"start":613,"time":"10:13","place":"格 (+3, -3)","kind":"neutral","zone":false,"signal":null,"visit":null,"jumps":[],"pause":{"time":"10:07","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",1],["附近敌人",0],["附近队友",0]],"markers":{"本人":[3,-4],"野怪":[3,-3]},"history":7,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"最近的野怪相距约 634，其附近可见敌人 0 名。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"衔接上一次活动","title":"收线后转野","path":"从 10:06 到 10:13 的位置连续，相隔 7 秒，两处相距约 762。上次有收款的资源接触在第 1 段（收线）。两次资源接触相距不超过 1000，只讨论局部变化。","evidence":"10:13 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 10:06，兵线 1 笔共 36 金。距本段开始 7 秒，位置连续。","numbers":[1]},{"text":"从 10:13 往后 16 秒，10:29 再次接触资源，位置连续。10:29 收到野怪 1 笔共 28 金。","numbers":[3]}],"why":"暂停时在后来接触点 650 内已能看到 1 个野怪，该处附近可见敌人 0 名。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 56 金，未见阵亡记录"},{"number":3,"start":629,"time":"10:29","place":"格 (+1, -3)","kind":"neutral","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"10:14","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[3,-3],"野怪":[1,-3]},"history":14,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"最近的野怪相距约 2508，其附近可见敌人 0 名。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。最近的外圈野怪相距约 2508，其附近可见敌人 0 名。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"衔接上一次活动","title":"换区 · 刷野","path":"从 10:13 到 10:29 的位置连续，相隔 16 秒，两处相距约 2508。上次有收款的资源接触在第 2 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"10:29 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 10:13，野怪 1 笔共 28 金。距本段开始 16 秒，位置连续。","numbers":[2]},{"text":"从 10:29 往后 20 秒，10:49 再次接触资源，位置连续。10:49 收到兵线 1 笔共 36 金。","numbers":[4]}],"why":"暂停时在后来接触点 650 内已能看到 1 个野怪，该处附近可见敌人 0 名。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，未见阵亡记录"},{"number":4,"start":649,"time":"10:49","place":"格 (-1, -1)","kind":"creep","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"10:30","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[1,-3]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"衔接上一次活动","title":"换区 · 刷野后收线","path":"从 10:29 到 10:49 的位置连续，相隔 20 秒，两处相距约 3124。上次有收款的资源接触在第 3 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"10:49 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 10:29，野怪 1 笔共 28 金。距本段开始 20 秒，位置连续。","numbers":[3]},{"text":"从 10:49 往后 67 秒，11:56 再次接触资源，有位移断点。11:56 收到兵线 1 笔共 36 金。","numbers":[8]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 36 金、野怪 0 金，未见阵亡记录"},{"number":5,"start":666,"time":"11:06","place":"格 (-3, -1)","kind":"support","zone":false,"signal":0,"visit":null,"jumps":[],"pause":{"time":"11:00","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-1,-1],"受击点":[-4,-1]},"history":20,"recent":0,"foes":1,"alert":0,"alertDistance":3000,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"0 秒前定位到队友受击点，现距约 3000。先查队友能否坚持到场，再看是否来得及多收一笔。"}},"reason":"队友受击点可定位时","title":"支援到场并交战","path":"从 10:49 到 11:06 的位置连续，相隔 17 秒，两处相距约 2000。","evidence":"11:00 队友受击点可定位。信号到首次进入前，两类收入均为零。11:06 首次进入受击点 1200 内，历时 6 秒。队友仍在范围内。11:08 本人在共同在场期间打到原对手。","flanks":[{"text":"上一笔在 10:49，兵线 1 笔共 36 金。距本段开始 17 秒，位置连续。","numbers":[4]},{"text":"从 11:08 往后 48 秒，11:56 再次接触资源，有位移断点。11:56 收到兵线 1 笔共 36 金。","numbers":[8]}],"why":"信号出现时相距约 3000，本人 650 内有兵 0、野怪 0。可比较立即靠队与再收一笔，缺队友能撑多久及可用位移。","after":"兵线 0 金、野怪 0 金，未见阵亡记录"},{"number":6,"start":668,"time":"11:08–11:09","place":"格 (-4, -1)","kind":"combat","zone":false,"signal":null,"visit":null,"jumps":[],"pause":{"time":"11:07","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",1],["附近队友",1]],"markers":{"本人":[-4,-1],"受击点":[-4,-1]},"history":20,"recent":0,"foes":1,"alert":7,"alertDistance":667,"home":false,"risk":"1200 内可见 1 名敌人、1 名队友，先查退路和控制距离。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"7 秒前定位到队友受击点，现距约 667。先查队友能否坚持到场，再看是否来得及多收一笔。"}},"reason":"衔接上一次活动","title":"英雄交锋","path":"从 11:06 到 11:08 的位置连续，相隔 2 秒，两处相距约 667。","evidence":"对英雄的可见伤害记录 1 条，受击 1 条。","flanks":[{"text":"上一笔在 10:49，兵线 1 笔共 36 金。距本段开始 19 秒，位置连续。","numbers":[4]},{"text":"从 11:09 往后 47 秒，11:56 再次接触资源，有位移断点。11:56 收到兵线 1 笔共 36 金。","numbers":[8]}],"why":"暂停时本人附近可见敌人 1 名，交锋位置附近当时可见 1 名。接战前可比较撤出和等队友，仍缺技能和先手信息。","after":"兵线 0 金、野怪 0 金，未见阵亡记录"},{"number":7,"start":683,"time":"11:23","place":"格 (-6, -6)","kind":"refill","zone":false,"signal":null,"visit":0,"jumps":["11:23"],"pause":{"time":"11:19","facts":[["生命","23%"],["魔法","8%"],["敌方兵",0],["野怪",0],["附近敌人",1],["附近队友",2]],"markers":{"本人":[-4,-1],"受击点":[-4,-1]},"history":20,"recent":1,"foes":1,"alert":19,"alertDistance":0,"home":false,"risk":"1200 内可见 1 名敌人、2 名队友，先查退路和控制距离。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命23%，魔法8%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"19 秒前定位到队友受击点，现距约 0。先查队友能否坚持到场，再看是否来得及多收一笔。"}},"reason":"事后找到道具记录的那一秒开始时","title":"回泉并恢复","path":"从 11:09 到 11:23 相距约 6075，中间有 1 次位移断点，经过未知。","evidence":"11:23–11:37 距本方泉水不超过 1000。本人存活时越过一处位移断点进入泉水附近，位移方式未证实。按各自固定上限算，生命净变 +77%，魔法净变 +92%。","flanks":[{"text":"上一笔在 10:49，兵线 1 笔共 36 金。距本段开始 34 秒，有位移断点。","numbers":[4]},{"text":"从 11:37 往后 19 秒，11:56 再次接触资源，位置连续。11:56 收到兵线 1 笔共 36 金。","numbers":[8]}],"why":"暂停时生命23%，魔法8%，此前 20 秒受击 1 条。需比较撤回与就地恢复，不能据此认定回城动机。","after":"兵线 0 金、野怪 0 金，未见阵亡记录"},{"number":8,"start":716,"time":"11:56","place":"格 (-5, -1)","kind":"creep","zone":false,"signal":null,"visit":null,"jumps":[],"pause":{"time":"11:36","facts":[["生命","100%"],["魔法","100%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-6,-6]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":true,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"已在泉水附近。看是否还要恢复，核对离开后能否接到下一波。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"收线","path":"从 11:23 到 11:56 的位置连续，相隔 33 秒，两处相距约 6042。上次有收款的资源接触在第 4 段（收线）。两次资源接触之间有位移断点，只比较两端。","evidence":"11:56 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 10:49，兵线 1 笔共 36 金。距本段开始 67 秒，有位移断点。","numbers":[4]},{"text":"从 11:56 往后 20 秒，12:16 再次接触资源，位置连续。12:16 收到野怪 1 笔共 28 金。","numbers":[9]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 36 金、野怪 0 金，未见阵亡记录"},{"number":9,"start":736,"time":"12:16","place":"格 (-4, +1)","kind":"neutral","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"11:57","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",2]],"markers":{"本人":[-5,-1]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"衔接上一次活动","title":"换区 · 收线后转野","path":"从 11:56 到 12:16 的位置连续，相隔 20 秒，两处相距约 2121。上次有收款的资源接触在第 8 段（收线）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"12:16 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 11:56，兵线 1 笔共 36 金。距本段开始 20 秒，位置连续。","numbers":[8]},{"text":"从 12:16 往后 14 秒，12:30 再次接触资源，位置连续。12:30 收到兵线 1 笔共 36 金。","numbers":[10]}],"why":"暂停时看不到后来接触点 650 内的野怪，不能用后来的收款解释出发。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 36 金、野怪 28 金，未见阵亡记录"},{"number":10,"start":750,"time":"12:30","place":"格 (-3, +4)","kind":"creep","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"12:17","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-4,1],"敌方兵":[-3,4]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"最近的敌方兵相距约 3041，其附近可见敌人 0 名。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"最近的外圈敌方兵相距约 3041，其附近可见敌人 0 名。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"衔接上一次活动","title":"换区 · 刷野后收线","path":"从 12:16 到 12:30 的位置连续，相隔 14 秒，两处相距约 3276。上次有收款的资源接触在第 9 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"12:30 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 12:16，野怪 1 笔共 28 金。距本段开始 14 秒，位置连续。","numbers":[9]},{"text":"从 12:30 往后 15 秒，12:45 再次接触资源，位置连续。12:45 收到野怪 1 笔共 28 金。","numbers":[11]}],"why":"暂停时在后来接触点 650 内已能看到 1 个敌方兵，该处附近可见敌人 0 名。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 36 金、野怪 28 金，未见阵亡记录"},{"number":11,"start":765,"time":"12:45","place":"格 (-4, +1)","kind":"neutral","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"12:31","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",1]],"markers":{"本人":[-3,4],"野怪":[-4,1]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"最近的野怪相距约 3276，其附近可见敌人 0 名。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。最近的外圈野怪相距约 3276，其附近可见敌人 0 名。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"衔接上一次活动","title":"换区 · 收线后转野","path":"从 12:30 到 12:45 的位置连续，相隔 15 秒，两处相距约 3276。上次有收款的资源接触在第 10 段（收线）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"12:45 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 12:30，兵线 1 笔共 36 金。距本段开始 15 秒，位置连续。","numbers":[10]},{"text":"从 12:45 往后 35 秒，13:20 再次接触资源，位置连续。13:20 收到兵线 1 笔共 36 金。","numbers":[12]}],"why":"暂停时在后来接触点 650 内已能看到 1 个野怪，该处附近可见敌人 0 名。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，未见阵亡记录"},{"number":12,"start":800,"time":"13:20–13:36","place":"格 (-5, -1)","kind":"creep","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"13:00","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",1]],"markers":{"本人":[-4,0]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 刷野后收线","path":"从 12:45 到 13:20 的位置连续，相隔 35 秒，两处相距约 2121。上次有收款的资源接触在第 11 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"13:20–13:36 核对到兵线 3 笔共 108 金，其中 3 笔还有同类伤害记录。3 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 12:45，野怪 1 笔共 28 金。距本段开始 35 秒，位置连续。","numbers":[11]},{"text":"从 13:36 往后 30 秒，14:06 再次接触资源，位置连续。14:06 收到野怪 1 笔共 28 金。","numbers":[13]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 108 金、野怪 0 金，未见阵亡记录"},{"number":13,"start":846,"time":"14:06","place":"格 (-4, +1)","kind":"neutral","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"13:46","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",2]],"markers":{"本人":[-5,0]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 收线后转野","path":"从 13:36 到 14:06 的位置连续，相隔 30 秒，两处相距约 2121。上次有收款的资源接触在第 12 段（收线）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"14:06 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 13:36，兵线 1 笔共 36 金。距本段开始 30 秒，位置连续。","numbers":[12]},{"text":"从 14:06 往后 82 秒，15:28 再次接触资源，有死亡状态。15:28 收到野怪 1 笔共 28 金。","numbers":[15]}],"why":"暂停时看不到后来接触点 650 内的野怪，不能用后来的收款解释出发。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，核到阵亡"},{"number":14,"start":890,"time":"14:50","place":"格 (-6, -6)","kind":"respawn","zone":false,"signal":null,"visit":1,"jumps":[],"pause":{"time":"14:50","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-6,-6]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":true,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"已在泉水附近。看是否还要恢复，核对离开后能否接到下一波。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"中断后重新定位时","title":"阵亡后重返泉水","path":"中间有死亡状态，不连接为主动路线。","evidence":"14:50–15:03 距本方泉水不超过 1000。死亡状态和阵亡记录相符，按重生单列。按各自固定上限算，生命净变 +0%，魔法净变 +0%。","flanks":[{"text":"上一笔在 14:06，野怪 1 笔共 28 金。距本段开始 44 秒，有死亡状态。","numbers":[13]},{"text":"从 15:03 往后 25 秒，15:28 再次接触资源，位置连续。15:28 收到野怪 1 笔共 28 金。","numbers":[15]}],"why":"此前路径不可连续追踪。只从重新定位处比较下一站，不把前后差异解释为改道。","after":"兵线 0 金、野怪 0 金，未见阵亡记录"},{"number":15,"start":928,"time":"15:28","place":"格 (+1, -3)","kind":"neutral","zone":false,"signal":null,"visit":null,"jumps":[],"pause":{"time":"15:08","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-4,-6]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"刷野","path":"从 14:50 到 15:28 的位置连续，相隔 38 秒，两处相距约 7829。上次有收款的资源接触在第 13 段（刷野）。两次收款间有死亡状态，不能推断主动转场。","evidence":"15:28 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 14:06，野怪 1 笔共 28 金。距本段开始 82 秒，有死亡状态。","numbers":[13]},{"text":"从 15:28 往后 22 秒，15:50 再次接触资源，位置连续。15:50 收到野怪 1 笔共 28 金。","numbers":[16]}],"why":"暂停时看不到后来接触点 650 内的野怪，不能用后来的收款解释出发。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，未见阵亡记录"},{"number":16,"start":950,"time":"15:50","place":"格 (+3, -3)","kind":"neutral","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"15:30","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[1,-3]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 刷野","path":"从 15:28 到 15:50 的位置连续，相隔 22 秒，两处相距约 2508。上次有收款的资源接触在第 15 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"15:50 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 15:28，野怪 1 笔共 28 金。距本段开始 22 秒，位置连续。","numbers":[15]},{"text":"从 15:50 往后 30 秒，16:20 再次接触资源，存在缺测。16:20 收到兵线 1 笔共 36 金。","numbers":[17]}],"why":"暂停时看不到后来接触点 650 内的野怪，不能用后来的收款解释出发。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，生存未核准"},{"number":17,"start":980,"time":"16:20","place":"格 (+3, -4)","kind":"creep","zone":false,"signal":null,"visit":null,"jumps":[],"pause":{"time":"16:00","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[3,-4]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"收线","path":"位置记录不全，中间经过未知。上次有收款的资源接触在第 16 段（刷野）。两次收款间跟踪中断，转场经过未知。","evidence":"16:20 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 15:50，野怪 1 笔共 28 金。距本段开始 30 秒，存在缺测。","numbers":[16]},{"text":"从 16:20 往后 30 秒，16:50 再次接触资源，位置连续。16:50 收到野怪 1 笔共 28 金。","numbers":[18]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 36 金、野怪 0 金，未见阵亡记录"},{"number":18,"start":1010,"time":"16:50","place":"格 (+3, -3)","kind":"neutral","zone":false,"signal":null,"visit":null,"jumps":[],"pause":{"time":"16:30","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[3,-4]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"收线后转野","path":"从 16:20 到 16:50 的位置连续，相隔 30 秒，两处相距约 762。上次有收款的资源接触在第 17 段（收线）。两次资源接触相距不超过 1000，只讨论局部变化。","evidence":"16:50 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 16:20，兵线 1 笔共 36 金。距本段开始 30 秒，位置连续。","numbers":[17]},{"text":"从 16:50 往后 30 秒，17:20 再次接触资源，位置连续。17:20 收到野怪 1 笔共 28 金。","numbers":[19]}],"why":"暂停时看不到后来接触点 650 内的野怪，不能用后来的收款解释出发。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，未见阵亡记录"},{"number":19,"start":1040,"time":"17:20","place":"格 (+1, -3)","kind":"neutral","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"17:00","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[2,-3]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 刷野","path":"从 16:50 到 17:20 的位置连续，相隔 30 秒，两处相距约 2508。上次有收款的资源接触在第 18 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"17:20 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 16:50，野怪 1 笔共 28 金。距本段开始 30 秒，位置连续。","numbers":[18]},{"text":"从 17:20 往后 30 秒，17:50 再次接触资源，位置连续。17:50 收到兵线 1 笔共 36 金。","numbers":[20]}],"why":"暂停时看不到后来接触点 650 内的野怪，不能用后来的收款解释出发。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，未见阵亡记录"},{"number":20,"start":1070,"time":"17:50","place":"格 (-1, -1)","kind":"creep","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"17:30","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[0,-2]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 刷野后收线","path":"从 17:20 到 17:50 的位置连续，相隔 30 秒，两处相距约 3124。上次有收款的资源接触在第 19 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"17:50 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 17:20，野怪 1 笔共 28 金。距本段开始 30 秒，位置连续。","numbers":[19]},{"text":"从 17:50 往后 40 秒，18:30 再次接触资源，位置连续。18:30 收到野怪 1 笔共 28 金。","numbers":[21]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 36 金、野怪 0 金，未见阵亡记录"},{"number":21,"start":1110,"time":"18:30","place":"格 (-4, +1)","kind":"neutral","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"18:10","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-3,0]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 收线后转野","path":"从 17:50 到 18:30 的位置连续，相隔 40 秒，两处相距约 2860。上次有收款的资源接触在第 20 段（收线）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"18:30 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 17:50，兵线 1 笔共 36 金。距本段开始 40 秒，位置连续。","numbers":[20]},{"text":"从 18:30 往后 30 秒，19:00 再次接触资源，位置连续。19:00 收到兵线 1 笔共 36 金。","numbers":[22]}],"why":"暂停时看不到后来接触点 650 内的野怪，不能用后来的收款解释出发。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，未见阵亡记录"},{"number":22,"start":1140,"time":"19:00","place":"格 (-5, -1)","kind":"creep","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"18:40","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-4,0]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 刷野后收线","path":"从 18:30 到 19:00 的位置连续，相隔 30 秒，两处相距约 2121。上次有收款的资源接触在第 21 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"19:00 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 18:30，野怪 1 笔共 28 金。距本段开始 30 秒，位置连续。","numbers":[21]},{"text":"从 19:00 往后 50 秒，19:50 再次接触资源，位置连续。19:50 收到兵线 1 笔共 36 金。","numbers":[23]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 36 金、野怪 0 金，未见阵亡记录"},{"number":23,"start":1190,"time":"19:50","place":"格 (-3, +4)","kind":"creep","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"19:30","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-4,2]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 收线","path":"从 19:00 到 19:50 的位置连续，相隔 50 秒，两处相距约 5189。上次有收款的资源接触在第 22 段（收线）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"19:50 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 19:00，兵线 1 笔共 36 金。距本段开始 50 秒，位置连续。","numbers":[22]},{"text":"从 19:50 往后 40 秒，20:30 再次接触资源，位置连续。20:30 收到野怪 1 笔共 28 金。","numbers":[24]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 36 金、野怪 0 金，未见阵亡记录"},{"number":24,"start":1230,"time":"20:30","place":"格 (-4, +1)","kind":"neutral","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"20:10","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-3,2]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 收线后转野","path":"从 19:50 到 20:30 的位置连续，相隔 40 秒，两处相距约 3276。上次有收款的资源接触在第 23 段（收线）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"20:30 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 19:50，兵线 1 笔共 36 金。距本段开始 40 秒，位置连续。","numbers":[23]},{"text":"从 20:30 往后 70 秒，21:40 再次接触资源，位置连续。21:40 收到兵线 1 笔共 36 金。","numbers":[26]}],"why":"暂停时看不到后来接触点 650 内的野怪，不能用后来的收款解释出发。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，未见阵亡记录"},{"number":25,"start":1260,"time":"21:00","place":"格 (-4, +0)","kind":"sighting","zone":false,"signal":null,"visit":null,"jumps":[],"pause":{"time":"20:40","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-4,0]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"接近资源","path":"从 20:30 到 21:00 的位置连续，相隔 30 秒，两处相距约 1379。","evidence":"连续至少 3 秒靠近敌方兵，该段未连上可核收款。","flanks":[{"text":"上一笔在 20:30，野怪 1 笔共 28 金。距本段开始 30 秒，位置连续。","numbers":[24]},{"text":"从 21:00 往后 40 秒，21:40 再次接触资源，位置连续。21:40 收到兵线 1 笔共 36 金。","numbers":[26]}],"why":"暂停时附近可见 0 个兵、0 个野怪。后续接近仍不足以确认收款，需再查可攻击目标与退路。","after":"兵线 0 金、野怪 0 金，未见阵亡记录"},{"number":26,"start":1300,"time":"21:40","place":"格 (-1, -1)","kind":"creep","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"21:20","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",1]],"markers":{"本人":[-3,-1]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近有敌人最后出现于 1 秒前。现在看不见，去向未知。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 刷野后收线","path":"从 21:00 到 21:40 的位置连续，相隔 40 秒，两处相距约 2857。上次有收款的资源接触在第 24 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"21:40 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 20:30，野怪 1 笔共 28 金。距本段开始 70 秒，位置连续。","numbers":[24]},{"text":"从 21:40 往后 30 秒，22:10 再次接触资源，位置连续。22:10 收到野怪 1 笔共 28 金。","numbers":[27]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 36 金、野怪 0 金，未见阵亡记录"},{"number":27,"start":1330,"time":"22:10","place":"格 (+1, -3)","kind":"neutral","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"21:50","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-1,-2]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 收线后转野","path":"从 21:40 到 22:10 的位置连续，相隔 30 秒，两处相距约 3124。上次有收款的资源接触在第 26 段（收线）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"22:10 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 21:40，兵线 1 笔共 36 金。距本段开始 30 秒，位置连续。","numbers":[26]},{"text":"从 22:10 往后 40 秒，22:50 再次接触资源，位置连续。22:50 收到兵线 1 笔共 36 金。","numbers":[28]}],"why":"暂停时看不到后来接触点 650 内的野怪，不能用后来的收款解释出发。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，未见阵亡记录"},{"number":28,"start":1370,"time":"22:50","place":"格 (+3, -4)","kind":"creep","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"22:30","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[2,-4]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 刷野后收线","path":"从 22:10 到 22:50 的位置连续，相隔 40 秒，两处相距约 2941。上次有收款的资源接触在第 27 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"22:50 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 22:10，野怪 1 笔共 28 金。距本段开始 40 秒，位置连续。","numbers":[27]},{"text":"从 22:50 往后 40 秒，23:30 再次接触资源，位置连续。23:30 收到野怪 1 笔共 28 金。","numbers":[29]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 36 金、野怪 0 金，未见阵亡记录"},{"number":29,"start":1410,"time":"23:30","place":"格 (+3, -3)","kind":"neutral","zone":false,"signal":null,"visit":null,"jumps":[],"pause":{"time":"23:10","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[3,-4]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"收线后转野","path":"从 22:50 到 23:30 的位置连续，相隔 40 秒，两处相距约 762。上次有收款的资源接触在第 28 段（收线）。两次资源接触相距不超过 1000，只讨论局部变化。","evidence":"23:30 核对到野怪 1 笔共 28 金，其中 1 笔还有同类伤害记录。","flanks":[{"text":"上一笔在 22:50，兵线 1 笔共 36 金。距本段开始 40 秒，位置连续。","numbers":[28]},{"text":"从 23:30 往后 40 秒，24:10 再次接触资源，位置连续。24:10 收到兵线 1 笔共 36 金。","numbers":[30]}],"why":"暂停时看不到后来接触点 650 内的野怪，不能用后来的收款解释出发。原处附近未见兵，可再查下一波与入口视野。","after":"兵线 0 金、野怪 28 金，未见阵亡记录"},{"number":30,"start":1450,"time":"24:10","place":"格 (-1, -1)","kind":"creep","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"23:50","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[1,-2]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 刷野后收线","path":"从 23:30 到 24:10 的位置连续，相隔 40 秒，两处相距约 5197。上次有收款的资源接触在第 29 段（刷野）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"24:10 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 23:30，野怪 1 笔共 28 金。距本段开始 40 秒，位置连续。","numbers":[29]},{"text":"从 24:10 往后 47 秒，24:57 再次接触资源，位置连续。24:57 收到兵线 1 笔共 36 金。","numbers":[31]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"兵线 36 金、野怪 0 金，未见阵亡记录"},{"number":31,"start":1497,"time":"24:57","place":"格 (-5, -1)","kind":"creep","zone":true,"signal":null,"visit":null,"jumps":[],"pause":{"time":"24:37","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",1]],"markers":{"本人":[-3,-1]},"history":20,"recent":0,"foes":0,"alert":null,"alertDistance":null,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"当前没有入选的队友受击点。若考虑靠队，先确认交战位置和到场时间。"}},"reason":"向前回看 20 秒","title":"换区 · 收线","path":"从 24:10 到 24:57 的位置连续，相隔 47 秒，两处相距约 3650。上次有收款的资源接触在第 30 段（收线）。与上次资源接触相距超过 1000，两处目标不重合，支持换区。","evidence":"24:57 核对到兵线 1 笔共 36 金，其中 1 笔还有同类伤害记录。1 笔接触时还看到本方兵线前沿。","flanks":[{"text":"上一笔在 24:10，兵线 1 笔共 36 金。距本段开始 47 秒，位置连续。","numbers":[30]}],"why":"暂停时看不到后来接触点 650 内的敌方兵，不能用后来的收款解释出发。原处附近未见野怪，可再查下一波与入口视野。","after":"观察窗截断，收入与生存不作判断"}],"signals":[{"time":"11:00","status":"进入范围，随后打到原对手","summary":"11:00 队友受击点可定位。信号到首次进入前，两类收入均为零。11:06 首次进入受击点 1200 内，历时 6 秒。队友仍在范围内。11:08 本人在共同在场期间打到原对手。","before":"兵线 36 金、野怪 0 金，未见阵亡记录","after":"兵线 0 金、野怪 0 金，未见阵亡记录","way":"兵线 0 金、野怪 0 金，未见阵亡记录","distance":3000,"place":"格 (-4, -1)","pause":{"time":"11:00","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",0],["附近队友",0]],"markers":{"本人":[-1,-1],"受击点":[-4,-1]},"history":20,"recent":0,"foes":1,"alert":0,"alertDistance":3000,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"0 秒前定位到队友受击点，现距约 3000。先查队友能否坚持到场，再看是否来得及多收一笔。"}}},{"time":"13:20","status":"20 秒内未进入范围","summary":"13:20 队友受击点可定位。20 秒内未进入范围。其间可核到兵线 3 笔共 108 金，不能据此认定主动放弃支援。","before":"兵线 0 金、野怪 0 金，未见阵亡记录","after":"兵线 108 金、野怪 0 金，未见阵亡记录","way":null,"distance":3805,"place":"格 (-1, -1)","pause":{"time":"13:20","facts":[["生命","100%"],["魔法","80%"],["敌方兵",1],["野怪",0],["附近敌人",0],["附近队友",1]],"markers":{"本人":[-5,-1],"受击点":[-1,-1],"敌方兵":[-5,-1]},"history":20,"recent":0,"foes":1,"alert":0,"alertDistance":3805,"home":false,"risk":"附近暂未看到敌人。先核对入口视野和消失的对手。","choices":{"收线":"最近的敌方兵相距约 0，其附近可见敌人 0 名。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"0 秒前定位到队友受击点，现距约 3805。先查队友能否坚持到场，再看是否来得及多收一笔。"}}},{"time":"20:55","status":"信号出现时已在场","summary":"20:55 队友受击点可定位。信号出现时已在场。","before":"兵线 0 金、野怪 0 金，未见阵亡记录","after":"兵线 0 金、野怪 0 金，未见阵亡记录","way":null,"distance":690,"place":"格 (-4, -1)","pause":{"time":"20:55","facts":[["生命","100%"],["魔法","80%"],["敌方兵",0],["野怪",0],["附近敌人",1],["附近队友",2]],"markers":{"本人":[-4,0],"受击点":[-4,-1]},"history":20,"recent":0,"foes":1,"alert":0,"alertDistance":690,"home":false,"risk":"1200 内可见 1 名敌人、2 名队友，先查退路和控制距离。","choices":{"收线":"没有看见敌方兵。核对兵线交汇和撤离方向。","转野":"没有看见野怪。核对营地是否可打，能否赶回下一波。","换区":"没有看见外圈敌方兵。没有看见外圈野怪。核对过路视野。","回补":"生命100%，魔法80%。比较就地续航和回泉时间，先确认安全撤离手段。","支援":"0 秒前定位到队友受击点，现距约 690。先查队友能否坚持到场，再看是否来得及多收一笔。"}}}],"phases":[["10:00–14:59","接触与付款对齐 13/13 笔，兵线 288 金、野怪 140 金。核到换区 7 次、队友受击信号 2 次。",[1,2,3,4,5,6,7,8,9,10,11,12,13,14]],["15:00–19:59","接触与付款对齐 9/9 笔，兵线 144 金、野怪 140 金。核到换区 6 次、队友受击信号 0 次。",[15,16,17,18,19,20,21,22,23]],["20:00–24:59","接触与付款对齐 7/7 笔，兵线 144 金、野怪 84 金。核到换区 6 次、队友受击信号 1 次。",[24,25,26,27,28,29,30,31]]],"bookmarks":[["线野切换",2],["换区",3],["回补",7],["重生",14],["到场交战",5]],"coverage":[["死亡",25],["可定位",872],["不可见",3]],"jumps":[["11:23","格 (-4, -1)","格 (-6, -6)",6075,"11:19 道具记录"]],"blocks":[[600,607,"creep","10:00–10:06","可定位 · 靠近敌方兵 · 联系到 2 笔收款"],[607,614,"neutral","10:07–10:13","可定位 · 靠近野怪 · 联系到 1 笔收款"],[614,625,"other","10:14–10:24","可定位"],[625,630,"neutral","10:25–10:29","可定位 · 靠近野怪 · 联系到 1 笔收款"],[630,646,"other","10:30–10:45","可定位"],[646,650,"creep","10:46–10:49","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[650,668,"other","10:50–11:07","可定位"],[668,670,"battle","11:08–11:09","可定位 · 涉及英雄伤害"],[670,683,"other","11:10–11:22","可定位"],[683,698,"home","11:23–11:37","可定位 · 泉水附近"],[698,714,"other","11:38–11:53","可定位"],[714,717,"creep","11:54–11:56","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[717,730,"other","11:57–12:09","可定位"],[730,737,"neutral","12:10–12:16","可定位 · 靠近野怪 · 联系到 1 笔收款"],[737,748,"other","12:17–12:27","可定位"],[748,751,"creep","12:28–12:30","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[751,763,"other","12:31–12:42","可定位"],[763,766,"neutral","12:43–12:45","可定位 · 靠近野怪 · 联系到 1 笔收款"],[766,790,"other","12:46–13:09","可定位"],[790,817,"creep","13:10–13:36","可定位 · 靠近敌方兵 · 联系到 3 笔收款"],[817,838,"other","13:37–13:57","可定位"],[838,847,"neutral","13:58–14:06","可定位 · 靠近野怪 · 联系到 1 笔收款"],[847,865,"other","14:07–14:24","可定位"],[865,890,"dead","14:25–14:49","死亡"],[890,904,"home","14:50–15:03","可定位 · 泉水附近"],[904,926,"other","15:04–15:25","可定位"],[926,929,"neutral","15:26–15:28","可定位 · 靠近野怪 · 联系到 1 笔收款"],[929,945,"other","15:29–15:44","可定位"],[945,951,"neutral","15:45–15:50","可定位 · 靠近野怪 · 联系到 1 笔收款"],[951,953,"other","15:51–15:52","可定位"],[953,956,"missing","15:53–15:55","不可见"],[956,965,"other","15:56–16:04","可定位"],[965,981,"creep","16:05–16:20","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[981,995,"other","16:21–16:34","可定位"],[995,1011,"neutral","16:35–16:50","可定位 · 靠近野怪 · 联系到 1 笔收款"],[1011,1033,"other","16:51–17:12","可定位"],[1033,1041,"neutral","17:13–17:20","可定位 · 靠近野怪 · 联系到 1 笔收款"],[1041,1064,"other","17:21–17:43","可定位"],[1064,1071,"creep","17:44–17:50","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[1071,1101,"other","17:51–18:20","可定位"],[1101,1111,"neutral","18:21–18:30","可定位 · 靠近野怪 · 联系到 1 笔收款"],[1111,1131,"other","18:31–18:50","可定位"],[1131,1141,"creep","18:51–19:00","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[1141,1184,"other","19:01–19:43","可定位"],[1184,1191,"creep","19:44–19:50","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[1191,1223,"other","19:51–20:22","可定位"],[1223,1231,"neutral","20:23–20:30","可定位 · 靠近野怪 · 联系到 1 笔收款"],[1231,1260,"other","20:31–20:59","可定位"],[1260,1273,"creep","21:00–21:12","可定位 · 靠近敌方兵"],[1273,1294,"other","21:13–21:33","可定位"],[1294,1301,"creep","21:34–21:40","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[1301,1324,"other","21:41–22:03","可定位"],[1324,1331,"neutral","22:04–22:10","可定位 · 靠近野怪 · 联系到 1 笔收款"],[1331,1362,"other","22:11–22:41","可定位"],[1362,1371,"creep","22:42–22:50","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[1371,1395,"other","22:51–23:14","可定位"],[1395,1411,"neutral","23:15–23:30","可定位 · 靠近野怪 · 联系到 1 笔收款"],[1411,1445,"other","23:31–24:04","可定位"],[1445,1451,"creep","24:05–24:10","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[1451,1491,"other","24:11–24:50","可定位"],[1491,1498,"creep","24:51–24:57","可定位 · 靠近敌方兵 · 联系到 1 笔收款"],[1498,1500,"other","24:58–24:59","可定位"]],"windows":[["10:00–10:30","72 / 72 · 金额一致","56 / 56 · 金额一致","两类均对齐"],["10:30–11:00","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["11:00–11:30","0 / 0 · 双方均为零","0 / 0 · 双方均为零","两类均对齐"],["11:30–12:00","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["12:00–12:30","0 / 0 · 双方均为零","28 / 28 · 金额一致","两类均对齐"],["12:30–13:00","36 / 36 · 金额一致","28 / 28 · 金额一致","两类均对齐"],["13:00–13:30","72 / 72 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["13:30–14:00","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["14:00–14:30","0 / 0 · 双方均为零","28 / 28 · 金额一致","两类均对齐"],["14:30–15:00","0 / 0 · 双方均为零","0 / 0 · 双方均为零","两类均对齐"],["15:00–15:30","0 / 0 · 双方均为零","28 / 28 · 金额一致","两类均对齐"],["15:30–16:00","0 / 0 · 双方均为零","28 / 28 · 金额一致","两类均对齐"],["16:00–16:30","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["16:30–17:00","0 / 0 · 双方均为零","28 / 28 · 金额一致","两类均对齐"],["17:00–17:30","0 / 0 · 双方均为零","28 / 28 · 金额一致","两类均对齐"],["17:30–18:00","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["18:00–18:30","0 / 0 · 双方均为零","0 / 0 · 双方均为零","两类均对齐"],["18:30–19:00","0 / 0 · 双方均为零","28 / 28 · 金额一致","两类均对齐"],["19:00–19:30","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["19:30–20:00","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["20:00–20:30","0 / 0 · 双方均为零","0 / 0 · 双方均为零","两类均对齐"],["20:30–21:00","0 / 0 · 双方均为零","28 / 28 · 金额一致","两类均对齐"],["21:00–21:30","0 / 0 · 双方均为零","0 / 0 · 双方均为零","两类均对齐"],["21:30–22:00","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["22:00–22:30","0 / 0 · 双方均为零","28 / 28 · 金额一致","两类均对齐"],["22:30–23:00","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["23:00–23:30","0 / 0 · 双方均为零","0 / 0 · 双方均为零","两类均对齐"],["23:30–24:00","0 / 0 · 双方均为零","28 / 28 · 金额一致","两类均对齐"],["24:00–24:30","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"],["24:30–24:59","36 / 36 · 金额一致","0 / 0 · 双方均为零","两类均对齐"]],"payments":[["接触与收款对齐",29]],"receipts":[["10:04","兵线",36,"10:04","10:04","接触与收款对齐"],["10:06","兵线",36,"10:06","10:06","接触与收款对齐"],["10:13","野怪",28,"10:13","10:13","接触与收款对齐"],["10:29","野怪",28,"10:29","10:29","接触与收款对齐"],["10:49","兵线",36,"10:49","10:49","接触与收款对齐"],["11:56","兵线",36,"11:56","11:56","接触与收款对齐"],["12:16","野怪",28,"12:16","12:16","接触与收款对齐"],["12:30","兵线",36,"12:30","12:30","接触与收款对齐"],["12:45","野怪",28,"12:45","12:45","接触与收款对齐"],["13:20","兵线",36,"13:20","13:20","接触与收款对齐"],["13:28","兵线",36,"13:28","13:28","接触与收款对齐"],["13:36","兵线",36,"13:36","13:36","接触与收款对齐"],["14:06","野怪",28,"14:06","14:06","接触与收款对齐"],["15:28","野怪",28,"15:28","15:28","接触与收款对齐"],["15:50","野怪",28,"15:50","15:50","接触与收款对齐"],["16:20","兵线",36,"16:20","16:20","接触与收款对齐"],["16:50","野怪",28,"16:50","16:50","接触与收款对齐"],["17:20","野怪",28,"17:20","17:20","接触与收款对齐"],["17:50","兵线",36,"17:50","17:50","接触与收款对齐"],["18:30","野怪",28,"18:30","18:30","接触与收款对齐"],["19:00","兵线",36,"19:00","19:00","接触与收款对齐"],["19:50","兵线",36,"19:50","19:50","接触与收款对齐"],["20:30","野怪",28,"20:30","20:30","接触与收款对齐"],["21:40","兵线",36,"21:40","21:40","接触与收款对齐"],["22:10","野怪",28,"22:10","22:10","接触与收款对齐"],["22:50","兵线",36,"22:50","22:50","接触与收款对齐"],["23:30","野怪",28,"23:30","23:30","接触与收款对齐"],["24:10","兵线",36,"24:10","24:10","接触与收款对齐"],["24:57","兵线",36,"24:57","24:57","接触与收款对齐"]]},{"role":"两人正补只差 24，未到 25。身份未定，不生成替代路线。","available":false}];
+// The renderer supplies only projected, anonymous display fields. No storage or network.
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+const byId = id => document.getElementById(id);
+const svg = (tag, attrs) => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  return node;
+};
+function button(title, action, cls, active) {
+  const b = el("button", title, cls);
+  b.type = "button";
+  if (active !== undefined) b.setAttribute("aria-pressed", String(active));
+  b.addEventListener("click", action);
+  return b;
+}
+function group(label) {
+  const div = el("div", undefined, "group");
+  div.setAttribute("role", "group");
+  div.setAttribute("aria-label", label);
+  return div;
+}
+function select(label, values, current, change) {
+  const control = el("select");
+  control.setAttribute("aria-label", label);
+  values.forEach((name, i) => {
+    const item = el("option", name);
+    item.value = String(i);
+    control.append(item);
+  });
+  control.value = String(current);
+  control.onchange = () => change(Number(control.value));
+  return control;
+}
+function detail(title, ...contents) {
+  const holder = el("details");
+  holder.append(el("summary", title), ...contents);
+  return holder;
+}
+function table(headers, rows) {
+  const t = el("table"), head = t.createTHead().insertRow();
+  for (const h of headers) {
+    const th = el("th", h);
+    th.scope = "col";
+    head.append(th);
+  }
+  const body = t.createTBody();
+  for (const row of rows) {
+    const line = body.insertRow();
+    row.forEach((value, i) => {
+      const td = line.insertCell();
+      td.dataset.col = headers[i];
+      td.textContent = value;
+    });
+  }
+  return t;
+}
+const sections = ["逐段暂停", "全程路线", "支援机会", "收入核对"];
+const teamsBox = byId("teams"), nav = byId("sections"), main = byId("content");
+let side = teams.findIndex(t => t.available);
+if (side < 0) side = 0;
+let view = 0, step = 0;
+const current = () => teams[side];
+function updatePressed(container, index) {
+  Array.from(container.children).forEach((b, i) => b.setAttribute("aria-pressed", i === index));
+}
+function go(index, reveal = false) {
+  view = 0;
+  step = index;
+  draw(reveal);
+  const title = byId("stepTitle");
+  title.focus({ preventScroll: true });
+  if (reveal) byId("outcome").focus({preventScroll:true});
+  (reveal ? byId("outcome") : nav).scrollIntoView({block:"start"});
+}
+function diagram(s) {
+  const panel = el("figure", undefined, "diagram");
+  const map = svg("svg", { viewBox: "0 0 210 210", "aria-hidden": "true" });
+  const drawn = new Map();
+  for (let i = -9; i <= 9; i++) {
+    const p = 105 + i * 10;
+    map.append(svg("path", {
+      d: "M 10 "+p+" h 190 M "+p+" 10 v 190", class: i ? "grid" : "axis"
+    }));
+  }
+  const north = svg("path", {d:"M 105 4 l -4 7 h 8 z", class:"north"});
+  map.append(north);
+  const legend = el("figcaption");
+  Object.entries(s.markers).forEach(([label, pair]) => {
+    const k = ["本人","敌方兵","野怪","受击点"].indexOf(label);
+    const x = 105+10*pair[0], y = 105-10*pair[1], key = x+","+y;
+    const n = drawn.get(key) || 0;
+    drawn.set(key, n+1);
+    const cls = "marker m"+k;
+    const text = el("span", label+" ("+pair.join(", ")+")", cls);
+    legend.append(text);
+    if (x < 6 || y < 6 || x > 204 || y > 204) return;
+    if (!k) {
+      map.append(svg("circle",{cx:x,cy:y,r:12,class:"halo"}));
+    }
+    const dot = svg("circle",{cx:x,cy:y,r:4+n*2.5,class:cls});
+    if (n) map.insertBefore(dot, map.querySelector(".marker"));
+    else map.append(dot);
+  });
+  panel.append(map, legend, el("small","方位示意 · 每格 1000，仅标最近可见资源。"));
+  return panel;
+}
+function snapshot(s) {
+  const grid = el("div", undefined, "board"), info = el("div", undefined, "facts");
+  const stats = el("dl");
+  s.facts.forEach(([label, amount]) => {
+    const pair = el("div");
+    pair.append(el("dt",label), el("dd",amount));
+    stats.append(pair);
+  });
+  info.append(stats,
+    el("small","兵与野怪取 650 内，敌人与队友取 1200 内。"),
+    el("p",s.risk,"risk"),
+    el("p","本方视野共见 "+s.foes+" 名敌人。"+(s.history
+      ? "此前 "+s.history+" 秒本人受击记录 "+s.recent+" 条。"
+      : "观察刚开始，没有更早的受击记录可供核对。"))
+  );
+  if (s.home) info.append(el("p","本人在本方泉水附近。"));
+  if (s.alert !== null) {
+    info.append(el("p",s.alert+" 秒前出现队友受击点，现距约 "+s.alertDistance+"。","alert"));
+  }
+  grid.append(diagram(s), info);
+  return grid;
+}
+function practice(pause) {
+  const div = el("div", undefined, "practice");
+  const list = group("比较可选行动");
+  const hint = el("p","选一项，先查它成立的前提。可以反复比较。");
+  hint.setAttribute("aria-live","polite");
+  Object.entries(pause.choices).forEach(([key, text], i) => {
+    list.append(button(key, () => {
+      updatePressed(list, i);
+      hint.textContent = text;
+    }, "option", false));
+  });
+  div.append(el("h3","此刻你会怎么走？"),list,hint);
+  return div;
+}
+function solution(stage) {
+  const block = el("section", undefined, "answer");
+  block.id = "outcome";
+  block.tabIndex = -1;
+  block.setAttribute("aria-label","实际走向与依据");
+  const label = el("div", undefined, "time");
+  label.append(el("span",stage.time),el("span",stage.place));
+  block.append(label,el("h2",stage.title),el("p",stage.evidence,"leadFact"),
+    el("p",stage.path));
+  if (stage.jumps.length) block.append(el("small","位移断点　"+stage.jumps.join("、")));
+  block.append(el("h3","哪些条件支持这次选择？"), el("p",stage.why),
+    el("h3","从段首往后看 20 秒"),el("p",stage.after+"。"),
+    el("small","暂停依据　"+stage.reason+"。后续结果只供核对，不能反推动机。"));
+  if (stage.signal !== null) {
+    const signal = current().signals[stage.signal];
+    block.append(detail("按队友受击的时间重看",
+      el("p","信号前 20 秒，"+signal.before+"。"),
+      el("p","信号至首次到场前，"+signal.way+"。"),
+      el("p","信号后 20 秒，"+signal.after+"。")));
+  }
+  if (stage.flanks.length) {
+    block.append(el("h3","前后接的是哪笔资源？"));
+    for (const link of stage.flanks) {
+      const item = el("div",undefined,"flank");
+      item.append(el("p",link.text));
+      for (const num of link.numbers) {
+        item.append(button("第 "+num+" 段 ↗",()=>go(num-1,true)));
+      }
+      block.append(item);
+    }
+    block.append(el("small","只列最近一次能核对的记录，同秒付款合并显示。支援从首次打到原对手后查，回补从泉水停留结束后查。"));
+  }
+  const back = group("接续复盘");
+  back.append(button("重看暂停",()=>go(step)));
+  if (step+1 < current().stages.length) back.append(button("继续下一段",()=>go(step+1)));
+  block.append(back);
+  return block;
+}
+function review(reveal) {
+  const stages = current().stages;
+  if (!stages.length) {
+    main.append(el("p","没有足够证据形成活动段，可查看全程路线中的逐段覆盖。"));
+    return;
+  }
+  const card = stages[step];
+  const actions = el("div", undefined, "stepline");
+  const prev = button("上一步",()=>go(step-1)), next = button("下一步",()=>go(step+1));
+  prev.disabled = step === 0;
+  next.disabled = step === stages.length-1;
+  actions.append(prev, select("选择暂停点", stages.map(s => "第 "+s.number+" 段 · "+s.pause.time),step,go), next);
+  const sheet = el("article",undefined,"sheet");
+  const head = el("div",undefined,"headrow");
+  const title = el("h2","暂停在 "+card.pause.time);
+  title.tabIndex = -1;
+  title.id = "stepTitle";
+  head.append(title,el("span","当时可见　/　"+(step+1)+" / "+stages.length));
+  const after = solution(card);
+  const toggle = button("", () => {
+    changeReveal(after.hidden);
+    if (!after.hidden) {
+      after.focus({preventScroll:true});
+      after.scrollIntoView({block:"start"});
+    }
+  },"primary");
+  function changeReveal(open) {
+    after.hidden = !open;
+    toggle.textContent = open ? "收起实际走向" : "查看实际走向与依据";
+    toggle.setAttribute("aria-expanded",String(open));
+  }
+  toggle.setAttribute("aria-controls",after.id);
+  changeReveal(reveal);
+  const dock = el("div",undefined,"dock");
+  dock.append(toggle);
+  if (step+1 < stages.length) dock.append(button("下一步 →",()=>go(step+1)));
+  sheet.append(head, snapshot(card.pause),practice(card.pause),dock,after);
+  main.append(actions, sheet);
+}
+const tracks = {
+  creep:"兵线",neutral:"野怪",mixed:"线野",battle:"英雄伤害",
+  home:"泉水",dead:"死亡状态",missing:"缺测",other:"其余可定位"
+};
+function timeline(r) {
+  const fig = el("figure", undefined, "timeline");
+  const band = svg("svg", {viewBox:"0 0 900 48",preserveAspectRatio:"none","aria-hidden":"true"});
+  for (const [a,b,kind,when,desc] of r.blocks) {
+    const box = svg("rect",{x:a-600, y:0, width:b-a, height:32, class:kind});
+    const title = svg("title",{});
+    title.textContent = when+" "+desc;
+    box.append(title);
+    band.append(box);
+  }
+  for (const s of r.stages) {
+    band.append(svg("rect",{x:s.start-600,width:2,height:11,y:37,class:"pin"}));
+  }
+  const labels = el("div", undefined, "axis-labels");
+  ["10:00","13:00","16:00","19:00","22:00","25:00"].forEach(t=>labels.append(el("span",t)));
+  const legend = el("figcaption");
+  Object.entries(tracks).forEach(([k, name])=>legend.append(el("span",name,k)));
+  fig.append(labels,band,legend,el("small",
+    "上排为可见接触，重叠时优先显示泉水和英雄伤害。下排短线为活动段起点。"
+    +"颜色不代表已经收款。"));
+  return fig;
+}
+function summary(pairs, unit) {
+  return pairs.map(([name,count])=>name+" "+count+unit).join(" · ");
+}
+function overview(r) {
+  main.append(el("h2","完整 15 分钟"),el("p",summary(r.coverage," 秒")),timeline(r));
+  const jumps = table(["时间","起点","终点","距离","此前线索"],r.jumps);
+  const blocks = table(["时间","覆盖证据"],r.blocks.map(b=>b.slice(3)));
+  main.append(detail("逐段覆盖 · 900 秒",blocks),
+    detail("位移断点 · "+r.jumps.length+" 次",
+      el("p","道具记录只作提示，未核实落点或位移方式。"), jumps));
+  if (!r.stages.length) return;
+  const chapters = group("按五分钟筛选");
+  chapters.classList.add("chapters");
+  const quick = group("首次出现");
+  for (const [topic,num] of r.bookmarks) {
+    quick.append(button(topic,()=>go(num-1,true)));
+  }
+  main.append(el("h3","每五分钟的发育变化"),
+    el("small","金额只加总当时收到且能联系到接触的钱，换区按到达时间算。选择时段可筛选下方记录。"),
+    chapters);
+  if (quick.children.length) main.append(el("h3","从第一次变化看起"),quick);
+  const filters = [
+    ["全部活动",()=>true],
+    ["线与野",s=>["creep","neutral","mixed","sighting"].includes(s.kind)],
+    ["换区",s=>s.zone],
+    ["泉水与重生",s=>s.visit !== null],
+    ["到场与交战",s=>s.signal !== null || s.kind === "combat"],
+    ...r.phases.map(([time, , ids]) => [time,s=>ids.includes(s.number)])
+  ];
+  const head = el("div",undefined,"headrow"), count = el("h3"), list = el("ol",undefined,"route");
+  function filter(i) {
+    list.replaceChildren();
+    updatePressed(chapters,i - (filters.length - r.phases.length));
+    const records = r.stages.filter(filters[i][1]);
+    count.textContent = "活动记录 · "+records.length+" 段";
+    records.forEach(s=>{
+      const item = el("li",undefined,s.kind);
+      const link = button("",()=>go(s.number-1,true),"entry");
+      link.append(el("small","第 "+s.number+" 段　"+s.time),el("strong",s.title+" ↗"),
+        el("span",s.evidence),el("small",s.path));
+      item.append(link);
+      list.append(item);
+    });
+  }
+  const selector = select("按活动筛选",filters.map(f=>f[0]),0,filter);
+  head.append(count,selector);
+  r.phases.forEach(([time,summary],i)=>{
+    const pos = filters.length-r.phases.length+i;
+    const chapter = button("",()=>{
+      selector.value = String(pos);
+      filter(pos);
+      head.scrollIntoView({block:"nearest"});
+    },"chapter",false);
+    chapter.append(el("b",time),el("span",summary));
+    chapters.append(chapter);
+  });
+  filter(0);
+  main.append(head, list);
+}
+function support(r) {
+  main.append(el("h2","信号之后，还来得及收吗？"),
+    el("p","共 "+r.signals.length+" 次队友受击信号。受击点在首次定位后固定。"
+      +"前后 20 秒以信号为准，到场前的收入仅算到进入范围前一秒。"));
+  r.signals.forEach((sig,i)=>{
+    const item = el("article",undefined,"signal");
+    const stage = r.stages.find(s=>s.signal === i);
+    item.append(el("small",sig.time+"　"+sig.place+(sig.distance === null ? "" : "　相距约 "+sig.distance)),
+      el("h3",sig.status),el("p",sig.summary));
+    if (sig.pause) {
+      item.append(detail("重看信号当时",snapshot(sig.pause),practice(sig.pause)));
+    }
+    item.append(el("p","前 20 秒，"+sig.before+"。"));
+    if (sig.way !== null) item.append(el("p","到场前，"+sig.way+"。"));
+    item.append(el("p","后 20 秒，"+sig.after+"。"));
+    if (stage) item.append(button("回到第 "+stage.number+" 段",()=>go(stage.number-1,true)));
+    main.append(item);
+  });
+}
+function audit(r) {
+  main.append(el("h2","钱在哪一段收到了？"),
+    el("p",summary(r.payments," 笔") || "没有正额付款记录。"),
+    el("p","累计差额与付款按固定窗口逐类核对。任一类未对齐，整窗的付款不挂到路线。"
+      +"到 24:59 为止有累计值，当秒付款缺下一秒的终值。"),
+    detail("逐笔核对 · "+r.receipts.length+" 笔",
+      el("p","接触为最近的同类可见目标。伤害只作同类旁证，不能证明具体击杀。"),
+      table(["收款","类型","金币","接触","伤害","核对"],r.receipts)),
+    el("h3","累计增量 / 正额付款之和"),
+    el("small","含起始秒，不含结束秒。最后一窗只覆盖 29 秒。"),
+    table(["时间","兵线","野怪","两类合看"],r.windows));
+}
+function draw(reveal = false) {
+  const r = current();
+  updatePressed(teamsBox,side);
+  updatePressed(nav,view);
+  byId("proof").textContent = r.role;
+  main.replaceChildren();
+  nav.hidden = !r.available;
+  if (!r.available) {
+    main.append(el("h2","一号位待确认"),el("p",r.role));
+    return;
+  }
+  if (view === 0) review(reveal);
+  else if (view === 1) overview(r);
+  else if (view === 2) support(r);
+  else audit(r);
+}
+teams.forEach((r,i)=>teamsBox.append(button((i ? "乙" : "甲")+"方",()=>{
+  side=i; step=0; view=0;
+  byId("role").open=false;
+  draw();
+})));
+sections.forEach((name,i)=>nav.append(button(name,()=>{view=i;draw();})));
+draw();
+</script>
+</body>
+</html>

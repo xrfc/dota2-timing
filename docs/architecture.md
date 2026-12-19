@@ -1,4 +1,103 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-15）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-19）
+
+## 接线失效后的回防
+
+[回防工作流](../src/dota_items/workflow/carry_defense.py)默认只运行两组构造题。[文字说明](../src/dota_items/workflow/carry_defense_notes.py)和[离线图页](../src/dota_items/workflow/carry_defense_report.py)共用同一暂停与试算。受限分支在同一份内存观察上追加核对上轮交接投影，保持前序清单与脚本不变。
+
+[回防入口](../src/dota_items/data/carry_defense.py)从同一份换区观察核验[原分工与失效时点](../src/dota_items/data/carry_defense_handoff.py)。[两侧压力与资源](../src/dota_items/data/carry_defense_map.py)和[卷轴与各塔路线](../src/dota_items/data/carry_defense_teleport.py)仅使用当时可见信息。[比较](../src/dota_items/data/carry_defense_choice.py)返回各假设下的选择与暂缓原因。揭晓后单独核[到场、同批兵、同塔](../src/dota_items/data/carry_defense_evidence.py)和[实收](../src/dota_items/data/carry_defense_trail.py)，谨慎衔接一次符合传塔特征的跳变。沿用原解析、可见性、身份与记账接口。新增[构造场景](../src/dota_items/workflow/carry_defense_examples.py)不依赖单场资料。
+
+## 换区后的下一波兵
+
+[接线工作流](../src/dota_items/workflow/carry_relay.py)把独立练习与上一阶段练习送进同一个复盘入口。[文字复盘](../src/dota_items/workflow/carry_relay_notes.py)列出换区与交接依据，[离线图页](../src/dota_items/workflow/carry_relay_report.py)用分开的表保存暂停条件、28 组试算和揭晓证据。受限分支另核五份前序结果，只写原工作区。
+
+[接线复盘](../src/dota_items/data/carry_relay.py)沿用原赛后身份、战后路线和同一采样。先按[本人打野与换区证据](../src/dota_items/data/carry_relay_camps.py)开非重叠片段。用[同代来兵](../src/dota_items/data/carry_relay_wave.py)、[队友连续位置](../src/dota_items/data/carry_relay_heroes.py)与[本方地图](../src/dota_items/data/carry_relay_context.py)冻结每秒输入。[三路比较](../src/dota_items/data/carry_relay_choice.py)只使用这些条件。揭晓后才对照[接线与转身](../src/dota_items/data/carry_relay_evidence.py)和[后续动作与实收](../src/dota_items/data/carry_relay_trail.py)。[构造场景](../src/dota_items/workflow/carry_relay_examples.py)与上一阶段同走数据入口。
+
+## 从交战结束到下一处资源
+
+[战后路线](../src/dota_items/data/carry_routes.py)沿用到场信号、安静时钟与原账本。同一阵营同一秒只打开一次比较。[当下地图](../src/dota_items/data/carry_routes_context.py)从本方可见的同代兵线、塔压和接应位置建立三个候选。[判断](../src/dota_items/data/carry_routes_choice.py)只读这一秒冻结的条件。[后续核对](../src/dota_items/data/carry_routes_trail.py)检查实际接触、改道和已入账金额，不能反向输入建议。
+
+[路线工作流](../src/dota_items/workflow/carry_routes.py)只为[独立构造题](../src/dota_items/workflow/carry_routes_examples.py)和上轮构造题生成公开清单。[文字](../src/dota_items/workflow/carry_routes_notes.py)与[图页](../src/dota_items/workflow/carry_routes_report.py)分别投影暂停和后续，移动暂停时另核首笔。受限分支沿用原采样，先核四份前序投影，结果只写工作区。
+
+## 从到场到下一笔收入
+
+[支援之后](carry-exit.md)只读原有时钟和三份先前投影，保留原身份、信号与两种到场时间。代码没有另取地图或解析字段。
+
+- [逐秒暂停](../src/dota_items/data/carry_exit_context.py)查本人、队友、敌人、控制、线野与塔区。[动作条件](../src/dota_items/data/carry_exit_actions.py)先比较去路，另查暂停之后收到的事件。
+- [范围和时钟](../src/dota_items/data/carry_exit_window.py)与[移动和伤害](../src/dota_items/data/carry_exit_evidence.py)核对直接交手、附近交手、追击和掩护。[后续路线](../src/dota_items/data/carry_exit_farm.py)沿用双通道账目，为同一付款保留唯一编号。[复盘入口](../src/dota_items/data/carry_exit.py)把交手分段、风险提示与首笔查询串起来。
+- [工作流](../src/dota_items/workflow/carry_exit.py)只为[构造输入](../src/dota_items/workflow/carry_exit_examples.py)生成 `carry-exit/1` 公开清单。[当时判断](../src/dota_items/workflow/carry_exit_notes.py)与[事后叙述](../src/dota_items/workflow/carry_exit_story.py)分别投影给[离线页](../src/dota_items/workflow/carry_exit_report.py)。单场资料只走受限分支。
+
+## 支援时机的两次暂停
+
+[原生补读](../src/dota_items/sources/carry_response_replay.py)沿用原双遍时钟，10:00 起才增加位移字段、可见建筑、肉山和受限的位移施放类型。[支援复核](../src/dota_items/data/carry_response.py)按 U8 与上轮连续路线逐队、逐条对齐。可定位受击信号和途中首次可见兵各冻结一次。第二次更新接应点，继续沿用首个观察窗。
+
+[队友与目标压力](../src/dota_items/data/carry_response_context.py)、[条件估时](../src/dota_items/data/carry_response_mobility.py)进入 [choose](../src/dota_items/data/carry_response_choices.py)，只读暂停时及此前的投影。[实际走向](../src/dota_items/data/carry_response_route.py)与 [assess](../src/dota_items/data/carry_response_choices.py)另按接触、对账、移动和改判核路线。[逐秒跟随](../src/dota_items/data/carry_response_follow.py)只供事后敏感性比较，不能进入这两个判断。
+
+[交付入口](../src/dota_items/workflow/carry_response.py)只为[独立构造输入](../src/dota_items/workflow/carry_response_examples.py)生成 `carry-response/1` 清单。[文字说明](../src/dota_items/workflow/carry_response_notes.py)与[离线页](../src/dota_items/workflow/carry_response_report.py)都从匿名字段生成。原工作区受限入口需核对旧身份、账目及路线，私有输出禁止替换。见[边界与验证](validation-and-delivery.md#支援时机复验)。
+
+## 从分路到中期的连续发育
+
+[角色与路线采样](../src/dota_items/sources/carry_journey_replay.py)复用既有双遍原生时钟与本方可见性。60–599 秒只取所选英雄的分路、生命和身份对齐字段，600 秒起与复盘共用采样。正补只取 900 秒。[角色核对](../src/dota_items/data/carry_journey_role.py)调用原协议的 `infer_position_one`，另计两边的分路票数、候选人数和正补差。两种判断必须一致。跟踪键只在内存中使用。见[范围与许可](decisions/2026-12-18-carry-journey.md)。
+
+## 发育与支援的真实证据
+
+[只读入口](../scripts/review_carry_macro.py)把两类来源分开。默认由[工作流](../src/dota_items/workflow/carry_macro.py)校验公开方案和六个文件的内容摘要，交给[覆盖复算](../src/dota_items/data/carry_macro_coverage.py)检查共同分母、同场重叠和缺失上界。默认路径不加载 Gem。[离线页](../src/dota_items/workflow/carry_macro_report.py)只填入具名的匿名计数，不嵌入输入文件、逐秒记录或脚本。公开页不含单场输出。
+
+显式 `--fixture` 才读取工作区内已核准的唯一文件。[采样器](../src/dota_items/sources/carry_macro_replay.py)按 build 6986 和 30 Hz 的原生时钟，从同一份内存字节解码两遍。复用固定兼容包和实体、原生时钟基础函数，未改变只接受 6999 的研究入口。[本方观察与收支](../src/dota_items/data/carry_macro_evidence.py)核对名单、实体代次和接收包区间。[宏观复核](../src/dota_items/data/carry_macro.py)按玩家分别核接线、连续收入和遇袭后的实际行动。三处共用同类接触与收款核对。`carry-macro-replay/2` 增加各走向的首项活动和遇袭时的收款到场顺序。缺项不能按零解释。单场记录不进入学习数据、训练契约、案例库或旧练习的成绩。[证据范围](carry-macro.md) · [复验](validation-and-delivery.md#真实发育复盘验收)
+
+## 交汇后的攻击与付款
+
+[合成记录契约](../src/dota_items/contracts/decision_attack.py)用 `carry-attack/1` 为每道副本划定独立的事件范围。[来源和时序检查](../src/dota_items/data/decision_attack_evidence.py)先按来源与发次分组，再看目标，防止同一发跨兵重用。按发生时刻核对前摇、发射、弹道与扣血，确认步决定当下可用的事实。[逐只核算](../src/dota_items/data/decision_attack_ledger.py)保留致死、正补、付款和整波四项结果，并把每笔拟归到本人攻击的款项送回[原攻击归属核对](../src/dota_items/data/attack_credit.py)验证。缺失的事实不从金额或时刻推定。
+
+[合成题构造](../src/dota_items/workflow/decision_attack_examples.py)复核首次交汇，截去此前题目的结果和收齐记录，只继承交汇及以前已知的背景。后续根据[手写记录](acceptance/decision-attack-examples-001.json)展开，按两个起点分别截断。[汇总](../src/dota_items/workflow/decision_attack_audit.py)分开统计原题与副本，核对两类明细的独立指纹。
+
+[本机入口](../src/dota_items/workflow/decision_match.py)沿用原揭晓顺序。`POST /match/attacks` 和 `POST /transfer/attacks` 只接受同一页签、版本、题号、选择和已完成的整波题。生成[补充内容](../src/dota_items/workflow/decision_attack_report.py)前后都查页签是否已换题。静态资源只有通用逻辑，补充内容只有当前起点。已解锁的原题在前，用户自行切换到独立练习。[浏览器](../src/dota_items/workflow/review_casebook_ui/match-attack.js)比对原题身份、状态与已揭晓的全部记录，重算交汇、每只敌兵的上游引用、每个确认步的出刀与金额。[同一组界面](../src/dota_items/workflow/review_casebook_ui/match-attack-view.js)用于包含答案的离线页与本机揭晓。自测选择留在页面内存，不进入读请求。
+
+## 整波核对只在揭晓后运行
+
+[逐步核对](../src/dota_items/data/decision_wave_chain.py)的 `snapshots` 接受公开的 `Start`、起点状态、指令和结果。复用既有 `windows` 对来源、实体、生命段、三种时间和收齐记录的检查。按最早交汇的全部配对保留目标身份，先按同一目标查重，再查时间、地点和批次。当前只讨论合成事件。没有新增训练特征、预测或排序规则。
+
+[汇总](../src/dota_items/workflow/decision_wave_audit.py)分别读取两个题库的整波题。只向单题提供所属章节的记录，核对相邻秒重叠部分的一致性。另由[改题构造器](../src/dota_items/workflow/decision_wave_examples.py)在完整副本上重新生成收齐记录，然后按各起点的时限投影。改题事件号只在该例内有效，无练习票据。输入、输出和两类明细分别校验。
+
+[浏览器核对](../src/dota_items/workflow/review_casebook_ui/match-wave.js)只接收已揭晓的本题观察和事件。[按兵与按时刻查看](../src/dota_items/workflow/review_casebook_ui/match-wave-view.js)及[位置示意](../src/dota_items/workflow/review_casebook_ui/match-wave-scene.js)在本机练习和[整波报告](../src/dota_items/workflow/decision_wave_report.py)共用。独立报告还会核对所有标准窗口的两套结果。[离线封装](../src/dota_items/workflow/decision_report_html.py)负责嵌入和内容安全策略。两个含答案的报告及其明细均不挂载到盲看服务。
+
+## 独立题库共用一套揭晓规则
+
+[原题库](../src/dota_items/workflow/decision_match.py)和[跨场题库](../src/dota_items/workflow/decision_transfer.py)共用 `MatchBook` 的观察、操作、结果和总结协议，各自持有场次表、输入和票据。回环服务按路径注入各自的[场号与阵营](../src/dota_items/contracts/decision_match.py)。[观察构造](../src/dota_items/workflow/decision_transfer_cases.py)和[操作与后续事件](../src/dota_items/workflow/decision_transfer_events.py)分开读入。练习不载入手列参照。遗漏风险的入口只从主动请求的本场总结中已核对的候选产生。
+
+[离线核对](../src/dota_items/workflow/decision_transfer_audit.py)先核对方案和源码指纹，锁定全批次的观察、原判断与时间估计，再展开操作和实况。用空参照锁定三种方法的前三和前五，读入手列参照后再核对展示内容与各层指纹。[按场比较](../src/dota_items/data/decision_transfer_metrics.py)用分数算差，单独计首秒、相邻秒、弃答和未定义场次。分组只供诊断。原规则不依赖这些新统计。
+
+[报告生成器](../src/dota_items/workflow/decision_transfer_report.py)把赛后明细和页面共用的时间逻辑写进独立文件，脚本和样式以内容摘要限定，离线打开即可逐题复算。它含答案，不作为练习服务器的资源。[008 清单](acceptance/decision-progression-20261217-008/manifest.json)继承 007 的 13 条命令摘要，加上跨场简表、明细和报告，按[独立验证流程](validation-and-delivery.md#跨场练习验收)发布。
+
+## 同一场的分步揭晓
+
+[六段规则表](../src/dota_items/workflow/review_casebook_ui/match-contract-v1.json)供页面和 Node 读入，逐项对照 Python 契约。规则表只含稳定字段。分步观察、离线证据和页面结果各有独立检查。[维护与反例](carry-integration.md#核对六段协议)保留导航、输入边界及缺证说明。
+
+普通票据逐层只投影本题事件，跨题时间线只在显式总结和离线账本中展开。[离线证据复核](../src/dota_items/data/decision_match_proof.py)独立使用公开事件和本方状态，按每个截止时钟核对主问题的明确结论。它不调用生成窗口的函数、不读取手写参照。预判先冻结，证据核对后才能记分，排序内部还会独立筛去证据不符的主问题。
+
+[离线返线复核](../src/dota_items/data/decision_match_return_proof.py)从每个窗口内已确认的位置、兵线和定向收款重建同一趟行程，同时复验中间结论与最终结果。证据不足时不允许用封窗记录给出确定的否定答案。支援以第一条耗时和目的地均成立的路线核对参战。浏览器选择赛后片段时也从已揭晓事件重新检查主问题。
+
+[六段协议](acceptance/decision-progression-plan-001.json)走路线 B，使用 `carry-journey/1` 与 `carry-journey-report/1`。保留原中心、连续练习和 600–899 秒捕获协议。独立合成来源的三个时钟只按登记校准，不能外推到其他录像。
+
+| 层 | 可以读到什么 | 边界与验证 |
+|---|---|---|
+| [标准库契约](../src/dota_items/contracts/decision_match.py) | 观察者与来源、章节、绝对起点、目标、批次、英雄实体与生命段、发生／接收／可确认时钟 | 题号绑定来源与版本，事件键跨相邻起点不变。暂停只推进包时钟。同包不编造先后 |
+| [世界与采样](../src/dota_items/workflow/decision_match_world.py) | 目录只含预排身份和时刻。首看取本人和可见单位、过去露头、资源和条件。指令和结果各有读取入口 | [离路来源](../src/dota_items/workflow/decision_match_exit.py)由[桥接器](../src/dota_items/workflow/decision_match_bridge.py)按原 DecisionCase 与 PracticeBook 验签，首看不取后窗。世界按绝对时刻生成一次，重叠只作裁切 |
+| [纯数据](../src/dota_items/data/decision_match.py) | 首看试判只接状态。[状态](../src/dota_items/data/decision_match_state.py)、[跨窗核对](../src/dota_items/data/decision_match_continuity.py)和[账本](../src/dota_items/data/decision_match_ledger.py)先验字段与时钟，行动最晚 +10，结果 +30 | 6/8/20/30 秒窗按最早能确认时刻截断，事实先后看发生时钟。只有完整封口且无中断才用缺席作否定。[离路九问](../src/dota_items/data/decision_match_return.py)按同一趟核。缺动作、结果、完整性分别处理 |
+| [分步服务](../src/dota_items/workflow/decision_match.py) | 沿用[单次票据](../src/dota_items/workflow/decision_case.py)的页签、递增版本和选择。每步验证后才换票 | 预排起点 → 观察 → 指令 → 结果。赛后单独请求本场重点或含全场依据的总结。答案不在请求契约中。配套[命令入口](../scripts/review_casebook.py) |
+| [浏览器](../src/dota_items/workflow/review_casebook_ui/match.js) | 控制当前题与已揭晓层。map、guide、view 只用已放行的层 | checks、outcomes、review 独立重算四窗、证据键与排序，不能只验传输摘要。简版重点只给定位，不从单一时刻推断结论。总结含全场三层明细 |
+| [离线评估](../src/dota_items/workflow/decision_match_audit.py) | 只给事前状态与全部预排问题上锁，再开放后窗。按本场[排序](../src/dota_items/data/decision_match_ranking.py)，最后读手写核对表[评分](../src/dota_items/data/decision_match_scores.py) | 核验登记内容、首看、全体证据和排序摘要。只读工程核对表，真实资料不在输入内 |
+| [时间估计](../src/dota_items/data/decision_match_timing.py)与[页面计算](../src/dota_items/workflow/review_casebook_ui/match-coach.js) | 只接当前起点、观察和模拟等待秒数。各段向上取到十分之一秒，分开记路程、条件和余量 | 先锁定零等待的估计。玩家预判和延时滑块只存当前页面，不改变操作、窗口和回执 |
+| [新对照](../src/dota_items/workflow/decision_match_coaching.py)与[页面核对](../src/dota_items/workflow/review_casebook_ui/match-coach-view.js) | 两种预判都锁定后再读后窗。两种顺序都锁定后再读手写表。按相同起点和实际展示条数比较 | 只在已揭晓的整场总结中从去重后候选重排。原五条、赛后位置页和自由盲看不携带新顺序 |
+
+开局只比较两人起始和当前的位置。目标在视野中时，单位类型、阵营和兵批应符合题意。只见到另一代不能替代当前目标。对重复收款，先在同题、同人同代、同一生命段和已确认范围按目标实体及代次分组，再查地点、兵批与先后。杂项标签不准掩盖第二笔款。金额仍合计。核对单发致死收款还须确认收款所在秒的观察已收齐。支援参与须核实际伤害且已排除更早的结束记录。后段缺口不抹去早先已足够的证据。
+
+赛后选例先核本人指令是否对应这道题，再核能否连接到具体事件。相邻问题可以共用一条记录。总结带回 16 个预排起点的三层依据，前端复算时间交集、关联和入选顺序。只请求重点时仅返回时刻和对应排名，不能代替完整总结复核。作答仅保存在当前题的页面内存中。只有题目标识可进入地址，切换后清空选择、估时和理由。
+
+界面、契约及对应校验一起发布。[006](acceptance/decision-progression-20261216-006/manifest.json)保留 11 条原命令。[007 的边界](acceptance/decision-progression-20261216-007/manifest.json)增加预判、分题练习和两条复算命令。此前的 [005](acceptance/decision-progression-20261216-005/manifest.json)、[004](acceptance/decision-progression-20261216-004/manifest.json)、[003](acceptance/decision-progression-20261216-003/manifest.json)、[002](acceptance/decision-progression-20261215-002/manifest.json) 和[初版](acceptance/decision-progression-20261215-001/manifest.json)仍可对照。故障降级到原入口的命令见[交付与恢复](validation-and-delivery.md#六段公开练习验收)。
+
+[中心投影第二版](carry-transition.md#能证明到哪一步)将旧单点来源身份与页面版本分开。结果层增加可见单位与阈值证据。[decision_sufficiency](../src/dota_items/data/decision_sufficiency.py)判断两档伤害及正补不变，[decision_evidence](../src/dota_items/workflow/decision_evidence.py)分开核对练习与捕获。[decision_pilot_projection](../src/dota_items/data/decision_pilot_projection.py)只在内存按名单选取观察和回执字段，先校验原始内容。无真实读取入口。
+
+合成捕获只导入 [transition_validation](../src/dota_items/workflow/transition_validation.py) 的内存校验。它核对两遍校时、完整帧清单、前缀时钟、原协议和槽位。旧的 `transition_coverage` 与 `transition_player` 继续提供同名函数，读取档案前仍要通过原始来源和摘要验证。公开命令无需加载档案、注册表或 Unix 文件锁。[独立测试](../tests/test_decision_public_delivery.py)限制导入并核对固定输出，也能直接验证三个入口的实际 HTTP 交付。
 
 ## 复盘中心的读写边界
 
@@ -6,15 +105,16 @@
 
 以下均在路线 B，沿用原服务。合成轨迹、人工写的工程参照、筛选器和评分器独立维护。
 
-操作和结果可在不同秒结束。12 月 15 日起，[行程判定](carry-transition.md#操作记录先结束时还能确认接线吗)在结果层用逐秒位置检查操作记录之后是否又离线。[浏览器](../src/dota_items/workflow/review_casebook_ui/center-trips.js)独立复核同一段，事前观察和操作层的字段不变。
+操作和结果可在不同秒结束。12 月 15 日起，[行程判定](carry-transition.md#估时和接线如何核到同一对象)在结果层从返线到收款发生逐秒检查是否又离线，按首次目标营访问核对估时。[浏览器](../src/dota_items/workflow/review_casebook_ui/center-trips.js)独立复核访问、争野和接线，事前观察和操作层的字段不变。
 
 | 模块 | 输入与职责 | 禁止越过的边界 |
 |---|---|---|
 | [workflow.decision_world](../src/dota_items/workflow/decision_world.py)、[decision_stream](../src/dota_items/workflow/decision_stream.py) | 三条 600–899 秒确定性轨迹。分别投影事前观察、操作和结果，注入同一 `PracticeBook` | 事前只看己方视角和已有历史。分段不读取场景名或预期 |
 | [contracts.decision_trace](../src/dota_items/contracts/decision_trace.py)、[data.decision_trips](../src/dota_items/data/decision_trips.py) | `Signal` 区分发生、可选接收和确认，`Trace` 校验区域及样本。行程按发生顺序和营地访问绑定原事件键 | 固定线区为合成地图专用。相同编号的营地不等于同一次访问 |
 | [data.decision_segments](../src/dota_items/data/decision_segments.py)、`decision_highlights` | 从实际变化提取边界和代表时刻，保留初版作对照 | 仅赛后筛选，顺序和动作选项不受结果影响 |
-| [data.decision_metrics](../src/dota_items/data/decision_metrics.py)、[workflow.decision_audit](../src/dota_items/workflow/decision_audit.py) | 四种方法交出名单后才使用固定参照做一对一匹配，`continuous-audit` 输出汇总 | 与原 13 时刻的 `center-audit` 分开，无真实标签 |
-| [contracts.decision_pilot](../src/dota_items/contracts/decision_pilot.py)、[data.decision_pilot](../src/dota_items/data/decision_pilot.py)、[workflow.decision_pilot](../src/dota_items/workflow/decision_pilot.py) | 三份顺序来源、每场十个槽位、额度、原时钟和接收账本核验。仅 `decision_pilot_fixture` 构造内存来源 | `feasibility-empty`、`feasibility-synthetic` 无目录参数，不枚举开发名单。只输出匿名计数 |
+| [data.decision_metrics](../src/dota_items/data/decision_metrics.py)、[data.decision_flow](../src/dota_items/data/decision_flow.py)、[workflow.decision_audit](../src/dota_items/workflow/decision_audit.py) | 四种方法交出名单后才使用固定参照做一对一匹配，`continuous-audit` 输出汇总。`continuous-trace` 核对每层筛选、计时与争野，`--details` 按场列出每条原始提示的去向 | 与原 13 时刻的 `center-audit` 分开，无真实标签 |
+| [contracts.decision_pilot](../src/dota_items/contracts/decision_pilot.py)、[data.decision_pilot](../src/dota_items/data/decision_pilot.py)、[workflow.decision_pilot](../src/dota_items/workflow/decision_pilot.py) | 独立顺序摘要绑定 140 个合成编号与有序前三项。逐场验证十个槽位、额度、原时钟和接收账本。仅 `decision_pilot_fixture` 构造内存来源 | `feasibility-empty`、`feasibility-synthetic` 无目录参数，不枚举真实开发名单。只输出匿名计数 |
+| [data.decision_requirements](../src/dota_items/data/decision_requirements.py)、[data.transition_receipts](../src/dota_items/data/transition_receipts.py) | 覆盖命令加 `--details`，按场输出 12 条规则的来源、同秒具备的前提、完整可判数和各账本失败原因。检查匿名组合和所有分母后整份写出 | 接收回执不能替代发生或逐只归属。无适配时未知，弱问题单列 |
 | [decision-trips.js](../src/dota_items/workflow/review_casebook_ui/decision-trips.js)、[center-trips.js](../src/dota_items/workflow/review_casebook_ui/center-trips.js)、[center-timeline.js](../src/dota_items/workflow/review_casebook_ui/center-timeline.js) | 原七例和中心共用消费端的行程边界。中心再核对目标、时钟和事后摘要，按秒及事件浏览 | `/continuous/` 和短练习各有独立目录、请求和票据。浏览器不接收评分参照，不提交回答 |
 
 全部增量属于路线 B。沿用 [`transition-decision/2`](carry-transition.md#事前身份与揭晓边界) 及其验证，清营与回线之间新增迟到死亡断点。保留原七个案例和原独立服务。下表说明 [`center` 和 `center-audit`](carry-integration.md#打开一号位复盘中心) 的复用点。
@@ -153,7 +253,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 248 / 3 | 140 |
+| `awareness` | 路线B 意识决策 | 357 / 3 | 148 |
 <!-- /track-table -->
 
 依赖规则：
@@ -259,6 +359,11 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
+| [review_carry_defense.py](../scripts/review_carry_defense.py) | 独立构造练习及受限原工作区 | [交接失效后的回防](carry-defense.md)。[复验](validation-and-delivery.md#回防取舍复验) |
+| [review_carry_relay.py](../scripts/review_carry_relay.py) | 独立构造练习及受限原工作区 | [换区后的接线分工](carry-relay.md)。[复验](validation-and-delivery.md#换区接线复验) |
+| [review_carry_routes.py](../scripts/review_carry_routes.py) | 独立构造练习及受限原工作区 | [战后等兵、清线与换区](carry-routes.md)。[复验](validation-and-delivery.md#战后选路复验) |
+| [review_carry_exit.py](../scripts/review_carry_exit.py) | 独立构造练习及受限原工作区 | [比较追击、掩护、转塔、撤出与后续收款](carry-exit.md)。[复验](validation-and-delivery.md#到场和退出交战复验) |
+| [verify_decision_delivery.py](../scripts/verify_decision_delivery.py) | 已登记的纯合成练习 | [独立公开副本](carry-integration.md#复算已登记的公开交付)逐版核对范围和命令。010 检查四条回环路径和三份离线报告，可导出新 ZIP 或核验解压目录。007、008 和 009 可按登记版本重建。 |
 | [build_replay_fact_report.py](../scripts/build_replay_fact_report.py) | 7.42a/6999三场事实 | 全知事实报告与严格读回。[接口](replay-fact-report.md) |
 | [build_mechanics_review.py](../scripts/build_mechanics_review.py) | 7.42a首批41行 | 按登记的证据构建审阅结果。[接口](mechanics-review-consumer.md) |
 | [build_mechanics_parameter_review.py](../scripts/build_mechanics_parameter_review.py) | 7.42a第二批21行 | 核对冷却、耗魔与原作用域。[接口](mechanics-parameter-review.md) |
@@ -269,7 +374,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 | [outcome_viewer.py](../scripts/outcome_viewer.py) | 旧B5玩家样例 | 展示证据与动作取舍，分步揭示实况。[接口](b5-trial-notebook.md) |
 | [review_lane_trade.py](../scripts/review_lane_trade.py) | 路线 B，对线机会地图 | `workflow.lane_trade_sources` 绑定原开发集，`data.lane_trade_waves` 从当时证据选例，`workflow.lane_trade_book` 打包、校验，`workflow.review_player_map_terrain` 重建静态底图。[入口和命令](lane-trade-review.md) |
 | [review_study.py](../scripts/review_study.py) | 独立7.42a/build6999研究协议与报告 | 已完成140场开发及分步报告；`status`查看研究账本，`serve --root <已导出报告目录>`查看报告（默认18742）。其他子命令按研究授权执行，当前不启动新训练或开启60场；[协议与命令](review-742a-study.md) |
-| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，[合成中心](#复盘中心的读写边界)及开发比赛只读复盘 | `center` 默认只用合成记录。[复算与覆盖演练](#连续练习和来源演练)分别使用 `center-audit`、`continuous-audit`、`feasibility-empty` 和 `feasibility-synthetic`。`workflow.review_casebook.read_book` 校验原归档。`read_viewer` 对指定发布版本提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
+| [review_casebook.py](../scripts/review_casebook.py) | 路线 B，[合成中心](#复盘中心的读写边界)及开发比赛只读复盘 | `center` 默认只用合成记录。[复算、追溯与覆盖演练](#连续练习和来源演练)使用 `center-audit`、`continuous-audit`、`continuous-trace`、`feasibility-empty` 和 `feasibility-synthetic`。后三个命令支持 `--details`。`match-audit`、`coaching-audit`、`transfer-audit`、`wave-audit`、`attack-audit` 分别复算原六段、预判、跨场、整波与[出刀练习](#交汇后的攻击与付款)，均支持 `--details`。后三项可用 `--html` 生成[离线报告](#整波核对只在揭晓后运行)。`workflow.review_casebook.read_book` 校验原归档。`read_viewer` 对指定发布版本提供另行校验的[分步揭晓界面](review-q17.md#先看当时再分两步揭晓)。 |
 | [review_player_readthrough.py](../scripts/review_player_readthrough.py) | 路线 B，本地玩家试读 | 选例与评分冻结，单例页面以原 serve 为来源；应答、揭示进度和原话引用仅保存在本机。地图版 `--map` 按原帧、底图和展示包分工，独立冻结。[覆盖与主持说明](review-q17.md#八例玩家试读主持说明) |
 | [review_study_recovery.py](../scripts/review_study_recovery.py) | 路线B，开发准备及研究中断恢复 | `workflow.review_study_environment` 提供独立进程预检，`prepare` 在登记前调用。`prepare`与`recover`共用同一开发尝试接纳规则，`recover-q17`只核验或关闭已有拟合步骤。[状态表与命令](review-study-recovery.md) |
 | [evaluate_lane_forecasts.py](../scripts/evaluate_lane_forecasts.py) | 路线 B，兵线预测 | `workflow.lane_forecast_study` 分离历史档案与独立试跑，`data` 生成决策特征与原版标签，`modeling.awareness` 按比赛分折比较。[范围、复验和结果](lane-forecast.md) |

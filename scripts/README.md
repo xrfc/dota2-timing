@@ -1,15 +1,60 @@
 # 脚本职责导航
 
+[交接失效后的回防](../docs/carry-defense.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_defense.py --check` 核验构造题、离线页与源码指纹。无参数输出 JSON，`--text` 输出文字，`--html` 输出离线练习。受限入口只在另获单独许可时按[复验说明](../docs/validation-and-delivery.md#回防取舍复验)使用。
+
+[换区后的接线分工](../docs/carry-relay.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_relay.py --check` 复验两组构造练习。无参数输出 JSON，`--text` 输出复盘文字，`--html` 输出离线页。单独授权才可使用受限入口，见[复验与恢复](../docs/validation-and-delivery.md#换区接线复验)。
+
+[战后选路](../docs/carry-routes.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_routes.py --check` 核对构造练习与源码。无参数输出 JSON，`--text` 输出文字复盘，`--html` 输出离线页。受限模式仅可按[原工作区核查条件](../docs/validation-and-delivery.md#战后选路复验)使用，不能指定输入、输出或联网补齐材料。
+
+[到场与退出复盘](../docs/carry-exit.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_exit.py --check` 核对公开清单。无参数输出构造练习 JSON，`--html` 输出离线页。受限模式只在原许可覆盖的工作区内核对同一份材料，不接受输入路径。见[复验与恢复](../docs/validation-and-delivery.md#到场和退出交战复验)。
+
+[一号位支援时机](../docs/carry-response.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_response.py --check` 复验构造练习。不加参数输出练习 JSON，`--html` 输出完整离线页。受限模式只用原工作区登记的材料，边界见[复验与恢复](../docs/validation-and-delivery.md#支援时机复验)。
+
+[一号位连续路线](../docs/carry-journey.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_journey.py --check` 核对独立构造练习、页内样式与脚本、文字说明和源码指纹。默认输出构造数据，`--html` 输出构造页。两者均不读录像。受限入口与恢复条件见[连续路线复验](../docs/validation-and-delivery.md#连续路线复验)。
+
+[一号位发育与支援](../docs/carry-macro.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_macro.py --check` 核对六份公开汇总、源码指纹和[离线页](../learning/exercises/carry-macro.html)。去掉 `--check` 输出 JSON，改为 `--html` 输出自包含页面。另有[仅供本轮单场的本地核对](../docs/validation-and-delivery.md#单场核验和恢复)，不搜索录像、不联网。
+
+运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 010 --recorded` 从登记提交核对[公开练习 010](../docs/validation-and-delivery.md#出刀复盘验收)的四个入口、固定输入和 22 条命令的输出。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py --release 010 --recorded`。追加 `--bundle dota-review-public-010.zip` 在全部检查通过后导出新的独立包，不覆盖同名文件。解压后读 `START.txt`，在解压目录用 `python -B -S scripts/verify_decision_delivery.py --release 010 --unpacked` 复核三份含答案的报告及根目录副本。另备 pytest 和 Node 时可用 `python -m pytest -q -rs tests` 做公开专项。独立包的 `pytest.ini` 只收集按场练习、专用浏览器验收及标准库交付测试。
+
+[出刀与收款](../docs/carry-integration.md#交汇后的这一刀)用 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py attack-audit` 分开汇总 68 道整波原题和 42 道手编副本。`--details` 列出两个起点的原始记录与逐次确认的依据。`--html` 导出含答案的 `ATTACKS.html`。两个选项分开使用。
+
+[整波复盘](../docs/carry-integration.md#从拉野到收款)用 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py wave-audit` 汇总 34 场。`--details` 按起点列出观察、操作、事件和四个窗口，另有改题。`--html` 导出含答案的整波报告。两个选项分开使用。
+
+[另编 24 场](../docs/carry-integration.md#跨场练习与赛后查证)的复算命令为 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py transfer-audit`。加 `--details` 核对 384 个起点、两种预判和三种选例。单独加 `--html` 将完整的离线报告以 UTF-8 字节写到标准输出。练习页面和赛后报告分开，后者含全部答案。
+
+[verify_decision_delivery.py](verify_decision_delivery.py) 在空目录核对[公开交付](../docs/carry-integration.md#复算已登记的公开交付)。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded` 从本机 Git 取 003 的指定文件。把版本换成 002、004、005、006、007、008、009 或 010 可按相同方式核对其他登记。重建 007、008、009 或 010 的原包请同时指定版本和 `--recorded`，如 `--release 009 --recorded --bundle dota-review-public-009.zip`。省略 `--recorded` 会严格核对当前目录，已维护的文件与旧版不同时会失败。命令清单仅用于比对，实际执行参数在脚本中列明。
+
+[预判与选例](../docs/carry-integration.md#两种预判在哪些题上不同)用 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py coaching-audit`。加 `--details` 查看 160 个原起点、时间条件、主窗依据、选例次序和替换明细。仅合成题，不接受档案目录。
+
+[按对局进程](../docs/carry-integration.md#沿一局从接线走到回守)与单点、连续练习共用 `center`。默认只用公开源码。`/match/` 走独立合成协议。验收时只给浏览器专项设置回环调试端口，命令行报告不用浏览器、录像或第三方包。
+
+```bash
+export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
+.venv/bin/python -B -S scripts/review_casebook.py center --port 18773
+# 在另一终端使用同一环境，复算 160 题和本场至多五条重点
+.venv/bin/python -B -S scripts/review_casebook.py match-audit
+.venv/bin/python -B -S scripts/review_casebook.py match-audit --details
+```
+
+报告两份输入均须保留[登记摘要](../src/dota_items/workflow/decision_match_audit.py)。明细是合成观察，不接受文件路径、用户答案或新数据。遇到错误先核对检出版本、端口、浏览器缓存的页面和参照，禁止略过校验。
+
+公开命令支持[原生 Windows 的启动方式](../docs/carry-integration.md#沿一局从接线走到回守)。在仓库根用 PowerShell 设置 `$env:PYTHONPATH = "src"` 后执行 `py -3 -B -S tests/test_decision_public_delivery.py`。它会在没有原档案模块和 Unix 文件锁的进程里核对三份输出，再逐个起点检查 HTTP 交付。此范围不含 `--with-local`、原研究档案、正式发布和 `verify_carry_public.py`。
+
 [复盘中心](../docs/carry-integration.md#打开一号位复盘中心)用 [review_casebook.py](review_casebook.py) 的 `center --port 18773` 可打开[三场连续五分钟](../docs/carry-integration.md#连续五分钟练习)和原两场 13 个单点练习。Windows 可双击 [open_review_center.cmd](open_review_center.cmd)。只有显式给 `center` 加 `--with-local` 才尝试同时挂接既有验签四图和中期册。中心不接收自定义资料目录。旧 `synthetic`、`view`、`serve` 和 [review_carry_maps.py](review_carry_maps.py) 各自保留。
 
-在仓库根目录执行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py`，末尾加下表中的一个子命令。四条命令均向标准输出写入 JSON，不需要录像或本机档案。
+在仓库根目录执行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py`，末尾加下表中的一个子命令。以下命令均向标准输出写入 JSON，不需要录像或本机档案。
 
 | 子命令 | 可以核对什么 |
 |---|---|
-| `center-audit` | 原两场 [13 个单点练习](../docs/acceptance/decision-center-synthetic-001.json) |
+| `match-audit` | 六段练习的 [160 个合成起点和两个对照](../docs/acceptance/decision-progression-001.json)。加 `--details` 查看四窗证据、逐条线索去向与错题。可按[指纹](../docs/acceptance/decision-progression-20261215-002/manifest.json)复核 |
+| `center-audit` | 原两场 [13 个单点练习](../docs/acceptance/decision-center-synthetic-002.json)，[旧版](../docs/acceptance/decision-center-synthetic-001.json)仍保留 |
+| `evidence-audit` | [已证下界、完整性、窗口和独立回执](../docs/carry-transition.md#完整观察与足够证据) |
 | `continuous-audit` | 三场 900 秒的[四种筛选方法](../docs/carry-transition.md#四种筛选方法怎样比较)和[第二轮结果](../docs/acceptance/decision-continuous-synthetic-002.json) |
-| `feasibility-empty` | 空输入的场表为空，分母为零的比率保持未知 |
-| `feasibility-synthetic` | [三份模拟采样的覆盖与缺口](../docs/carry-transition.md#三场证据覆盖演练)，共 9000 个合成玩家秒。没有读取真实比赛 |
+| `continuous-trace` | [357 条提示各层去向](../docs/carry-transition.md#哪些片段没有进入前五)、争野跨断点分母和首次访问。加 `--details` 展开按场逐条记录 |
+| `feasibility-empty` | 空输入的场表为空，分母为零的比率保持未知。加 `--details` 查看新版空表 |
+| `feasibility-synthetic` | [三份模拟采样的覆盖与缺口](../docs/carry-transition.md#三场证据覆盖演练)，共 9000 个合成玩家秒。加 `--details` 输出[来源矩阵与按场核账](../docs/acceptance/decision-feasibility-synthetic-002.json)。均无目录或真实读取入口 |
+
+下列涉及本机档案的历史研究入口不在公开练习验收内。需按当前用途单独核准。
 
 在原 140 场档案上运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `directions --verify`，[核对方向配对与保持比例](../docs/wave-geometry.md#传播在哪些方向多答对了)。
 

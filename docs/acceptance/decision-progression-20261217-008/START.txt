@@ -1,0 +1,58 @@
+一号位复盘练习 008    换一批对局再做判断
+
+请先解压。以下文件都可以在本机离线使用。只含合成题，无需登录、联网、录像或模型。
+
+想先做题
+  本机需要 Python 3.11 或更新版本和现代浏览器。请在含 scripts 和 src 的解压目录打开终端。
+  先不要打开 REPORT.html，那里已经有全部答案。
+
+  Windows PowerShell
+    $env:PYTHONPATH = "src"
+    py -3 -B -S scripts/review_casebook.py center --port 18773
+
+  Linux、WSL 或 macOS
+    PYTHONPATH=src python3 -B -S scripts/review_casebook.py center --port 18773
+
+  在浏览器打开 http://127.0.0.1:18773/transfer/ 。终端保持运行，用 Ctrl+C 停止。
+  端口占用时同时更换命令与地址中的 18773。服务器只绑定本机回环。
+
+  1. 先选 501 场 00:18，观察接应位置。第二步可先猜能不能接到首波兵，也可跳过。
+     揭晓后核对双方兵交汇的时刻、自己的位置和原始回执。猜测和理由只在当前页，换题就清空。
+  2. 切到 508 场 00:41，核对 8 秒内能否确认收款，再点相邻的 00:42。
+     两题会引用同一批事件。请分清发生和确认时间。
+  3. 打开 511 场的“本场总结”，在原顺序与分题复习间切换。点击没有进入前五的 19:00 风险。
+     再换 523 场核对同一题。总结会揭晓同场其他题目。重新进入已揭晓的题属于复习。
+
+只想看结果
+  直接用浏览器打开 REPORT.html。它内含答案，不需要启动服务。
+  “跨场预判”可去掉任一组或任一场，检查场均差怎样变化。
+  “复习选例”比较前三和前五。点具体场次进入“逐题查证”，可切换相邻秒，调节等待时间。
+  时间估计和分题排序都未通过预先登记的跨场检查。练习默认仍按原顺序复习。
+  这些结果只用于检查合成题，不能证明真实胜率、行动收益、教学效果或最优决策。
+
+核对独立包
+  下面的命令检查 008 登记的源码、输入和输出，复算 16 条命令，逐题访问四个本机入口。
+  --unpacked 还会检查解压目录的本说明、离线报告和测试发现配置。只用 Python 标准库。
+  Windows PowerShell
+    py -3 -B -S scripts/verify_decision_delivery.py --release 008 --unpacked
+  Linux、WSL 或 macOS
+    python3 -B -S scripts/verify_decision_delivery.py --release 008 --unpacked
+
+  要单独复算，在上述启用 PYTHONPATH=src 的环境执行
+    python -B -S scripts/review_casebook.py transfer-audit
+    python -B -S scripts/review_casebook.py transfer-audit --details
+  按本机情况把 python 换成 py -3 或 python3。--html 可向标准输出写出离线报告的 UTF-8 字节。
+  核对包来源时，另行比对交付处公布的 ZIP 摘要。包内自检不能证明下载来源可信。
+
+其他入口
+  http://127.0.0.1:18773/              单点练习
+  http://127.0.0.1:18773/continuous/   连续五分钟
+  http://127.0.0.1:18773/match/        原来的 401 至 410 场
+
+开发验证
+  另备有 pytest、Node.js 22 或更新版本，可在解压目录执行 python -m pytest -q -rs tests 。
+  浏览器场景另需专用 Chromium，已有 Playwright 和对应 Chromium 时运行
+    python tests/decision_cdp.py --launch
+  也可设置 DECISION_TEST_CDP_PORT 指向本机专用调试端口后运行 python tests/decision_cdp.py 。
+  不要使用个人浏览器会话。浏览器检查会打开并关闭临时测试页。
+  独立包不含旧地图、私有档案、真实数据、额外依赖或完整仓库的开发环境。

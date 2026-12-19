@@ -1,8 +1,40 @@
 # 文档索引
 
+**交接失效后的回防**　[花 TP 值不值](carry-defense.md) · [逐秒试算](../learning/exercises/carry-defense.html) · [核查约定](decisions/2026-12-19-carry-defense.md) · [复验与恢复](validation-and-delivery.md#回防取舍复验)
+
+**换区后的接线分工**　[什么时候该回线](carry-relay.md) · [逐秒重选](../learning/exercises/carry-relay.html) · [核查约定](decisions/2026-12-19-carry-relay.md) · [复验与恢复](validation-and-delivery.md#换区接线复验)
+
+**战后路线选择**　[三条路线怎么比](carry-routes.md) · [逐秒重选](../learning/exercises/carry-routes.html) · [核查约定](decisions/2026-12-19-carry-routes.md) · [复验与恢复](validation-and-delivery.md#战后选路复验) · [本轮计划](development-plan-2026-10-30.md#2026-12-19-战后路线选择)
+
+**一号位到场和退出交战**　[从交手追到下一笔收入](carry-exit.md) · [九个独立构造情景](../learning/exercises/carry-exit.html) · [核查约定](decisions/2026-12-18-carry-exit.md) · [复验与恢复](validation-and-delivery.md#到场和退出交战复验)
+
+**一号位支援时机**　[先收兵还是现在走](carry-response.md) · [五个构造情景](../learning/exercises/carry-response.html) · [核查约定](decisions/2026-12-18-carry-response.md) · [支援时机复验](validation-and-delivery.md#支援时机复验) · [当前优先级](development-plan-2026-10-30.md#2026-12-18-队友接战后的支援时机)。
+
+**一号位身份与连续发育**　[逐段暂停和全程路线](../learning/exercises/carry-journey.html) · [角色、改道与后续收款](carry-journey.md) · [连续路线复验](validation-and-delivery.md#连续路线复验) · [当时排期](development-plan-2026-10-30.md#2026-12-18-一号位身份与连续发育)。
+
+**真实录像与一号位发育**　[从兵线到下一处资源](carry-macro.md) · [离线阅读](../learning/exercises/carry-macro.html) · [六秒走法与野怪收入](carry-macro.md#走法能代替野怪收入吗) · [复验与来源边界](validation-and-delivery.md#真实发育复盘验收)
+
+**010 出刀与收款**　[从 43 点生命到 38 金](carry-integration.md#从-43-点生命到-38-金) · [两只兵同刻死亡](carry-integration.md#同一时刻有两只兵死亡) · [原题能查到哪里](carry-integration.md#原题与出刀练习的证据范围) · [核对约定](acceptance/decision-attack-plan-001.json) · [离线包与复验](validation-and-delivery.md#出刀复盘验收)
+
+**009 整波复盘**　[从拉野到收款](carry-integration.md#从拉野到收款) · [同一只兵的依据](carry-integration.md#401-场的-38-金能追到哪里) · [改题对照](carry-integration.md#用改题查证据边界) · [核对约定](acceptance/decision-wave-plan-001.json) · [离线包与复验](validation-and-delivery.md#整波复盘验收)
+
+**008 跨场练习**　[从 501 场开始](carry-integration.md#跨场练习与赛后查证) · [按场与按题](carry-integration.md#每场等权以后还有优势吗) · [前五漏掉的风险](carry-integration.md#前五条换掉了哪些风险) · [独立包和离线报告](validation-and-delivery.md#跨场练习验收) · [启动说明](acceptance/decision-progression-20261217-008/START.txt) · [整波对照图](../learning/exercises/transfer-waves.html)
+
+**007 预判与分题复习**　[先猜结果](carry-integration.md#先猜结果再改等待时间) · [逐场核对](carry-integration.md#两种预判在哪些题上不同) · [选例的取舍](carry-integration.md#换一种顺序复习) · [独立验收和打包](validation-and-delivery.md#预判与分题复习验收)
+
+**按对局进程练习**　[六段逐题指引](carry-integration.md#六段练习逐题核对) · [预判和筛选](carry-integration.md#先锁问题再看结果) · [协议](acceptance/decision-progression-plan-001.json) · [实测简表](acceptance/decision-progression-001.json) · [工程复验](validation-and-delivery.md#六段公开练习验收)
+
+**无需本机档案**　[Windows 与 WSL 命令](carry-integration.md#沿一局从接线走到回守) · [跨平台验收与失败对照](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验) · [十一种输出摘要](acceptance/decision-progression-20261215-002/manifest.json)
+
+**证据反例**　[同兵收款、代次与连续动作](carry-transition.md#能证明到哪一步) · [触发与完整观察](carry-transition.md#完整观察与足够证据) · [合成回执](acceptance/decision-evidence-001.json)
+
+**复盘证据核查**　[12:26 的两个营地](carry-transition.md#估时和接线如何核到同一对象) · [八个漏例](carry-transition.md#哪些片段没有进入前五) · [逐层筛选结果](acceptance/decision-continuous-trace-001.json) · [五档交互与回归](validation-and-delivery.md#一号位证据与连续行为复验) · [学习笔记](../learning/docs/project-ml-notes.md#为什么还要真的点开证据)
+
+**三场覆盖核对**　[有序身份](carry-transition.md#三场来源怎样提前锁定) · [逐项证据矩阵](carry-transition.md#十二条规则逐项还缺什么) · [第二版合成演练](acceptance/decision-feasibility-synthetic-002.json) · [本机覆盖范围](carry-transition.md#一次受限的真实覆盖核验) · [首场清单停止点](carry-motion.md#需要重新解析时的最小方案) · [研究待决项](carry-transition.md#哪些决定还会影响这项工作)
+
 **连续五分钟练习**　[启动和选秒](carry-integration.md#连续五分钟练习) · [三场示例](carry-transition.md#连续五分钟的决策和证据) · [四种筛选方法](carry-transition.md#四种筛选方法怎样比较) · [第二轮合成结果](acceptance/decision-continuous-synthetic-002.json) · [复验命令](validation-and-delivery.md#连续决策的工程复验)
 
-[空输入与三场合成覆盖演练](carry-transition.md#三场证据覆盖演练) · [演练计数](acceptance/decision-feasibility-synthetic-001.json) · [真实验证边界](decisions/2026-12-14-decision-center.md#连续决策阶段) · [七条研究思路](review-742a-study.md#连续复盘对下一种模型提出了什么要求) · [连续判断学习笔记](../learning/docs/project-ml-notes.md#连续五分钟里什么算一次判断)
+[空输入与三场合成覆盖演练](carry-transition.md#三场证据覆盖演练) · [原版演练计数](acceptance/decision-feasibility-synthetic-001.json) · [真实验证边界](decisions/2026-12-15-decision-reliability.md) · [七条研究思路](review-742a-study.md#连续复盘对下一种模型提出了什么要求) · [连续判断学习笔记](../learning/docs/project-ml-notes.md#连续五分钟里什么算一次判断)
 
 **原两场 13 个单点练习**　[启动复盘中心](carry-integration.md#打开一号位复盘中心) · [练习离线与回线](carry-transition.md#两场过渡期练习) · [逐场合成验收表](acceptance/decision-center-synthetic-001.json) · [模型表达与九种对照](review-742a-study.md#下一轮可比较的九种方案) · [学习记录](../learning/docs/project-ml-notes.md#从复盘中心学会核对自己的判断)
 

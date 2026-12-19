@@ -8,8 +8,9 @@ from dota_items.contracts.decision_trace import HORIZONS
 from dota_items.contracts.review_study_versions import protocol_digest, require_digest
 from dota_items.contracts.transition_player import START, STOP, PlayerKey
 
-from .decision_segments import Segment, representatives, segment
-from .decision_trips import unconfirmed_entry
+from .decision_segments import Segment, behaviour_groups, segment
+from .decision_sufficiency import assess_thresholds
+from .decision_trips import payment_witnesses, unconfirmed_entry
 
 # Policy and all thresholds are confined to QA examples. The score is not shown as a probability.
 POLICY = "synthetic-highlights/1"
@@ -105,6 +106,9 @@ def cues(point, setting, action, result, facts):
     found = []
 
     def add(kind, target=None, event=None):
+        span = segment(point, setting, action, result, facts, kind, target, event)
+        if span is None:  # No single continuous motion met the distance conditions.
+            return
         found.append(
             Cue(
                 a.player,
@@ -114,11 +118,11 @@ def cues(point, setting, action, result, facts):
                 kind,
                 target,
                 _episode(a.player, event) if event else None,
-                segment(point, setting, action, result, facts, kind, target, event),
+                span,
             )
         )
 
-    damage = short["amounts"]["damage_received"]["value"] if short["continuous_positions"] else None
+    claims = assess_thresholds(result)
     death = next(
         (
             w["first_confirmed_death"]
@@ -131,7 +135,7 @@ def cues(point, setting, action, result, facts):
         ),
         None,
     )
-    if death or (damage is not None and damage >= 300):
+    if death or claims["received_300"]["status"] == "yes":
         incident = next(
             (
                 e
@@ -143,11 +147,14 @@ def cues(point, setting, action, result, facts):
         )
         add("survival", event=incident)
     if focus:
+        payments = payment_witnesses(events, facts.get("observations", ()))
         credit = next(
             (
                 e
                 for e in events
                 if e["kind"] == "lane_gold"
+                and e["event_id"] in payments
+                and e["entity"] == a.entity
                 and tuple(e["target"]["entity"]) == point.focus.entity
                 and (
                     e["known"]["second"] < short["end"]
@@ -160,20 +167,16 @@ def cues(point, setting, action, result, facts):
         )
         if (
             focus.health <= 100
-            and eight["continuous_positions"]
-            and eight["last_hit_delta"] == 0
+            and claims["zero_hits"]["status"] == "yes"
             and eight["amounts"]["lane_gold"] == dict(value=0, complete=True)
         ):
             add("low_creep", point.focus)
-        if credit and damage is not None and damage >= 200:
+        if credit and claims["received_200"]["status"] == "yes":
             add("costly_hit", point.focus, credit)
-    tower = facts["tower"]
-    if tower:
-        forward = tower["closest"] <= 850 and tower["start"] - tower["closest"] >= 150
+    if facts["tower"]:
         missing = [s for s in point.last_seen if a.second - s.second >= 10]
         if (
-            forward
-            and setting.support_departed is not None
+            setting.support_departed is not None
             and 0 <= a.second - setting.support_departed <= 12
             and not any(
                 u.target.kind == "hero" and u.target.team == a.player.observer_team
@@ -181,12 +184,10 @@ def cues(point, setting, action, result, facts):
             )
         ):
             add("support")
-        if forward and len(missing) >= 2:
+        if len(missing) >= 2:
             add("tower")
         if (
-            tower["start"] <= 850
-            and tower["end"] - tower["start"] >= 500
-            and eight["death_evidence"] == "none_recorded"
+            eight["death_evidence"] == "none_recorded"
             and eight["continuous_positions"]
             and eight["amounts"]["damage_received"] == dict(value=0, complete=True)
         ):
@@ -282,31 +283,50 @@ def _quota(unique):
     return tuple(unique[:5]), len(unique)
 
 
-def shortlist(player, candidates):
-    """Rank independent behaviour segments. Preserve v1 for unannotated external cues."""
+@dataclass(frozen=True, slots=True)
+class SelectionSteps:
+    groups: tuple[tuple[Cue, tuple[Cue, ...]], ...]
+    suppressed: tuple[tuple[Cue, Cue, str], ...]
+    ranked: tuple[Cue, ...]
+    shown: tuple[Cue, ...]
+
+
+def selection_steps(player, candidates):
+    """Keep each suppression witness without consulting any scoring references."""
     originals = _groups(player, candidates)
-    if all(c.segment is None for c in candidates):
-        return legacy_shortlist(player, candidates)
     if any(c.segment is None for c in candidates):
         raise ValueError("Incompatible cue sources")
-    ranked = sorted(representatives(candidates, _key), key=_key)
-    unique = []
+    groups = tuple(sorted(behaviour_groups(candidates, _key), key=lambda g: _key(g[0])))
+    unique, suppressed = [], []
     evidence = {g[0].case_id: {c.episode for c in g if c.episode} for g in originals}
-    for c in ranked:
-        if any(
-            c.case_id == a.case_id
-            or c.actor == a.actor
-            and c.episode
-            and (
-                c.episode == a.episode
-                or c.episode in evidence[a.case_id]
-                and abs(a.segment.first - c.segment.first) <= 6
-            )
-            for a in unique
-        ):
-            continue
-        unique.append(c)
-    return _quota(unique)
+    for c, _ in groups:
+        for a in unique:
+            if c.case_id == a.case_id:
+                suppressed.append((c, a, "same_second"))
+                break
+            if (
+                c.actor == a.actor
+                and c.episode
+                and (
+                    c.episode == a.episode
+                    or c.episode in evidence[a.case_id]
+                    and abs(a.segment.first - c.segment.first) <= 6
+                )
+            ):
+                suppressed.append((c, a, "same_source"))
+                break
+        else:
+            unique.append(c)
+    shown, _ = _quota(unique)
+    return SelectionSteps(groups, tuple(suppressed), tuple(unique), shown)
+
+
+def shortlist(player, candidates):
+    """Rank independent behaviour segments. Preserve v1 for unannotated external cues."""
+    if type(candidates) is tuple and all(type(c) is Cue and c.segment is None for c in candidates):
+        return legacy_shortlist(player, candidates)
+    steps = selection_steps(player, candidates)
+    return steps.shown, len(steps.ranked)
 
 
 def _fraction(n, d):

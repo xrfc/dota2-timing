@@ -1,18 +1,13 @@
-import importlib.util
 import json
 import threading
 from http.client import HTTPConnection
-from pathlib import Path
 
 import pytest
+from decision_loopback import cli
 
 from dota_items.contracts.review_conclusion import OUTCOME_SCHEMA
 from dota_items.workflow import review_casebook as book
 
-ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("casebook_cli", ROOT / "scripts/review_casebook.py")
-cli = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(cli)
 IDENT = "a" * 64
 
 

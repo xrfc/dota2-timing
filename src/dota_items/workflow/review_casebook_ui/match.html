@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>按对局进程 · Dota 2 复盘中心</title>
+  <link rel="stylesheet" href="/match.css">
+  <link rel="stylesheet" href="/match-wave.css">
+  <link rel="stylesheet" href="/match-attack.css">
+  <script defer src="/match-contract.js"></script>
+  <script defer src="/match-outcomes.js"></script>
+  <script defer src="/match-review.js"></script>
+  <script defer src="/match-checks.js"></script>
+  <script defer src="/match-map.js"></script>
+  <script defer src="/match-guide.js"></script>
+  <script defer src="/match-coach.js"></script>
+  <script defer src="/match-coach-view.js"></script>
+  <script defer src="/match-wave.js"></script>
+  <script defer src="/match-wave-scene.js"></script>
+  <script defer src="/match-wave-view.js"></script>
+  <script defer src="/match-attack.js"></script>
+  <script defer src="/match-attack-view.js"></script>
+  <script defer src="/match-view.js"></script>
+  <script defer src="/match.js"></script>
+</head>
+<body>
+  <a class="skip" href="#question">跳到当前问题</a>
+  <header class="top">
+    <div class="shell">
+      <a class="brand" href="/" aria-label="返回 Dota 2 复盘中心">
+        <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+          <path d="M6 19A14.5 14.5 0 1 1 10 31M6 10v10h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path d="m15 12 13 8-13 8z" fill="currentColor"/>
+        </svg>
+        Dota 2 复盘中心
+      </a>
+      <span class="tag">合成练习</span>
+      <nav class="modes" aria-label="选择复盘方式">
+        <button id="blind" type="button" disabled>自由盲看</button>
+        <button id="picks" type="button" disabled>赛后重点</button>
+        <button id="summary" type="button" disabled>本场总结</button>
+      </nav>
+    </div>
+  </header>
+  <div class="shell frame">
+    <aside>
+      <label class="above" for="game">选择合成对局</label>
+      <select id="game" disabled></select>
+      <label for="moment" class="above">按对局进程</label>
+      <select id="moment" disabled></select>
+      <nav id="chapters" aria-label="整场练习路线"></nav>
+      <div class="extra">
+        <h2>换个时机再练</h2>
+        <nav id="other" aria-label="跨阶段练习"></nav>
+      </div>
+      <p class="private">只在本页作答，切换后清空。<br>练习不连接游戏，也不上传录像。</p>
+    </aside>
+    <main>
+      <div id="pending" role="status">正在读取合成练习…</div>
+      <div id="fault" role="alert" hidden><span id="warning"></span><button id="retry" type="button">从首看重试</button></div>
+      <section id="review" aria-labelledby="review-title" hidden></section>
+      <section id="practice" hidden>
+        <p id="origin" hidden>来自赛后选例 · 已清空作答，从当时视角重新看</p>
+        <div id="byline" class="row">
+          <div class="above" id="heading"></div>
+          <button id="reset" type="button" class="text">重新盲看</button>
+        </div>
+        <h1 id="question" tabindex="-1"></h1>
+        <nav id="steps" aria-label="复盘步骤"></nav>
+        <div id="columns">
+          <section id="field" class="card" aria-label="本方视角" tabindex="-1">
+            <div id="perspective" class="row">
+              <div><strong id="side"></strong><small id="hero"></small></div>
+              <div id="times" role="group" aria-label="选择相邻起点"></div>
+            </div>
+            <div id="map"></div>
+            <div id="legend" aria-label="地图图例"></div>
+            <div id="stats"></div>
+            <div id="seek"></div>
+            <div id="source"></div>
+            <button class="text" id="back" type="button">回到当前问题 →</button>
+          </section>
+          <section id="coach" class="card" tabindex="-1" aria-labelledby="step">
+            <div class="row"><h2 id="step"></h2><button class="text" id="map-link" type="button">查看地图 ↑</button></div>
+            <div id="panel"></div>
+            <div class="controls">
+              <button id="skip" type="button">跳过作答</button>
+              <button id="next" type="button" class="primary"></button>
+            </div>
+            <p id="hint"></p>
+          </section>
+        </div>
+        <div id="expanded"></div>
+      </section>
+      <footer>一号位由练习预设。所有地图、资源、距离与时钟都是演练设定。空白时段不推断走位。</footer>
+    </main>
+  </div>
+</body>
+</html>

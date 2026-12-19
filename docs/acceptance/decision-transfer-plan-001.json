@@ -1,0 +1,66 @@
+{
+  "schema": "carry-transfer-plan/1",
+  "scope": "synthetic-only",
+  "base": "6983be6d25d7c8c4ec236be5821f42a4251636cc",
+  "source": "carry-journey/1",
+  "frozen": {
+    "src/dota_items/data/decision_match.py": "9ecae056e1b78db4a8c72c5389d46ffc16a28c8a0a0c9c988f013d27f7da4266",
+    "src/dota_items/data/decision_match_continuity.py": "a33e71865ba4bb5009ee9cb78c453aa8041fb72f9b05fed33d66295b7f0367c5",
+    "src/dota_items/data/decision_match_ledger.py": "17c143a6b57796db10368face32d96a1d94c7f9114c5ee4249f1d84812cc2ea6",
+    "src/dota_items/data/decision_match_proof.py": "65bb04f5ee3627b5bef13388db9c55539d711725e35c12f24e71d3f03b39f8c6",
+    "src/dota_items/data/decision_match_ranking.py": "f93ff99a4e99664e51b1c1ee16ebfe22d5b058ddff1ae339b89d0bc714cf19fb",
+    "src/dota_items/data/decision_match_return.py": "e3a2f3fc11febac88da29429b3060d3402967b225c677730b89c562273851ec8",
+    "src/dota_items/data/decision_match_return_proof.py": "c1d13ebb0d3d5abbe12a9ebe4b970dd990965cfb20ff361f3136b796f89ccf48",
+    "src/dota_items/data/decision_match_scores.py": "2708986bff09bb2350d842a417e946790ed03ab4a1440b9c4bb6a23023b55778",
+    "src/dota_items/data/decision_match_state.py": "dbf2fb4662d768e37968848d1b7be763be7f11a4c7f07144b669d8b827a1f6d5",
+    "src/dota_items/data/decision_match_timing.py": "7730f654ecdf64cb3494fe2707391f1f9d95143f873c386dc254469afb45b261",
+    "src/dota_items/data/decision_metrics.py": "e635948d68c576baf1fa2a7abd50a16ee230c40c761e8b1783cdbe41fb30cb6e"
+  },
+  "population": "公开练习之外另编 24 场合成对局。每场相同 8 个题位各 2 个起点，保留同题去重前 384 秒。不得从 401 至 410 复用状态、操作、事件或参照。复用题目、主窗、校时和证据约束，扩充合法场号。按组交错编号，每组双方各三场。分组仅作诊断，不供预判或选例。",
+  "blocks": {
+    "premise": [501, 505, 509, 513, 517, 521],
+    "wave": [502, 506, 510, 514, 518, 522],
+    "pressure": [503, 507, 511, 515, 519, 523],
+    "visibility": [504, 508, 512, 516, 520, 524]
+  },
+  "dire": [505, 506, 507, 508, 513, 514, 515, 516, 521, 522, 523, 524],
+  "schedule": [
+    ["opening", 18],
+    ["hit", 41],
+    ["wave", 46],
+    ["support", 188],
+    ["exit", 715],
+    ["support", 1140],
+    ["wave", 2140],
+    ["siege", 2290]
+  ],
+  "offsets": [0, 1],
+  "questions": {
+    "premise": "402 类。第一组各题只缺指定的一项原条件，依次为队友、射程、近期营地消息、可用传送、一塔、可用传送、近期营地消息、己方买活。保留成功和失败，按题型列出。",
+    "wave": "407 类。第二组在早、晚整波分开观察到达时机、实际交汇和站位。另列全部四组整波时间估计的错猜能、错猜不能。",
+    "pressure": "405 类。第三组保留多个风险竞争同一名额。全体和第三组分别追踪 19:00 的支援风险，区分未成为候选、排在截断外及只被某个方法挑中。",
+    "visibility": "第四组保留缺观察、断点、矛盾、截止边界和整场空白。缺证与冲突不改写为失败。"
+  },
+  "seals": [
+    "方案先入 Git。之后另写并封存事前观察设定、事后事件脚本和手列复习清单，连同展开代码先提交，才运行既有预测、结果核对和选例。不得用实测分数选题或改参照。有无效设定须记录与复验，不能换掉失败样例。",
+    "先锁本批全部身份、状态、原条件和等待 0 秒的时间估计，再读任何操作和结果。主问题按原规则从同一批原始事件核对。各场先定候选、原顺序、分题顺序及时间均匀位置，再读手列参照。评分后复核各层摘要。"
+  ],
+  "forecast": {
+    "primary": "每场每个题位一律取首秒，首秒不可判不以后秒递补。实况为是或否且两法均作答才进入共同分母。每场按共同题算答对比例，先逐场求差，再对非空场等权平均。比较时间估计与原条件、全猜能。空场记未定义，列场号与分母。差值用未取整数比较。",
+    "diagnostic": "另报相邻后秒、两秒合计与首秒的合并计数。列两法独对、全猜能、各自可评分数、弃答和缺证、题型与各组表现。逐场与整组剔除时不拟合，重新计算其余非空场的等权差，保留所有场的胜平负和未定义。",
+    "min_games": 18,
+    "min_per_block": 3,
+    "gate": "仅在首秒共同分母至少覆盖 18 场且每组至少 3 场，时间估计在有实况起点上的可评分总数不少于原条件，并且对原条件和全猜能的场均优势在总体、删除任意一场、删除任意一组后均严格为正，才记为本组跨场检查通过。未定义不通过。"
+  },
+  "review": {
+    "display": [
+      "ranked",
+      "uniform",
+      "spread"
+    ],
+    "cutoffs": [3, 5],
+    "primary": "同一批去重候选上各方法每场展示等量，前五为主，前三并报。按原有同题同向前后 1 秒一对一分配，报告命中数、实际展示数、参照数、正面与风险、相同与独有命中。对有参照的场等权平均命中参照比例，有风险的场另算风险命中比例。没有展示而有参照计零，零参照场单列。",
+    "gate": "前五分题相对原顺序和时间均匀的等权参照命中比例均须在总体、去掉任意一场、去掉任意一组后严格更高。总体等权风险命中比例须分别不低于两者，且不得漏掉任何原顺序选中的 19:00 支援风险参照。须有该类原命中，未定义不通过。"
+  },
+  "limits": "压力题由知道旧结果的同一开发者另写。组数、门槛和参照是事前选定的工程诊断，不能用来估计真实对局、因果收益或教学效果。不改原问题、规则、默认选择和历史输出。不用真实资料、拟合、研究划分或独立 60 场。"
+}
