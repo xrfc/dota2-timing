@@ -1,5 +1,43 @@
 # 验证与交付
 
+## 战后选路复验
+
+[比较方法](carry-routes.md) · [授权与实现选择](decisions/2026-12-19-carry-routes.md) · [独立构造清单](acceptance/carry-routes-20261219-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
+
+### 从仓库恢复三条路线的对照题
+
+仓库根目录使用 Python 3.11 以上标准库。默认输出 JSON。下列命令互相独立，只使用[新构造题](../src/dota_items/workflow/carry_routes_examples.py)和[原退出构造题](../src/dota_items/workflow/carry_exit_examples.py)。校验失败先查源码、清单和页面是否同一版本，不能把新指纹直接填回旧清单。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_routes.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_routes.py
+PYTHONPATH=src python3 -B -S scripts/review_carry_routes.py --text
+PYTHONPATH=src python3 -B -S scripts/review_carry_routes.py --html
+```
+
+核查前约定见 `6fe72c95`，初始对照见 `13ac1954`，塔外等待和分段收款见 `e00c6618`，完整入口、回撤与来兵复查见 `b09691e7`。从该提交仅导出清单列出的 100 份源码与资产、构造 HTML 和清单本身。Python 3.12 与 3.13 在副本分别核过 JSON、文字和 HTML 的字节摘要。只改副本脚本一行，校验拒绝。恢复后通过。缺少前序材料的副本拒绝受限入口，未生成私有目录。
+
+### 原工作区的限定核查
+
+本轮仅获准重解析同一份已登记测试录像，核对原 10:00 至 25:00 前的兵线推进、接应与换区路径。角色沿用前序依据。下述命令记录恢复方式，不延长本轮许可。单场内容、结论、统计、文件和截图均不得进入公开仓库、PR 或 CI。
+
+1. 另有覆盖相同材料、重解析和问题的有效授权时，才可在原工作区新进程运行 `PYTHONPATH=src .venv/bin/python -B scripts/review_carry_routes.py --fixture`。核当前和前序公开产物、解析器、依赖、资源与原件。使用原双遍时钟，不接受任意路径，无网络回退。
+2. 以同一次读取的内存材料重算[宏观记录](carry-macro.md)、[连续发育](carry-journey.md)、[支援时机](carry-response.md)和[到场退出](carry-exit.md)四份投影，逐字节对照旧报告。只剩匿名退出投影时，`data.carry_routes.from_exit` 只能作有限核查，缺少连续位置就不估来兵或还原路线。
+3. 本轮实际分步调用同一工作流。读取时核前序清单和当时登记的计算代码，封存输出前后再核最终清单与前序清单。用同一次解析的内存结果独立重算，核匿名 JSON、文字和页面一致。另遮掉各秒之后的位置、当秒及之后的动作和收入，扰动不可见单位。按原接收顺序核付款、交手、跳变和去重，另用直线最近点和二分法复核来兵进圈估时。该过程只验证记录与程序的一致性。
+4. 输出限 `reports/routes-20261219/anonymous/` 下的 `routes.json`、`routes.md` 和 `carry-routes.html`。目录权限 `0700`、文件 `0600`，拒绝软链接、硬链接、权限过宽和已有内容冲突。相同内容重验不覆盖。
+
+### 战后选路回归
+
+构造题含 10 个新起点和 6 个接续起点。除下列固定回归外，交付时还在 320 和 1440 宽度打开文档中 13 个不同的直达位置，逐一渲染公开题的 743 次暂停与揭晓。每个宽度核 8916 组任务与等待设置的建议及理由，确认允许集合、显示时刻和重选清空。以上是同批练习的界面检查次数。
+
+```bash
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_routes*.py tests/test_carry_exit*.py tests/test_architecture.py tests/test_docs_links.py
+PYTHONPATH=src .venv/bin/python -B learning/tests/browser_check.py
+PYTHONPATH=src .venv/bin/python -B scripts/check.py --scope all
+```
+
+覆盖三路都可选与先脱险、同代进圈与替换、先于兵进入塔区、同目标绕行、己塔压力、接应方向、直退风险、同秒与延迟付款、截断、揭晓与重新暂停。以 320、390、560、768、1024、1440 六种宽度检查离线交互、键盘、触摸、直达时刻和无外部请求。串行全库验收比较前后分支、提交、索引、状态、跟踪和未跟踪源码指纹。最终计数及远端检查按提交记入草稿 PR，玩家使用验证另列。
+
 ## 到场和退出交战复验
 
 [方法与练习导航](carry-exit.md) · [边界](decisions/2026-12-18-carry-exit.md) · [公开清单](acceptance/carry-exit-20261218-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)

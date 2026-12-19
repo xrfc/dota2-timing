@@ -1,5 +1,9 @@
 # 一号位开局研究与跨图集成
 
+## 交手结束后怎么重新接上发育
+
+从[退出交战](carry-exit.md)保留同一人的信号、交手时钟和线野账目。[三条路线](carry-routes.md)共用同一暂停和观察边界。先看[兵快到](../learning/exercises/carry-routes.html#forks-a-675)，再对照[兵晚到](../learning/exercises/carry-routes.html#forks-a-1395)与[野更近](../learning/exercises/carry-routes.html#forks-a-1485)。等兵、接线和转野在一段里可以先后出现。分别核到塔、改道、离开与收款，同一笔只归一次。
+
 ## 从支援走到下一笔收入
 
 [接应时机](carry-response.md)的信号依次进入[到场与退出复盘](carry-exit.md)。进入原点范围和跟上队友分开。原本在场也可以练习，未到场的片段保留原因。对手拉开、队友回撤、塔火和可见资源决定何时重看，事后再接上实际走位和收款。[离线练习](../learning/exercises/carry-exit.html)独立构造，不修改旧题库和原交付指纹。

@@ -1,5 +1,7 @@
 # Dota 2 离线分析与机器学习实践
 
+**[打完架，等兵推塔、清线再走还是转野？](learning/exercises/carry-routes.html)**　同一秒比较三条路，到塔外要等多久、收兵能否缓解塔压、转野后退路怎样。可以逐秒重选，再看本人命中和实际入账。[三题对照](docs/carry-routes.md) · [离线复验](docs/validation-and-delivery.md#战后选路复验)
+
 **[到场后，什么时候该停追？](learning/exercises/carry-exit.html)**　沿一号位的支援路线继续。先选追击、掩护、转塔或回去发育，再看最后交手、暂时脱离和下一笔实收。[怎么判断](docs/carry-exit.md) · [离线复验](docs/validation-and-delivery.md#到场和退出交战复验)
 
 **[队友接战，还要再收一波吗？](learning/exercises/carry-response.html)**　先对比立即支援和再等两秒，再检查第一次碰兵时的位移、预计到场时间、队友承压和地图目标。离线页有五个独立构造的对照情景。[判断依据与边界](docs/carry-response.md) · [复验](docs/validation-and-delivery.md#支援时机复验)

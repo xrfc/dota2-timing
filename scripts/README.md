@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[战后选路](../docs/carry-routes.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_routes.py --check` 核对构造练习与源码。无参数输出 JSON，`--text` 输出文字复盘，`--html` 输出离线页。受限模式仅可按[原工作区核查条件](../docs/validation-and-delivery.md#战后选路复验)使用，不能指定输入、输出或联网补齐材料。
+
 [到场与退出复盘](../docs/carry-exit.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_exit.py --check` 核对公开清单。无参数输出构造练习 JSON，`--html` 输出离线页。受限模式只在原许可覆盖的工作区内核对同一份材料，不接受输入路径。见[复验与恢复](../docs/validation-and-delivery.md#到场和退出交战复验)。
 
 [一号位支援时机](../docs/carry-response.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_response.py --check` 复验构造练习。不加参数输出练习 JSON，`--html` 输出完整离线页。受限模式只用原工作区登记的材料，边界见[复验与恢复](../docs/validation-and-delivery.md#支援时机复验)。
