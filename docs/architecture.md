@@ -1,5 +1,9 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-19）
 
+## 换区后的下一波兵
+
+[接线复盘](../src/dota_items/data/carry_relay.py)沿用原赛后身份、战后路线和同一采样。先按[本人打野与换区证据](../src/dota_items/data/carry_relay_camps.py)开非重叠片段。用[同代来兵](../src/dota_items/data/carry_relay_wave.py)、[队友连续位置](../src/dota_items/data/carry_relay_heroes.py)与[本方地图](../src/dota_items/data/carry_relay_context.py)冻结每秒输入。[三路比较](../src/dota_items/data/carry_relay_choice.py)只使用这些条件。揭晓后才对照[接线与转身](../src/dota_items/data/carry_relay_evidence.py)和[后续动作与实收](../src/dota_items/data/carry_relay_trail.py)。[构造场景](../src/dota_items/workflow/carry_relay_examples.py)与上一阶段同走数据入口。
+
 ## 从交战结束到下一处资源
 
 [战后路线](../src/dota_items/data/carry_routes.py)沿用到场信号、安静时钟与原账本。同一阵营同一秒只打开一次比较。[当下地图](../src/dota_items/data/carry_routes_context.py)从本方可见的同代兵线、塔压和接应位置建立三个候选。[判断](../src/dota_items/data/carry_routes_choice.py)只读这一秒冻结的条件。[后续核对](../src/dota_items/data/carry_routes_trail.py)检查实际接触、改道和已入账金额，不能反向输入建议。
@@ -241,7 +245,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 162 / 23 | 82 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 334 / 3 | 146 |
+| `awareness` | 路线B 意识决策 | 343 / 3 | 146 |
 <!-- /track-table -->
 
 依赖规则：

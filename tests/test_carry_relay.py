@@ -1,0 +1,226 @@
+"""The decision uses one team view and one clock, without seeing how the wave turns out."""
+
+import json
+
+import pytest
+
+from dota_items.data import carry_relay as r
+from dota_items.data.carry_relay_camps import Pack, separation, tapped
+from dota_items.data.carry_relay_choice import ROUTES, SCALES, STAYS, clocks, compare, decide
+from dota_items.data.carry_relay_context import Boards, freeze, opposite
+from dota_items.data.carry_relay_wave import group
+from dota_items.workflow import carry_relay_examples as x
+
+
+@pytest.fixture(scope="module")
+def lessons():
+    a, b = r.review(*x.example())["teams"]
+    assert a["role"] == "qualified" and b == dict(
+        role="small_gap", cases=[], index=[], summary=None
+    )
+    assert a["summary"]["states"] == {"ready": 14, "repeat": 7, "follow": 7}
+    return {c["at"]: c for c in a["cases"]}
+
+
+def _pause(cases, t, n=0):
+    return cases[t]["pauses"][n]
+
+
+def _v(cases, t, n=0):
+    return _pause(cases, t, n)["view"]
+
+
+def _same_time(v):
+    return {k: x for k, x in v.items() if k != "at"}
+
+
+def test_single_change_can_switch_all_three_decisions(lessons):
+    assert tuple(lessons) == x.STOPS
+    a, b, c = [_v(lessons, t) for t in (x.MORE, x.BACK, x.SPLIT)]
+    assert [decide(v)["call"] for v in (a, b, c)] == list(ROUTES)
+    assert [v["wave"]["eta"] for v in (a, b, c)] == [22, 16, 16]
+    assert a["wave"]["catch"] == b["wave"]["catch"] == c["wave"]["catch"]
+    assert a["camp"] == b["camp"] == c["camp"]
+    assert a["actor"] == b["actor"] == c["actor"]
+    assert a["direct"] == b["direct"] == c["direct"]
+    assert _same_time(dict(b, allies=c["allies"])) == _same_time(c)
+    assert c["allies"][0]["state"] == "stationed"
+    assert _same_time(c) == _same_time(_v(lessons, x.TURN))
+    assert _pause(lessons, x.SPLIT)["decision"] == _pause(lessons, x.TURN)["decision"]
+
+
+def test_exact_travel_budget_and_additional_dwell(lessons):
+    v = _v(lessons, x.MORE)
+    assert v["basis"] == "sites" and v["started"] is None
+    assert clocks(v) == dict(direct=13.4, out=1.5, via=14.5, leave=8.6, room=6.0)
+    assert decide(v, 4)["call"] == "camp"
+    assert decide(v, 6)["reason"] == "tight"
+    assert decide(v, factor=1.2)["call"] == "back"
+    assert clocks(v, 1.2)["room"] == 2.8
+    assert clocks(_v(lessons, x.BACK))["room"] == 0
+    assert decide(_v(lessons, x.BACK), 0)["call"] == "back"
+    assert _v(lessons, x.MORE, 2)["started"] is None
+    v = _v(lessons, x.MORE, 3)
+    assert v["started"] == x.MORE + 2 and v["basis"] == "started"
+    assert decide(v)["reason"] == "after_camp"
+    assert decide(v, 2)["reason"] == "finish"
+    with pytest.raises(ValueError):
+        decide(v, 3)
+    with pytest.raises(ValueError):
+        decide(v, factor=0.5)
+
+
+def test_direction_and_confirmation_are_not_just_distance(lessons):
+    approaching, passing = (_v(lessons, t) for t in (x.CLOSING, x.PASS))
+    a, b = (v["allies"][0] for v in (approaching, passing))
+    assert a["distance"] == b["distance"] == 2400
+    assert a["gain"] == 600 and b["gain"] == 0
+    assert a["state"] == "approaching" and b["state"] == "passing"
+    assert decide(approaching)["call"] == "split"
+    assert decide(approaching)["available"] == list(ROUTES)
+    assert decide(approaching, strict=True)["call"] == "camp"
+    assert decide(passing)["call"] == "camp"
+    assert decide(_v(lessons, x.SPLIT), strict=True)["call"] == "split"
+    assert _v(lessons, x.TURN, 1)["allies"][0]["state"] == "leaving"
+    assert decide(_v(lessons, x.TURN, 1))["call"] == "back"
+    assert decide(_v(lessons, x.WEAK))["ally"] is None
+    assert _v(lessons, x.WEAK)["allies"][0]["warnings"] == ["low"]
+
+
+def test_an_old_location_cannot_cover_a_camp_or_a_wave(lessons):
+    v = _v(lessons, x.EMPTY)
+    assert v["spawners"] and v["camp"] is None and v["stay"] is None
+    assert decide(v)["reason"] == "avoid_double"
+    assert _v(lessons, x.FOG)["camp"]["risks"] == ["fog"]
+    assert decide(_v(lessons, x.FOG))["call"] == "watch"
+    assert decide(_v(lessons, x.FOG, 4))["call"] == "split"
+    assert opposite(x.FIRST, x.ENTRY)
+    assert not opposite((0, 0), x.ENTRY)
+    assert not opposite(x.FIRST, x.NEXT)
+
+
+def test_map_pressure_breaks_time_ties(lessons):
+    a = _v(lessons, x.MORE)
+    b = _v(lessons, x.PRESSURE)
+    assert clocks(a) == clocks(b)
+    assert b["wave"]["tower"]["loss"] > 0 and decide(b)["reason"] == "falling"
+    assert decide(_v(lessons, x.PUSH))["reason"] == "push"
+    assert decide(_v(lessons, x.CONTEST))["reason"] == "guards"
+    assert decide(_v(lessons, x.PASS, 9))["reason"] == "late"
+    for v, reason in ((a, "other"), (b, "multiple")):
+        assert decide(dict(v, pressure=dict(v["pressure"], other=1)))["reason"] == reason
+    assert decide(dict(a, pressure=dict(a["pressure"], other=1, local=1)))["call"] == "defend"
+
+
+@pytest.mark.parametrize("warning", ["low", "control", "life_unknown", "hit", "fire", "burst"])
+def test_safety_can_decline_every_route(lessons, warning):
+    v = _v(lessons, x.CLOSING)
+    d = compare(dict(v, actor=dict(v["actor"], warnings=[warning])))
+    for choice in d["trials"].values():
+        assert choice["available"] == [] and choice["call"] in ("hold", "leave")
+        assert choice["reason"] == warning
+
+
+def test_all_scenarios_on_every_pause_obey_their_own_clocks(lessons):
+    for c in lessons.values():
+        for row in c["pauses"]:
+            v, d = row["view"], row["decision"]
+            assert {k: d[k] for k in decide(v)} == d["trials"]["4/1/0"] == decide(v)
+            assert len(d["trials"]) == len(STAYS) * len(SCALES) * 2
+            for key, a in d["trials"].items():
+                stay, factor, strict = key.split("/")
+                if a["available"]:
+                    assert a["call"] in a["available"]
+                else:
+                    assert a["call"] not in ROUTES
+                if "camp" in a["available"]:
+                    assert d["clocks"][factor]["room"] > int(stay)
+                if "split" in a["available"]:
+                    helper = next(q for q in v["allies"] if q["label"] == a["ally"])
+                    assert v["across"] and v["stay"] and helper["ready"]
+                    if strict == "1":
+                        assert helper["state"] != "approaching"
+
+
+def test_no_output_keys_leak_to_the_team_view(lessons):
+    data = json.dumps(lessons, allow_nan=False)
+    for token in (
+        "npc_",
+        "fake-",
+        "entity_index",
+        "entity_serial",
+        "player_slot",
+        "resource_index",
+        "account_id",
+        "handle",
+        '"tick"',
+        '"x":',
+        '"y":',
+        '"cell"',
+    ):
+        assert token not in data
+
+
+def _map(f, e):
+    obs = r.Observations(f, e)
+    return r.observer(obs, f, e, "fake-0")
+
+
+def _view(f, e, t=x.MORE):
+    world = _map(f, e)
+    pack = tapped(world.boards[t - 1], t - 1, world.track.point(t - 1))
+    return freeze(world, t, pack, None, r._labels(world, t))[0]
+
+
+def test_pre_update_clocks_are_insensitive_to_future_and_hidden_units():
+    _, f, e = x.example()
+    t = x.MORE
+    base = _view(f, e)
+    for u in range(t - 2, t + 1):
+        f[u]["heroes"]["fake-5"].update(x=16384, y=16384)
+        f[u]["units"].append(dict(x._unit(502, 1900, 4), visibility={"radiant": "hidden"}))
+        f[u]["objectives"].append(dict(x._tower(92, 0, 300), visibility={"radiant": "hidden"}))
+    for u in range(t + 1, t + 25):
+        f[u]["heroes"]["fake-1"]["health"] = 1
+        f[u].update(units=[], objectives=[])
+    alternative = [p for p in e if p["t"] < t] + [
+        x._event(t, 5, 0),
+        x._event(t, 1, x.WAVE),
+        x._earn(t, 0, 13, 73),
+    ]
+    assert _view(f, alternative) == base
+    f[t]["heroes"]["fake-5"].update(
+        x=16384 + 1810, y=16384 - 1540, visibility={"radiant": "visible"}
+    )
+    assert decide(_view(f, alternative))["reason"] == "foe"
+
+
+@pytest.mark.parametrize("mode", ["hidden", "replacement", "jump", "reverse", "stalled"])
+def test_no_arrival_without_a_stable_approach(mode):
+    _, f, _ = x.example()
+    t = x.MORE
+    for row in f[t - 1]["units"]:
+        if row["team"] != 3:
+            continue
+        if mode == "hidden":
+            row["visibility"]["radiant"] = "hidden"
+        elif mode == "replacement":
+            row["entity_serial"] += 1
+        elif mode == "jump":
+            row["y"] += 950
+        elif mode == "reverse":
+            row["y"] -= 400
+        else:
+            row["y"] -= 200
+    wave = group(Boards(f, 2), t, x.FIRST)
+    assert wave and wave.eta is None and wave.tower is None
+
+
+def test_different_group_proof_needs_more_than_two_neutrals():
+    p = Pack(12, (2, 2), frozenset({1}), (0, 0))
+    assert separation(p, Pack(13, (2000, 0), frozenset({1}), (2000, 0))) is None
+    assert separation(p, Pack(13, (2000, 0), frozenset({2}), (0, 0))) is None
+    assert separation(p, Pack(13, (240, 0), frozenset({2}), None)) is None
+    assert separation(p, Pack(13, (2000, 0), frozenset({2}), None)) == "apart"
+    assert separation(p, Pack(13, (2000, 0), frozenset({2}), (2000, 0))) == "sites"
+    assert separation(p, Pack(13, (2200, 0), frozenset({2}), None, True)) is None
