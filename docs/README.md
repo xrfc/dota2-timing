@@ -1,5 +1,7 @@
 # 文档索引
 
+**一号位整段发育效率**　[两笔实收之间](carry-pace.md) · [逐秒回看](../learning/exercises/carry-pace.html) · [假设与依据](decisions/2026-12-19-carry-pace.md) · [复验与恢复](validation-and-delivery.md#发育节奏复验)
+
 **交接失效后的回防**　[花 TP 值不值](carry-defense.md) · [逐秒试算](../learning/exercises/carry-defense.html) · [核查约定](decisions/2026-12-19-carry-defense.md) · [复验与恢复](validation-and-delivery.md#回防取舍复验)
 
 **换区后的接线分工**　[什么时候该回线](carry-relay.md) · [逐秒重选](../learning/exercises/carry-relay.html) · [核查约定](decisions/2026-12-19-carry-relay.md) · [复验与恢复](validation-and-delivery.md#换区接线复验)

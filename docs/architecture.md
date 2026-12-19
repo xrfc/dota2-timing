@@ -1,5 +1,11 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-19）
 
+## 从上次到账到恢复发育
+
+[连续发育入口](../src/dota_items/data/carry_pace.py)按同一名一号位重算各阶段。[时间对齐](../src/dota_items/data/carry_pace_decisions.py)只在同一秒并列原比较和回看标记。[逐秒活动](../src/dota_items/data/carry_pace_activity.py)分开本方可见信息和实际动作。[收款账本](../src/dota_items/data/carry_pace_clock.py)按接收先后分出线野、全部正向收入两套间隔。[中断核查](../src/dota_items/data/carry_pace_interruptions.py)追到新出手，[区间核算](../src/dota_items/data/carry_pace_intervals.py)逐段检查时间和到账是否重记。
+
+[工作流](../src/dota_items/workflow/carry_pace.py)默认只取[连续构造场景](../src/dota_items/workflow/carry_pace_examples.py)与上轮回防构造题。两组观察各自起算。[离线页](../src/dota_items/workflow/carry_pace_report.py)与[文字](../src/dota_items/workflow/carry_pace_notes.py)共享同一套解释和优先回看时点。受限入口在同一次解析上逐层校验七份先前结果，不向公开输入写入匿名材料。
+
 ## 接线失效后的回防
 
 [回防工作流](../src/dota_items/workflow/carry_defense.py)默认只运行两组构造题。[文字说明](../src/dota_items/workflow/carry_defense_notes.py)和[离线图页](../src/dota_items/workflow/carry_defense_report.py)共用同一暂停与试算。受限分支在同一份内存观察上追加核对上轮交接投影，保持前序清单与脚本不变。
@@ -359,6 +365,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
+| [review_carry_pace.py](../scripts/review_carry_pace.py) | 独立构造练习及受限原工作区 | [一号位整段发育效率](carry-pace.md)。[复验](validation-and-delivery.md#发育节奏复验) |
 | [review_carry_defense.py](../scripts/review_carry_defense.py) | 独立构造练习及受限原工作区 | [交接失效后的回防](carry-defense.md)。[复验](validation-and-delivery.md#回防取舍复验) |
 | [review_carry_relay.py](../scripts/review_carry_relay.py) | 独立构造练习及受限原工作区 | [换区后的接线分工](carry-relay.md)。[复验](validation-and-delivery.md#换区接线复验) |
 | [review_carry_routes.py](../scripts/review_carry_routes.py) | 独立构造练习及受限原工作区 | [战后等兵、清线与换区](carry-routes.md)。[复验](validation-and-delivery.md#战后选路复验) |

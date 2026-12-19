@@ -1,5 +1,7 @@
 # 独立学习区
 
+**[两次收款之间](exercises/carry-pace.html)**　先做 [10:42 的支援](exercises/carry-pace.html#exercise-a-642-pause)和 [11:00 的补位](exercises/carry-pace.html#exercise-a-660-pause)。切换收款口径，核对 11:02 的钱来自哪里。再比较[同为 20 秒的两段](exercises/carry-pace.html#exercise-a-800)和[最长一段](exercises/carry-pace.html#exercise-a-919)。[读图与判断](../docs/carry-pace.md) · [学习笔记](docs/project-ml-notes.md#为什么两次收款的间隔不能直接当作浪费)
+
 **[走回去已晚，值得交 TP 吗？](exercises/carry-defense.html)**　先看 [11:00](exercises/carry-defense.html#exercise-a-660) 和 [12:00](exercises/carry-defense.html#exercise-a-720)。再去 [15:00](exercises/carry-defense.html#exercise-a-900) 比较两座落点，[17:00](exercises/carry-defense.html#exercise-a-1020) 换读条假设。最后对照 [13:00](exercises/carry-defense.html#exercise-a-780) 和 [23:00](exercises/carry-defense.html#exercise-a-1380)，看两侧都在掉血时该不该换塔。[判断依据](../docs/carry-defense.md)
 
 **[换区打野后，谁接下一波？](exercises/carry-relay.html)**　先试 11:00、12:00 和 13:00，再从 [14:00](exercises/carry-relay.html#exercise-a-840) 点“后一秒”。看队友离开后自己还剩几秒。选好再调打野时间和交接条件，最后核走位与实收。[复盘方法](../docs/carry-relay.md) · [学习笔记](docs/project-ml-notes.md#同一位置不一定是同一任务)

@@ -1,5 +1,11 @@
 # 一号位开局研究与跨图集成
 
+## 全程回看先选哪两个时刻
+
+在[整段发育](carry-pace.md)里先选[队友接战](../learning/exercises/carry-pace.html#exercise-a-642)，再定位[接线失效](../learning/exercises/carry-pace.html#exercise-a-660)。同一人先回到线旁，换区打野，再折回己塔。每个时刻显示该秒成立的各项比较，建议与发生过的动作分别列出。打开“依次看改道与实收”可选阶段，切换“全部正向收入”可看到其他收款怎样切开线野间隔。
+
+过去各次练习来自不同的构造输入，不能靠相同秒数相连。现在从一份输入重算所有阶段，只从同一条账本取款。上轮回防练习也可以单独重看，保留原有位置重置和缺证。真实开发组汇总仍在[发育与支援](carry-macro.md)里独立复验。
+
 ## 交接失效之后，花这张 TP 值不值
 
 [从接战到回防](../learning/exercises/carry-defense.html#exercise-a-660)把一号位接近队友、交手暂停、收线、换区和分线失效串到同一时钟。对比[另一人已经接替](../learning/exercises/carry-defense.html#exercise-a-720)和[对侧正在推塔](../learning/exercises/carry-defense.html#exercise-a-780)。旧阶段有独立的时刻编号，[新入口](carry-defense.md)在同一观察内通过命中、同代兵群和同一座塔重新关联。重新开题不能重复计算上一段的收入。各套独立练习恰好有相同分钟时也不跨练习拼接。

@@ -1,5 +1,7 @@
 # 交接失效后，值得交 TP 回防吗
 
+**接回全程**　从[11:00 的回防暂停](../learning/exercises/carry-pace.html#exercise-a-660-pause)看交接失效，再到[相邻实收之间](carry-pace.md#从支援顺着看到回防)分清施放、传塔、落地接近、出手和兵线收款。相同任务不按旧窗口次数重复计时。
+
 [打开离线练习](../learning/exercises/carry-defense.html) · [上一步谁接线](carry-relay.md) · [决策与授权](decisions/2026-12-19-carry-defense.md) · [复验与恢复](validation-and-delivery.md#回防取舍复验)
 
 **先问谁还能接，再算把自己送回去是否有用。** 走不到第一只兵，只说明直走可能晚。要花掉 TP，还要有值得守的目标、能安全起读的地方和一个有机会及时赶到的落点。放下的是正在打的野、已经推起来的塔，还是仅仅地图上的一处营地，代价不同。

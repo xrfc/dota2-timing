@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[一号位整段发育效率](../docs/carry-pace.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_pace.py --check` 复验独立构造时间线、文字和页面。无参数输出 JSON，`--text` 输出文字，`--html` 输出单文件页面。收入、活动、各阶段暂停与排除原因保留在同一时钟。受限模式需要单独许可，详见[核查说明](../docs/validation-and-delivery.md#发育节奏复验)。
+
 [交接失效后的回防](../docs/carry-defense.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_defense.py --check` 核验构造题、离线页与源码指纹。无参数输出 JSON，`--text` 输出文字，`--html` 输出离线练习。受限入口只在另获单独许可时按[复验说明](../docs/validation-and-delivery.md#回防取舍复验)使用。
 
 [换区后的接线分工](../docs/carry-relay.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_relay.py --check` 复验两组构造练习。无参数输出 JSON，`--text` 输出复盘文字，`--html` 输出离线页。单独授权才可使用受限入口，见[复验与恢复](../docs/validation-and-delivery.md#换区接线复验)。

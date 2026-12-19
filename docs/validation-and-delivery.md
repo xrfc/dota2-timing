@@ -1,5 +1,46 @@
 # 验证与交付
 
+## 发育节奏复验
+
+[时间线](../learning/exercises/carry-pace.html) · [完整口径](carry-pace.md) · [假设与许可](decisions/2026-12-19-carry-pace.md) · [构造清单](acceptance/carry-pace-20261219-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
+
+### 从公开文件复原
+
+在仓库根目录使用 Python 3.11 以上标准库。默认构造两套不同的观察，各自独立运行，不需要安装解析器或读取任何个人资料。下列命令依次验证登记内容、输出完整 JSON、文字笔记和自含离线页。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_pace.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_pace.py
+PYTHONPATH=src python3 -B -S scripts/review_carry_pace.py --text
+PYTHONPATH=src python3 -B -S scripts/review_carry_pace.py --html
+```
+
+公开构造实现为 `cab650cb`，页面与清单固定在 `1be5b3eb`。用 `git archive` 从这个提交只导出清单的 `source_sha256` 中的 133 个文件、清单和页面。两套 Python 3.12.14 和 3.13.5 在这个 135 文件的副本中分别运行以上命令。JSON、文字、HTML 分别为 2,434,046、439,468、446,336 字节，三份 SHA-256 均与登记一致。对副本的页面、JavaScript、任务核查源码和清单逐项改动，四次均被拒绝，逐项恢复后重新通过。原登记版本保持不变。
+
+### 时序、视野和兼容
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_macro.py --check
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_pace*.py tests/test_carry_defense*.py tests/test_architecture.py tests/test_docs_links.py
+PYTHONPATH=src .venv/bin/python -B learning/tests/browser_check.py
+.venv/bin/ruff check --no-cache .
+.venv/bin/ruff format --no-cache --check .
+PYTHONPATH=src .venv/bin/python -B scripts/check.py --scope all
+```
+
+- 原 140 场的六份公开汇总按旧脚本和原登记口径复验。新时间线不用这些汇总拼接个人记录，不依赖受限文件。
+- 用支援、离场、战后选路、换区交接、回防和本轮六组完整构造输入分别回归。最早的路线练习缺地图目标字段，不能按空列表处理。离场账本只引用该片段用到的批次，按原筛选规则从完整账本复原后比较。其余片段引用逐笔核回同一账本。后续到位不能把落地后的横移算成回防接近。
+- 每组用原始构造事件按接收时点重建正向批次。复核角色、视野与位移，遮掉未来帧和当前秒以后的动作重建暂停视图，按两种时钟各覆盖 900 秒。另查阵营互换、隐身目标、同刻异类、多笔同秒分批、延迟到账、区间中途对账失败、身份更换、死亡、混合命中、回补与复活。以固定种子检查 240 组稀疏和密集随机批次。
+- 任务前后分段之和回到原活动表。只有受击的片段不能进主动任务的优先列表。对任务后的同代可见资源逐项替换视野、敌情、控制、建议、位移和身份，不能跨中断多算。更换 11:00 起的出手、后续金币和轨迹不影响该次暂停可见信息。
+- [离线浏览器测试](../learning/tests/browser_check.py)含 1440、1024、768、560、390、320 六种宽度，覆盖触屏、键盘、重载、深链接、暂停、逐秒、两种收入和角色缺证。在同一页面额外逐秒遍历。每种宽度核对 2 个合格视角 × 2 个时钟 × 900 秒的 3,600 个显示状态、合计 159 个区间（含首尾）、158 次批次显示和 3,352 次选路说明，含重复显示的同一证据。仅请求本地 HTML。原学习区其余页面也完成浏览器回归。
+- 首次组合回归 232 项通过，1 项失败。已把新决策登记到决策索引。补齐索引后同一命令 233 项全部通过。另检查本轮 17 份文档的 113 条相对引用，在手机宽度打开 17 个不同的页面定位。串行全量前后比较提交、树、索引、状态、跟踪文件与未跟踪源码的指纹，具体结果与环境缺项按提交登记在草稿 PR。
+
+### 受限原工作区
+
+原录像读取不属于以上任何公开命令。只有取得覆盖本问题的单场许可，才可在原工作区使用 `scripts/review_carry_pace.py --fixture` 对应流程。没有任意路径、写入公开页面、下载回退或二次取样选项。读取前后校验公开清单。一次既有双遍时钟解析须同时复现宏观、身份路线、支援、到场退出、战后选路、换区接线和回防七份先前结果。新复盘沿用相同观察、U8 身份字段和 10:00 至 25:00 前的范围，重新核对回防投影。
+
+匿名输出只留在 `reports/pace-20261219/anonymous/`，包括 `pace.json`、`pace.md` 和 `carry-pace.html`。目录 `0700`，文件 `0600`。同内容重复保存不重写，冲突、链接和过宽权限拒绝。自动测试用独立构造替身。单场的时刻、数量、触发与否、判断和图页不进 Git、PR 或 CI。是否已实测见[本轮记录](decisions/2026-12-19-carry-pace.md)。
+
 ## 回防取舍复验
 
 [完整练习](../learning/exercises/carry-defense.html) · [三条路线的比较](carry-defense.md) · [用户要求与许可范围](decisions/2026-12-19-carry-defense.md) · [当前源码清单](acceptance/carry-defense-20261219-002.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)
