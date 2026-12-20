@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none';
+ form-action 'none'; style-src 'sha256-CMh9gaPvIw1SFfMDSBFve16aBtVDM6U7/1QMn2LCaYU='; script-src 'sha256-LpiR9ZZA79ev9+sZq98+4X7G6KzcmddZiLAyfBiknrY='">
+<meta name="referrer" content="no-referrer">
+<title>一号位的关键决定 · 独立构造练习 · 无真实对局</title>
+<style>:root {
+  color-scheme: light;
+  --ink: #142f32;
+  --muted: #526a68;
+  --sea: #006455;
+  --deep: #113f41;
+  --mist: #eef5f1;
+  --line: #ceded7;
+  --honey: #ffce83;
+  font: 16px/1.6 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: #f2f5ef;
+}
+* { box-sizing: border-box; min-width: 0; }
+body,h1,h2,h3,p,ul,ol { margin: 0; }
+body { overflow-wrap: anywhere; }
+[hidden], p:empty, #trials:empty { display: none !important; }
+.wrap { width: min(1080px,92%); margin: auto; }
+.row,.brand,.stamp,.controls,.choices { display: flex; align-items: center; gap: 12px; }
+.row { justify-content: space-between; flex-wrap: wrap; }
+header, #comparison { background: var(--deep); color: #fff; }
+.brand { font-size: 1.05rem; font-weight: 750; }
+svg { color: var(--honey); }
+.top { padding-block: 16px; }
+.top span, .brand small { color: #d6e8e2; font-size: .86rem; font-weight: 500; }
+.intro { margin: 34px 0 26px; }
+.kicker, .stamp span { font-weight: 700; font-size: .84rem; color: var(--sea); letter-spacing: .05em; }
+.kicker { margin-bottom: .45em; }
+h1,h2,h3 { line-height: 1.4; }
+h1 { font-size: clamp(1.7rem,4vw,2.55rem); letter-spacing: -.03em; }
+h2 { font-size: 1.24rem; }
+h3 { font-size: 1.06rem; }
+.large { margin: 9px 0 16px; font-size: clamp(1.4rem,2.65vw,1.86rem); }
+p { margin-top: .5em; }
+.fine,.asideText,label,footer { font-size: .88rem; color: var(--muted); }
+button,select,a,input,summary { font: inherit; cursor: pointer; color: var(--sea); }
+button,select,a { font-size: .96rem; font-weight: 650; }
+button,select { padding: 10px 15px; background: white; border-radius: 9px;
+  border: 1px solid #a5bfb5; min-height: 46px; }
+label { display: grid; gap: 4px; font-weight: 650; }
+select { min-width: 239px; color: var(--deep); }
+a { text-underline-offset: .23em; }
+button:not(:disabled):hover, a:hover, select:hover { background: var(--mist); color: #003d34; border-color: var(--sea); }
+button[aria-pressed=true],.primary { background: var(--sea); border-color: var(--sea); color: #fff; }
+button:disabled { cursor: default; }
+button:disabled:not([aria-pressed=true]) { opacity: .65; }
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible {
+  outline: 3px solid #c35420; outline-offset: 3px;
+}
+[tabindex="-1"]:focus { outline: none; }
+[tabindex="-1"] { scroll-margin-block: 28px; }
+.plain { border-color: transparent; padding-inline: 6px; text-decoration: underline; text-underline-offset: 4px; }
+.layout { display: grid; grid-template-columns: minmax(224px,26%) 1fr; gap: 20px; }
+section,nav { background: white; border: 1px solid var(--line); border-radius: 17px;
+  padding: clamp(18px,2.5vw,32px); margin-bottom: 16px; }
+nav { padding: 20px; }
+nav h2 { font-size: 1.03rem; }
+#menu { display: grid; gap: 9px; margin-top: 16px; }
+.moment { width: 100%; text-align: left; display: flex; gap: 16px; align-items: center;
+  padding: 14px; color: var(--muted); border-color: var(--line); }
+.moment strong, .stamp strong, #now, #route strong { font-family: ui-monospace,monospace; letter-spacing: -.035em; }
+.moment strong { color: var(--ink); font-size: 1.14rem; }
+.moment[aria-current] { border-color: var(--sea); color: var(--sea); background: var(--mist);
+  box-shadow: inset 4px 0 var(--sea); }
+#all { width: 100%; margin-top: 12px; }
+.asideText { padding: 0 8px; }
+.asideText p+p { margin-top: 1em; }
+.stamp strong { font-size: 1.55rem; color: var(--sea); }
+.stamp span { padding: .22rem .6rem; border-radius: 7px; background: var(--mist); }
+#facts { background: #f5f7f2; padding: 16px 18px 16px 35px;
+  border-radius: 11px; margin-bottom: 22px; }
+#facts li+li { margin-top: .45em; }
+#facts li::marker { color: var(--sea); }
+.choices { flex-wrap: wrap; margin: 14px 0 0; }
+.choices button { flex: 1 1 130px; min-height: 54px; }
+#comparison { border-radius: 12px; padding: 22px; margin: 20px 0 14px; }
+#comparison .kicker { color: var(--honey); }
+#call { font-size: 1.3rem; }
+#change { margin-top: 14px; color: #d2e9df; border-left: 2px solid var(--honey); padding-left: 12px; }
+#trials { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 14px; }
+#trials div { display: grid; gap: 3px; background: #205154; padding: 10px; }
+#trials span { font-size: .86rem; color: #daebe3; }
+#show { width: 100%; }
+#show span { padding-left: .55em; }
+#route { list-style: none; display: flex; flex-wrap: wrap; gap: 9px; margin: 16px 0; }
+#route li { flex: 1 1 115px; }
+#route button { text-align: left; padding: 10px 12px; width: 100%; height: 100%;
+  display: grid; align-content: start; border-color: var(--line); }
+#route strong { font-size: 1.1rem; }
+#route span { color: var(--ink); font-size: .9rem; }
+#route [aria-current] { background: var(--mist); border-color: var(--sea); }
+.scrub { margin: 16px 0 25px; padding: 16px; background: var(--mist); border-radius: 10px; }
+#now { font-size: 1.24rem; }
+.controls { margin-top: 10px; }
+input { flex: 1; min-height: 36px; accent-color: var(--sea); }
+#money>div { padding: 13px 16px; margin-top: 9px; border-radius: 8px; background: #fff5e0; }
+#money strong { color: #804318; font-size: .9rem; }
+#money p { margin-top: .3em; }
+.review { margin: 22px 0 10px; }
+.review h3, article>strong { color: var(--sea); }
+#notes p:last-child { font-size: .88rem; color: var(--muted); }
+#links { justify-content: flex-start; gap: 6px 22px; }
+#links a, #contacts a { display: inline-block; padding-block: 12px; }
+.bottom,article,details { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+article h3 { font-size: 1.12rem; }
+article>strong { display: block; margin-top: 10px; }
+article button { margin: .5em 12px 0 0; }
+summary { padding-block: 7px; font-weight: 700; }
+#contacts { margin-top: 8px; }
+#contacts>div { padding: 5px 0 9px; border-top: 1px solid var(--line); }
+#contacts p { margin: 0; }
+footer { padding: 16px 0 32px; }
+.panorama { margin-top: 16px; background: #f4f7f3; padding: 16px; border-radius: 10px; }
+#bands { width: 100%; height: 46px; margin-top: 8px; fill: var(--ink); cursor: crosshair; }
+#bands rect { fill: var(--paint,var(--ink)); }
+#bands #needle { fill: #df4a16; stroke: white; stroke-width: 1; }
+.lane { --paint: #248973; }
+.camp { --paint: #4772b1; }
+.fight { --paint: #ba423c; }
+.mission { --paint: #cf7a17; }
+.walk { --paint: #8eb6ac; }
+.base { --paint: #8568ae; }
+.lost { --paint: #465564; }
+.misc { --paint: #d2dcdb; }
+#legend { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 6px 0; font-size: .82rem; }
+#legend span::before { content:""; display:inline-block; width:.68em; height:.68em;
+  background:var(--paint); margin-right:5px; border-radius:2px; }
+.panorama .controls { margin-bottom: 10px; }
+#lesson { font-weight: 650; }
+@media(max-width: 820px) {
+  .layout { grid-template-columns: 1fr; gap: 0; }
+  #menu { grid-template-columns: repeat(3,1fr); margin-top: 10px; }
+  nav { padding: 15px; }
+  .moment { flex-direction: column; justify-content: center; gap: 1px; padding: 8px 4px; }
+  .moment span { font-size: .86rem; }
+  .asideText { display: none; }
+  .intro { margin-block: 20px; }
+  #all { min-height: 44px; margin-top: 9px; padding: 7px; }
+}
+@media(max-width: 560px) {
+  .top { gap: 5px; padding-block: 12px; }
+  .brand { gap: 8px; }
+  label,.top span,select { width: 100%; min-width: 0; }
+  label { grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
+  .intro { gap: 12px; }
+  .wrap { width: 94%; }
+  #facts { font-size: .94rem; padding: 12px 10px 12px 25px; }
+  #comparison { padding: 16px; }
+  #trials { font-size: .93rem; }
+  #trials div { padding: 8px; }
+  #trials span { font-size: .8rem; }
+  .choices { display: grid; gap: 8px; }
+  .choices button { min-height: 46px; }
+  .controls { gap: 7px; }
+  section { padding: 16px; }
+  nav { padding: 12px; }
+  h1 { font-size: 1.62rem; }
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap row top">
+  <div class="brand">
+   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+     stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 24h4c9 0 8-16 16-16h4m-5-5 5 5-5 5M4 8h4m15 16h5"/>
+    <circle cx="16" cy="16" r="13" stroke-opacity=".42"/>
+   </svg>
+   一号位复盘 <small>09　/　关键决定</small>
+  </div>
+  <span>独立构造练习 · 无真实对局</span>
+ </div>
+</header>
+<main class="wrap">
+ <div class="row intro">
+  <div><div class="kicker">10:00 – 25:00　/　发育路线</div>
+  <h1>这局，先回看哪几处？</h1></div>
+  <label>观察视角<select id="team"></select></label>
+ </div>
+ <div class="layout">
+  <aside>
+   <nav aria-label="按时间选择决定">
+    <div class="row"><h2>回看清单</h2><span class="fine" id="count"></span></div>
+    <div id="menu"></div>
+    <button id="all">看整局复盘</button>
+   </nav>
+   <div class="asideText"><p>按同一名一号位的本方视野，复查 10:00 至 25:00 前。优先看有时限、交接失效或任务冲突的决定，再找不同类型的取舍。每次选择只占一处，最多三处，不按金额排序。</p></div>
+  </aside>
+  <div>
+   <section id="empty" hidden><h2>这个视角没有可出的题</h2>
+    <p id="blank"></p></section>
+   <section id="desk" hidden>
+    <div class="row">
+     <div class="stamp"><strong id="time"></strong><span id="theme"></span></div>
+     <button id="reset" class="plain" hidden>重新选择</button>
+    </div>
+    <h2 class="large" id="title" tabindex="-1"></h2>
+    <ul id="facts"></ul>
+    <h3>站在这一秒，你会怎么走？</h3>
+    <div class="choices" id="options"></div>
+    <div id="evaluation" hidden>
+     <div id="comparison" tabindex="-1" aria-live="polite">
+      <div class="kicker" id="chosen"></div>
+      <h3 id="call"></h3><p id="why"></p>
+      <div id="trials"></div><p id="change"></p>
+     </div>
+     <button id="show" class="primary">揭晓走法和实收 <span aria-hidden="true">↓</span></button>
+    </div>
+   </section>
+   <section id="outcome" hidden>
+    <div class="row"><h2 id="actual" tabindex="-1">实际走法</h2>
+    <span class="fine">点动作可回到对应秒</span></div>
+    <ol id="route"></ol>
+    <p id="allocation"></p>
+    <div class="scrub">
+     <div class="row"><strong id="now"></strong><span id="activity"></span></div>
+     <div class="controls">
+      <button id="back" aria-label="上一秒">−</button>
+      <input type="range" id="cursor" min="0" value="0" aria-label="逐秒检查">
+      <button id="forward" aria-label="下一秒">＋</button>
+     </div>
+     <p id="detail" class="fine"></p>
+    </div>
+    <h3>出手与到账</h3><p id="summary"></p>
+    <div id="money"></div>
+    <div class="review"><h3>为什么选这里</h3>
+     <p id="hint"></p><p id="lesson"></p><div id="notes"></div></div>
+    <div id="links" class="row"></div>
+    <div class="row bottom">
+     <button id="again" class="plain">重做这一处</button>
+     <button id="next" class="primary"></button>
+    </div>
+   </section>
+   <section id="overview" hidden>
+    <div class="kicker">按优先级回看</div>
+    <h2 class="large" id="reportTitle" tabindex="-1">整局复盘</h2>
+    <p class="fine" id="role"></p>
+    <div class="panorama">
+     <div class="row"><h3>十五分钟发育路线</h3>
+      <span class="fine">黑点标收款秒，竖线标决定</span></div>
+     <svg id="bands" viewBox="0 0 900 52" preserveAspectRatio="none" aria-hidden="true"></svg>
+     <div class="row fine"><span>10:00</span><span>15:00</span>
+      <span>20:00</span><span>25:00</span></div>
+     <div id="legend"></div>
+     <div class="controls">
+      <button id="earlier" aria-label="整段上一秒">−</button>
+      <input type="range" min="600" max="1499" id="scrub" aria-label="复查整段发育">
+      <button id="later" aria-label="整段下一秒">＋</button>
+     </div>
+     <div class="row"><strong id="sample"></strong><span id="deep"></span></div>
+     <p class="fine" id="wallet"></p>
+    </div>
+    <div id="picks"></div>
+    <details id="coverage">
+     <summary>查看筛选范围和未入选的交手</summary>
+     <p id="coverageText"></p>
+     <p class="fine">各项线索可能同秒出现，覆盖次数不能相加。选择交手可查看整段。</p>
+     <div id="contacts"></div>
+    </details>
+   </section>
+  </div>
+ </div>
+ <footer>选题使用赛后证据。暂停判断只用当时画面和此前动作。附近同类命中无法锁定补刀对象。复查秒数不能折算成损失。</footer>
+</main>
+<noscript>启用 JavaScript 可在本机查看离线复盘。</noscript>
+<script>"use strict";
+const model = {"empty":"没有同时具备可比较条件与后续动作的决定，保留空缺。","limits":"选题使用赛后证据。暂停判断只用当时画面和此前动作。附近同类命中无法锁定补刀对象。复查秒数不能折算成损失。","overview":false,"rules":"按同一名一号位的本方视野，复查 10:00 至 25:00 前。优先看有时限、交接失效或任务冲突的决定，再找不同类型的取舍。每次选择只占一处，最多三处，不按金额排序。","scope":"独立构造练习 · 无真实对局","teams":[{"audit":{"contacts":[{"at":644,"flags":"队友承压 1 秒、敌情或队友位置不连续 4 秒","href":"carry-recovery.html#prior-a-644","text":"本人已出手 · 提前出手依据不足 · 同段归入第 2 处"},{"at":799,"flags":"队友承压 1 秒","href":"carry-recovery.html#prior-a-799","text":"只在附近 · 再次交手 · 同段归入第 3 处"},{"at":800,"flags":"队友承压 1 秒","href":"carry-recovery.html#prior-a-800","text":"只见本人受击 · 再次交手 · 同段归入第 3 处"},{"at":801,"flags":"队友承压 2 秒","href":"carry-recovery.html#prior-a-801","text":"本人已出手 · 再次交手 · 同段归入第 3 处"},{"at":803,"flags":"","href":"carry-recovery.html#prior-a-803","text":"本人已出手 · 再次交手 · 同段归入第 3 处"},{"at":804,"flags":"","href":"carry-recovery.html#prior-a-804","text":"本人已出手 · 再次交手 · 同段归入第 3 处"},{"at":806,"flags":"敌情或队友位置不连续 1 秒","href":"carry-recovery.html#prior-a-806","text":"本人已出手 · 很快重新出手 · 同段归入第 3 处"},{"at":918,"flags":"","href":"carry-recovery.html#prior-a-918","text":"只见本人受击 · 本人死亡 · 尚未看到本人主动交手"}],"text":"逐秒找到 16 个有动作可查的暂停。与入选决定重叠 13 个，排在前三之外 0 个，保留 3 处。另有 1 个暂停缺少相符的后续动作。局部交手 8 秒，共 3 段。"},"cards":[{"advice":{"call":"先靠近再看","change":"途中碰兵时按新位置重算，不先把整波算成收入。","trials":[],"why":"手边没有可确认的敌方兵。队友暂稳。直走，预计到场 1 秒。"},"pause":{"facts":["此前 30 秒内的线野出手　10:19 野旁出手 → 10:38 兵旁出手。","生命 100%，魔法 72%。身边有敌兵 0、野怪 0，附近队友 0、对手 0。","队友生命 100%，已核到 1 名施压者。直走，估时 1 秒。"],"theme":"支援","time":642,"title":"要不要为这次接战改道？","votes":["先靠近队友","继续原路线","等位置更新"]},"result":{"allocation":"出手前 10 秒。资源旁未见出手 3 秒、移动 3 秒、去向待核 2 秒、本人交战 1 秒、靠近接战队友 1 秒。","batches":[{"at":652,"label":"第 1 批 · 先到账 / 首批线野 / 与第一下相符","text":"兵线 +42（与第一下相符，命中 10:52）"}],"frames":[{"activity":"移动","at":642,"detail":"较上秒移动 400"},{"activity":"靠近接战队友","at":643,"detail":"较上秒移动 400、到接战队友附近、向接战队友和原受击点靠近"},{"activity":"本人交战","at":644,"detail":"较上秒移动 400、打到英雄 1 次、出现局部交手、安静前最后一次局部交手"},{"activity":"移动","at":645,"detail":"较上秒移动 400"},{"activity":"移动","at":646,"detail":"较上秒移动 400"},{"activity":"去向待核","at":647,"detail":"较上秒移动 0"},{"activity":"去向待核","at":648,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":649,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":650,"detail":"较上秒移动 0、已过五个完整安静秒"},{"activity":"资源旁未见出手","at":651,"detail":"较上秒移动 0"},{"activity":"兵旁出手","at":652,"detail":"较上秒移动 367、兵线 1 次、两次出手相隔超过 1000"}],"hint":"有可估时的接战信号，值得核对何时动身。","lesson":"10:43 首次看到本人同时向队友和原受击点靠近。","links":[{"href":"carry-pace.html#exercise-a-642","label":"整段发育"},{"href":"carry-recovery.html#prior-a-644-650","label":"战后恢复"}],"notes":["10:44 局部交手。10:50 首次出现回去收线的条件。从 10:50 可追到命中时身边的同一目标。当时估计直走 0 秒、绕行 0 秒，10:50 已在附近。整段发育初筛从 10:49 起圈出了 3 秒。仍需留场、避险或核实 5 秒、下一步仍有明显移动 1 秒。未核到一直延续至命中的可提前出手时段。","暂停前最近的线野收入在 10:38，第 1 批 +39。","收款只查到 10:59，另有新任务。同秒可分批，同批不排先后。"],"rank":2,"route":[{"at":643,"label":"向接战队友和原受击点靠近、到接战队友附近"},{"at":644,"label":"本人打到英雄"},{"at":652,"label":"兵旁出手"}],"summary":"10:52 首次兵旁出手。10:52 首批与该次命中相符的线野收入 +42。"}},{"advice":{"call":"交 TP 补位","change":"落点不安全就暂停传送。若另一人已经到位，重新评估对侧资源。","trials":[],"why":"己塔近四秒净掉血，没人能稳接。预计能在前兵进圈前到位，优先补这波。步行余量 -3.4 秒。传塔试算 6.5 秒，余量 3.5 秒。己塔近四秒净掉 8 个百分点。"},"pause":{"facts":["此前 30 秒内的线野出手　10:52 兵旁出手 → 10:58 野旁出手。","生命 100%，魔法 72%。身边有敌兵 0、野怪 0，附近队友 0、对手 0。近四秒净掉血的塔有己方 1 座、对侧 0 座。","原接线条件失效。前兵还需 10 秒，步行约 13.4 秒。己塔净掉 8 个百分点，塔旁对手 0 人。其他接线人初筛 0 人，传塔可赶在兵前。","步行余量 -3.4 秒。传塔试算 6.5 秒，余量 3.5 秒。"],"theme":"回防","time":660,"title":"步行已晚，值得交 TP 吗？","votes":["交 TP 补位","找另一人接手","在对侧换塔或发育"]},"result":{"allocation":"出手前 10 秒。传塔途中 5 秒、回防接近 2 秒、位移施放 1 秒、资源旁未见出手 1 秒、移动 1 秒。","batches":[{"at":662,"label":"第 1 批 · 先到账","text":"其他 +18（其他来源）"},{"at":670,"label":"第 1 批 · 首批线野 / 与第一下相符","text":"兵线 +43（与第一下相符，命中 11:10）、兵线 +32（与第一下相符，命中 11:10）"}],"frames":[{"activity":"位移施放","at":660,"detail":"较上秒移动 0、位移 1 次、使用传送类道具、原接线条件失效且步行已晚"},{"activity":"传塔途中","at":661,"detail":"较上秒移动 0、施放到相符落地之间"},{"activity":"传塔途中","at":662,"detail":"较上秒移动 0、施放到相符落地之间"},{"activity":"传塔途中","at":663,"detail":"较上秒移动 0、施放到相符落地之间"},{"activity":"传塔途中","at":664,"detail":"较上秒移动 0、施放到相符落地之间"},{"activity":"传塔途中","at":665,"detail":"跳变与传塔相符、施放到相符落地之间"},{"activity":"回防接近","at":666,"detail":"较上秒移动 400、落地后向接线点移动"},{"activity":"回防接近","at":667,"detail":"较上秒移动 400、本人到接线点、落地后向接线点移动"},{"activity":"移动","at":668,"detail":"较上秒移动 400"},{"activity":"资源旁未见出手","at":669,"detail":"较上秒移动 0"},{"activity":"兵旁出手","at":670,"detail":"较上秒移动 0、兵线 1 次、本人在同批兵旁出手"}],"hint":"原接线安排失效。步行已晚，传送、换人和留在对侧的代价不同。","lesson":"11:05 位移与传塔相符。距决定 7 秒到接线点。随后核到本人在同批兵附近出手。","links":[{"href":"carry-pace.html#exercise-a-660","label":"整段发育"}],"notes":["暂停前最近的线野收入在 10:58，第 1 批 +21。","收款只查到 11:30，观察满 30 秒。同秒可分批，同批不排先后。"],"rank":1,"route":[{"at":660,"label":"施放传送类道具"},{"at":665,"label":"跳变与传塔相符"},{"at":666,"label":"落地后向接线点移动"},{"at":667,"label":"本人到接线点"},{"at":670,"label":"本人在同批兵旁出手、兵旁出手"}],"summary":"11:10 首次兵旁出手。11:10 首批与该次命中相符的线野收入 +75。"}},{"advice":{"call":"停追撤出","change":"先脱离当前威胁。若正受控，等能移动再执行，别预设能直接传走。","trials":[],"why":"本人生命只剩 35% 或更低，优先找出口。"},"pause":{"facts":["此前 30 秒内的线野出手　13:11 野旁出手。","生命 26%，魔法 18%。身边有敌兵 0、野怪 0，附近队友 1、对手 1。","近两秒有交手、队友仍受压。"],"theme":"交战取舍","time":800,"title":"这次交手还值得留吗？","votes":["继续追击","掩护队友","先撤离","转向塔线"]},"result":{"allocation":"出手前 11 秒。本人交战 5 秒、资源旁未见出手 4 秒、去向待核 2 秒。","batches":[{"at":811,"label":"第 1 批 · 先到账 / 首批线野 / 与第一下相符","text":"兵线 +35（与第一下相符，命中 13:31）"}],"frames":[{"activity":"本人交战","at":800,"detail":"较上秒移动 0、受到攻击 1 次、原已在队友身边"},{"activity":"本人交战","at":801,"detail":"较上秒移动 0、打到英雄 1 次"},{"activity":"去向待核","at":802,"detail":"较上秒移动 0"},{"activity":"本人交战","at":803,"detail":"较上秒移动 0、打到英雄 1 次"},{"activity":"本人交战","at":804,"detail":"较上秒移动 0、受到攻击 1 次"},{"activity":"去向待核","at":805,"detail":"较上秒移动 0"},{"activity":"本人交战","at":806,"detail":"较上秒移动 0、打到英雄 1 次、安静前最后一次局部交手"},{"activity":"资源旁未见出手","at":807,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":808,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":809,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":810,"detail":"较上秒移动 0"},{"activity":"兵旁出手","at":811,"detail":"较上秒移动 0、兵线 1 次、线野出手种类改变"}],"hint":"有交战压力和本人危险信号，需要决定何时撤出。","lesson":"已出现撤退信号，13:21 本人仍打到英雄。回看当时有无掩护或脱身需要。","links":[{"href":"carry-pace.html#exercise-a-800","label":"整段发育"},{"href":"carry-recovery.html#prior-a-806-811","label":"战后恢复"}],"notes":["13:26 局部交手。本段未核到可以先转向资源的一秒。等不到五秒安静就已重新出手，保留这次命中。","暂停前最近的线野收入在 13:11，第 1 批 +33。","收款只查到 13:50，观察满 30 秒。同秒可分批，同批不排先后。"],"rank":3,"route":[{"at":800,"label":"本人受击"},{"at":801,"label":"本人打到英雄"},{"at":811,"label":"兵旁出手"}],"summary":"13:31 首次兵旁出手。13:31 首批与该次命中相符的线野收入 +35。"}}],"code":"pace-a","name":"连续发育 · 甲方","role":"五人分路可核。优势路两人中，15:00 正补领先 25。入选者存活的 541 秒里，有 541 秒在优势路。","series":{"cash":{"1000":["第 1 批 野怪 +26"],"1015":["第 1 批 野怪 +18"],"1030":["第 1 批 野怪 +23"],"1040":["第 1 批 野怪 +24"],"1070":["第 1 批 兵线 +38"],"1100":["第 1 批 兵线 +34"],"1120":["第 1 批 野怪 +25"],"1140":["第 1 批 兵线 +29"],"1160":["第 1 批 野怪 +33"],"1180":["第 1 批 兵线 +37"],"1200":["第 1 批 野怪 +25"],"1220":["第 1 批 兵线 +29"],"1240":["第 1 批 野怪 +33"],"1260":["第 1 批 兵线 +37"],"1280":["第 1 批 野怪 +25"],"1300":["第 1 批 兵线 +29"],"1320":["第 1 批 野怪 +33"],"1340":["第 1 批 兵线 +37"],"1360":["第 1 批 野怪 +25"],"1380":["第 1 批 兵线 +29"],"1400":["第 1 批 野怪 +33"],"1420":["第 1 批 兵线 +37"],"1440":["第 1 批 野怪 +25"],"1460":["第 1 批 兵线 +29"],"1480":["第 1 批 野怪 +33"],"1499":["第 1 批 兵线 +39"],"603":["第 1 批 兵线 +33"],"606":["第 1 批 兵线 +40"],"617":["第 1 批 野怪 +25"],"619":["第 1 批 野怪 +31"],"638":["第 1 批 兵线 +39"],"652":["第 1 批 兵线 +42"],"658":["第 1 批 野怪 +21"],"662":["第 1 批 其他 +18"],"670":["第 1 批 兵线 +75"],"695":["第 1 批 野怪 +43、其他 +7","第 2 批 野怪 +15"],"703":["第 1 批 野怪 +29"],"704":["第 1 批 野怪 +12"],"720":["第 1 批 兵线 +42"],"728":["第 1 批 其他 +55"],"742":["第 1 批 兵线 +34"],"753":["第 1 批 兵线 +36"],"767":["第 1 批 野怪 +29"],"791":["第 1 批 野怪 +33"],"811":["第 1 批 兵线 +35"],"822":["第 1 批 野怪 +24"],"856":["第 1 批 野怪 +26"],"864":["第 1 批 野怪 +24"],"880":["第 1 批 兵线 +43"],"900":["第 1 批 兵线 +44"],"917":["第 1 批 兵线 +36"],"964":["第 1 批 兵线 +30"],"978":["第 1 批 兵线 +41"]},"href":"carry-pace.html#exercise-a-","legend":[["lane","收线",45],["camp","打野",23],["fight","交战",7],["mission","支援和塔线",12],["walk","移动",489],["base","泉边",27],["lost","阵亡或断点",32],["misc","其余观察",265]],"runs":[[600,603,"misc","资源旁未见出手",null],[603,604,"lane","兵旁出手",null],[604,606,"misc","资源旁未见出手",null],[606,607,"lane","兵旁出手",null],[607,608,"misc","去向待核",null],[608,615,"walk","移动",null],[615,617,"misc","资源旁未见出手",null],[617,618,"camp","野旁出手",null],[618,619,"misc","资源旁未见出手",null],[619,620,"camp","野旁出手",null],[620,621,"misc","去向待核",null],[621,631,"walk","移动",null],[631,634,"misc","去向待核",null],[634,638,"misc","资源旁未见出手",null],[638,639,"lane","兵旁出手",null],[639,641,"misc","去向待核",null],[641,643,"walk","移动",null],[643,644,"mission","靠近接战队友",null],[644,645,"fight","本人交战",null],[645,647,"walk","移动",null],[647,649,"misc","去向待核",null],[649,652,"misc","资源旁未见出手",null],[652,653,"lane","兵旁出手",null],[653,658,"walk","移动",null],[658,659,"camp","野旁出手",null],[659,660,"misc","去向待核",null],[660,661,"mission","位移施放",null],[661,665,"mission","传塔途中",null],[665,666,"mission","传塔途中","位置跳变"],[666,668,"mission","回防接近",null],[668,669,"walk","移动",null],[669,670,"misc","资源旁未见出手",null],[670,671,"lane","兵旁出手",null],[671,675,"misc","资源旁未见出手",null],[675,687,"walk","移动",null],[687,691,"misc","去向待核",null],[691,695,"misc","资源旁未见出手",null],[695,696,"camp","野旁出手",null],[696,697,"misc","去向待核",null],[697,701,"misc","资源旁未见出手",null],[701,702,"camp","野旁出手",null],[702,704,"misc","资源旁未见出手",null],[704,705,"misc","去向待核",null],[705,720,"walk","移动",null],[720,721,"lane","兵旁出手",null],[721,726,"misc","去向待核",null],[726,742,"walk","移动",null],[742,743,"lane","兵旁出手",null],[743,747,"misc","去向待核",null],[747,751,"misc","等兵迹象",null],[751,753,"misc","资源旁未见出手",null],[753,754,"lane","兵旁出手",null],[754,765,"walk","移动",null],[765,767,"misc","资源旁未见出手",null],[767,768,"camp","野旁出手",null],[768,776,"walk","移动",null],[776,777,"mission","打塔",null],[777,779,"misc","去向待核",null],[779,780,"mission","打塔",null],[780,781,"misc","去向待核",null],[781,782,"mission","打塔",null],[782,784,"misc","去向待核",null],[784,791,"walk","移动",null],[791,792,"camp","野旁出手",null],[792,799,"misc","去向待核",null],[799,800,"misc","附近交战",null],[800,802,"fight","本人交战",null],[802,803,"misc","去向待核",null],[803,805,"fight","本人交战",null],[805,806,"misc","去向待核",null],[806,807,"fight","本人交战",null],[807,811,"misc","资源旁未见出手",null],[811,812,"lane","兵旁出手",null],[812,819,"walk","移动",null],[819,822,"misc","资源旁未见出手",null],[822,823,"camp","野旁出手",null],[823,827,"walk","移动",null],[827,847,"base","泉边回补",null],[847,855,"walk","移动",null],[855,856,"camp","野旁出手",null],[856,857,"misc","资源旁未见出手",null],[857,860,"misc","去向待核",null],[860,864,"misc","资源旁未见出手",null],[864,865,"camp","野旁出手",null],[865,879,"walk","移动",null],[879,880,"misc","资源旁未见出手",null],[880,901,"lane","兵旁出手",null],[901,913,"misc","去向待核",null],[913,917,"misc","资源旁未见出手",null],[917,918,"lane","兵旁出手",null],[918,919,"fight","本人交战",null],[919,920,"lost","死亡状态","生死边界"],[920,921,"lost","死亡状态","生死边界"],[921,922,"lost","死亡状态","生死边界"],[922,923,"lost","死亡状态","生死边界"],[923,924,"lost","死亡状态","生死边界"],[924,925,"lost","死亡状态","生死边界"],[925,926,"lost","死亡状态","生死边界"],[926,927,"lost","死亡状态","生死边界"],[927,928,"lost","死亡状态","生死边界"],[928,929,"lost","死亡状态","生死边界"],[929,930,"lost","死亡状态","生死边界"],[930,931,"lost","死亡状态","生死边界"],[931,932,"lost","死亡状态","生死边界"],[932,933,"lost","死亡状态","生死边界"],[933,934,"lost","死亡状态","生死边界"],[934,935,"lost","死亡状态","生死边界"],[935,936,"lost","死亡状态","生死边界"],[936,937,"lost","死亡状态","生死边界"],[937,938,"lost","死亡状态","生死边界"],[938,939,"lost","死亡状态","生死边界"],[939,940,"lost","死亡状态","生死边界"],[940,941,"lost","死亡状态","生死边界"],[941,942,"lost","死亡状态","生死边界"],[942,943,"lost","死亡状态","生死边界"],[943,944,"lost","死亡状态","生死边界"],[944,945,"lost","死亡状态","生死边界"],[945,946,"lost","死亡状态","生死边界"],[946,953,"base","复活后泉边","生死边界"],[953,963,"walk","移动",null],[963,964,"lane","兵旁出手",null],[964,965,"misc","资源旁未见出手",null],[965,974,"misc","去向待核",null],[974,978,"misc","资源旁未见出手",null],[978,979,"lane","兵旁出手",null],[979,980,"misc","去向待核",null],[980,984,"walk","移动",null],[984,985,"lost","位置缺证","观察断开"],[985,986,"lost","位置缺证","观察断开"],[986,987,"lost","位置缺证","观察断开"],[987,988,"lost","位置缺证","观察断开"],[988,989,"misc","去向待核","观察断开"],[989,1000,"walk","移动",null],[1000,1001,"camp","野旁出手",null],[1001,1009,"misc","去向待核",null],[1009,1029,"walk","移动",null],[1029,1030,"camp","野旁出手",null],[1030,1031,"walk","移动",null],[1031,1036,"misc","去向待核",null],[1036,1040,"misc","资源旁未见出手",null],[1040,1041,"camp","野旁出手",null],[1041,1066,"walk","小幅位移",null],[1066,1070,"misc","资源旁未见出手",null],[1070,1071,"lane","兵旁出手",null],[1071,1086,"misc","去向待核",null],[1086,1087,"lost","未解跳变","位置跳变"],[1087,1096,"misc","去向待核",null],[1096,1100,"misc","资源旁未见出手",null],[1100,1101,"lane","兵旁出手",null],[1101,1120,"walk","移动",null],[1120,1121,"camp","野旁出手",null],[1121,1125,"misc","去向待核",null],[1125,1140,"walk","移动",null],[1140,1141,"lane","兵旁出手",null],[1141,1145,"misc","去向待核",null],[1145,1160,"walk","移动",null],[1160,1161,"camp","野旁出手",null],[1161,1165,"misc","去向待核",null],[1165,1180,"walk","移动",null],[1180,1181,"lane","兵旁出手",null],[1181,1185,"misc","去向待核",null],[1185,1200,"walk","移动",null],[1200,1201,"camp","野旁出手",null],[1201,1205,"misc","去向待核",null],[1205,1220,"walk","移动",null],[1220,1221,"lane","兵旁出手",null],[1221,1225,"misc","去向待核",null],[1225,1240,"walk","移动",null],[1240,1241,"camp","野旁出手",null],[1241,1245,"misc","去向待核",null],[1245,1260,"walk","移动",null],[1260,1261,"lane","兵旁出手",null],[1261,1265,"misc","去向待核",null],[1265,1280,"walk","移动",null],[1280,1281,"camp","野旁出手",null],[1281,1285,"misc","去向待核",null],[1285,1300,"walk","移动",null],[1300,1301,"lane","兵旁出手",null],[1301,1305,"misc","去向待核",null],[1305,1320,"walk","移动",null],[1320,1321,"camp","野旁出手",null],[1321,1325,"misc","去向待核",null],[1325,1340,"walk","移动",null],[1340,1341,"lane","兵旁出手",null],[1341,1345,"misc","去向待核",null],[1345,1360,"walk","移动",null],[1360,1361,"camp","野旁出手",null],[1361,1365,"misc","去向待核",null],[1365,1380,"walk","移动",null],[1380,1381,"lane","兵旁出手",null],[1381,1385,"misc","去向待核",null],[1385,1400,"walk","移动",null],[1400,1401,"camp","野旁出手",null],[1401,1405,"misc","去向待核",null],[1405,1420,"walk","移动",null],[1420,1421,"lane","兵旁出手",null],[1421,1425,"misc","去向待核",null],[1425,1440,"walk","移动",null],[1440,1441,"camp","野旁出手",null],[1441,1445,"misc","去向待核",null],[1445,1460,"walk","移动",null],[1460,1461,"lane","兵旁出手",null],[1461,1465,"misc","去向待核",null],[1465,1480,"walk","移动",null],[1480,1481,"camp","野旁出手",null],[1481,1495,"misc","去向待核",null],[1495,1499,"misc","资源旁未见出手",null],[1499,1500,"lane","兵旁出手",null]]}},{"audit":null,"cards":[],"code":"pace-b","name":"连续发育 · 乙方","role":"两人正补只差 24，未到 25。身份未定，不生成替代路线。","series":null},{"audit":{"contacts":[{"at":630,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-630","text":"本人已出手 · 有一段值得回看 · 同段归入第 2 处"},{"at":690,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-690","text":"本人已出手 · 有一段值得回看 · 同段有候选，本次只列前三处"},{"at":750,"flags":"队友承压 10 秒、敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-750","text":"本人已出手 · 出手时仍有顾虑 · 同段归入第 3 处"},{"at":810,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-810","text":"本人已出手 · 仍在靠近 · 同段有候选，本次只列前三处"},{"at":870,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-870","text":"本人已出手 · 仍在靠近 · 同段归入第 1 处"},{"at":930,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-930","text":"本人已出手 · 再次交手 · 没有单独可核的恢复命中"},{"at":936,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-936","text":"只见本人受击 · 很快重新出手 · 尚未看到本人主动交手"},{"at":990,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-990","text":"本人已出手 · 出手时仍有顾虑 · 缺少可比较的选择或后续依据"},{"at":1050,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-1050","text":"本人已出手 · 有一段值得回看 · 同段有候选，本次只列前三处"},{"at":1110,"flags":"目标跟踪中断 8 秒、敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-1110","text":"本人已出手 · 有一段值得回看 · 同段有候选，本次只列前三处"},{"at":1170,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-1170","text":"本人已出手 · 有一段值得回看 · 同段有候选，本次只列前三处"},{"at":1230,"flags":"同类目标不唯一 11 秒、敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-1230","text":"本人已出手 · 提前出手依据不足 · 同段有候选，本次只列前三处"},{"at":1290,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-1290","text":"本人已出手 · 有一段值得回看 · 同段有候选，本次只列前三处"},{"at":1350,"flags":"队友承压 4 秒、敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-1350","text":"只在附近 · 本人仅在附近 · 尚未看到本人主动交手"},{"at":1410,"flags":"敌情或队友位置不连续 2 秒","href":"carry-recovery.html#exercise-a-1410","text":"本人已出手 · 很快重新出手 · 缺少可比较的选择或后续依据"},{"at":1470,"flags":"敌情或队友位置不连续 4 秒","href":"carry-recovery.html#exercise-a-1470","text":"本人已出手 · 位置缺失 · 没有单独可核的恢复命中"},{"at":1498,"flags":"敌情或队友位置不连续 1 秒","href":"carry-recovery.html#exercise-a-1498","text":"只见本人受击 · 到达窗口末尾 · 尚未看到本人主动交手"}],"text":"逐秒找到 48 个有动作可查的暂停。与入选决定重叠 12 个，排在前三之外 33 个，保留 3 处。另有 0 个暂停缺少相符的后续动作。局部交手 17 秒，共 17 段。"},"cards":[{"advice":{"call":"回去收线","change":"队友再受击、目标失察或退路受威胁时，先停下重看。","trials":[],"why":"两类资源中只有这一类通过了当前的距离、分工和风险检查。"},"pause":{"facts":["生命 100%，魔法 72%。身边有敌兵 1、野怪 0，附近队友 1、对手 0。","上次局部交手后已过 5 个完整安静秒。","最近敌兵相距约 510，直走到附近约 0 秒。"],"theme":"恢复发育","time":636,"title":"现在能重新出手了吗？","votes":["接近可见资源","再留两秒","先确认退路"]},"result":{"allocation":"出手前 5 秒。资源旁未见出手 5 秒。","batches":[{"at":642,"label":"第 1 批 · 先到账 / 首批线野 / 与第一下相符","text":"兵线 +41（与第一下相符，命中 10:41）"}],"frames":[{"activity":"资源旁未见出手","at":636,"detail":"较上秒移动 0、已过五个完整安静秒"},{"activity":"资源旁未见出手","at":637,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":638,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":639,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":640,"detail":"较上秒移动 0"},{"activity":"兵旁出手","at":641,"detail":"较上秒移动 0、兵线 1 次"}],"hint":"交手已安静，附近有可以重新接近的目标。已逐秒确认出手前有连续一段值得回看。","lesson":"出手前连续 5 秒满足复查条件。先看攻击间隔和走位，不能直接判慢。","links":[{"href":"carry-recovery.html#exercise-a-630-636","label":"战后恢复"}],"notes":["10:30 局部交手。10:36 首次出现回去收线的条件。从 10:36 可追到命中时身边的同一目标。当时估计直走 0 秒、绕行 0 秒，10:36 已在附近。逐秒复核后，出手前连续 5 秒值得回看，从 10:36 开始。","收款只查到 11:00，观察满 30 秒。同秒可分批，同批不排先后。"],"rank":2,"route":[{"at":641,"label":"兵旁出手"}],"summary":"10:41 首次兵旁出手。10:42 首批与该次命中相符的线野收入 +41。"}},{"advice":{"call":"掩护队友","change":"队友脱离压力且退路还在时，再转去接资源。","trials":[],"why":"仍有队友近期受击，先看能否掩护其离开。别为掩护盲目深入。"},"pause":{"facts":["此前 30 秒内的线野出手　12:26 野旁出手。","生命 100%，魔法 72%。身边有敌兵 1、野怪 0，附近队友 0、对手 0。","上次局部交手后已过 5 个完整安静秒。","队友距你 1600，生命 45%，1 秒前受击。近四秒见 1 名攻击者。","最近敌兵相距约 510，直走到附近约 0 秒。"],"theme":"交战取舍","time":756,"title":"队友还在承压，能先回去刷吗？","votes":["先接应队友","先回到资源旁","先撤到安全处"]},"result":{"allocation":"出手前 5 秒。资源旁未见出手 5 秒。","batches":[{"at":762,"label":"第 1 批 · 先到账 / 首批线野 / 与第一下相符","text":"兵线 +41（与第一下相符，命中 12:41）"}],"frames":[{"activity":"资源旁未见出手","at":756,"detail":"较上秒移动 0、已过五个完整安静秒"},{"activity":"资源旁未见出手","at":757,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":758,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":759,"detail":"较上秒移动 0"},{"activity":"资源旁未见出手","at":760,"detail":"较上秒移动 0"},{"activity":"兵旁出手","at":761,"detail":"较上秒移动 0、兵线 1 次、线野出手种类改变"}],"hint":"队友仍在承压。要确认什么时候可以离开。","lesson":"队友仍受压，不能把这段时间都算作可以省掉的等待。","links":[{"href":"carry-recovery.html#exercise-a-750-756","label":"战后恢复"}],"notes":["12:30 局部交手。本段未核到可以先转向资源的一秒。整段发育初筛从 12:35 起圈出了 6 秒。仍需留场、避险或核实 10 秒。未核到一直延续至命中的可提前出手时段。","暂停前最近的线野收入在 12:26，第 1 批 +21。","收款只查到 13:00，观察满 30 秒。同秒可分批，同批不排先后。"],"rank":3,"route":[{"at":761,"label":"兵旁出手"}],"summary":"12:41 首次兵旁出手。12:42 首批与该次命中相符的线野收入 +41。"}},{"advice":{"call":"跟兵压塔","change":"留场或绕路用完余量时，马上重查来兵。零余量也没有容错。","trials":[{"delay":"立即走","margin":"预计余 2 秒","path":"直走"},{"delay":"留两秒","margin":"刚好赶上","path":"直走"},{"delay":"立即走","margin":"预计余 1.6 秒","path":"多走两成"},{"delay":"留两秒","margin":"预计晚 0.4 秒","path":"多走两成"}],"why":"敌塔旁有我方兵，近期本人打过塔，或塔在掉血且有队友跟进。"},"pause":{"facts":["此前 30 秒内的线野出手　14:26 野旁出手。","生命 100%，魔法 72%。身边有敌兵 1、野怪 0，附近队友 1、对手 0。近四秒净掉血的塔有己方 0 座、对侧 1 座。","上次局部交手后已过 5 个完整安静秒。","己方掉血塔 0 座。敌塔相距 1100，近四秒净掉血 6%，塔旁我方兵 1 个、队友 1 人。本人近期打过塔。","最近敌兵相距约 650，直走到附近约 0 秒。预计 4 秒 后进己塔区，往进塔处直走约 2 秒。","最近野怪相距约 1550，直走到附近约 2.3 秒。"],"theme":"塔与兵线","time":876,"title":"再留两秒，兵线还赶得上吗？","votes":["继续压塔","先顾己塔兵线","转入野区"]},"result":{"allocation":"出手前 5 秒。移动 3 秒、打塔 1 秒、去向待核 1 秒。","batches":[{"at":882,"label":"第 1 批 · 先到账 / 首批线野 / 与第一下相符","text":"兵线 +41（与第一下相符，命中 14:41）"}],"frames":[{"activity":"打塔","at":876,"detail":"较上秒移动 0、塔 1 次、附近唯一相符的敌塔、已过五个完整安静秒"},{"activity":"去向待核","at":877,"detail":"较上秒移动 0"},{"activity":"移动","at":878,"detail":"较上秒移动 300"},{"activity":"移动","at":879,"detail":"较上秒移动 300"},{"activity":"移动","at":880,"detail":"较上秒移动 300"},{"activity":"兵旁出手","at":881,"detail":"较上秒移动 300、兵线 1 次、两次出手相隔超过 1000、线野出手种类改变"}],"hint":"留场时间或路程改变后，按时接线的判断可能改变。","lesson":"14:37 当时的判断转为“回去收线”。核对具体是哪项条件变了。","links":[{"href":"carry-recovery.html#exercise-a-870-876","label":"战后恢复"}],"notes":["14:37 条件变化，转为“回去收线”。现在出发还可能赶到。再留这段时间，按预计路程就赶不上兵进塔。","14:30 局部交手。14:37 首次出现回去收线的条件。从 14:37 可追到命中时身边的同一目标。当时估计直走 0.5 秒、绕行 0.6 秒，14:39 已在附近。仍需留场、避险或核实 4 秒、另有动作或接战 2 秒、下一步正在靠近 4 秒。未核到一直延续至命中的可提前出手时段。","14:40 看到同一只兵已在己塔附近，当时在本人身边。","暂停前最近的线野收入在 14:26，第 1 批 +21。","收款只查到 15:00，观察满 30 秒。同秒可分批，同批不排先后。"],"rank":1,"route":[{"at":876,"label":"在相符的敌塔附近打塔"},{"at":881,"label":"兵旁出手"}],"summary":"14:41 首次兵旁出手。14:42 首批与该次命中相符的线野收入 +41。"}}],"code":"recovery-a","name":"交手后回刷 · 甲方","role":"五人分路可核。优势路两人中，15:00 正补领先 25。入选者存活的 541 秒里，有 540 秒在优势路。","series":{"cash":{"1002":["第 1 批 兵线 +41"],"1046":["第 1 批 野怪 +21"],"1060":["第 1 批 野怪 +24"],"1106":["第 1 批 野怪 +21"],"1122":["第 1 批 兵线 +41"],"1166":["第 1 批 野怪 +21"],"1182":["第 1 批 兵线 +41"],"1226":["第 1 批 野怪 +21"],"1242":["第 1 批 兵线 +41"],"1286":["第 1 批 野怪 +21"],"1301":["第 1 批 其他 +70"],"1305":["第 1 批 兵线 +41"],"1346":["第 1 批 野怪 +21"],"1362":["第 1 批 兵线 +41"],"1406":["第 1 批 野怪 +21"],"1413":["第 1 批 兵线 +41"],"1466":["第 1 批 野怪 +21"],"1482":["第 1 批 兵线 +41"],"642":["第 1 批 兵线 +41"],"686":["第 1 批 野怪 +21"],"746":["第 1 批 野怪 +21"],"762":["第 1 批 兵线 +41"],"806":["第 1 批 野怪 +21"],"821":["第 1 批 野怪 +24"],"866":["第 1 批 野怪 +21"],"882":["第 1 批 兵线 +41"],"926":["第 1 批 野怪 +21"],"942":["第 1 批 兵线 +41"],"986":["第 1 批 野怪 +21"]},"href":null,"legend":[["lane","收线",14],["camp","打野",16],["fight","交战",16],["mission","支援和塔线",2],["walk","移动",14],["lost","阵亡或断点",1],["misc","其余观察",837]],"runs":[[600,625,"misc","去向待核",null],[625,628,"misc","资源旁未见出手",null],[628,630,"misc","去向待核",null],[630,631,"fight","本人交战",null],[631,641,"misc","资源旁未见出手",null],[641,642,"lane","兵旁出手",null],[642,647,"misc","资源旁未见出手",null],[647,685,"misc","去向待核",null],[685,686,"misc","资源旁未见出手",null],[686,687,"camp","野旁出手",null],[687,688,"misc","资源旁未见出手",null],[688,690,"misc","去向待核",null],[690,691,"fight","本人交战",null],[691,701,"misc","资源旁未见出手",null],[701,702,"lane","兵旁出手",null],[702,707,"misc","资源旁未见出手",null],[707,745,"misc","去向待核",null],[745,746,"misc","资源旁未见出手",null],[746,747,"camp","野旁出手",null],[747,748,"misc","资源旁未见出手",null],[748,750,"misc","去向待核",null],[750,751,"fight","本人交战",null],[751,761,"misc","资源旁未见出手",null],[761,762,"lane","兵旁出手",null],[762,767,"misc","资源旁未见出手",null],[767,805,"misc","去向待核",null],[805,806,"misc","资源旁未见出手",null],[806,807,"camp","野旁出手",null],[807,808,"misc","资源旁未见出手",null],[808,810,"misc","去向待核",null],[810,811,"fight","本人交战",null],[811,817,"misc","去向待核",null],[817,820,"walk","移动",null],[820,821,"camp","野旁出手",null],[821,825,"misc","资源旁未见出手",null],[825,829,"walk","移动",null],[829,865,"misc","去向待核",null],[865,866,"misc","资源旁未见出手",null],[866,867,"camp","野旁出手",null],[867,868,"misc","资源旁未见出手",null],[868,870,"misc","去向待核",null],[870,871,"fight","本人交战",null],[871,874,"misc","资源旁未见出手",null],[874,875,"mission","打塔",null],[875,876,"misc","资源旁未见出手",null],[876,877,"mission","打塔",null],[877,878,"misc","去向待核",null],[878,881,"walk","移动",null],[881,882,"lane","兵旁出手",null],[882,886,"misc","资源旁未见出手",null],[886,890,"walk","移动",null],[890,925,"misc","去向待核",null],[925,926,"misc","资源旁未见出手",null],[926,927,"camp","野旁出手",null],[927,928,"misc","资源旁未见出手",null],[928,930,"misc","去向待核",null],[930,931,"fight","本人交战",null],[931,936,"misc","资源旁未见出手",null],[936,937,"fight","本人交战",null],[937,941,"misc","资源旁未见出手",null],[941,942,"lane","兵旁出手",null],[942,947,"misc","资源旁未见出手",null],[947,985,"misc","去向待核",null],[985,986,"misc","资源旁未见出手",null],[986,987,"camp","野旁出手",null],[987,988,"misc","资源旁未见出手",null],[988,990,"misc","去向待核",null],[990,991,"fight","本人交战",null],[991,1001,"misc","资源旁未见出手",null],[1001,1002,"lane","兵旁出手",null],[1002,1007,"misc","资源旁未见出手",null],[1007,1045,"misc","去向待核",null],[1045,1046,"misc","资源旁未见出手",null],[1046,1047,"camp","野旁出手",null],[1047,1048,"misc","资源旁未见出手",null],[1048,1050,"misc","去向待核",null],[1050,1051,"fight","本人交战",null],[1051,1059,"misc","资源旁未见出手",null],[1059,1060,"camp","野旁出手",null],[1060,1067,"misc","资源旁未见出手",null],[1067,1105,"misc","去向待核",null],[1105,1106,"misc","资源旁未见出手",null],[1106,1107,"camp","野旁出手",null],[1107,1108,"misc","资源旁未见出手",null],[1108,1110,"misc","去向待核",null],[1110,1111,"fight","本人交战",null],[1111,1121,"misc","资源旁未见出手",null],[1121,1122,"lane","兵旁出手",null],[1122,1127,"misc","资源旁未见出手",null],[1127,1165,"misc","去向待核",null],[1165,1166,"misc","资源旁未见出手",null],[1166,1167,"camp","野旁出手",null],[1167,1168,"misc","资源旁未见出手",null],[1168,1170,"misc","去向待核",null],[1170,1171,"fight","本人交战",null],[1171,1181,"misc","资源旁未见出手",null],[1181,1182,"lane","兵旁出手",null],[1182,1187,"misc","资源旁未见出手",null],[1187,1225,"misc","去向待核",null],[1225,1226,"misc","资源旁未见出手",null],[1226,1227,"camp","野旁出手",null],[1227,1228,"misc","资源旁未见出手",null],[1228,1230,"misc","去向待核",null],[1230,1231,"fight","本人交战",null],[1231,1241,"misc","资源旁未见出手",null],[1241,1242,"lane","兵旁出手",null],[1242,1247,"misc","资源旁未见出手",null],[1247,1285,"misc","去向待核",null],[1285,1286,"misc","资源旁未见出手",null],[1286,1287,"camp","野旁出手",null],[1287,1288,"misc","资源旁未见出手",null],[1288,1290,"misc","去向待核",null],[1290,1291,"fight","本人交战",null],[1291,1301,"misc","资源旁未见出手",null],[1301,1302,"lane","兵旁出手",null],[1302,1304,"misc","资源旁未见出手",null],[1304,1305,"lane","兵旁出手",null],[1305,1307,"misc","资源旁未见出手",null],[1307,1345,"misc","去向待核",null],[1345,1346,"misc","资源旁未见出手",null],[1346,1347,"camp","野旁出手",null],[1347,1348,"misc","资源旁未见出手",null],[1348,1350,"misc","去向待核",null],[1350,1351,"misc","附近交战",null],[1351,1361,"misc","资源旁未见出手",null],[1361,1362,"lane","兵旁出手",null],[1362,1367,"misc","资源旁未见出手",null],[1367,1405,"misc","去向待核",null],[1405,1406,"misc","资源旁未见出手",null],[1406,1407,"camp","野旁出手",null],[1407,1408,"misc","资源旁未见出手",null],[1408,1410,"misc","去向待核",null],[1410,1411,"fight","本人交战",null],[1411,1412,"misc","资源旁未见出手",null],[1412,1413,"lane","兵旁出手",null],[1413,1427,"misc","资源旁未见出手",null],[1427,1465,"misc","去向待核",null],[1465,1466,"misc","资源旁未见出手",null],[1466,1467,"camp","野旁出手",null],[1467,1468,"misc","资源旁未见出手",null],[1468,1470,"misc","去向待核",null],[1470,1471,"fight","本人交战",null],[1471,1478,"misc","资源旁未见出手",null],[1478,1479,"lost","位置缺证","观察断开"],[1479,1481,"misc","资源旁未见出手","观察断开"],[1481,1482,"lane","兵旁出手",null],[1482,1485,"misc","资源旁未见出手",null],[1485,1493,"misc","去向待核",null],[1493,1496,"misc","资源旁未见出手",null],[1496,1498,"misc","去向待核",null],[1498,1499,"fight","本人交战",null],[1499,1500,"misc","资源旁未见出手",null]]}},{"audit":null,"cards":[],"code":"recovery-b","name":"交手后回刷 · 乙方","role":"两人正补只差 24，未到 25。身份未定，不生成替代路线。","series":null}]};
+const el = id => document.getElementById(id);
+const put = (id, value) => { el(id).textContent = value; };
+const node = (tag, title, cls) => {
+  const e = document.createElement(tag);
+  if (title != null) e.textContent = title;
+  if (cls) e.className = cls;
+  return e;
+};
+const clock = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+const button = (label, action, cls) => {
+  const element = node("button", label, cls);
+  element.onclick = action;
+  return element;
+};
+const jump = (title, path) => {
+  const a = node("a", title);
+  a.href = path;
+  return a;
+};
+const focusOn = id => {
+  const target = el(id);
+  target.focus({preventScroll: true});
+  target.scrollIntoView({block: "nearest"});
+};
+let team, card, mode, vote, index;
+const defaultTeam = () => model.teams.find(t => t.cards.length) ??
+  model.teams.find(t => t.audit) ?? model.teams[0];
+const lead = () => team.cards[0];
+const stamp = () => "#" + team.code + (mode === "all" ? "-all" : !card ? "" :
+  "-" + card.pause.time + (mode === "result" ? "" : "-pause"));
+const sync = () => { if (location.hash !== stamp()) location.replace(stamp()); };
+
+function menu() {
+  el("team").value = team.code;
+  put("count", team.cards.length + " 处");
+  el("menu").replaceChildren(...team.cards.map(c => {
+    const b = button(null, () => select(c, "pause"), "moment");
+    b.append(node("strong", clock(c.pause.time)), node("span", c.pause.theme));
+    if (mode !== "all" && c === card) b.setAttribute("aria-current", "true");
+    return b;
+  }));
+  el("all").hidden = !team.audit;
+  el("all").setAttribute("aria-pressed", String(mode === "all"));
+}
+
+function decide(i, focus = true) {
+  vote = i;
+  const p = card.pause;
+  const a = card.advice;
+  const buttons = el("options").children;
+  for (let n = 0; n < buttons.length; n++) {
+    buttons[n].setAttribute("aria-pressed", String(vote === n));
+  }
+  put("chosen", vote == null ? "当时的条件" : "你的选择　" + p.votes[i]);
+  put("call", a.call);
+  put("why", a.why);
+  put("change", a.change);
+  el("trials").replaceChildren(...a.trials.map(t => {
+    const entry = node("div");
+    entry.append(node("span", t.delay + " · " + t.path), node("strong", t.margin));
+    return entry;
+  }));
+  el("evaluation").hidden = el("reset").hidden = false;
+  if (focus) focusOn("comparison");
+}
+
+function ask() {
+  const p = card.pause;
+  put("time", clock(p.time));
+  put("theme", p.theme);
+  put("title", p.title);
+  el("facts").replaceChildren(...p.facts.map(text => node("li", text)));
+  el("options").replaceChildren(...p.votes.map((title, i) => {
+    const b = button(title, () => decide(i));
+    b.setAttribute("aria-pressed", "false");
+    return b;
+  }));
+}
+
+function seek(i) {
+  const frames = card.result.frames;
+  index = Math.max(0, Math.min(frames.length - 1, i));
+  const f = frames[index];
+  put("now", clock(f.at));
+  put("activity", f.activity);
+  put("detail", f.detail);
+  el("cursor").max = frames.length - 1;
+  el("cursor").value = index;
+  el("cursor").setAttribute("aria-valuetext", clock(f.at) + " " + f.activity);
+  el("back").disabled = index === 0;
+  el("forward").disabled = index === frames.length - 1;
+  for (const b of el("route").querySelectorAll("button")) {
+    if (Number(b.dataset.time) === f.at) b.setAttribute("aria-current", "true");
+    else b.removeAttribute("aria-current");
+  }
+}
+
+function reveal(focus = true) {
+  mode = "result";
+  sync();
+  const r = card.result;
+  el("outcome").hidden = false;
+  el("show").hidden = true;
+  for (const b of el("options").children) b.disabled = true;
+  el("route").replaceChildren(...r.route.map(entry => {
+    const li = node("li");
+    const b = button(null, () => seek(entry.at - card.pause.time));
+    b.dataset.time = entry.at;
+    b.append(node("strong", clock(entry.at)), node("span", entry.label));
+    li.append(b);
+    return li;
+  }));
+  put("allocation", r.allocation);
+  seek(0);
+  put("summary", r.summary);
+  el("money").replaceChildren(...r.batches.map(entry => {
+    const box = node("div");
+    box.append(node("strong", clock(entry.at) + "　" + entry.label), node("p", entry.text));
+    return box;
+  }));
+  put("hint", r.hint);
+  put("lesson", r.lesson === r.hint ? "" : r.lesson);
+  el("notes").replaceChildren(...r.notes.map(s => node("p", s)));
+  el("links").replaceChildren(...r.links.map(a => jump("查看" + a.label + " ↗", a.href)));
+  put("next", team.cards.at(-1) === card ? "看整局复盘" : "下一处 →");
+  if (focus) focusOn("actual");
+}
+
+function inspect(t) {
+  const s = team.series;
+  const run = s.runs.find(([a,b]) => a <= t && t < b);
+  put("sample", clock(t) + "　" + run[3] + (t === run[0] && run[4] ? " · " + run[4] : ""));
+  put("wallet", (s.cash[t] ?? ["该秒没有正向收入记录。"]).join("　"));
+  el("scrub").value = t;
+  el("scrub").setAttribute("aria-valuetext", el("sample").textContent);
+  el("earlier").disabled = t === 600;
+  el("later").disabled = t === 1499;
+  el("deep").replaceChildren();
+  if (s.href) el("deep").append(jump("核对这个时刻 ↗", s.href + t));
+  el("needle").setAttribute("x", t-600);
+}
+
+function draw() {
+  const svg = el("bands");
+  svg.replaceChildren();
+  function shape(tag, props) {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k,v] of Object.entries(props)) n.setAttribute(k,v);
+    svg.append(n);
+  }
+  const s = team.series;
+  for (const [a,b,kind] of s.runs) {
+    shape("rect", {x:a-600,y:14,width:b-a,height:25,class:kind});
+  }
+  for (const at of Object.keys(s.cash)) {
+    shape("circle", {cx:Number(at)-599.5,cy:46,r:3.5});
+  }
+  for (const c of team.cards) {
+    shape("rect", {x:c.pause.time-601,y:4,width:3,height:36});
+  }
+  shape("rect", {x:0,y:0,width:4,height:52,id:"needle"});
+  el("legend").replaceChildren(...s.legend.map(([kind,label,n]) =>
+    node("span", label + " " + n + " 秒", kind)));
+  inspect(card?.pause.time ?? 600);
+}
+
+function overview() {
+  put("role", team.role);
+  draw();
+  const ordered = [...team.cards].sort((a,b) => a.result.rank - b.result.rank);
+  el("picks").replaceChildren(...ordered.map(c => {
+    const entry = node("article");
+    const r = c.result;
+    entry.append(node("h3", r.rank + "　" + clock(c.pause.time) + "　" + c.pause.title),
+      node("p", r.lesson), node("strong", "当时倾向 · " + c.advice.call), node("p", c.advice.change),
+      node("p", r.summary, "fine"),
+      button("看这段走法", () => select(c, "result"), "plain"),
+      button("从暂停重做", () => select(c, "pause"), "plain"));
+    return entry;
+  }));
+  if (!ordered.length) el("picks").append(node("p", model.empty));
+  put("coverageText", team.audit.text);
+  el("contacts").replaceChildren(...team.audit.contacts.map(r => {
+    const item = node("div");
+    item.append(jump(clock(r.at) + "　" + r.text, r.href));
+    if (r.flags) item.append(node("p", r.flags, "fine"));
+    return item;
+  }));
+}
+
+function select(pick, nextMode, focus = true) {
+  card = pick;
+  mode = team.audit && nextMode === "all" ? "all" : card ? nextMode : "empty";
+  vote = null;
+  menu();
+  // Clear the previous decision from the document, including hidden answer text.
+  for (const id of ["summary","allocation","route","notes","links","money","hint","detail",
+      "lesson","bands","legend","sample","deep","wallet",
+      "now","activity","role","picks","coverageText","contacts","trials","chosen","call",
+      "why","change","facts","title","options","blank","theme","time"]) el(id).replaceChildren();
+  for (const id of ["reset","evaluation","outcome","desk","overview","empty"]) el(id).hidden = true;
+  el("coverage").open = false;
+  el("show").hidden = false;
+  sync();
+  if (mode === "empty") {
+    el("empty").hidden = false;
+    put("blank", team.role + (team.audit ? model.empty : ""));
+  } else if (mode === "all") {
+    el("overview").hidden = false;
+    overview();
+    if (focus) focusOn("reportTitle");
+  } else {
+    el("desk").hidden = false;
+    ask();
+    if (mode === "result") {
+      decide(null, false);
+      reveal(focus);
+    } else if (focus) focusOn("title");
+  }
+}
+function visit() {
+  const from = location.hash.match(/^#((?:pace|recovery|review)-[ab])(?:-(all|\d{3,4})(-pause)?)?$/);
+  team = model.teams.find(t => t.code === from?.[1]) ?? defaultTeam();
+  const target = team.cards.find(c => c.pause.time === Number(from?.[2]));
+  const all = (!location.hash && model.overview) ||
+    (team.code === from?.[1] && from?.[2] === "all" && !from?.[3]);
+  const result = team.code === from?.[1] && target && !from?.[3];
+  select(target ?? lead(), all ? "all" : result ? "result" : "pause", false);
+}
+
+el("team").append(...model.teams.map(t => new Option(t.name, t.code)));
+el("team").onchange = e => {
+  team = model.teams.find(t => t.code === e.target.value);
+  select(lead(), "pause", false);
+};
+el("cursor").oninput = e => seek(Number(e.target.value));
+el("scrub").oninput = e => inspect(Number(e.target.value));
+el("earlier").onclick = () => inspect(Number(el("scrub").value)-1);
+el("later").onclick = () => inspect(Number(el("scrub").value)+1);
+el("bands").onclick = e => {
+  const box = el("bands").getBoundingClientRect();
+  inspect(600 + Math.max(0, Math.min(899, Math.floor(900*(e.clientX-box.left)/box.width))));
+};
+el("back").onclick = () => seek(index-1);
+el("forward").onclick = () => seek(index+1);
+el("reset").onclick = el("again").onclick = () => select(card,"pause");
+el("show").onclick = () => reveal();
+el("all").onclick = () => select(card,"all");
+el("next").onclick = () => {
+  const next = team.cards[team.cards.indexOf(card)+1];
+  select(next ?? card, next ? "pause" : "all");
+};
+window.addEventListener("hashchange", () => { if (location.hash !== stamp()) visit(); });
+visit();
+</script>
+</body></html>
