@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-20 云端仓库环境自动初始化配置
+
+- 新增仓库级 [`.agents/environment.json`](.agents/environment.json) 并同步更新[开发与贡献指南](CONTRIBUTING.md#环境与检查)，使新云端会话启动时自动执行 `python3 scripts/bootstrap.py --dev --data --replay` 幂等安装并将 `.venv/bin` 写入 `~/.bashrc` 的 `PATH`；不涉及依赖版本、研究范围或冻结产物变更。
+
 ## 2026-12-15 一号位复盘中心集成与文档核对
 
 - 审查 [#166](https://github.com/xrfc/dota2-timing/pull/166) 时发现，操作记录先结束会漏掉再次离线。[行程和浏览器核对](docs/carry-transition.md#操作记录先结束时还能确认接线吗)现在检查收款前的剩余位置，保留独立实收，避免把下一趟收入并入上一趟。
