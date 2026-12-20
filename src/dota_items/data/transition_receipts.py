@@ -9,6 +9,56 @@ from dota_items.contracts.transition_player import START, STOP
 
 GOLD = {13: "creep", 14: "neutral"}
 RESOURCES = tuple(GOLD.values())
+# Exhaustive, mutually exclusive first outcomes in count_window and _balance.
+# Neither a damage packet nor the absence of one changes this partition.
+WINDOW_REASONS = (
+    "truncated",
+    "entity_gap_or_change",
+    "missing_counter",
+    "counter_decreased",
+    "gold_unconfirmed",
+    "positive_packet_only",
+    "increase_no_positive_packet",
+    "amount_differs",
+    "zero_no_positive_packet",
+    "matched",
+)
+PAYMENT_ORDER = ("damage_first", "gold_first", "same_tick")
+DIFFERENCE = ("counter_above_packets", "counter_below_packets")
+WINDOW_COUNTS = (
+    "windows",
+    *WINDOW_REASONS,
+    *DIFFERENCE,
+    "same_entity",
+    "damage_qualified",
+    "joint",
+    *PAYMENT_ORDER,
+)
+
+
+def window_breakdown(counts, scheduled, tail):
+    """Check the whole grid, including ineligible starts, before publishing any ratios."""
+    if (
+        any(type(counts[k]) is not int or not 0 <= counts[k] <= scheduled for k in WINDOW_COUNTS)
+        or counts["windows"] != scheduled
+        or counts["truncated"] != tail
+        or sum(counts[k] for k in WINDOW_REASONS) != scheduled
+        or counts["same_entity"] != scheduled - tail - counts["entity_gap_or_change"]
+        or sum(counts[k] for k in DIFFERENCE) != counts["amount_differs"]
+        or sum(counts[k] for k in PAYMENT_ORDER) != counts["joint"]
+        or not counts["joint"] <= counts["damage_qualified"] <= counts["same_entity"]
+        or counts["joint"] > counts["matched"]
+    ):
+        raise ValueError("Unreconciled receipt windows")
+    return dict(
+        windows=scheduled,
+        reasons={k: counts[k] for k in WINDOW_REASONS},
+        difference={k: counts[k] for k in DIFFERENCE},
+        same_entity=counts["same_entity"],
+        qualified_damage=counts["damage_qualified"],
+        joint=counts["joint"],
+        first_reception={k: counts[k] for k in PAYMENT_ORDER},
+    )
 
 
 @dataclass(slots=True)

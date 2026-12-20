@@ -1,0 +1,46 @@
+一号位复盘练习 007    在本机用合成对局做判断
+
+先解压，在含有 scripts 和 src 的目录打开终端。
+需要 Python 3.11 或更新版本和现代浏览器。启动和校验只用标准库。
+不需要账号、真实录像、网络下载或安装项目依赖。仅供赛后练习。
+
+Windows PowerShell
+  $env:PYTHONPATH = "src"
+  py -3 -B -S scripts/review_casebook.py center --port 18773
+
+Linux、WSL 或 macOS
+  PYTHONPATH=src python3 -B -S scripts/review_casebook.py center --port 18773
+
+终端保持运行，在本机浏览器打开 http://127.0.0.1:18773/match/
+要结束练习，在运行命令的终端按 Ctrl+C。端口被占用时，将命令与地址里的 18773 一起换掉。
+
+第一次可以这样试
+
+1. 从 401 场的 00:18 开始，先看己方能看到的局面。第二步选“能”“不能”或“看不准”。
+   也可以只选走法，或者跳过。选择和理由只在当前页面，换题会清除。
+2. 到 401 场 19:00 支援，核完操作后展开“多等几秒，还赶得上吗？”。
+   传送估时 4 秒，可用 11 秒。先试等 7 秒，再加 1 秒。滑块只改变估计。
+   上方的实况按钮始终核对原问题，下面还能比较 6、8、20 和 30 秒内的记录。
+3. 在 405 场 38:10 比较估时和实际撤离。查看凭据的发生、接收和确认时刻。
+   在 403 场看看为什么缺少观察时不能判定成败。
+4. 做完再看“本场总结”。这会揭晓整场。切换“原顺序”和“分题复习”，
+   展开候选对照，找一条被替换的片段。每场最多五条，空场不补位。
+
+其他练习
+  http://127.0.0.1:18773/              单点练习
+  http://127.0.0.1:18773/continuous/   连续五分钟
+
+可选的完整校验
+
+Windows PowerShell
+  py -3 -B -S scripts/verify_decision_delivery.py --release 007
+
+Linux、WSL 或 macOS
+  python3 -B -S scripts/verify_decision_delivery.py --release 007
+
+逐项核对公开文件、13 条命令和三个本机入口。无需 Git。不要在独立包中加 --recorded。
+汇总见 docs/acceptance/decision-coaching-001.json。若要逐题明细，保留上述 PYTHONPATH，
+将启动命令末尾的 center --port 18773 换成 coaching-audit --details。
+
+所有结果来自固定合成题。时间只比较简化条件，不保证成功。没有选择的路线缺少实况，
+不能凭此判断换一种走法更赚，也不能推断真人表现。没有接入私人档案或实时比赛。

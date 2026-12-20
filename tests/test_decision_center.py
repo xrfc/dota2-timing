@@ -14,8 +14,11 @@ from test_decision_browser import rows
 from test_decision_journeys import (
     ANOTHER_VISIT,
     HOLD_LANE,
+    clear_at_cutoff,
     late_lane_credit,
+    missing_original_wave,
     paid_before_detour,
+    second_departure,
     shifted_membership,
     two_trips,
     two_visits,
@@ -103,6 +106,13 @@ def test_center_consumes_exact_stage_projections():
         return dict(index=i - 1, layers=rows(changed, i))
 
     payload = dict(
+        endpoints=[dict(offset=i, **projected(clear_at_cutoff(i))) for i in (0, 1, 29)],
+        cutoffs=[
+            dict(linked=distance == 500, **projected(missing_original_wave(end, distance)))
+            for end in (10, 11, 12)
+            for distance in (500, 501, 575)
+        ]
+        + [dict(linked=False, **projected(second_departure(i))) for i in (10, 11, 12)],
         waves=[projected(shifted_membership(bridge)) for bridge in (True, False)],
         late=[projected(late_lane_credit(path)) for path in (HOLD_LANE, ANOTHER_VISIT)],
         delayed=projected(paid_before_detour()),

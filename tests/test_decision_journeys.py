@@ -432,3 +432,132 @@ def test_gold_from_a_different_or_no_longer_registered_group_cannot_confirm_a_ca
     assert not facts["trips"][0]["catch"]
     assert "clear_and_catch" not in {c.kind for c in run(case)}
     assert [e["amount"] for e in outcome["events"] if e["kind"] == "lane_gold"] == [41]
+
+
+def missing_original_wave(end, distance=575, *, gap=None):
+    case = late_lane_credit(((-300, -4300), (-40, -4300), *HOLD_LANE[2:]))
+    frames = list(case.results.trace.frames)
+    for i, x in [(11, -355), (12, -distance)]:
+        old = frames[i]
+        actor = replace(old.actor, position=(x, -4300))
+        if i == 11 and gap == "position":
+            actor = replace(actor, status="position_unknown", position=None)
+        if i == 11 and gap == "serial":
+            actor = replace(actor, entity=(100, 8))
+        frames[i] = replace(
+            old,
+            actor=actor,
+            units=tuple(u for u in old.units if u.target not in case.point.wave),
+            wave=old.wave if i == 12 else (),
+            focus=old.focus if i == 12 else None,
+        )
+    signals = tuple(s for s in case.action.trace.signals if s.occurred.second < 725)
+    out = replace(case.results, trace=replace(case.results.trace, frames=tuple(frames)))
+    return DecisionCase(frames[0], Activity(Trace(tuple(frames[: end + 1]), signals)), out)
+
+
+@pytest.mark.parametrize("distance, linked", [(500, True), (501, False), (575, False)])
+def test_catch_does_not_depend_on_activity_cutoff(distance, linked):
+    verdicts = []
+    for end in (10, 11, 12):
+        case = missing_original_wave(end, distance)
+        trips, log = itinerary(case)
+        assert [e["amount"] for e in log.values() if e["kind"] == "lane_gold"] == [41]
+        assert any(e["kind"] == "camp_clear" for e in log.values())
+        caught = "clear_and_catch" in {c.kind for c in run(case)}
+        assert caught == bool(trips[0]["catch"])
+        verdicts.append(caught)
+    assert verdicts == [linked] * 3
+
+
+@pytest.mark.parametrize("gap", ["position", "serial"])
+def test_no_catch_across_lost_player(gap):
+    for end in (10, 11, 12):
+        case = missing_original_wave(end, 400, gap=gap)
+        assert "clear_and_catch" not in {c.kind for c in run(case)}
+
+
+def second_departure(end):
+    """Still inside the starting circle, already beyond the visible original wave."""
+    c = late_lane_credit(HOLD_LANE)
+    frames = list(c.results.trace.frames)
+    frames[11] = replace(frames[11], actor=replace(frames[11].actor, position=(-220, -4300)))
+    signals = tuple(s for s in c.action.trace.signals if s.occurred.second < 725)
+    return DecisionCase(
+        frames[0],
+        Activity(Trace(tuple(frames[: end + 1]), signals)),
+        replace(c.results, trace=replace(c.results.trace, frames=tuple(frames))),
+    )
+
+
+@pytest.mark.parametrize("end", (10, 11, 12))
+def test_second_departure_from_visible_wave_is_not_lost_when_actions_stop(end):
+    case = second_departure(end)
+    assert "clear_and_catch" not in {c.kind for c in run(case)}
+
+
+def test_a_gap_after_the_credit_cannot_erase_the_earlier_confirmed_catch():
+    case = paid_before_detour()
+    frames = list(case.results.trace.frames)
+    frames[14] = replace(
+        frames[13],
+        actor=replace(frames[14].actor, status="position_unknown", position=None),
+        focus=None,
+    )
+    changed = variant(case, case.results.trace.signals, frames=tuple(frames))
+    assert "clear_and_catch" in {c.kind for c in run(changed)}
+
+
+@pytest.mark.parametrize("another_site", [False, True])
+def test_first_target_visit_without_a_clear_never_borrows_the_second(another_site):
+    case = two_visits(another_site)
+    action = action_view(DecisionCase(case.point, case.action))
+    facts = review_facts(case, practice.situation(case.point), action, outcome_view(case))
+    timing = facts["camp_timing"]
+    assert timing["site"] == 9 and timing["visit"] == 1
+    assert timing["clear"] is timing["back"] is None
+    assert facts["clear_confirmed"] is not None
+
+
+def test_truncated_activity_cannot_attach_a_clear_to_an_open_visit():
+    case = evidence(715)
+    early = replace(
+        case.action, trace=Trace(case.action.trace.frames[:6], case.action.trace.signals[:1])
+    )
+    changed = replace(case, action=early)
+    motion = action_view(DecisionCase(case.point, early))
+    out = outcome_view(changed)
+    facts = review_facts(changed, practice.situation(case.point), motion, out)
+    assert facts["camp_timing"]["entry"] and not facts["camp_timing"]["clear"]
+    assert facts["clear_confirmed"] == 722
+    assert not any(row["catch"] for row in facts["trips"])
+
+
+def clear_at_cutoff(offset):
+    case = evidence(715)
+    early = replace(
+        case.action, trace=Trace(case.action.trace.frames[:8], case.action.trace.signals[:2])
+    )
+    paid, clear, lane = case.results.trace.signals
+    assert clear.kind == "camp_clear" and clear.occurred == Moment.at(early.trace.frames[-1].actor)
+    t = clear.occurred
+    changed = replace(
+        clear,
+        occurred=replace(t, tick=t.tick + offset, net_tick=t.net_tick + offset),
+        known=replace(t, tick=t.tick + 29, net_tick=t.net_tick + 29),
+    )
+    trace = replace(case.results.trace, signals=(paid, changed, lane))
+    return replace(case, action=early, results=replace(case.results, trace=trace))
+
+
+@pytest.mark.parametrize("offset", [0, 1, 29])
+def test_visit_ends_at_last_action_tick_even_if_clear_is_confirmed_later(offset):
+    case = clear_at_cutoff(offset)
+    motion = action_view(DecisionCase(case.point, case.action))
+    out = outcome_view(case)
+    facts = review_facts(case, practice.situation(case.point), motion, out)
+    clear = next(e for e in out["events"] if e["kind"] == "camp_clear")
+    assert facts["clear_confirmed"] == 722
+    assert clear["known"]["tick"] == 21690 and clear["end"]["tick"] == 21661 + offset
+    assert (clear["event_id"] in facts["trips"][0]["visits"][0]["events"]) == (offset == 0)
+    assert facts["camp_timing"]["clear"] == (clear["event_id"] if offset == 0 else None)

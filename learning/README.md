@@ -1,5 +1,27 @@
 # 独立学习区
 
+**[这一局先看哪几处](exercises/carry-focus.html#pace-a-all)**　只有一分钟时，先做[11:00 补位](exercises/carry-focus.html#pace-a-660-pause)，分清最早到账与第一次回线收款。再比较[10:36 回刷](exercises/carry-focus.html#recovery-a-636-pause)和[12:36 掩护](exercises/carry-focus.html#recovery-a-756-pause)。试着说出哪一个当时可见的条件改变了选择。[练习方法](../docs/carry-focus.md) · [为什么要遮住结果](docs/project-ml-notes.md#为什么赛后选题和暂停判断要分开)
+
+**[交战后何时能回去刷](exercises/carry-recovery.html)**　对照 [10:36](exercises/carry-recovery.html#exercise-a-630-636-pause)、[11:36](exercises/carry-recovery.html#exercise-a-690-696-pause) 和 [12:36](exercises/carry-recovery.html#exercise-a-750-756-pause)。前两题暂停条件相同，后续收款不同。第三题查队友是否还在受压。再看[原时间线的三秒](exercises/carry-recovery.html#prior-a-644-649)。[学习笔记](docs/project-ml-notes.md#为什么要从交手开始计时) · [试算说明](../docs/carry-recovery.md)
+
+**[两次收款之间](exercises/carry-pace.html)**　先做 [10:42 的支援](exercises/carry-pace.html#exercise-a-642-pause)和 [11:00 的补位](exercises/carry-pace.html#exercise-a-660-pause)。切换收款口径，核对 11:02 的钱来自哪里。再比较[同为 20 秒的两段](exercises/carry-pace.html#exercise-a-800)和[最长一段](exercises/carry-pace.html#exercise-a-919)。[读图与判断](../docs/carry-pace.md) · [学习笔记](docs/project-ml-notes.md#为什么两次收款的间隔不能直接当作浪费)
+
+**[走回去已晚，值得交 TP 吗？](exercises/carry-defense.html)**　先看 [11:00](exercises/carry-defense.html#exercise-a-660) 和 [12:00](exercises/carry-defense.html#exercise-a-720)。再去 [15:00](exercises/carry-defense.html#exercise-a-900) 比较两座落点，[17:00](exercises/carry-defense.html#exercise-a-1020) 换读条假设。最后对照 [13:00](exercises/carry-defense.html#exercise-a-780) 和 [23:00](exercises/carry-defense.html#exercise-a-1380)，看两侧都在掉血时该不该换塔。[判断依据](../docs/carry-defense.md)
+
+**[换区打野后，谁接下一波？](exercises/carry-relay.html)**　先试 11:00、12:00 和 13:00，再从 [14:00](exercises/carry-relay.html#exercise-a-840) 点“后一秒”。看队友离开后自己还剩几秒。选好再调打野时间和交接条件，最后核走位与实收。[复盘方法](../docs/carry-relay.md) · [学习笔记](docs/project-ml-notes.md#同一位置不一定是同一任务)
+
+**[打完架往哪走？](exercises/carry-routes.html)**　在 11:15、23:15、24:45 分别选路，再切换主任务和额外等兵时间。揭晓后点改判时刻重新试。先看谁有时间接钱，再看本人到底打了什么。[练习指南](../docs/carry-routes.md) · [只改一件事](docs/project-ml-notes.md#只改一件事建议会变吗)
+
+**[到了以后，该继续追吗？](exercises/carry-exit.html)**　从甲方 11:00 的掩护题开始，按秒前进，再揭晓路线。到 14:20 比较三秒和五秒的首笔收入。[观察起点与判断偏差](docs/project-ml-notes.md#什么时候才知道交战结束了) · [规则和空白](../docs/carry-exit.md)
+
+**[队友挨打了，还收吗？](exercises/carry-response.html)**　试选不同等待时长，再看位移和目标压力。比较同样收到 102 金的两道构造题。后续走向、当时判断与改判条件分开呈现。[练习说明](../docs/carry-response.md) · [学习笔记](docs/project-ml-notes.md#同样的钱不同的选择)
+
+**[下一站去哪](exercises/carry-journey.html)**　直接打开独立构造的离线练习。试着在 11:00 暂停，判断队友受击后能否先收一笔，再看哪一秒到场、哪一秒真正打到原对手。[学习笔记](docs/project-ml-notes.md#先暂停再看后果) · [证据范围](../docs/carry-journey.md)。
+
+**[朝营地走，后来有野怪收入吗？](exercises/carry-macro.html#receipts)**　用原 140 场开发组的匿名汇总，切换营地远近，对比“朝营地走的起点中有多少收到钱”和“收到钱的起点中有多少朝营地走”。[为什么这两个比例不同](docs/project-ml-notes.md#先认清分母再讨论转野)。 再换到[刷钱或支援](exercises/carry-macro.html#choice)，先判断条件，再核对实际行动。
+
+**[兵线准时交汇，为什么还是没接到？](exercises/transfer-waves.html)**　直接在浏览器中打开这一页，先看 502 场，再选 510 场。用距离尺试 500 和 501 单位，比较同一题相邻秒的截止点。48 道合成整波题含答案，不读取工作区或保存个人学习进度。[题设与局限](docs/project-ml-notes.md#准时交汇仍然可能接不到兵)
+
 2026-12-02新增[模型开发与 B 站讲解学习技能](../docs/ml-experiment-guide.md)：围绕当前任务解释选型与实验，在关键决策前讲清理由、小阶段结束复盘；视频卡保留来源、条件和未知。该入口不自动勾选历史学习任务，也不改变训练权限。
 
 > 2026-10-27目标同步：工程主线转为位置＋装备的注意地图与走位决策复盘，详见[总路线](../docs/roadmap.md)。L01–L17及已做整局实验仍是学习基础，不自动勾选或改写个人进度；新任务可用于学习时序、防泄漏与建议评价，不把掌握旧实验等同新产品完成。

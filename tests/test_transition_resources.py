@@ -620,3 +620,56 @@ def test_missing_camp_geometry_preserves_nearby_neutral_and_checks_other_rows(pl
         f["camps"] = [entry, corrupt]
         with pytest.raises(ValueError):
             next(resources.observe_resources(players, [f]))
+
+
+@pytest.mark.parametrize(
+    ("hit_tick", "gold_tick", "order"),
+    [(1, 2, "damage_first"), (29, 1, "gold_first"), (4, 4, "same_tick")],
+)
+def test_joint_is_a_category_intersection_even_when_same_named_creep_is_replaced(
+    players, hit_tick, gold_tick, order
+):
+    frames = [full(t) for t in range(600, 608)]
+    for f in frames:
+        # One name, two independently identifiable units and then a new generation.
+        second = f["t"]
+        f["units"] = [creep(entity_index=501, entity_serial=1 + int(second >= 604))]
+        if second == 601:
+            f["units"].append(creep(entity_index=502))
+        f["heroes"][0]["counters"]["creep"] = 32 * int(second >= 606)
+    samples = next(resources.observe_resources(players, frames))
+    events = [damage(605, offset=hit_tick), payment(605, offset=gold_tick, value=32)]
+    boxes, _ = group_receipts(events, players, post_game_tick=30 * 900 + 1)
+    # Both adjacent windows include the same pair of receipts. No handle or
+    # timestamp establishes that they concern either initial unit.
+    totals = Counter()
+    for start in (0, 1):
+        rows = samples[start : start + 7]
+        receipts = [boxes.get((0, "creep", r.actor.second), Receipts()) for r in rows[:-1]]
+        assert count_window(totals, rows, receipts, "creep", 6)
+    assert totals["joint"] == totals[order] == totals["matched"] == totals["name_overlap"] == 2
+    assert totals["multiple_candidates"] == 1
+    assert totals["single_name_and_packets"] == 1
+    assert totals["one_damage_one_payment"] == 2
+    assert sum(totals[k] for k in ("gold_first", "damage_first", "same_tick")) == 2
+
+
+def test_receipt_right_boundary_is_excluded_but_left_boundary_is_included(players):
+    frames = [full(t) for t in range(600, 608)]
+    for f in frames:
+        f["units"] = [creep()]
+        f["heroes"][0]["counters"]["creep"] = 32 * int(f["t"] == 607)
+    samples = next(resources.observe_resources(players, frames))
+    boxes, _ = group_receipts(
+        [damage(606), payment(606, value=32)], players, post_game_tick=30 * 900 + 1
+    )
+    box = boxes[0, "creep", 606]
+    boundary = samples[6].actor.tick
+    assert box.damage[0][0] == box.payments[0][0] == boundary
+    out = Counter()
+    assert not count_window(out, samples[:7], [Receipts() for _ in range(6)], "creep", 6)
+    assert out["zero_no_positive_packet"] == 1
+    with pytest.raises(ValueError, match="interval"):
+        count_window(Counter(), samples[:7], [Receipts() for _ in range(5)] + [box], "creep", 6)
+    assert count_window(out, samples[6:8], [box], "creep", 1)
+    assert out["same_tick"] == out["matched"] == 1

@@ -1,10 +1,58 @@
-# 当前状态（2026-12-15）
+# 当前状态（2026-12-20）
 
-**先试[一号位复盘中心](carry-integration.md#连续五分钟练习)。** 本工作站可双击 [Windows 启动器](../scripts/open_review_center.cmd)，或运行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773`。在“连续五分钟”里逐秒选 301 场 10:13 与 13:10，分趟核对出手、实收、清营和返线。三场合成练习共 900 个决策秒，另保留原 13 个单点练习。默认不探测档案，未开放个人录像导入、行为留档或实战辅助。
+**[当前重点为每局一至三处关键决定](development-plan-2026-10-30.md#2026-12-20-一号位关键决定)**　[先看整局](../learning/exercises/carry-focus.html#pace-a-all)或[做一次暂停](../learning/exercises/carry-focus.html#recovery-a-876-pause)。公开练习串起 10–25 分钟的路线、交手、恢复出手与到账。按[本次许可](decisions/2026-12-20-carry-focus.md)在原工作区完成同场一次核验和本地短复盘，原件许可已用完。单场事实和结论均留在原工作区。[挑选方法](carry-focus.md) · [复验](validation-and-delivery.md#一号位关键决定复验)
 
-[复盘中心集成记录](carry-integration.md#组合验收记录)涵盖 [#166](https://github.com/xrfc/dota2-timing/pull/166)。单点练习里，即使操作记录先结束，也会[核对收款前是否再次离线](carry-transition.md#操作记录先结束时还能确认接线吗)。真实复盘仍处于验证准备阶段。
+**[交战后恢复发育](development-plan-2026-10-30.md#2026-12-20-交战后恢复发育)**　[先做压塔和赶线的选择](../learning/exercises/carry-recovery.html#exercise-a-870-876-pause)，再回看[上轮提示的三秒](../learning/exercises/carry-recovery.html#prior-a-644-649)。七组构造观察均做了遮挡复算。原 140 场公开汇总另验。上轮的原件核验待办由本页首项接续完成。[判断方法](carry-recovery.md) · [复验](validation-and-delivery.md#交战后恢复发育复验)
 
-[连续筛选](carry-transition.md#四种筛选方法怎样比较)在 18 个开发者参照中命中 10 个，风险 5/8、正面 4/4，平稳场未选例。已在同一批场景上迭代，有设计偏差。[三场空输入与合成演练](carry-transition.md#三场证据覆盖演练)只验证核验程序。下一步建议先判断既有捕获能支持哪些复盘事实，真实用途和人工复核仍待另批。
+**[一号位整段发育效率](development-plan-2026-10-30.md#2026-12-19-一号位整段发育效率)**　[两笔收入之间](carry-pace.md)串起支援、离场、收线、转野、换区、交接和回防。[逐秒练习](../learning/exercises/carry-pace.html)可对照相同长度的两段和何时恢复出手。已核公开构造输入与原 140 场汇总。原工作区已把六份旧匿名复盘按实收秒对齐。完整逐秒复核由本页首项接续。[复验与恢复](validation-and-delivery.md#发育节奏复验)
+
+**[交接失效后的回防](development-plan-2026-10-30.md#2026-12-19-交接失效后的回防)**　[传塔、换人与对侧资源](carry-defense.md)沿同一波兵比较落点、赶到时间、两侧塔压与当前投入。[离线练习](../learning/exercises/carry-defense.html)先选择再看实际轨迹和本人收款。公开验证使用构造材料。按单独许可完成一次同一份原材料的受限核验，匿名索引与结论只在原工作区。本轮许可已用完。
+
+**[换区后的接线分工](development-plan-2026-10-30.md#2026-12-19-换区后的接线分工)**　[多打一组、回线或交给队友](carry-relay.md)对齐来兵、脚程、接线人方向和两侧塔压。[离线练习](../learning/exercises/carry-relay.html)可以逐秒改选、试算交接落空的备选，核本人改道与实收。公开页只含构造题。另按许可复核同一场，单场索引与结论只留原工作区。[复验与恢复](validation-and-delivery.md#换区接线复验)
+
+**[战后路线选择](development-plan-2026-10-30.md#2026-12-19-战后路线选择)**　[等兵、清线还是转野](carry-routes.md)对齐兵线到塔、本人接近、接应、退路、己塔压力和发育空档。[离线练习](../learning/exercises/carry-routes.html)可重选并核对实际命中与下一笔实收。单场结果仅留原工作区。[公开复验](validation-and-delivery.md#战后选路复验)
+
+**[到场后的交战与发育](development-plan-2026-10-30.md#2026-12-18-支援到场与退出交战)**　[什么时候该停追](carry-exit.md)沿原接战信号对齐本人站位、队友回撤、追击和塔区，分开最后交手、暂时脱离和下一笔入账。[九个构造情景](../learning/exercises/carry-exit.html)支持逐秒查看。单场事实和复盘限原工作区。[公开复验](validation-and-delivery.md#到场和退出交战复验)
+
+**[队友接战后的一号位支援时机](development-plan-2026-10-30.md#2026-12-18-队友接战后的支援时机)**　[先收线还是现在走](carry-response.md)从队友受击追到首次碰兵，按当时能用的位移、队友压力和地图任务重新估时。揭晓后另查移动中的队友与原受击点。[五个构造对照](../learning/exercises/carry-response.html)和[公开复验](validation-and-delivery.md#支援时机复验)不含单场结论。
+
+**[一号位身份和连续发育](development-plan-2026-10-30.md#2026-12-18-一号位身份与连续发育)**　从 10:00 看至 25:00 前，先按分路和 15 分钟正补赛后选人，再对齐本方视野、路线变化和后续收款。[离线练习](../learning/exercises/carry-journey.html)使用独立构造场景。[核查方法](carry-journey.md)与[交付检查](validation-and-delivery.md#连续路线复验)可公开复验。单场材料与判断限原工作区。
+
+**[前期发育与支援核对](development-plan-2026-10-30.md#2026-12-18-一号位发育路线与宏观决策)**　[离线页](../learning/exercises/carry-macro.html)复算原 140 场。15 分钟起，2,074 个决策中有 925 个可以同时查走法和两段后果。贴线与朝营地走都可能在 30 秒内收到野怪金币。[旧单场接口](carry-macro.md#单场复盘能力)仅供授权工作区核对 10–25 分钟的发育、遇袭和到场。旧窗口没有开局分路史，不推定一号位。未训练、未解封。
+
+**[公开练习 010](acceptance/decision-progression-20261218-010/START.txt)**　先看[交汇后的这一刀](carry-integration.md#交汇后的这一刀)。401 场 00:46 揭晓后点“核对交汇后的出刀”，先查原题，再打开同起点的副本。也可直接在[独立包](validation-and-delivery.md#出刀复盘验收)的 `ATTACKS.html` 试“四十三点生命”和“三张回执”。可逐步核对指令、前摇、发射、命中、扣血、致死、正补和到账。
+
+**[记录能证明什么](carry-integration.md#原题与出刀练习的证据范围)**　68 道合成原题里，有 12 笔付款能对上交汇敌兵，合计 456 金，均缺可识别具体一发的证据。另编 42 道练习，首秒 30 秒窗中，46 个目标有 15 个能把钱追到本人一发，其中 10 个还能接回拉野和交汇时的站位。原题与副本分开，成绩不变。当时的接续见[计划 §7](development-plan-2026-10-30.md#2026-12-18-一号位出刀与收款)。
+
+**[历史版 009](acceptance/decision-progression-20261217-009/START.txt)**　[从拉野到收款](carry-integration.md#从拉野到收款)已接入两个题库。先练 401 场 00:46，揭晓后点“核对整波经过”。[独立包](validation-and-delivery.md#整波复盘验收)的 `WAVES.html` 可按兵核对 68 道原题和 25 道改题。`REPORT.html` 保留跨场报告。
+
+**[首秒 30 秒窗](carry-integration.md#有交汇有收款还差哪一步)**　68 题中，35 题有两只己方兵进营、至少一只交战。其中 30 题随后交汇，19 题交汇时本人到位，9 题能追到同一目标的回执。从回执反查，12 题中另有 3 题前段依据不足。限合成题。当时的接续见[计划 §7](development-plan-2026-10-30.md#2026-12-17-一号位整波复盘)。
+
+**[历史版 008](acceptance/decision-progression-20261217-008/START.txt)**　按[本机启动方法](carry-integration.md#沿一局从接线走到回守)进入[跨场练习](http://127.0.0.1:18773/transfer/)。新增 24 场、384 个起点。在 508 场看同一笔收款怎样跨过确认时限，在 511、523 场从本场总结找回分题漏掉的支援风险。[独立包](validation-and-delivery.md#跨场练习验收)内有含答案的离线报告。另有可直接打开的[整波学习页](../learning/exercises/transfer-waves.html)，对照 48 道题的预计时刻和实际站位。
+
+**[跨场结果](carry-integration.md#每场等权以后还有优势吗)**　首秒共同可评 164 题，时间估计答对 94 题，原条件 77 题，全猜能 92 题。去掉“单项前提”组，时间估计场均落后原条件 1.69 个百分点。[分题复习](carry-integration.md#前五条换掉了哪些风险)前五找到 42/55 条风险，原顺序 51/55。均未通过预设检查，默认保留原顺序。只涉及合成练习。当时的接续见[计划 §7](development-plan-2026-10-30.md#2026-12-17-一号位跨场核对)。
+
+**[历史版 007](acceptance/decision-progression-20261216-007/manifest.json)**　可[先猜结果、推算多等几秒的影响](carry-integration.md#先猜结果再改等待时间)，在本场总结里换一种顺序复习。默认保留原排序。直接从 401 场 19:00 开始，再试 405 场 38:10。可在本机[复算并导出独立包](validation-and-delivery.md#预判与分题复习验收)。
+
+**结论限于合成练习。** [同题比较](carry-integration.md#两种预判在哪些题上不同)的 112 个共同起点里，时间估计答对 82 个，原条件 72 个，全猜能 76 个。净增加集中在 402 场。前五按分题复习换入 9 条参照，同时换出 9 条，命中总数未增加。当时的接续条件在[计划 §7](development-plan-2026-10-30.md#2026-12-16-一号位预判与分题复习)。
+
+**历史维护版  [006](acceptance/decision-progression-20261216-006/manifest.json)**。已补上滚动后截图和步骤栏遮挡的[回归验证](validation-and-delivery.md#复盘代码维护验证)。在 [401 场的返线和支援题](carry-integration.md#同时核对过程和结果)检查行程、最早到达和实际收款。修复过程与结果同时改错仍能通过评分的问题，原有输入和成绩保持不变。Windows 可独立运行[公开练习的浏览器验收](validation-and-delivery.md#复盘代码维护验证)。已复现并修复 004 试包的 Windows 连接重置。旧地图与完整仓库继续使用项目环境。
+
+**历史维护版 003** 对应 `9d684f5`。[独立校验器](carry-integration.md#复算已登记的公开交付)已用 WSL 和 Windows 复算全部 11 条合成命令与三个入口。相邻题隔离、按发生时钟核对支援、同生命段累计读数及时间窗口提示均可试。每个起点的事前预测和原有失败对照保留。
+
+**复盘代码维护。** [本轮次序与进度](development-plan-2026-10-30.md#2026-12-16-复盘代码维护)和[验证记录](validation-and-delivery.md#复盘代码维护验证)跟随分阶段复验。连续练习默认只给本题证据，揭晓全局后会标记复习。离线评分会用当时已确认的事实复核主问题。真实核验仍停在既有结论。
+
+**公开练习的启动方式。** [仓库与 Windows 命令](carry-integration.md#沿一局从接线走到回守)使用本机 Python。原生 Windows 复算合成捕获会导入 Unix 文件锁的问题由 `3faba71` 修正，原协议和输出未改变。[失败记录与标准库复验](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验)只涉及合成入口，未增加档案权限。
+
+**从开局一路练到回守。** 运行 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py center --port 18773`，打开[按对局进程](http://127.0.0.1:18773/match/)。从[401 场的六个问题](carry-integration.md#六段练习逐题核对)开始，换 402 比较一个前提，再看 403 的缺证退路。10 场共 160 个合成起点，另有提前的支援与后期的整波。命令 `match-audit --details` 分开核验事前试判和事后选例。两项各有[未胜过简单对照的结果](carry-integration.md#先锁问题再看结果)。真实覆盖仅做了下述一次受限核验，尚无真实选例质量或学习效果实证。
+
+**本轮独立复核。** [重复收款、换代与前压](carry-transition.md#能证明到哪一步)三组反例已修正。新命令 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py evidence-audit` 区分证据下界、完整观察和同一回执落入几个窗口。当前范围见[计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。
+
+**复习[一号位复盘中心](carry-integration.md#连续五分钟练习)。** 本工作站可双击 [Windows 启动器](../scripts/open_review_center.cmd)，或运行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773`。在“连续五分钟”里逐秒选 301 场 10:13 与 13:10，分趟核对出手、实收、清营和返线。三场合成练习共 900 个决策秒，另保留原 13 个单点练习。默认不探测档案，未开放个人录像导入、行为留档或实战辅助。
+
+**检查连续练习的行程绑定时可试 301 场 12:26。** “清理营地”填 6 秒、回程 4 秒。点 10 号营 +3 秒的清营，再点 9 号营 +5 秒的入营。现在[估时表只对照 9 号营](carry-transition.md#估时和接线如何核到同一对象)，清营与清后返线均未确认。接线查返线至收款发生的轨迹，争野查双方之间的观察断点。先前 [#166 的复验](carry-integration.md#组合验收记录)只覆盖部分截止情形。[本轮验收](validation-and-delivery.md#一号位证据与连续行为复验)另查同秒 tick、切题和赛后回看。
+
+[连续筛选](carry-transition.md#哪些片段没有进入前五)从 357 条提示到 10 条展示，命中 18 个开发参照中的 10 个，风险 5/8、正面 4/4，303 为空。保留八个漏例与每场五条上限。[三场合成捕获](carry-transition.md#十二条规则逐项还缺什么)另有 9000 玩家秒，12 条完整规则均缺关键证据，触发数未知。按[两次用户决定](decisions/2026-12-15-carry-public-progression.md#身份通过后单独批准的一次覆盖核验)完成了[一次受限的真实覆盖核验](carry-transition.md#一次受限的真实覆盖核验)。只在本机交匿名计数，复验后已清除本次凭据，停止扩样。另获一次[首场清单核对](carry-motion.md#需要重新解析时的最小方案)许可，已在没有可用字段登记处停止。未读真实录像、未推角色、未做真实选例、训练或独立验收。[仍需单独同意的研究](carry-transition.md#哪些决定还会影响这项工作)不影响练习。
 
 [受伤消息新适配器](attack-arrival.md#从收到受伤事件到能够确认)已用真实类型的合成消息核验，保留原生产者。原短序列对[单项收入的路线排序无法随局势反转](review-742a-study.md#短序列能否随局势改变路线排序)。[旧 PR 的处理](carry-integration.md#组合验收记录) · [当前工作与待决定事项](development-plan-2026-10-30.md#7-状态表唯一进度来源)
 

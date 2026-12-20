@@ -42,68 +42,24 @@ class Selection:
 class _View:
     revision: int
     number: int
-    point: DecisionPoint | None
+    point: object | None
     next_stage: str
     ticket: str
-    action: Activity | None = None
+    action: object | None = None
 
 
-class DecisionBook:
-    """One tab can hold one active case. No participant answers or history are persisted."""
+class RevealBook:
+    """One-use stage tickets shared by independent observation protocols."""
 
-    def __init__(
-        self,
-        selections: tuple[Selection, ...],
-        observe: Callable[[Selection], DecisionPoint],
-        read_action: Callable[[Selection], Activity | None],
-        read_results: Callable[[Selection], Results | None],
-    ):
-        if (
-            type(selections) is not tuple
-            or not selections
-            or any(type(s) is not Selection for s in selections)
-        ):
-            raise ValueError("Expected an explicit predecision schedule")
-
-        def key(s):
-            return s.second, s.player.match_id, s.player.player_slot
-
-        if len({key(s) for s in selections}) != len(selections):
-            raise ValueError("Ambiguous scheduled player and time")
-        self._schedule = tuple(sorted(selections, key=key))
-        self._observe = observe
-        self._read_action = read_action
-        self._read_results = read_results
+    def __init__(self):
         self._views = OrderedDict()
         self._lock = Lock()
-
-    def catalog(self):
-        # No point hashes, other observers' snapshots or future availability in navigation.
-        return {
-            "schema": SCHEMA,
-            "items": [
-                {
-                    "number": n,
-                    "selection_id": s.selection_id,
-                    "match_id": s.player.match_id,
-                    "player_slot": s.player.player_slot,
-                    "second": s.second,
-                    "team": s.player.observer_team,
-                    "hero_id": s.player.hero_id,
-                }
-                for n, s in enumerate(self._schedule, 1)
-            ],
-        }
 
     def _remember(self, tab, view):
         self._views[tab] = view
         self._views.move_to_end(tab)
         if len(self._views) > 64:
             self._views.popitem(last=False)
-
-    def _present(self, case: DecisionCase, body: dict) -> dict:
-        """Extend one validated layer before consuming its single-use ticket."""
-        return body
 
     def reveal(self, stage: str, request: dict) -> tuple[dict, str | None]:
         fields = {"tab", "revision", "number", "selection_id"}
@@ -134,15 +90,7 @@ class DecisionBook:
                 # A failed navigation invalidates the last ticket too. Keep a revision
                 # tombstone so a delayed earlier request cannot resurrect that case.
                 self._remember(tab, _View(revision, number, None, "invalid", ""))
-                point = self._observe(selection)
-                if not (
-                    type(point) is DecisionPoint
-                    and point.actor.player == selection.player
-                    and point.actor.second == selection.second
-                ):
-                    raise ValueError("Observation does not match the schedule")
-                case = DecisionCase(point)
-                body = before_view(point)
+                point, body = self._before(selection)
                 next_view = _View(revision, number, point, "action", secrets.token_hex(32))
             else:
                 if not (
@@ -157,23 +105,91 @@ class DecisionBook:
                 ):
                     raise OutOfSequence("Wrong observation or reveal stage")
                 if stage == "action":
-                    action = self._read_action(selection)
-                    case = DecisionCase(current.point, action)
-                    body = action_view(case)
+                    action, body = self._action(selection, current)
                     next_view = _View(
                         revision, number, current.point, "outcome", secrets.token_hex(32), action
                     )
                 else:
-                    case = DecisionCase(
-                        current.point, current.action, self._read_results(selection)
-                    )
-                    body = outcome_view(case)
+                    body = self._outcome(selection, current)
                     next_view = _View(revision, number, current.point, "done", "")
             # Rotate the ticket only after validation. A rejected payload can be retried.
-            body = self._present(case, body)
             self._remember(tab, next_view)
             return {
                 **body,
                 "number": number,
                 "selection_id": selection.selection_id,
             }, next_view.ticket or None
+
+
+class DecisionBook(RevealBook):
+    """One tab can hold one active case. No participant answers or history are persisted."""
+
+    def __init__(
+        self,
+        selections: tuple[Selection, ...],
+        observe: Callable[[Selection], DecisionPoint],
+        read_action: Callable[[Selection], Activity | None],
+        read_results: Callable[[Selection], Results | None],
+    ):
+        if (
+            type(selections) is not tuple
+            or not selections
+            or any(type(s) is not Selection for s in selections)
+        ):
+            raise ValueError("Expected an explicit predecision schedule")
+
+        def key(s):
+            return s.second, s.player.match_id, s.player.player_slot
+
+        if len({key(s) for s in selections}) != len(selections):
+            raise ValueError("Ambiguous scheduled player and time")
+        self._schedule = tuple(sorted(selections, key=key))
+        self._observe = observe
+        self._read_action = read_action
+        self._read_results = read_results
+        super().__init__()
+
+    def catalog(self):
+        # No point hashes, other observers' snapshots or future availability in navigation.
+        return {
+            "schema": SCHEMA,
+            "items": [
+                {
+                    "number": n,
+                    "selection_id": s.selection_id,
+                    "match_id": s.player.match_id,
+                    "player_slot": s.player.player_slot,
+                    "second": s.second,
+                    "team": s.player.observer_team,
+                    "hero_id": s.player.hero_id,
+                }
+                for n, s in enumerate(self._schedule, 1)
+            ],
+        }
+
+    def _present(self, case: DecisionCase, body: dict) -> dict:
+        """Extend one validated layer before consuming its single-use ticket."""
+        return body
+
+    def _before(self, selection):
+        point = self._observe(selection)
+        if not (
+            type(point) is DecisionPoint
+            and point.actor.player == selection.player
+            and point.actor.second == selection.second
+        ):
+            raise ValueError("Observation does not match the schedule")
+        case = DecisionCase(point)
+        body = before_view(point)
+        return point, self._present(case, body)
+
+    def _action(self, selection, current):
+        action = self._read_action(selection)
+        case = DecisionCase(current.point, action)
+        body = action_view(case)
+        return action, self._present(case, body)
+
+    def _outcome(self, selection, current):
+        case = DecisionCase(current.point, current.action, self._read_results(selection))
+        body = outcome_view(case)
+        return self._present(case, body)

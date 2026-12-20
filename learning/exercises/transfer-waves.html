@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'sha256-FTxS+BNusDph3OybTxDIyQ1GfT5lDeY97cinLNP32+Q='; script-src 'sha256-5HV65MUxbANX1OFxUqeGIhSqsbs6sqjw7v6Ffnw5l6w='">
+<link rel="icon" href="data:,">
+<title>兵线交汇与站位 · 一号位复盘 008</title>
+<style>
+* { box-sizing:border-box; }
+[hidden] { display:none!important; }
+:root {
+  --ink:#142e31; --dim:#4e6567; --border:#d9e1db; --teal:#006753; --warm:#a23c19;
+  --light:#def3e7; --blue:#215c86; --mint:#9ceabb; --dark:#10383a;
+  background:#f1f4ef; color:var(--ink); line-height:1.6; font-variant-numeric:tabular-nums;
+  font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+body,h1,h2,h3,p,ul { margin:0; }
+.wrap { width:min(1110px,92%); margin:auto; }
+.flex,.brand,.choose,.buttons,.answers,.key { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.flex { justify-content:space-between; }
+header { background:#102d32; color:white; }
+header .wrap { min-height:72px; padding-block:10px; }
+.brand { font-size:20px; font-weight:700; }
+.brand svg,.brand span { color:var(--mint); }
+.brand span { font:600 15px ui-monospace,monospace; }
+.badge { font-size:13px; color:#fae6b6; background:#274040; padding:4px 13px; border-radius:24px; }
+h1 { font-size:clamp(24px,3vw,34px); line-height:1.35; margin:28px 0 8px; }
+h1,h2 { text-wrap:balance; }
+h1 span { display:inline-block; }
+h2 { font-size:22px; line-height:1.5; }
+h3 { font-size:18px; }
+.intro,.examples p,#stat { color:var(--dim); }
+#stat { margin:10px 0 15px; font-size:14px; }
+button,select { font-family:inherit; line-height:1.4; font-weight:600; font-size:14px;
+  min-height:44px; cursor:pointer; color:var(--ink); background:white; border-radius:9px;
+  border:1px solid #cbd7cf; padding:8px 14px; max-width:100%; }
+button:hover,summary:hover { color:var(--teal); background:#e8f3eb; }
+button:focus-visible,select:focus-visible,summary:focus-visible { outline:3px solid #b76e14; outline-offset:3px; }
+button[aria-pressed=true] { background:var(--teal); border-color:var(--teal); color:white; }
+#filters { margin-top:21px; }
+#filters button { display:flex; align-items:center; gap:10px; }
+#filters strong { font-size:17px; }
+#filters [aria-pressed=true] strong { color:var(--mint); }
+.card,.examples { background:white; border:1px solid var(--border); border-radius:18px; overflow-wrap:anywhere; }
+.controls { padding:18px 23px; }
+.choose button { padding:6px; width:44px; font-size:19px; }
+.choose select { padding-right:5px; }
+small,.meta,footer { color:var(--dim); font-size:14px; }
+#conclusion { padding:20px 26px; background:var(--dark); display:flex; gap:18px;
+  align-items:center; justify-content:space-between; color:white; }
+#context { color:#c1dbd7; font-size:14px; margin-bottom:4px; }
+.answers { flex-wrap:nowrap; color:#c1dbd7; gap:18px; font-size:13px; }
+.answers div { min-width:76px; text-align:center; }
+.answers div+div { border-left:1px solid #568080; padding-left:18px; }
+.answers strong { color:white; display:block; font-size:20px; line-height:1.35; margin-top:2px; }
+.answers .yes { color:var(--mint); }
+.answers .no { color:#ffce9c; }
+.split { display:grid; grid-template-columns:1fr 1fr; }
+.plot { padding:22px 25px; min-width:0; }
+.plot+.plot { border-left:1px solid var(--border); }
+.meta { margin-top:5px; }
+.canvas { margin:7px 0 5px; }
+.canvas svg { width:100%; height:auto; display:block; }
+.canvas text { font-size:14px; font-weight:600; fill:var(--dim); }
+.canvas .axis { stroke:#becfc9; stroke-width:1; }
+.canvas .tick { stroke-width:1.4; stroke:#92aaa0; stroke-dasharray:3 4; }
+.canvas .boundary { stroke:#92531c; stroke-width:2; stroke-dasharray:4 4; }
+.canvas .ruler { stroke:var(--dim); stroke-width:1.6; }
+.canvas .range { fill:#d5f1df; }
+.canvas .zone { fill:#fff2df; }
+.canvas .person { fill:var(--blue); }
+.canvas .front { fill:var(--teal); }
+.canvas .opponent { fill:var(--warm); }
+.canvas .ally { fill:#138776; }
+.canvas .marker { stroke:white; stroke-width:1.7; }
+.canvas .trial { stroke:#6a3b9d; stroke-width:3; fill:none; }
+.ruler-lab { border:1px solid var(--border); border-radius:12px; padding:14px 17px;
+  margin:0 24px 16px; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:20px; }
+.ruler-lab label { font-weight:650; font-size:16px; }
+.ruler-lab input { width:100%; height:28px; margin:3px 0; cursor:pointer; accent-color:#633d91; }
+.ruler-lab input:focus-visible { outline:3px solid #b76e14; }
+.ruler-lab .buttons { gap:6px; margin-top:8px; }
+.ruler-lab button { min-height:40px; padding:5px 11px; }
+.ruler-lab output,#trial { color:#60388c; font-weight:650; }
+.key { gap:6px 16px; font-size:14px; color:var(--dim); }
+.key b { margin-right:5px; font-weight:700; }
+.key .person { color:var(--blue); }
+.key .opponent { color:var(--warm); }
+.key .front,.key .ally { color:var(--teal); }
+.readout { margin-top:12px; font-size:15px; }
+#comparison,#missing { margin:0 24px 19px; padding:13px 16px; background:#edf6f0; border-radius:10px; font-size:15px; }
+#missing { margin-top:20px; }
+#comparison.changed { color:#873813; background:#fff1df; }
+details { border-top:1px solid var(--border); padding:10px 24px; }
+summary { padding:10px 0; cursor:pointer; font-weight:600; color:var(--teal); }
+ul { padding-left:20px; }
+li { margin:7px 0; }
+li code,footer code { font:13px/1.55 ui-monospace,monospace; overflow-wrap:anywhere; color:var(--dim); }
+details .meta { padding-bottom:10px; }
+.examples { margin:17px 0; padding:22px 25px; }
+.examples p { margin:8px 0 14px; }
+footer { padding:5px 0 36px; }
+footer p+p { margin-top:10px; }
+@media(max-width:900px) {
+  .split { grid-template-columns:1fr; }
+  .ruler-lab { grid-template-columns:1fr; gap:9px; }
+  .plot+.plot { border-left:none; border-top:1px solid var(--border); }
+  .canvas { max-width:590px; margin-inline:auto; }
+}
+@media(max-width:660px) {
+  header .wrap { min-height:60px; }
+  .brand { font-size:16px; gap:6px; }
+  .brand svg { width:26px; height:26px; }
+  .badge { font-size:12px; padding:4px 9px; }
+  .buttons,.choose { gap:7px; }
+  button,select { padding:7px 10px; font-size:14px; }
+  #filters button { gap:5px; padding-inline:9px; }
+  .intro { font-size:15px; }
+  .ruler-lab { margin-inline:14px; padding:12px; }
+  h1 { margin-top:20px; }
+  .controls,.plot,.examples { padding:16px; }
+  #conclusion { flex-direction:column; align-items:stretch; gap:12px; padding:17px; }
+  .answers { justify-content:space-evenly; }
+  .answers div { flex:1; }
+  h2 { font-size:20px; }
+  .choose,#seconds { width:100%; }
+  .choose select { flex:1; min-width:0; }
+  .choose small { display:none; }
+  #seconds button { flex:1; padding:6px 3px; }
+  .canvas text { font-size:17px; }
+  details { padding:6px 16px; }
+  #comparison,#missing { margin-inline:16px; }
+  #examples button { flex-grow:1; }
+}
+@media(max-width:370px) {
+  .badge { font-size:11px; }
+  .brand { font-size:15px; }
+  .brand svg { display:none; }
+  .controls,.plot,.examples { padding:13px; }
+  .canvas text { font-size:19px; }
+  .choose button { width:40px; }
+  #context { font-size:13px; }
+  #conclusion h2 { font-size:18px; }
+  .ruler-lab button { padding-inline:7px; }
+  #filters button { font-size:13px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap flex">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path fill="currentColor" d="M10 22h5v9h-5zm8-12h5v21h-5zm8 7h5v14h-5z"/>
+      </svg>
+      一号位复盘 <span>008</span>
+    </div>
+    <span class="badge">整波查证　·　赛后含答案</span>
+  </div>
+</header>
+<main class="wrap">
+  <h1><span>兵线准时交汇，</span><span>为什么还是没接到？</span></h1>
+  <p class="intro">24 场合成练习，每场两道整波题。先看当时估计的前沿，再看下一波交汇时本人离敌兵多远。</p>
+  <noscript>请允许此本地文件运行内嵌脚本。也可用 008 的 transfer-audit --details 查证。</noscript>
+  <p role="alert" id="error" hidden>此页缺少完整的查证资料，请重新取得完整文件。</p>
+  <section aria-label="按首秒筛选">
+    <div id="filters" class="buttons"></div>
+    <p id="stat"></p>
+  </section>
+  <article class="card">
+    <div class="controls flex">
+      <div class="choose">
+        <button id="previous" aria-label="上一题">←</button>
+        <select id="sheet" aria-label="选择场次和整波题"></select>
+        <button id="next" aria-label="下一题">→</button>
+        <small id="count"></small>
+      </div>
+      <div class="buttons" id="seconds" role="group" aria-label="切换相邻起点">
+        <button id="first"></button>
+        <button id="second"></button>
+      </div>
+    </div>
+    <div id="conclusion" aria-live="polite" aria-atomic="true">
+      <div>
+        <p id="context"></p>
+        <h2 id="finding"></h2>
+      </div>
+      <div class="answers">
+        <div>时间估计<strong id="estimate"></strong></div>
+        <div>30 秒实况<strong id="fact"></strong></div>
+      </div>
+    </div>
+    <div class="split" id="figures">
+      <section class="plot">
+        <h3>01　交汇时刻</h3>
+        <p class="meta" id="clock-note"></p>
+        <div class="canvas" id="clock-plot" aria-hidden="true"></div>
+        <div id="clock-key" class="key"></div>
+        <p class="readout" id="clock-text"></p>
+      </section>
+      <section class="plot">
+        <h3>02　交汇时的站位</h3>
+        <p class="meta" id="lane-note"></p>
+        <div class="canvas" id="lane-plot" aria-hidden="true"></div>
+        <div id="lane-key" class="key"></div>
+        <p class="readout" id="lane-text"></p>
+      </section>
+    </div>
+    <p id="missing" hidden>这个起点没有本人的观察，无法估时或核实接线。保留未知，不从相邻秒补位置。</p>
+    <section id="measure" class="ruler-lab" aria-label="假设站位" hidden>
+      <div>
+        <label for="distance">试一试　假设距敌兵</label> <output id="value" for="distance"></output> 单位
+        <p class="meta">固定交汇点，只移动紫色空圈。蓝点保留实况。这里量距离，不判断走法是否可行。</p>
+      </div>
+      <div>
+        <input id="distance" type="range" min="0" max="1000" step="1">
+        <p id="trial" role="status"></p>
+        <div class="buttons">
+          <button id="edge">刚好 500</button>
+          <button id="outside">多 1 单位</button>
+          <button id="restore">还原</button>
+        </div>
+      </div>
+    </section>
+    <p id="comparison"></p>
+    <details id="records-panel">
+      <summary>查证坐标、批次与回执</summary>
+      <ul id="facts"></ul>
+      <p class="meta">横轴沿本题的合成兵线展开，向右为 X 增大。所有点使用同一纵坐标。上下两行表示两次观察，未画中间轨迹，不能推断具体走法。</p>
+    </details>
+  </article>
+  <section class="examples">
+    <h2>再看几道容易混淆的题</h2>
+    <p>点题目从首秒开始，再切到后一秒。两个 30 秒窗口可能给出不同的答案。</p>
+    <div id="examples" class="buttons"></div>
+  </section>
+  <footer>
+    <p>本题以同批双方兵相距不超过 250 单位的首个交汇为准，同一刻本人距参与交汇的敌兵不超过 500 才算接到。仅解释合成设定。前沿是当时估时用的固定地点。实际位置、交汇和确认均取自所选窗口的依据。</p>
+    <p>来源　008 · transfer-audit --details　<span>SHA-256</span></p>
+    <code>14a380d736db41d6a16f52679ad10b843e64b0c66b54a9d199a4d4376585ea15</code>
+  </footer>
+</main>
+<script id="records" type="application/json">
+[
+  {"match":501,"second":46,"offset":0,"team":2,"batch":1,"hero":[30,-4300],"front":[460,-4300],"speed":320,"eta":14,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",61,[-481,-4300],"501.0.2.1.0106"],["opposing",61,[-390,-4300],"501.0.2.1.0107"],["position",61,[-533,-4300],"501.0.2.1.0108"]]},
+  {"match":501,"second":47,"offset":1,"team":2,"batch":1,"hero":[30,-4300],"front":[460,-4300],"speed":320,"eta":13,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",61,[-481,-4300],"501.0.2.1.0106"],["opposing",61,[-390,-4300],"501.0.2.1.0107"],["position",61,[-533,-4300],"501.0.2.1.0108"]]},
+  {"match":501,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-1620,-4300],"front":[460,-4300],"speed":320,"eta":22,"travel":65,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2160,[219,-4300],"501.0.6.1.0100"],["opposing",2160,[310,-4300],"501.0.6.1.0101"],["position",2160,[-343,-4300],"501.0.6.1.0102"]]},
+  {"match":501,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-1620,-4300],"front":[460,-4300],"speed":320,"eta":21,"travel":65,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2160,[219,-4300],"501.0.6.1.0100"],["opposing",2160,[310,-4300],"501.0.6.1.0101"],["position",2160,[-343,-4300],"501.0.6.1.0102"]]},
+  {"match":502,"second":46,"offset":0,"team":2,"batch":1,"hero":[45,-4300],"front":[460,-4300],"speed":305,"eta":12,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",58,[-501,-4300],"502.0.2.1.0106"],["opposing",58,[-410,-4300],"502.0.2.1.0107"],["position",58,[-1020,-4300],"502.0.2.1.0108"]]},
+  {"match":502,"second":47,"offset":1,"team":2,"batch":1,"hero":[45,-4300],"front":[460,-4300],"speed":305,"eta":11,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",58,[-501,-4300],"502.0.2.1.0106"],["opposing",58,[-410,-4300],"502.0.2.1.0107"],["position",58,[-1020,-4300],"502.0.2.1.0108"]]},
+  {"match":502,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-840,-4300],"front":[460,-4300],"speed":305,"eta":8,"travel":43,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2149,[179,-4300],"502.0.6.1.0100"],["opposing",2149,[270,-4300],"502.0.6.1.0101"],["position",2149,[-97,-4300],"502.0.6.1.0102"]]},
+  {"match":502,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-840,-4300],"front":[460,-4300],"speed":305,"eta":7,"travel":43,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2149,[179,-4300],"502.0.6.1.0100"],["opposing",2149,[270,-4300],"502.0.6.1.0101"],["position",2149,[-97,-4300],"502.0.6.1.0102"]]},
+  {"match":503,"second":46,"offset":0,"team":2,"batch":1,"hero":[20,-4300],"front":[460,-4300],"speed":330,"eta":13,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",61,[29,-4300],"503.0.2.1.0100"],["opposing",61,[120,-4300],"503.0.2.1.0101"],["position",61,[-550,-4300],"503.0.2.1.0102"]]},
+  {"match":503,"second":47,"offset":1,"team":2,"batch":1,"hero":[20,-4300],"front":[460,-4300],"speed":330,"eta":12,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",61,[29,-4300],"503.0.2.1.0100"],["opposing",61,[120,-4300],"503.0.2.1.0101"],["position",61,[-550,-4300],"503.0.2.1.0102"]]},
+  {"match":503,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-2140,-4300],"front":[460,-4300],"speed":330,"eta":24,"travel":79,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2165,[-546,-4300],"503.0.6.1.0106"],["opposing",2165,[-455,-4300],"503.0.6.1.0107"],["position",2165,[-693,-4300],"503.0.6.1.0108"]]},
+  {"match":503,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-2140,-4300],"front":[460,-4300],"speed":330,"eta":23,"travel":79,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2165,[-546,-4300],"503.0.6.1.0106"],["opposing",2165,[-455,-4300],"503.0.6.1.0107"],["position",2165,[-693,-4300],"503.0.6.1.0108"]]},
+  {"match":504,"second":46,"offset":0,"team":2,"batch":1,"hero":[50,-4300],"front":[460,-4300],"speed":300,"eta":15,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",64,[204,-4300],"504.0.2.1.0100"],["opposing",64,[295,-4300],"504.0.2.1.0101"],["position",64,[-203,-4300],"504.0.2.1.0102"]]},
+  {"match":504,"second":47,"offset":1,"team":2,"batch":1,"hero":[50,-4300],"front":[460,-4300],"speed":300,"eta":14,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",64,[204,-4300],"504.0.2.1.0100"],["opposing",64,[295,-4300],"504.0.2.1.0101"],["position",64,[-203,-4300],"504.0.2.1.0102"]]},
+  {"match":504,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-580,-4300],"front":[460,-4300],"speed":300,"eta":30,"travel":35,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2170,[319,-4300],"504.0.6.1.0100"],["opposing",2170,[410,-4300],"504.0.6.1.0101"],["position",2170,[-86,-4300],"504.0.6.1.0102"]]},
+  {"match":504,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-580,-4300],"front":[460,-4300],"speed":300,"eta":29,"travel":35,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2170,[319,-4300],"504.0.6.1.0100"],["opposing",2170,[410,-4300],"504.0.6.1.0101"],["position",2170,[-86,-4300],"504.0.6.1.0102"]]},
+  {"match":505,"second":46,"offset":0,"team":3,"batch":1,"hero":[-40,4300],"front":[-460,4300],"speed":310,"eta":17,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",62,[-321,4300],"505.128.2.1.0100"],["opposing",62,[-412,4300],"505.128.2.1.0101"],["position",62,[289,4300],"505.128.2.1.0102"]]},
+  {"match":505,"second":47,"offset":1,"team":3,"batch":1,"hero":[-40,4300],"front":[-460,4300],"speed":310,"eta":16,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",62,[-321,4300],"505.128.2.1.0100"],["opposing",62,[-412,4300],"505.128.2.1.0101"],["position",62,[289,4300],"505.128.2.1.0102"]]},
+  {"match":505,"second":2140,"offset":0,"team":3,"batch":140,"hero":[1100,4300],"front":[-460,4300],"speed":310,"eta":17,"travel":51,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2158,[561,4300],"505.128.6.1.0106"],["opposing",2158,[470,4300],"505.128.6.1.0107"],["position",2158,[796,4300],"505.128.6.1.0108"]]},
+  {"match":505,"second":2141,"offset":1,"team":3,"batch":140,"hero":[1100,4300],"front":[-460,4300],"speed":310,"eta":16,"travel":51,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2158,[561,4300],"505.128.6.1.0106"],["opposing",2158,[470,4300],"505.128.6.1.0107"],["position",2158,[796,4300],"505.128.6.1.0108"]]},
+  {"match":506,"second":46,"offset":0,"team":3,"batch":1,"hero":[-60,4300],"front":[-460,4300],"speed":290,"eta":19,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",63,[-299,4300],"506.128.2.1.0100"],["opposing",63,[-390,4300],"506.128.2.1.0101"],["position",63,[270,4300],"506.128.2.1.0102"]]},
+  {"match":506,"second":47,"offset":1,"team":3,"batch":1,"hero":[-60,4300],"front":[-460,4300],"speed":290,"eta":18,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",63,[-299,4300],"506.128.2.1.0100"],["opposing",63,[-390,4300],"506.128.2.1.0101"],["position",63,[270,4300],"506.128.2.1.0102"]]},
+  {"match":506,"second":2140,"offset":0,"team":3,"batch":140,"hero":[60,4300],"front":[-460,4300],"speed":290,"eta":18,"travel":18,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2161,[452,4300],"506.128.6.1.0106"],["opposing",2161,[361,4300],"506.128.6.1.0107"],["position",2161,[672,4300],"506.128.6.1.0108"]]},
+  {"match":506,"second":2141,"offset":1,"team":3,"batch":140,"hero":[60,4300],"front":[-460,4300],"speed":290,"eta":17,"travel":18,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2161,[452,4300],"506.128.6.1.0106"],["opposing",2161,[361,4300],"506.128.6.1.0107"],["position",2161,[672,4300],"506.128.6.1.0108"]]},
+  {"match":507,"second":46,"offset":0,"team":3,"batch":1,"hero":[-55,4300],"front":[-460,4300],"speed":295,"eta":15,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",62,[483,4300],"507.128.2.1.0106"],["opposing",62,[392,4300],"507.128.2.1.0107"],["position",62,[1139,4300],"507.128.2.1.0108"]]},
+  {"match":507,"second":47,"offset":1,"team":3,"batch":1,"hero":[-55,4300],"front":[-460,4300],"speed":295,"eta":14,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",62,[483,4300],"507.128.2.1.0106"],["opposing",62,[392,4300],"507.128.2.1.0107"],["position",62,[1139,4300],"507.128.2.1.0108"]]},
+  {"match":507,"second":2140,"offset":0,"team":3,"batch":140,"hero":[320,4300],"front":[-460,4300],"speed":295,"eta":15,"travel":27,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2158,[-361,4300],"507.128.6.1.0100"],["opposing",2158,[-452,4300],"507.128.6.1.0101"],["position",2158,[188,4300],"507.128.6.1.0102"]]},
+  {"match":507,"second":2141,"offset":1,"team":3,"batch":140,"hero":[320,4300],"front":[-460,4300],"speed":295,"eta":14,"travel":27,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2158,[-361,4300],"507.128.6.1.0100"],["opposing",2158,[-452,4300],"507.128.6.1.0101"],["position",2158,[188,4300],"507.128.6.1.0102"]]},
+  {"match":508,"second":46,"offset":0,"team":3,"batch":1,"hero":[-10,4300],"front":[-460,4300],"speed":340,"eta":31,"travel":14,"prediction":"no","outcome":"no","complete":true,"evidence":[["close",76,null,"508.128.2.1.0109"]]},
+  {"match":508,"second":47,"offset":1,"team":3,"batch":1,"hero":[-10,4300],"front":[-460,4300],"speed":340,"eta":30,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",77,[-289,4300],"508.128.2.1.0100"],["opposing",77,[-380,4300],"508.128.2.1.0101"],["position",77,[117,4300],"508.128.2.1.0102"]]},
+  {"match":508,"second":2140,"offset":0,"team":3,"batch":140,"hero":[2660,4300],"front":[-460,4300],"speed":340,"eta":30,"travel":92,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2170,[451,4300],"508.128.6.1.0100"],["opposing",2170,[360,4300],"508.128.6.1.0101"],["position",2170,[861,4300],"508.128.6.1.0102"]]},
+  {"match":508,"second":2141,"offset":1,"team":3,"batch":140,"hero":[2660,4300],"front":[-460,4300],"speed":340,"eta":29,"travel":92,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2170,[451,4300],"508.128.6.1.0100"],["opposing",2170,[360,4300],"508.128.6.1.0101"],["position",2170,[861,4300],"508.128.6.1.0102"]]},
+  {"match":509,"second":46,"offset":0,"team":2,"batch":1,"hero":[35,-4300],"front":[460,-4300],"speed":315,"eta":13,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",61,[-541,-4300],"509.0.2.1.0106"],["opposing",61,[-450,-4300],"509.0.2.1.0107"],["position",61,[-731,-4300],"509.0.2.1.0108"]]},
+  {"match":509,"second":47,"offset":1,"team":2,"batch":1,"hero":[35,-4300],"front":[460,-4300],"speed":315,"eta":12,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",61,[-541,-4300],"509.0.2.1.0106"],["opposing",61,[-450,-4300],"509.0.2.1.0107"],["position",61,[-731,-4300],"509.0.2.1.0108"]]},
+  {"match":509,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-1360,-4300],"front":[460,-4300],"speed":315,"eta":19,"travel":58,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2161,[79,-4300],"509.0.6.1.0100"],["opposing",2161,[170,-4300],"509.0.6.1.0101"],["position",2161,[-44,-4300],"509.0.6.1.0102"]]},
+  {"match":509,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-1360,-4300],"front":[460,-4300],"speed":315,"eta":18,"travel":58,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2161,[79,-4300],"509.0.6.1.0100"],["opposing",2161,[170,-4300],"509.0.6.1.0101"],["position",2161,[-44,-4300],"509.0.6.1.0102"]]},
+  {"match":510,"second":46,"offset":0,"team":2,"batch":1,"hero":[20,-4300],"front":[460,-4300],"speed":330,"eta":11,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",59,[269,-4300],"510.0.2.1.0100"],["opposing",59,[360,-4300],"510.0.2.1.0101"],["position",59,[20,-4300],"510.0.2.1.0102"]]},
+  {"match":510,"second":47,"offset":1,"team":2,"batch":1,"hero":[20,-4300],"front":[460,-4300],"speed":330,"eta":10,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",59,[269,-4300],"510.0.2.1.0100"],["opposing",59,[360,-4300],"510.0.2.1.0101"],["position",59,[20,-4300],"510.0.2.1.0102"]]},
+  {"match":510,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-2140,-4300],"front":[460,-4300],"speed":330,"eta":33,"travel":79,"prediction":"no","outcome":"yes","complete":true,"evidence":[["join",2169,[-551,-4300],"510.0.6.1.0106"],["opposing",2169,[-460,-4300],"510.0.6.1.0107"],["position",2169,[-734,-4300],"510.0.6.1.0108"]]},
+  {"match":510,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-2140,-4300],"front":[460,-4300],"speed":330,"eta":32,"travel":79,"prediction":"no","outcome":"yes","complete":true,"evidence":[["join",2169,[-551,-4300],"510.0.6.1.0106"],["opposing",2169,[-460,-4300],"510.0.6.1.0107"],["position",2169,[-734,-4300],"510.0.6.1.0108"]]},
+  {"match":511,"second":46,"offset":0,"team":2,"batch":1,"hero":[50,-4300],"front":[460,-4300],"speed":300,"eta":13,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",61,[-431,-4300],"511.0.2.1.0106"],["opposing",61,[-340,-4300],"511.0.2.1.0107"],["position",61,[-977,-4300],"511.0.2.1.0108"]]},
+  {"match":511,"second":47,"offset":1,"team":2,"batch":1,"hero":[50,-4300],"front":[460,-4300],"speed":300,"eta":12,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",61,[-431,-4300],"511.0.2.1.0106"],["opposing",61,[-340,-4300],"511.0.2.1.0107"],["position",61,[-977,-4300],"511.0.2.1.0108"]]},
+  {"match":511,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-580,-4300],"front":[460,-4300],"speed":300,"eta":17,"travel":35,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2160,[-409,-4300],"511.0.6.1.0106"],["opposing",2160,[-318,-4300],"511.0.6.1.0107"],["position",2160,[-931,-4300],"511.0.6.1.0108"]]},
+  {"match":511,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-580,-4300],"front":[460,-4300],"speed":300,"eta":16,"travel":35,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2160,[-409,-4300],"511.0.6.1.0106"],["opposing",2160,[-318,-4300],"511.0.6.1.0107"],["position",2160,[-931,-4300],"511.0.6.1.0108"]]},
+  {"match":512,"second":46,"offset":0,"team":2,"batch":1,"hero":[40,-4300],"front":[460,-4300],"speed":310,"eta":14,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",60,[169,-4300],"512.0.2.1.0100"],["opposing",60,[260,-4300],"512.0.2.1.0101"],["position",60,[-270,-4300],"512.0.2.1.0102"]]},
+  {"match":512,"second":47,"offset":1,"team":2,"batch":1,"hero":[40,-4300],"front":[460,-4300],"speed":310,"eta":13,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",60,[169,-4300],"512.0.2.1.0100"],["opposing",60,[260,-4300],"512.0.2.1.0101"],["position",60,[-270,-4300],"512.0.2.1.0102"]]},
+  {"match":512,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-1100,-4300],"front":[460,-4300],"speed":310,"eta":24,"travel":51,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2162,[89,-4300],"512.0.6.1.0100"],["opposing",2162,[180,-4300],"512.0.6.1.0101"],["position",2162,[-61,-4300],"512.0.6.1.0102"]]},
+  {"match":512,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-1100,-4300],"front":[460,-4300],"speed":310,"eta":23,"travel":51,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2162,[89,-4300],"512.0.6.1.0100"],["opposing",2162,[180,-4300],"512.0.6.1.0101"],["position",2162,[-61,-4300],"512.0.6.1.0102"]]},
+  {"match":513,"second":46,"offset":0,"team":3,"batch":1,"hero":[-15,4300],"front":[-460,4300],"speed":335,"eta":21,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",65,[-329,4300],"513.128.2.1.0100"],["opposing",65,[-420,4300],"513.128.2.1.0101"],["position",65,[-50,4300],"513.128.2.1.0102"]]},
+  {"match":513,"second":47,"offset":1,"team":3,"batch":1,"hero":[-15,4300],"front":[-460,4300],"speed":335,"eta":20,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",65,[-329,4300],"513.128.2.1.0100"],["opposing",65,[-420,4300],"513.128.2.1.0101"],["position",65,[-50,4300],"513.128.2.1.0102"]]},
+  {"match":513,"second":2140,"offset":0,"team":3,"batch":140,"hero":[2400,4300],"front":[-460,4300],"speed":335,"eta":14,"travel":86,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2155,[435,4300],"513.128.6.1.0106"],["opposing",2155,[344,4300],"513.128.6.1.0107"],["position",2155,[1162,4300],"513.128.6.1.0108"]]},
+  {"match":513,"second":2141,"offset":1,"team":3,"batch":140,"hero":[2400,4300],"front":[-460,4300],"speed":335,"eta":13,"travel":86,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2155,[435,4300],"513.128.6.1.0106"],["opposing",2155,[344,4300],"513.128.6.1.0107"],["position",2155,[1162,4300],"513.128.6.1.0108"]]},
+  {"match":514,"second":46,"offset":0,"team":3,"batch":1,"hero":[-50,4300],"front":[-460,4300],"speed":300,"eta":32,"travel":14,"prediction":"no","outcome":"yes","complete":true,"evidence":[["join",74,[469,4300],"514.128.2.1.0106"],["opposing",74,[378,4300],"514.128.2.1.0107"],["position",74,[623,4300],"514.128.2.1.0108"]]},
+  {"match":514,"second":47,"offset":1,"team":3,"batch":1,"hero":[-50,4300],"front":[-460,4300],"speed":300,"eta":31,"travel":14,"prediction":"no","outcome":"yes","complete":true,"evidence":[["join",74,[469,4300],"514.128.2.1.0106"],["opposing",74,[378,4300],"514.128.2.1.0107"],["position",74,[623,4300],"514.128.2.1.0108"]]},
+  {"match":514,"second":2140,"offset":0,"team":3,"batch":140,"hero":[580,4300],"front":[-460,4300],"speed":300,"eta":13,"travel":35,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2153,[-206,4300],"514.128.6.1.0100"],["opposing",2153,[-297,4300],"514.128.6.1.0101"],["position",2153,[345,4300],"514.128.6.1.0102"]]},
+  {"match":514,"second":2141,"offset":1,"team":3,"batch":140,"hero":[580,4300],"front":[-460,4300],"speed":300,"eta":12,"travel":35,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2153,[-206,4300],"514.128.6.1.0100"],["opposing",2153,[-297,4300],"514.128.6.1.0101"],["position",2153,[345,4300],"514.128.6.1.0102"]]},
+  {"match":515,"second":46,"offset":0,"team":3,"batch":1,"hero":[-5,4300],"front":[-460,4300],"speed":345,"eta":15,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",62,[469,4300],"515.128.2.1.0106"],["opposing",62,[378,4300],"515.128.2.1.0107"],["position",62,[1030,4300],"515.128.2.1.0108"]]},
+  {"match":515,"second":47,"offset":1,"team":3,"batch":1,"hero":[-5,4300],"front":[-460,4300],"speed":345,"eta":14,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",62,[469,4300],"515.128.2.1.0106"],["opposing",62,[378,4300],"515.128.2.1.0107"],["position",62,[1030,4300],"515.128.2.1.0108"]]},
+  {"match":515,"second":2140,"offset":0,"team":3,"batch":140,"hero":[2920,4300],"front":[-460,4300],"speed":345,"eta":21,"travel":98,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2161,[-153,4300],"515.128.6.1.0100"],["opposing",2161,[-244,4300],"515.128.6.1.0101"],["position",2161,[160,4300],"515.128.6.1.0102"]]},
+  {"match":515,"second":2141,"offset":1,"team":3,"batch":140,"hero":[2920,4300],"front":[-460,4300],"speed":345,"eta":20,"travel":98,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2161,[-153,4300],"515.128.6.1.0100"],["opposing",2161,[-244,4300],"515.128.6.1.0101"],["position",2161,[160,4300],"515.128.6.1.0102"]]},
+  {"match":516,"second":46,"offset":0,"team":3,"batch":1,"hero":[-20,4300],"front":[-460,4300],"speed":330,"eta":18,"travel":14,"prediction":"yes","outcome":"unknown","complete":true,"evidence":[["join",64,[-219,4300],"516.128.2.1.0100"],["opposing",64,[-310,4300],"516.128.2.1.0101"]]},
+  {"match":516,"second":47,"offset":1,"team":3,"batch":1,"hero":[-20,4300],"front":[-460,4300],"speed":330,"eta":17,"travel":14,"prediction":"yes","outcome":"unknown","complete":true,"evidence":[["join",64,[-219,4300],"516.128.2.1.0100"],["opposing",64,[-310,4300],"516.128.2.1.0101"]]},
+  {"match":516,"second":2140,"offset":0,"team":3,"batch":null,"hero":null,"front":null,"speed":null,"eta":null,"travel":null,"prediction":"unknown","outcome":"unknown","complete":false,"evidence":[]},
+  {"match":516,"second":2141,"offset":1,"team":3,"batch":null,"hero":null,"front":null,"speed":null,"eta":null,"travel":null,"prediction":"unknown","outcome":"unknown","complete":false,"evidence":[]},
+  {"match":517,"second":46,"offset":0,"team":2,"batch":1,"hero":[50,-4300],"front":[460,-4300],"speed":300,"eta":18,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",63,[280,-4300],"517.0.2.1.0100"],["opposing",63,[371,-4300],"517.0.2.1.0101"],["position",63,[55,-4300],"517.0.2.1.0102"]]},
+  {"match":517,"second":47,"offset":1,"team":2,"batch":1,"hero":[50,-4300],"front":[460,-4300],"speed":300,"eta":17,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",63,[280,-4300],"517.0.2.1.0100"],["opposing",63,[371,-4300],"517.0.2.1.0101"],["position",63,[55,-4300],"517.0.2.1.0102"]]},
+  {"match":517,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-580,-4300],"front":[460,-4300],"speed":300,"eta":34,"travel":35,"prediction":"no","outcome":"no","complete":true,"evidence":[["close",2170,null,"517.0.6.1.0115"]]},
+  {"match":517,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-580,-4300],"front":[460,-4300],"speed":300,"eta":33,"travel":35,"prediction":"no","outcome":"yes","complete":true,"evidence":[["join",2171,[-558,-4300],"517.0.6.1.0106"],["opposing",2171,[-467,-4300],"517.0.6.1.0107"],["position",2171,[-733,-4300],"517.0.6.1.0108"]]},
+  {"match":518,"second":46,"offset":0,"team":2,"batch":1,"hero":[30,-4300],"front":[460,-4300],"speed":320,"eta":16,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",64,[-622,-4300],"518.0.2.1.0106"],["opposing",64,[-531,-4300],"518.0.2.1.0107"],["position",64,[-712,-4300],"518.0.2.1.0108"]]},
+  {"match":518,"second":47,"offset":1,"team":2,"batch":1,"hero":[30,-4300],"front":[460,-4300],"speed":320,"eta":15,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",64,[-622,-4300],"518.0.2.1.0106"],["opposing",64,[-531,-4300],"518.0.2.1.0107"],["position",64,[-712,-4300],"518.0.2.1.0108"]]},
+  {"match":518,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-1620,-4300],"front":[460,-4300],"speed":320,"eta":24,"travel":65,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2163,[399,-4300],"518.0.6.1.0100"],["opposing",2163,[490,-4300],"518.0.6.1.0101"],["position",2163,[-308,-4300],"518.0.6.1.0102"]]},
+  {"match":518,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-1620,-4300],"front":[460,-4300],"speed":320,"eta":23,"travel":65,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2163,[399,-4300],"518.0.6.1.0100"],["opposing",2163,[490,-4300],"518.0.6.1.0101"],["position",2163,[-308,-4300],"518.0.6.1.0102"]]},
+  {"match":519,"second":46,"offset":0,"team":2,"batch":1,"hero":[35,-4300],"front":[460,-4300],"speed":315,"eta":18,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",64,[229,-4300],"519.0.2.1.0100"],["opposing",64,[320,-4300],"519.0.2.1.0101"],["position",64,[81,-4300],"519.0.2.1.0102"]]},
+  {"match":519,"second":47,"offset":1,"team":2,"batch":1,"hero":[35,-4300],"front":[460,-4300],"speed":315,"eta":17,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",64,[229,-4300],"519.0.2.1.0100"],["opposing",64,[320,-4300],"519.0.2.1.0101"],["position",64,[81,-4300],"519.0.2.1.0102"]]},
+  {"match":519,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-1360,-4300],"front":[460,-4300],"speed":315,"eta":23,"travel":58,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2163,[-531,-4300],"519.0.6.1.0106"],["opposing",2163,[-440,-4300],"519.0.6.1.0107"],["position",2163,[-711,-4300],"519.0.6.1.0108"]]},
+  {"match":519,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-1360,-4300],"front":[460,-4300],"speed":315,"eta":22,"travel":58,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2163,[-531,-4300],"519.0.6.1.0106"],["opposing",2163,[-440,-4300],"519.0.6.1.0107"],["position",2163,[-711,-4300],"519.0.6.1.0108"]]},
+  {"match":520,"second":46,"offset":0,"team":2,"batch":1,"hero":[15,-4300],"front":[460,-4300],"speed":335,"eta":19,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",62,[-407,-4300],"520.0.2.1.0106"],["opposing",62,[-316,-4300],"520.0.2.1.0107"],["position",62,[-573,-4300],"520.0.2.1.0108"]]},
+  {"match":520,"second":47,"offset":1,"team":2,"batch":1,"hero":[15,-4300],"front":[460,-4300],"speed":335,"eta":18,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",62,[-407,-4300],"520.0.2.1.0106"],["opposing",62,[-316,-4300],"520.0.2.1.0107"],["position",62,[-573,-4300],"520.0.2.1.0108"]]},
+  {"match":520,"second":2140,"offset":0,"team":2,"batch":140,"hero":[-2400,-4300],"front":[460,-4300],"speed":335,"eta":31,"travel":86,"prediction":"no","outcome":"no","complete":true,"evidence":[["close",2170,null,"520.0.6.1.0109"]]},
+  {"match":520,"second":2141,"offset":1,"team":2,"batch":140,"hero":[-2400,-4300],"front":[460,-4300],"speed":335,"eta":30,"travel":86,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2171,[283,-4300],"520.0.6.1.0100"],["opposing",2171,[374,-4300],"520.0.6.1.0101"],["position",2171,[-132,-4300],"520.0.6.1.0102"]]},
+  {"match":521,"second":46,"offset":0,"team":3,"batch":1,"hero":[-45,4300],"front":[-460,4300],"speed":305,"eta":10,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",57,[463,4300],"521.128.2.1.0106"],["opposing",57,[372,4300],"521.128.2.1.0107"],["position",57,[1112,4300],"521.128.2.1.0108"]]},
+  {"match":521,"second":47,"offset":1,"team":3,"batch":1,"hero":[-45,4300],"front":[-460,4300],"speed":305,"eta":9,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",57,[463,4300],"521.128.2.1.0106"],["opposing",57,[372,4300],"521.128.2.1.0107"],["position",57,[1112,4300],"521.128.2.1.0108"]]},
+  {"match":521,"second":2140,"offset":0,"team":3,"batch":140,"hero":[840,4300],"front":[-460,4300],"speed":305,"eta":16,"travel":43,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2155,[-153,4300],"521.128.6.1.0100"],["opposing",2155,[-244,4300],"521.128.6.1.0101"],["position",2155,[64,4300],"521.128.6.1.0102"]]},
+  {"match":521,"second":2141,"offset":1,"team":3,"batch":140,"hero":[840,4300],"front":[-460,4300],"speed":305,"eta":15,"travel":43,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2155,[-153,4300],"521.128.6.1.0100"],["opposing",2155,[-244,4300],"521.128.6.1.0101"],["position",2155,[64,4300],"521.128.6.1.0102"]]},
+  {"match":522,"second":46,"offset":0,"team":3,"batch":1,"hero":[-40,4300],"front":[-460,4300],"speed":310,"eta":15,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",63,[431,4300],"522.128.2.1.0106"],["opposing",63,[340,4300],"522.128.2.1.0107"],["position",63,[992,4300],"522.128.2.1.0108"]]},
+  {"match":522,"second":47,"offset":1,"team":3,"batch":1,"hero":[-40,4300],"front":[-460,4300],"speed":310,"eta":14,"travel":14,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",63,[431,4300],"522.128.2.1.0106"],["opposing",63,[340,4300],"522.128.2.1.0107"],["position",63,[992,4300],"522.128.2.1.0108"]]},
+  {"match":522,"second":2140,"offset":0,"team":3,"batch":140,"hero":[1100,4300],"front":[-460,4300],"speed":310,"eta":26,"travel":51,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2167,[-143,4300],"522.128.6.1.0100"],["opposing",2167,[-234,4300],"522.128.6.1.0101"],["position",2167,[131,4300],"522.128.6.1.0102"]]},
+  {"match":522,"second":2141,"offset":1,"team":3,"batch":140,"hero":[1100,4300],"front":[-460,4300],"speed":310,"eta":25,"travel":51,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",2167,[-143,4300],"522.128.6.1.0100"],["opposing",2167,[-234,4300],"522.128.6.1.0101"],["position",2167,[131,4300],"522.128.6.1.0102"]]},
+  {"match":523,"second":46,"offset":0,"team":3,"batch":1,"hero":[-25,4300],"front":[-460,4300],"speed":325,"eta":12,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",57,[-149,4300],"523.128.2.1.0100"],["opposing",57,[-240,4300],"523.128.2.1.0101"],["position",57,[81,4300],"523.128.2.1.0102"]]},
+  {"match":523,"second":47,"offset":1,"team":3,"batch":1,"hero":[-25,4300],"front":[-460,4300],"speed":325,"eta":11,"travel":14,"prediction":"yes","outcome":"yes","complete":true,"evidence":[["join",57,[-149,4300],"523.128.2.1.0100"],["opposing",57,[-240,4300],"523.128.2.1.0101"],["position",57,[81,4300],"523.128.2.1.0102"]]},
+  {"match":523,"second":2140,"offset":0,"team":3,"batch":140,"hero":[1880,4300],"front":[-460,4300],"speed":325,"eta":25,"travel":72,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2163,[437,4300],"523.128.6.1.0106"],["opposing",2163,[346,4300],"523.128.6.1.0107"],["position",2163,[966,4300],"523.128.6.1.0108"]]},
+  {"match":523,"second":2141,"offset":1,"team":3,"batch":140,"hero":[1880,4300],"front":[-460,4300],"speed":325,"eta":24,"travel":72,"prediction":"yes","outcome":"no","complete":true,"evidence":[["join",2163,[437,4300],"523.128.6.1.0106"],["opposing",2163,[346,4300],"523.128.6.1.0107"],["position",2163,[966,4300],"523.128.6.1.0108"]]},
+  {"match":524,"second":46,"offset":0,"team":3,"batch":null,"hero":null,"front":null,"speed":null,"eta":null,"travel":null,"prediction":"unknown","outcome":"unknown","complete":false,"evidence":[]},
+  {"match":524,"second":47,"offset":1,"team":3,"batch":null,"hero":null,"front":null,"speed":null,"eta":null,"travel":null,"prediction":"unknown","outcome":"unknown","complete":false,"evidence":[]},
+  {"match":524,"second":2140,"offset":0,"team":3,"batch":null,"hero":null,"front":null,"speed":null,"eta":null,"travel":null,"prediction":"unknown","outcome":"unknown","complete":false,"evidence":[]},
+  {"match":524,"second":2141,"offset":1,"team":3,"batch":null,"hero":null,"front":null,"speed":null,"eta":null,"travel":null,"prediction":"unknown","outcome":"unknown","complete":false,"evidence":[]}
+]
+</script>
+<script>
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const records = JSON.parse($("records").textContent);
+  const answers = {yes:"能", no:"不能", unknown:"未知"};
+  const labels = {join:"己方兵", opposing:"敌方兵", position:"本人", close:"窗口封闭"};
+  const two = n => String(n).padStart(2,"0");
+  const stamp = s => two(Math.floor(s/60)) + ":" + two(s%60);
+  const point = xy => "(" + xy.join(", ") + ")";
+  const near = (a,b) => Math.abs(a[0]-b[0]);
+  const clock = r => r.evidence.length >= 2 ? r.evidence[0][1]-r.second : null;
+  const gap = r => r.evidence.length === 3 ? near(r.evidence[1][2],r.evidence[2][2]) : null;
+  const kind = r => {
+    if (r.outcome==="unknown" || r.prediction==="unknown") return "missing";
+    return r.prediction===r.outcome ? "right" : r.prediction==="yes" ? "yes" : "no";
+  };
+  const first = records.filter(r=>r.offset===0);
+  const groups = [
+    ["all","全部",first],
+    ["yes","误猜能",first.filter(r=>kind(r)==="yes")],
+    ["no","误猜不能",first.filter(r=>kind(r)==="no")],
+    ["right","猜对",first.filter(r=>kind(r)==="right")],
+    ["missing","缺证",first.filter(r=>kind(r)==="missing")],
+    ["onTime","准时仍没接到",first.filter(r=>kind(r)==="yes" && clock(r)===r.eta)]
+  ];
+  let scope = first;
+  const active = (b,on) => b.setAttribute("aria-pressed",String(on));
+  function node(tag,text,css) {
+    const n=document.createElement(tag);
+    n.textContent=text;
+    if (css) n.className=css;
+    return n;
+  }
+  function key(id,items) {
+    $(id).replaceChildren(...items.map(([css,sign,text])=>{
+      const n=node("span",text);
+      n.prepend(node("b",sign,css));
+      return n;
+    }));
+  }
+  function element(parent,name,attrs,css) {
+    const n=document.createElementNS("http://www.w3.org/2000/svg",name);
+    for (const [k,v] of Object.entries(attrs)) n.setAttribute(k,v);
+    if (css) n.setAttribute("class",css);
+    parent.append(n);
+    return n;
+  }
+  function chart(id,a,b) {
+    const svg=element($(id),"svg",{viewBox:"0 0 442 157",focusable:"false"});
+    $(id).replaceChildren(svg);
+    const left=79, right=420;
+    const x=p=>left+(p-a)/(b-a)*(right-left);
+    const label=(at,y,t,align="middle")=>{
+      element(svg,"text",{x:at,y,"text-anchor":align}).textContent=t;
+    };
+    const line=(x1,y1,x2,y2,css)=>element(svg,"line",{x1,y1,x2,y2},css);
+    const band=(start,end,y,h,css)=>element(svg,"rect",{x:x(start),width:x(end)-x(start),y,height:h,rx:4},css);
+    const base=(title,y)=>{
+      label(0,y+5,title,"start");
+      line(left,y,right,y,"axis");
+    };
+    function dot(v,y,css) {
+      const u=x(v);
+      if (css==="person") element(svg,"circle",{cx:u,cy:y,r:8},"person marker");
+      else if (css==="ally") element(svg,"rect",{x:u-7,y:y-7,width:14,height:14,rx:2},"ally marker");
+      else {
+        const points=css==="opponent" ? [[0,-10],[10,8],[-10,8]] : [[0,-10],[10,0],[0,10],[-10,0]];
+        element(svg,"polygon",{points:points.map(([dx,dy])=>[u+dx,y+dy].join(",")).join(" ")},css+" marker");
+      }
+    }
+    return {x,label,line,band,base,dot,svg};
+  }
+  function timing(r) {
+    const c=chart("clock-plot",0,35), t=clock(r);
+    $("clock-note").textContent=stamp(r.second)+" 开始 · "+stamp(r.second+30)+" 截止 · 单位为秒";
+    c.band(30,35,10,108,"zone");
+    for (const v of [0,10,20,30]) {
+      c.line(c.x(v),10,c.x(v),129,v===30?"boundary":"tick");
+      c.label(c.x(v),150,v===30?"30 秒":v);
+    }
+    c.base("估计",37);
+    c.base("实况",96);
+    c.dot(r.eta,37,"front");
+    if (t!==null) c.dot(t,96,"opponent");
+    else c.label(c.x(14),88,"窗内未见交汇");
+    const actual=t===null ? "窗内未见" : "实况 +"+t+" 秒";
+    key("clock-key",[["front","◆","预计 +"+r.eta+" 秒"],["opponent",t===null?"—":"▲",actual]]);
+    const delta=t-r.eta;
+    const note=t===null ? "完整观察到截止点，窗内没有下一波交汇依据。" :
+      stamp(r.second+t)+" 交汇，"+(delta===0?"与预计一致。":
+        "比预计"+(delta<0?"早 ":"晚 ")+Math.abs(delta)+" 秒。");
+    $("clock-text").textContent=note+(r.eta>30 ?
+      "原估计超过 30 秒，预判没赶上。" :
+      "从起点直达固定前沿估计需 "+(r.travel/10).toFixed(1)+" 秒。");
+  }
+  function lane(r) {
+    const distances=[r.hero[0],r.front[0],-1500,1500];
+    const a=Math.floor(Math.min(...distances)/100)*100-100;
+    const b=Math.ceil(Math.max(...distances)/100)*100+100;
+    const c=chart("lane-plot",a,b),d=gap(r);
+    $("lane-note").textContent="同一比例 · 横轴为 X，纵坐标固定在 "+r.hero[1];
+    if (clock(r)!==null) {
+      const target=r.evidence[1][2][0];
+      c.band(target-500,target+500,70,59,"range");
+      c.line(c.x(target-500),72,c.x(target-500),129,"tick");
+      c.line(c.x(target+500),72,c.x(target+500),129,"tick");
+    }
+    c.base("起点",36);
+    c.base("交汇",98);
+    c.line(c.x(r.front[0]),19,c.x(r.front[0]),131,"tick");
+    c.dot(r.front[0],24,"front");
+    c.dot(r.hero[0],44,"person");
+    c.label(c.x(a),151,""+a,"start");
+    c.label(c.x(0),151,"0");
+    c.label(c.x(b),151,"+"+b,"end");
+    let description="截至窗口结束没有交汇点，不能用前沿代替交汇位置。";
+    const legend=[["person","●","本人"],["front","◆","估时前沿"]];
+    if (clock(r)!==null) {
+      const ally=r.evidence[0][2], opponent=r.evidence[1][2];
+      c.dot(ally[0],117,"ally");
+      c.dot(opponent[0],79,"opponent");
+      legend.push(["ally","■","己方兵"],["opponent","▲","敌方兵"],["front","▬","接线范围"]);
+      if (d!==null) {
+        const hero=r.evidence[2][2];
+        c.line(c.x(hero[0]),98,c.x(opponent[0]),98,"ruler");
+        c.dot(hero[0],98,"person");
+        ruler(c,hero[0],opponent[0]);
+        description="交汇时本人距敌兵 "+d+" 单位，"+
+          (d>500?"超出接线范围 "+(d-500)+" 单位。":d===500?"刚好在边界。":"在 500 单位以内。");
+      } else description="看见两方兵交汇，缺同一刻本人的站位。不能沿用起点位置。";
+    } else c.label(c.x((a+b)/2),90,"无交汇点");
+    key("lane-key",legend);
+    $("lane-text").textContent=description;
+  }
+  function ruler(c,hero,target) {
+    const actual=Math.abs(hero-target), direction=Math.sign(hero-target);
+    const circle=element(c.svg,"circle",{cy:98,r:11,id:"virtual"},"trial");
+    const slider=$("distance");
+    const update=value=>{
+      slider.value=value;
+      slider.setAttribute("aria-valuetext","假设相距 "+value+" 单位");
+      $("value").textContent=value;
+      circle.setAttribute("cx",c.x(target+direction*value));
+      const shift=value-actual;
+      const delta=shift===0?"与实况重合":(shift<0?"靠近":"远离")+" "+Math.abs(shift)+" 单位";
+      const boundary=value===500?"刚好接到":value<500?"在范围内":"超出 "+(value-500)+" 单位";
+      $("trial").textContent=delta+"，"+boundary+"。";
+    };
+    $("measure").hidden=false;
+    slider.oninput=()=>update(Number(slider.value));
+    $("edge").onclick=()=>update(500);
+    $("outside").onclick=()=>update(501);
+    $("restore").onclick=()=>update(actual);
+    update(actual);
+  }
+  function details(r) {
+    const list=$("facts");
+    list.replaceChildren();
+    if (!r.hero) {
+      list.append(node("li","本人观察缺失，无可用于判断的回执。"));
+      return;
+    }
+    list.append(
+      node("li",stamp(r.second)+" 本人 "+point(r.hero)+"，移速 "+r.speed+
+        "。第 "+r.batch+" 批，固定前沿 "+point(r.front)+"。"),
+      node("li","到前沿的直线距离 "+near(r.hero,r.front)+"，向上取到十分之一秒为 "+
+        (r.travel/10).toFixed(1)+" 秒。核对的是第 "+(r.batch+1)+" 批。")
+    );
+    for (const [key,at,xy,id] of r.evidence) {
+      const row=node("li",stamp(at)+" 发生并确认　"+labels[key]+(xy?" "+point(xy):"")+"　");
+      row.append(node("code",id));
+      list.append(row);
+    }
+    if (r.evidence.length>=2) {
+      list.append(node("li","双方兵相距 "+near(r.evidence[0][2],r.evidence[1][2])+
+        " 单位。交汇处敌兵与原前沿相距 "+near(r.evidence[1][2],r.front)+" 单位，来自不同兵批。"));
+    }
+  }
+  function explain(r) {
+    if (!r.hero) return "观察缺失，保留未知";
+    const t=clock(r),d=gap(r);
+    if (t===null) return "窗口结束时，下一波还未交汇";
+    if (d===null) return "有交汇记录，缺本人站位";
+    if (kind(r)==="no") return "兵线早到 "+(r.eta-t)+" 秒，实际接到了";
+    const timing=t===r.eta?"准时交汇":("交汇"+(t<r.eta?"早":"晚")+"了 "+Math.abs(t-r.eta)+" 秒");
+    return timing+"，距敌兵 "+d+" 单位";
+  }
+  function show(offset) {
+    const ix=$("sheet").selectedIndex, a=scope[ix];
+    const b=records.find(r=>r.match===a.match && r.second===a.second+1);
+    const r=offset===0?a:b;
+    $("count").textContent=(ix+1)+" / "+scope.length;
+    $("first").textContent=stamp(a.second)+" · 首秒";
+    $("second").textContent=stamp(b.second)+" · 后一秒";
+    active($("first"),!offset);
+    active($("second"),!!offset);
+    $("context").textContent=r.match+" 场 · "+(r.team===2?"天辉":"夜魇")+" · "+
+      stamp(r.second)+" · "+(offset?"后一秒对照":"首秒判定");
+    $("finding").textContent=explain(r);
+    for (const [id,value] of [["estimate",r.prediction],["fact",r.outcome]]) {
+      $(id).textContent=answers[value];
+      $(id).className=value;
+    }
+    $("figures").hidden=!r.hero;
+    $("missing").hidden=!!r.hero;
+    $("measure").hidden=true;
+    $("value").textContent=$("trial").textContent="";
+    $("distance").removeAttribute("aria-valuetext");
+    $("distance").value=0;
+    $("distance").oninput=$("edge").onclick=$("outside").onclick=$("restore").onclick=null;
+    if (r.hero) {
+      timing(r);lane(r);
+    } else {
+      for (const id of ["clock","lane"])
+        for (const key of ["note","plot","key","text"]) $(id+"-"+key).replaceChildren();
+    }
+    details(r);
+    const changed=a.outcome!==b.outcome || a.prediction!==b.prediction;
+    $("comparison").classList.toggle("changed",changed);
+    $("comparison").textContent=changed ?
+      "截止从 "+stamp(a.second+30)+" 移到 "+stamp(b.second+30)+"，边界上的交汇进入后一秒的窗口。"+
+      "时间估计从“"+answers[a.prediction]+"”到“"+answers[b.prediction]+"”，实况从“"+
+      answers[a.outcome]+"”到“"+answers[b.outcome]+"”。" :
+      "切换到后一秒，截止点也延后 1 秒。这道题的预判和实况各自保持不变。统计只取首秒。";
+  }
+  function choose(group,initial) {
+    scope=group[2];
+    for (const b of $("filters").children) active(b,b.dataset.kind===group[0]);
+    $("sheet").replaceChildren(...scope.map(r=>new Option(r.match+" 场 · "+stamp(r.second),r.match+"-"+r.second)));
+    if (initial) $("sheet").value=initial;
+    show(0);
+  }
+  function step(n) {
+    $("sheet").selectedIndex=($("sheet").selectedIndex+n+scope.length)%scope.length;
+    show(0);
+  }
+  try {
+    for (const group of groups) {
+      const b=node("button",group[1]);
+      b.append(node("strong",group[2].length));
+      b.dataset.kind=group[0];
+      b.onclick=()=>choose(group);
+      $("filters").append(b);
+    }
+    const missed=groups[1][2], early=missed.filter(r=>clock(r)<r.eta).length;
+    const late=missed.filter(r=>clock(r)>r.eta).length;
+    const rescued=groups[2][2], leads=[...new Set(rescued.map(r=>r.eta-clock(r)))];
+    $("stat").textContent="按每题首秒筛选。误猜能的 "+missed.length+" 题中，"+early+" 次提前、"+
+      late+" 次较晚、"+groups[5][2].length+" 次准时交汇。误猜不能的 "+rescued.length+
+      " 题都比预计早 "+leads.join(" 或 ")+" 秒。";
+    $("previous").onclick=()=>step(-1);
+    $("next").onclick=()=>step(1);
+    $("sheet").onchange=()=>show(0);
+    $("first").onclick=()=>show(0);
+    $("second").onclick=()=>show(1);
+    for (const [value,caption] of [
+      ["502-46","502 · 准时没接到"],["510-2140","510 · 提前交汇"],
+      ["508-2140","508 · 只差 1 单位"],["517-2140","517 · 截止后移"],
+      ["516-46","516 · 缺站位"],["524-46","524 · 缺观察"]]) {
+      const b=node("button",caption);
+      b.dataset.target=value;
+      b.onclick=()=>{
+        choose(groups[0],value);
+        $("sheet").focus({preventScroll:true});
+        $("sheet").scrollIntoView({block:"center"});
+      };
+      $("examples").append(b);
+    }
+    choose(groups[0],"502-46");
+  } catch (error) {
+    $("error").hidden=false;
+    throw error;
+  }
+})();
+</script>
+</body>
+</html>

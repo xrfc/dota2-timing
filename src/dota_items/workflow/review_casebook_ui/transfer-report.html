@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src '<!--STYLE_HASH-->'; script-src '<!--SCRIPT_HASH-->'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>跨场复盘 · 一号位合成练习 008</title>
+  <style><!--STYLE--></style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path fill="currentColor" d="M10 22h5v9h-5zm8-12h5v21h-5zm8 7h5v14h-5z"/>
+      </svg>
+      一号位复盘 <span>008</span>
+    </div>
+    <p class="badge">合成练习　·　赛后含答案</p>
+  </div>
+</header>
+<main class="wrap">
+  <nav aria-label="切换报告">
+    <button data-page="forecast" aria-pressed="true">跨场预判</button>
+    <button data-page="review" aria-pressed="false">复习选例</button>
+    <button data-page="cases" aria-pressed="false">逐题查证</button>
+  </nav>
+  <noscript>请在允许本地 JavaScript 的浏览器中打开此文件，或用包内命令查看 JSON 明细。</noscript>
+  <p id="error" role="alert" hidden>此文件无法完成核对。请从已验证的 008 交付包重新打开。</p>
+
+  <section id="forecast" aria-labelledby="forecast-title">
+    <div class="heading">
+      <h1 id="forecast-title" tabindex="-1">换一批对局，时间估计还占优吗？</h1>
+      <p>24 场新编对局，每场 8 题。只取每题首秒，让有共同可评题的每一场权重相同。</p>
+    </div>
+    <div class="duo">
+      <article id="main-result" class="panel dark">
+        <div class="row">
+          <h2>场均答对率</h2>
+          <label class="scope-select">查看范围<select id="scope" aria-label="选择保留或去掉的场次"></select></label>
+        </div>
+        <div id="summary" aria-live="polite"></div>
+        <div id="rates"></div>
+        <p id="base" class="sub"></p>
+      </article>
+      <article class="panel">
+        <h2>去掉一组后，差多少？</h2>
+        <p class="sub">时间估计减去原条件，单位为百分点。点一行可切换范围。</p>
+        <div id="omissions"></div>
+        <p id="gate" class="note"></p>
+      </article>
+    </div>
+    <article class="panel">
+      <div class="row">
+        <h2>差别出在哪几题？</h2>
+        <button id="wave-example" class="link">看整波的误判 →</button>
+      </div>
+      <p class="sub">两种方法的答对数只比较共同可评的首秒。错猜列包含时间估计所有可评首秒。点题型查看错题。</p>
+      <div id="topics"></div>
+      <div id="errors" hidden></div>
+    </article>
+    <div class="duo">
+      <article class="panel">
+        <h2>换成相邻秒</h2>
+        <p class="sub">同一行动可能落入两个窗口。后秒单列，首秒缺证时不递补。</p>
+        <div id="neighbors"></div>
+        <button class="link" id="late-example">看一笔晚了 3 步才确认的收款 →</button>
+      </article>
+      <article class="panel">
+        <h2>哪些首秒没有参加比较？</h2>
+        <div id="coverage"></div>
+        <button class="link" id="empty-example">查看整场缺观察的 524 场 →</button>
+      </article>
+    </div>
+    <details class="panel">
+      <summary>逐场检查 · 每场的分母与剔除后的差值</summary>
+      <div id="games"></div>
+    </details>
+  </section>
+
+  <section id="review" aria-labelledby="review-title" hidden>
+    <div class="heading">
+      <h1 id="review-title" tabindex="-1">同样的名额，哪些风险被换掉了？</h1>
+      <p>每场从同一批去重候选中选例，再与事先手列的 103 项参照一对一核对。可切换前三和前五。</p>
+    </div>
+    <article class="panel">
+      <div class="row">
+        <h2>三种复习顺序</h2>
+        <div class="switch" role="group" aria-label="每场最多展示">
+          <button data-size="top3" aria-pressed="false">前三</button>
+          <button data-size="top5" aria-pressed="true">前五</button>
+        </div>
+      </div>
+      <div id="review-counts" aria-live="polite"></div>
+      <p class="sub">场均覆盖率按场计算命中参照的比例，再对有参照的场等权平均。每场实际展示数可能少于上限。</p>
+      <p class="note" id="review-gate"></p>
+    </article>
+    <article class="panel">
+      <h2>19:00 的支援风险</h2>
+      <p id="lost"></p>
+      <div id="support-links" class="loose"></div>
+    </article>
+    <article class="panel">
+      <div class="row">
+        <h2>逐条核对手列参照</h2>
+        <label class="scope-select">方向<select id="role">
+          <option value="all">全部</option><option value="risk">风险</option><option value="positive">正面</option>
+        </select></label>
+      </div>
+      <div id="filters" role="group" aria-label="按原顺序与分题复习的命中过滤"></div>
+      <p class="sub" id="matches" role="status"></p>
+      <div id="comparison"></div>
+      <p class="sub">原顺序按风险优先，时间均匀按候选的先后顺序取等分中点。分题复习优先覆盖不同题型，同时保留首条、风险和正面的优先条件。</p>
+    </article>
+  </section>
+
+  <section id="cases" aria-labelledby="cases-title" hidden>
+    <div class="heading">
+      <h1 id="cases-title" tabindex="-1">回到判断发生的那一秒</h1>
+      <p>这里展示合成题的全部答案。先选场次和题位，再比较两个相邻起点。</p>
+    </div>
+    <div class="panel">
+      <div class="pickers">
+        <label>合成对局<select id="match"></select></label>
+        <label>题位<select id="chapter"></select></label>
+        <button id="next-game">下一场同题 →</button>
+      </div>
+      <div class="loose" id="shortcuts"></div>
+    </div>
+    <article class="panel">
+      <p class="eyebrow" id="case-tag"></p>
+      <h2 id="question"></h2>
+      <div id="pair" role="group" aria-label="选择起点"></div>
+      <p class="note" id="explain" aria-live="polite"></p>
+    </article>
+    <div class="duo">
+      <article class="panel">
+        <h2>当时能看到什么？</h2>
+        <div id="before"></div>
+      </article>
+      <article class="panel">
+        <h2>多等几秒还来得及吗？</h2>
+        <div id="delay"></div>
+      </article>
+    </div>
+    <article class="panel">
+      <h2>操作与结果的时间线</h2>
+      <p class="sub" id="boundary"></p>
+      <ol id="evidence"></ol>
+      <details><summary>核对起点身份</summary><p class="mono" id="identity"></p></details>
+    </article>
+    <div class="loose"><button id="return">回到跨场预判</button><button id="next-question">下一题 →</button></div>
+  </section>
+
+  <details class="panel fine">
+    <summary>使用范围、判据与文件摘要</summary>
+    <p>这 24 场是知道旧版结果后另编的压力题。题目、事件与手列参照在新评分前封存。四组各六场，题目分布由编写人安排，不代表玩家总体。本次未读取真实录像、训练模型或评估真人学习效果。</p>
+    <p>首秒比较至少覆盖 18 场、每组至少 3 场，时间估计可评分总数须不低于原条件。与原条件和全猜能相比，总体、删除任一场、删除任一组的场均差都须大于零。</p>
+    <p>前五分题的场均参照覆盖率须在三种范围内都超过原顺序与时间均匀，场均风险覆盖率须不低于两者。原顺序须命中 19:00 的支援风险，分题须全部保留。前三仅作补充核对。</p>
+    <p>实况未知或冲突都不能算失败。空分母以长横线表示。主窗、事件时间和确认时间按演练时钟计算，每秒 30 步。场号和位置均为演练设定。页面完全离线，刷新后恢复初始状态。</p>
+    <div id="proof"></div>
+  </details>
+</main>
+<footer class="wrap">Dota 2 一号位赛后复盘　／　合成练习 008</footer>
+<script><!--SCRIPT--></script>
+</body>
+</html>

@@ -1,0 +1,675 @@
+{
+  "schema": "carry-attack-examples/1",
+  "units": "从交汇起按模拟步记。没有另写收到或确认时刻的，均与发生同步。默认用第一只交汇敌兵，攻击来源及收款人默认本人。以上只适用于手写副本。",
+  "forms": {
+    "one": [
+      {"id":11,"kind":"order","at":2,"seq":1},
+      {"id":12,"kind":"windup","at":5,"seq":1},
+      {"id":13,"kind":"release","at":13,"seq":1,"projectile":81},
+      {"id":14,"kind":"flight","at":17,"seq":1,"projectile":81},
+      {"id":15,"kind":"impact","at":20,"seq":1,"projectile":81},
+      {"id":16,"kind":"damage","at":20,"value":54,"ref":15},
+      {"id":17,"kind":"hp","at":20,"before":43,"value":0,"ref":16},
+      {"id":18,"kind":"kill","at":20,"ref":16},
+      {"id":19,"kind":"award","at":23,"value":38,"ref":18},
+      {"id":20,"kind":"payment","at":30,"received":60,"known":90,"value":38,"ref":19}
+    ],
+    "chip": [
+      {"id":31,"kind":"order","at":1,"seq":2},
+      {"id":32,"kind":"windup","at":3,"seq":2},
+      {"id":33,"kind":"release","at":7,"seq":2,"projectile":82},
+      {"id":34,"kind":"flight","at":10,"seq":2,"projectile":82},
+      {"id":35,"kind":"impact","at":14,"seq":2,"projectile":82},
+      {"id":36,"kind":"damage","at":14,"value":51,"ref":35},
+      {"id":37,"kind":"hp","at":14,"before":94,"value":43,"ref":36}
+    ],
+    "later": [
+      {"id":11,"kind":"order","at":50,"seq":3},
+      {"id":12,"kind":"windup","at":53,"seq":3},
+      {"id":13,"kind":"release","at":61,"seq":3,"projectile":83},
+      {"id":14,"kind":"flight","at":65,"seq":3,"projectile":83},
+      {"id":15,"kind":"impact","at":68,"seq":3,"projectile":83},
+      {"id":16,"kind":"damage","at":68,"value":54,"ref":15},
+      {"id":17,"kind":"hp","at":68,"before":43,"value":0,"ref":16},
+      {"id":18,"kind":"kill","at":68,"ref":16},
+      {"id":19,"kind":"award","at":71,"value":38,"ref":18},
+      {"id":20,"kind":"payment","at":78,"received":108,"known":138,"value":38,"ref":19}
+    ],
+    "challenger": [
+      {"id":11,"kind":"order","at":2,"seq":1,"by":"ally"},
+      {"id":12,"kind":"windup","at":5,"seq":1,"by":"ally"},
+      {"id":13,"kind":"release","at":13,"seq":1,"projectile":81,"by":"ally"},
+      {"id":14,"kind":"flight","at":17,"seq":1,"projectile":81,"by":"ally"},
+      {"id":15,"kind":"impact","at":20,"seq":1,"projectile":81,"by":"ally"},
+      {"id":16,"kind":"damage","at":20,"value":54,"ref":15,"by":"ally"},
+      {"id":17,"kind":"hp","at":20,"before":43,"value":0,"ref":16},
+      {"id":18,"kind":"kill","at":20,"ref":16},
+      {"id":19,"kind":"award","at":23,"value":38,"ref":18,"by":"ally"},
+      {"id":20,"kind":"payment","at":30,"received":60,"known":90,"value":38,"ref":19,"by":"ally"}
+    ],
+    "opening": [
+      {"id":11,"kind":"order","at":2,"seq":1},
+      {"id":12,"kind":"windup","at":5,"seq":1},
+      {"id":13,"kind":"release","at":14,"seq":1,"projectile":81},
+      {"id":14,"kind":"flight","at":29,"seq":1,"projectile":81},
+      {"id":15,"kind":"impact","at":65,"seq":1,"projectile":81},
+      {"id":16,"kind":"damage","at":65,"value":54,"ref":15},
+      {"id":17,"kind":"hp","at":65,"before":43,"value":0,"ref":16},
+      {"id":18,"kind":"kill","at":65,"ref":16},
+      {"id":19,"kind":"award","at":67,"value":38,"ref":18},
+      {"id":20,"kind":"payment","at":70,"received":80,"known":90,"value":38,"ref":19}
+    ],
+    "second": [
+      {"id":51,"kind":"order","at":37,"seq":2,"enemy":1},
+      {"id":52,"kind":"windup","at":40,"seq":2,"enemy":1},
+      {"id":53,"kind":"release","at":51,"seq":2,"projectile":84,"enemy":1},
+      {"id":54,"kind":"flight","at":60,"seq":2,"projectile":84,"enemy":1},
+      {"id":55,"kind":"impact","at":65,"seq":2,"projectile":84,"enemy":1},
+      {"id":56,"kind":"damage","at":65,"value":54,"ref":55,"enemy":1},
+      {"id":57,"kind":"hp","at":65,"before":51,"value":0,"ref":56,"enemy":1},
+      {"id":58,"kind":"kill","at":65,"ref":56,"enemy":1},
+      {"id":59,"kind":"award","at":67,"value":41,"ref":58,"enemy":1},
+      {"id":60,"kind":"payment","at":70,"received":80,"known":90,"value":41,"ref":59,"enemy":1}
+    ],
+    "ready": [
+      {"id":11,"kind":"order","at":2,"seq":1},
+      {"id":12,"kind":"windup","at":5,"seq":1},
+      {"id":13,"kind":"release","at":13,"seq":1,"projectile":81},
+      {"id":14,"kind":"flight","at":17,"seq":1,"projectile":81},
+      {"id":15,"kind":"impact","at":20,"seq":1,"projectile":81},
+      {"id":16,"kind":"damage","at":20,"value":54,"ref":15},
+      {"id":17,"kind":"hp","at":20,"before":43,"value":0,"ref":16},
+      {"id":18,"kind":"kill","at":20,"ref":16},
+      {"id":19,"kind":"award","at":23,"value":38,"ref":18},
+      {"id":20,"kind":"payment","at":30,"received":30,"known":30,"value":38,"ref":19}
+    ],
+    "air": [
+      {"id":11,"kind":"order","at":2,"seq":1},
+      {"id":12,"kind":"windup","at":5,"seq":1},
+      {"id":13,"kind":"release","at":13,"seq":1,"projectile":81},
+      {"id":14,"kind":"flight","at":17,"seq":1,"projectile":81}
+    ]
+  },
+  "examples": [
+    {
+      "key": "finish",
+      "base": "401-46",
+      "topic": "发次",
+      "title": "四十三点生命",
+      "question": "哪一步能把 38 金归给这一发？",
+      "note": "第 20 步的命中、伤害、零血和死亡有明确引用。第 23 步能核到正补归属。金币第 30 步发生，第 60 步收到记录，直到第 90 步确认并收齐，才可追到本人的第 1 发。",
+      "forms": ["one"],
+      "end": 90
+    },
+    {
+      "key": "command",
+      "base": "401-46",
+      "topic": "发次",
+      "title": "只见一次指令",
+      "question": "发出攻击指令和完成出手相差哪几步？",
+      "note": "只看到指令，没有前摇、取消或发射的记录。本例也未收齐，不能据此断定空挥。",
+      "forms": ["air"],
+      "drop": [12,13,14],
+      "end": 10,
+      "open": true
+    },
+    {
+      "key": "cancel",
+      "base": "401-46",
+      "topic": "发次",
+      "title": "前摇中的变化",
+      "question": "有指令和前摇，能确认已经出手吗？",
+      "note": "只有取消记录。没有发射，就不能拿前摇时长当作弹道飞行时间。",
+      "forms": ["air"],
+      "end": 30,
+      "drop": [13,14],
+      "add": [
+        {"id":21,"kind":"cancel","at":10,"seq":1}
+      ]
+    },
+    {
+      "key": "miss",
+      "base": "401-46",
+      "topic": "发次",
+      "title": "发射以后",
+      "question": "弹道出现过，为什么没有扣血？",
+      "note": "这一发在第 20 步明确飞失。它和取消前摇、仍在飞行分别有不同的依据。",
+      "forms": ["air"],
+      "end": 30,
+      "add": [
+        {"id":21,"kind":"miss","at":20,"seq":1,"projectile":81}
+      ]
+    },
+    {
+      "key": "air",
+      "base": "401-46",
+      "topic": "发次",
+      "title": "最后一个采样点",
+      "question": "只看到飞行记录，能否说空挥？",
+      "note": "第 17 步确实在途，之后没有命中、飞失或收齐记录。无法确认结局，也不能把金额写成零。",
+      "forms": ["air"],
+      "end": 22,
+      "open": true
+    },
+    {
+      "key": "again",
+      "base": "401-46",
+      "topic": "发次",
+      "title": "连续两发",
+      "question": "先后两发都命中，哪一发与致死记录相连？",
+      "note": "先发的是第 2 发，打掉 51，仍余 43。第 3 发才有零血、死亡、正补和付款的连续引用。",
+      "forms": ["chip","later"],
+      "end": 138
+    },
+    {
+      "key": "borrowed",
+      "base": "401-46",
+      "topic": "发次",
+      "title": "两发之间少一行",
+      "question": "第一发的发射记录能补到下一发吗？",
+      "note": "第 3 发有命中，缺本发的发射。即使第 2 发的证据完整，也不能借用。",
+      "forms": ["chip","later"],
+      "end": 138,
+      "drop": [13]
+    },
+    {
+      "key": "switched",
+      "base": "401-46",
+      "topic": "发次",
+      "title": "同一发的两个编号",
+      "question": "命中记录和出手记录是否属于同一条弹道？",
+      "note": "发射与在途记录都写着 81，命中却写着 82。发次相同，弹道仍然冲突。",
+      "forms": ["one"],
+      "end": 90,
+      "edit": {
+        "15": {
+          "projectile": 82
+        }
+      }
+    },
+    {
+      "key": "retimed",
+      "base": "404-2140",
+      "topic": "发次",
+      "title": "同一步的两个动作",
+      "question": "前摇和发射落在同一步，能证明先后吗？",
+      "note": "同一步的两条记录不能按编号排序。发射本身有据，前摇先于发射缺证。夜魇侧与天辉侧使用相同核对口径。",
+      "forms": ["one"],
+      "end": 90,
+      "edit": {
+        "12": {
+          "at": 13
+        }
+      }
+    },
+    {
+      "key": "teammate",
+      "base": "401-46",
+      "topic": "归属",
+      "title": "两位出手者",
+      "question": "本人有伤害，这只兵最后归谁？",
+      "note": "本人先打掉 51 点。第 20 步，队友的弹道命中，随后致死、归属和 38 金回执都指向队友。本人未收到这笔钱。",
+      "forms": ["chip","challenger"],
+      "end": 90
+    },
+    {
+      "key": "simultaneous",
+      "base": "401-46",
+      "topic": "血量",
+      "title": "同一步的两处扣血",
+      "question": "两人的伤害同一步发生，能照着记录号排先后吗？",
+      "note": "正补记录写着本人，回执金额也清楚。两发同一步造成伤害，血量变化先后无法独立证实，本例保留正补和原始金额。",
+      "forms": ["chip","one"],
+      "end": 90,
+      "edit": {
+        "35": {
+          "at": 20
+        },
+        "36": {
+          "at": 20
+        },
+        "37": {
+          "at": 20
+        }
+      }
+    },
+    {
+      "key": "missing-direct",
+      "base": "401-46",
+      "topic": "血量",
+      "title": "相同伤害的线索",
+      "question": "有命中和扣血，两者靠什么连起来？",
+      "note": "伤害记录没指向命中。即使只见一发、时间相同、血量也能对上，依然不能补出这个引用。",
+      "forms": ["one"],
+      "end": 90,
+      "edit": {
+        "16": {
+          "ref": null
+        }
+      }
+    },
+    {
+      "key": "missing-lethal",
+      "base": "401-46",
+      "topic": "血量",
+      "title": "最后一条伤害",
+      "question": "扣到零之后还要查什么？",
+      "note": "死亡记录没有指向致死伤害。最后看到的一次扣血不能代替这条引用。",
+      "forms": ["one"],
+      "end": 90,
+      "edit": {
+        "18": {
+          "ref": null
+        }
+      }
+    },
+    {
+      "key": "zero",
+      "base": "401-46",
+      "topic": "血量",
+      "title": "零血之后",
+      "question": "零血读数能单独证明死亡吗？",
+      "note": "看到了零血，没看到目标死亡记录。正补记录指向缺失的事件，不能确认具体一发。",
+      "forms": ["one"],
+      "end": 90,
+      "drop": [18]
+    },
+    {
+      "key": "missing-hp",
+      "base": "401-46",
+      "topic": "血量",
+      "title": "缺一行生命值",
+      "question": "致死伤害有引用，能否复核扣血？",
+      "note": "缺少伤害前后的生命读数。保留伤害、死亡与收款记录，这一发暂不能完整核实。",
+      "forms": ["one"],
+      "end": 90,
+      "drop": [17]
+    },
+    {
+      "key": "mismatch",
+      "base": "401-2140",
+      "topic": "血量",
+      "title": "六十三点生命",
+      "question": "扣前 63，受到 54 点伤害，扣后应是多少？",
+      "note": "按本例口径应余 9 点，读数却为零。冲突出在扣血核算，付款本身仍可见。",
+      "forms": ["one"],
+      "end": 90,
+      "edit": {
+        "17": {
+          "before": 63
+        }
+      }
+    },
+    {
+      "key": "between",
+      "base": "505-2140",
+      "topic": "血量",
+      "title": "两次读数之间",
+      "question": "上一次扣后与下一次扣前一致吗？",
+      "note": "上次剩 43 点，下一次扣前却有 49 点。本例没有恢复记录，不自行填补相差的 6 点。",
+      "forms": ["chip","later"],
+      "end": 138,
+      "edit": {
+        "17": {
+          "before": 49
+        }
+      }
+    },
+    {
+      "key": "replace",
+      "base": "401-46",
+      "topic": "生命",
+      "title": "编号再次出现",
+      "question": "发射后，同一编号还是原来那只兵吗？",
+      "note": "第 18 步出现 352/3，之后几条仍指向 352/2。保留各条记录，不能跨代次连到收款。",
+      "forms": ["one"],
+      "end": 90,
+      "add": [
+        {
+          "id": 21,
+          "kind": "replace",
+          "at": 18,
+          "target": [352,3]
+        }
+      ]
+    },
+    {
+      "key": "lost",
+      "base": "401-46",
+      "topic": "生命",
+      "title": "弹道中途",
+      "question": "缺了一段记录，哪些事实还能保留？",
+      "note": "命中、扣血和付款各有记录。在途发生断帧，无法确认整段连续。",
+      "forms": ["one"],
+      "end": 90,
+      "add": [
+        {"id":21,"kind":"gap","at":18}
+      ],
+      "open": true
+    },
+    {
+      "key": "fallen",
+      "base": "401-46",
+      "topic": "生命",
+      "title": "出手者的生命段",
+      "question": "本人在弹道飞行时死亡，还能核到哪里？",
+      "note": "发射在先，本人死亡在后，之后看到命中和付款。本例保留局部致死与回执，停止跨生命段串联。",
+      "forms": ["one"],
+      "end": 90,
+      "add": [
+        {"id":21,"kind":"fall","at":16}
+      ]
+    },
+    {
+      "key": "after",
+      "base": "401-46",
+      "topic": "生命",
+      "title": "到账记录晚到",
+      "question": "什么时候发生了付款，什么时候才知道？",
+      "note": "付款发生在第 30 步，本人第 45 步死亡，回执第 90 步才确认。付款发生时还没有中断，归属仍可复核。",
+      "forms": ["one"],
+      "end": 90,
+      "add": [
+        {"id":21,"kind":"fall","at":45}
+      ]
+    },
+    {
+      "key": "return",
+      "base": "404-46",
+      "topic": "生命",
+      "title": "重新出现的本人",
+      "question": "本人再次出现后，能把新的回执接给上一条命吗？",
+      "note": "死亡和重生都在付款发生前。即使收款人编号一致，也不能拿下一条命的回执补上全程。",
+      "forms": ["one"],
+      "end": 300,
+      "add": [
+        {"id":21,"kind":"fall","at":24},
+        {"id":22,"kind":"respawn","at":250}
+      ],
+      "edit": {
+        "20": {
+          "at": 270,
+          "received": 280,
+          "known": 300,
+          "life": 2
+        }
+      }
+    },
+    {
+      "key": "same-gold",
+      "base": "401-46",
+      "topic": "归属",
+      "title": "一笔同额回执",
+      "question": "同一目标、金额相同，能否确认付款属于这条正补？",
+      "note": "缺少从付款到正补的直接引用。只按金额或时间匹配会把两项独立事实误接起来。",
+      "forms": ["one"],
+      "end": 90,
+      "edit": {
+        "20": {
+          "ref": null
+        }
+      }
+    },
+    {
+      "key": "duplicate",
+      "base": "401-46",
+      "topic": "归属",
+      "title": "另一处的同额回执",
+      "question": "一条回执的位置错了，可以先排除它吗？",
+      "note": "同代目标的两笔回执先构成冲突，原始合计 76 金。不能先按地点筛掉其中一笔，留下看似完整的 38 金。",
+      "forms": ["one"],
+      "end": 94,
+      "add": [
+        {"id":21,"kind":"payment","at":35,"received":60,"known":94,"value":38,"ref":19,"site":"other"}
+      ]
+    },
+    {
+      "key": "claims",
+      "base": "401-46",
+      "topic": "归属",
+      "title": "两条正补记录",
+      "question": "同一次死亡，两位收款人，能留下哪一层证据？",
+      "note": "致死伤害可以核对，正补却同时指向两位英雄。本例不选其中一人，撤回下游金额归属。",
+      "forms": ["one"],
+      "end": 90,
+      "add": [
+        {"id":21,"kind":"award","at":24,"value":38,"ref":18,"by":"ally"}
+      ]
+    },
+    {
+      "key": "no-cash",
+      "base": "404-46",
+      "topic": "归属",
+      "title": "明确的正补",
+      "question": "已核到本人正补，能把预计的金额当成实收吗？",
+      "note": "致死和正补的引用齐备，收齐后仍没有付款。只核实这段内的零笔收款，不能从正补注明的金额补出一张回执。",
+      "forms": ["one"],
+      "drop": [20],
+      "end": 90
+    },
+    {
+      "key": "recipient",
+      "base": "401-2140",
+      "topic": "归属",
+      "title": "回执上的人",
+      "question": "致死、正补和实际收款人是否一致？",
+      "note": "正补属于本人，回执的收款人是队友。不能把队友收的钱计给本人。",
+      "forms": ["one"],
+      "end": 90,
+      "edit": {
+        "20": {
+          "by": "ally"
+        }
+      }
+    },
+    {
+      "key": "batch",
+      "base": "404-2140",
+      "topic": "归属",
+      "title": "上一批兵",
+      "question": "地点和目标都能对上，回执写的是哪一批？",
+      "note": "交汇的是第 141 批。付款写成第 140 批，金额不能归到这一次交汇。",
+      "forms": ["one"],
+      "end": 90,
+      "edit": {
+        "20": {
+          "batch": 140
+        }
+      }
+    },
+    {
+      "key": "amount",
+      "base": "501-46",
+      "topic": "归属",
+      "title": "两笔数额",
+      "question": "正补注明的金额与付款相差多少？",
+      "note": "正补写 38，回执是 37。保留这笔原始收款，不能把金额不一致的两行连在一起。",
+      "forms": ["one"],
+      "end": 90,
+      "edit": {
+        "20": {
+          "value": 37
+        }
+      }
+    },
+    {
+      "key": "both",
+      "base": "example-two-payments",
+      "topic": "归属",
+      "title": "同刻两只兵",
+      "question": "两只兵同时死亡，两笔付款如何分开？",
+      "note": "两次指令和发射都不同。第 65 步同时命中两只兵，每只各有一条独立的伤害、死亡、正补和收款记录，合计 79 金。",
+      "forms": ["opening","second"],
+      "end": 90
+    },
+    {
+      "key": "one-disputed",
+      "base": "example-two-payments",
+      "topic": "归属",
+      "title": "三张回执",
+      "question": "其中一只兵多了一笔，另一笔还能核对吗？",
+      "note": "352/2 对应两张 38 金回执。354/2 的 41 金有独立依据，仍然计入。原始总和为 117 金。",
+      "forms": ["opening","second"],
+      "end": 90,
+      "add": [
+        {"id":21,"kind":"payment","at":75,"received":83,"known":90,"value":38,"ref":19,"site":"other"}
+      ]
+    },
+    {
+      "key": "split",
+      "base": "example-two-payments",
+      "topic": "归属",
+      "title": "各自的目标",
+      "question": "同一步有两笔收入，本人拿到多少？",
+      "note": "两人各自命中一只。队友的 41 金单列，本人只收 352/2 的 38 金。",
+      "forms": ["opening","second"],
+      "end": 90,
+      "edit": {
+        "51": {
+          "by": "ally"
+        },
+        "52": {
+          "by": "ally"
+        },
+        "53": {
+          "by": "ally"
+        },
+        "54": {
+          "by": "ally"
+        },
+        "55": {
+          "by": "ally"
+        },
+        "56": {
+          "by": "ally"
+        },
+        "59": {
+          "by": "ally"
+        },
+        "60": {
+          "by": "ally"
+        }
+      }
+    },
+    {
+      "key": "seal",
+      "base": "501-46",
+      "topic": "时限",
+      "title": "只有回执",
+      "question": "回执确认后还缺什么？",
+      "note": "未见本例收齐记录，无法排除另一笔晚到的回执。本人的原始金额有据，可归到具体攻击的金额保持未知。",
+      "forms": ["one"],
+      "end": 90,
+      "open": true
+    },
+    {
+      "key": "late-impact",
+      "base": "506-2140",
+      "topic": "时限",
+      "title": "先看见付款",
+      "question": "命中晚于付款才确认，先前可以知道什么？",
+      "note": "第 90 步已有回执，命中记录到第 91 步才确认。按发生步排序，只在确认后补齐这一发。",
+      "forms": ["one"],
+      "end": 91,
+      "edit": {
+        "15": {
+          "received": 65,
+          "known": 91
+        }
+      }
+    },
+    {
+      "key": "on-limit",
+      "base": "510-2140",
+      "topic": "时限",
+      "title": "最后一步",
+      "question": "只剩一秒的窗口够用吗？",
+      "note": "交汇后第 30 步恰好落在首秒的窗口末端。付款、确认和收齐都在这一刻，边界包含该步。",
+      "forms": ["ready"],
+      "end": 30
+    },
+    {
+      "key": "next-start",
+      "base": "510-2140",
+      "topic": "时限",
+      "title": "差一个模拟步",
+      "question": "切到相邻起点，为什么结果会变？",
+      "note": "第 30 步已经收到回执，到第 31 步才确认。只有后一个起点的窗口包含它，首秒没有收齐，金额保留未知。",
+      "forms": ["ready"],
+      "end": 31,
+      "edit": {
+        "20": {
+          "known": 31
+        }
+      }
+    },
+    {
+      "key": "far",
+      "base": "502-46",
+      "topic": "前段",
+      "title": "距离与出刀",
+      "question": "本人离交汇敌兵 610，后续还能核对什么？",
+      "note": "本副本能追到本人攻击对应的 38 金。交汇当步距离超过 500，不具备从进营到收款的完整依据。",
+      "forms": ["one"],
+      "end": 90
+    },
+    {
+      "key": "wrong-enemy",
+      "base": "example-different-enemy",
+      "topic": "前段",
+      "title": "站在两只兵之间",
+      "question": "本人靠近的是哪只兵，收款又来自哪只？",
+      "note": "距本人 430 的是 354/2，收款目标却是相距 520 的 352/2。站位和出刀不能跨兵拼接。",
+      "forms": ["one"],
+      "end": 90
+    },
+    {
+      "key": "missing-pull",
+      "base": "408-46",
+      "topic": "前段",
+      "title": "先前进营的兵",
+      "question": "这一发有据，拉野也能证明吗？",
+      "note": "本例能核对 38 金的出刀。先前在线上和进营的兵编号对不上，不能接回整波拉野。",
+      "forms": ["one"],
+      "end": 90
+    },
+    {
+      "key": "life-two",
+      "base": "408-2140",
+      "topic": "前段",
+      "title": "第二条命",
+      "question": "核对晚期出刀要从哪条命查起？",
+      "note": "交汇发生时是本人的第 2 条命，目标是 352/141。付款能追到本发，前段进营仍缺证。",
+      "forms": ["one"],
+      "end": 90
+    },
+    {
+      "key": "no-position",
+      "base": "516-46",
+      "topic": "前段",
+      "title": "交汇时人在哪里",
+      "question": "后续有出手，能补交汇那一步的位置吗？",
+      "note": "本人当步没有位置记录。即使后面的付款可以追到本人出手，也不能倒推交汇时本人站在哪里。",
+      "forms": ["one"],
+      "end": 90
+    },
+    {
+      "key": "remade",
+      "base": "506-2140",
+      "topic": "生命",
+      "title": "收款之后的代次",
+      "question": "回执确认前目标编号被重新使用，会影响哪一笔？",
+      "note": "付款发生在第 30 步。到第 42 步才换成 318/142，晚于这笔付款。旧目标的回执仍可核实。",
+      "forms": ["one"],
+      "add": [
+        {
+          "id": 21,
+          "kind": "replace",
+          "at": 42,
+          "target": [318,142]
+        }
+      ],
+      "end": 90
+    }
+  ]
+}
