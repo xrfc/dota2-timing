@@ -1,5 +1,7 @@
 # 文档索引
 
+**当前开发北极星（2026-12-20）**　[一页状态与入口](current-status.md#一页导航与当前开发北极星) · [重构与防偏航决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md) · [第二批历史归档（72 篇）](archive/history/README.md#第二批归档2026-12-20代码与文档收敛治理)
+
 **按对局进程练习**　[六段逐题指引](carry-integration.md#六段练习逐题核对) · [预判和筛选](carry-integration.md#先锁问题再看结果) · [协议](acceptance/decision-progression-plan-001.json) · [实测简表](acceptance/decision-progression-001.json) · [工程复验](validation-and-delivery.md#六段公开练习验收)
 
 **无需本机档案**　[Windows 与 WSL 命令](carry-integration.md#沿一局从接线走到回守) · [跨平台验收与失败对照](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验) · [十一种输出摘要](acceptance/decision-progression-20261215-002/manifest.json)
@@ -40,7 +42,7 @@
 
 [第三批独立比赛验证](carry-timing.md#第三批独立比赛验证) 比较远程发射到正补死亡包的时差、目标兵余血变化和多时限概率顺序。
 
-一号位补刀阶段按比赛检验五个观察目标，逐版增加掉血、弹道、伤害与对线压力。[六版模型](carry-timing.md) · [第一批录像与缺证核查](projectile-flight-calibration.md)
+一号位补刀阶段按比赛检验五个观察目标，逐版增加掉血、弹道、伤害与对线压力。[六版模型](carry-timing.md) · [第一批录像与缺证核查](archive/history/projectile-flight-calibration.md)
 
 [整波地图](whole-wave-review.md) → [出刀窗口](last-hit-window.md) → [攻击时序与六例盲看](attack-arrival.md#跨地图复盘与六例盲看)。
 
@@ -60,7 +62,7 @@
 
 [11个PR的合并审查与架构债](integration-review-2026-12-09.md)。
 
-阶段回顾先看[阶段总结索引与完整性](stage-summaries.md)；本次补齐[7.42a三场工程回归总结](replay742a-regression.md)。后续每阶段按[统一模板](validation-and-delivery.md#阶段总结模板)收尾，当前排期仍看计划§7。
+阶段回顾先看[阶段总结索引与完整性](stage-summaries.md)；本次补齐[7.42a三场工程回归总结](archive/history/replay742a-regression.md)。后续每阶段按[统一模板](validation-and-delivery.md#阶段总结模板)收尾，当前排期仍看计划§7。
 
 本轮修复：[VPK依赖与新验收](resource-identity-742a.md#2026-12-02外卷依赖修复) · [执行顺序](development-plan-2026-10-30.md#7-状态表唯一进度来源) · [范围决定](decisions/2026-12-02-b5-vpk-repairs.md)。B5在独立主题交付，未混入资源分支。
 
@@ -98,23 +100,23 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 相关复验：[首批审阅严格复验](mechanics-review-consumer.md)。
 
-本轮执行：[五项证据整合与组合验收](evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
+本轮执行：[五项证据整合与组合验收](archive/history/evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
 
 2026-12-01五项补证已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游7.42更新已在#66对照；[11月30日查询](acceptance/map-upstream-20261130.json)为历史证据。
 
-近期开发全景：[阶段总结与架构债复核（2026-12-07）](development-review-2026-12-07.md) · [当前入口矩阵](architecture.md#6-检查与入口)；[11月27日复核](development-review-2026-11-27.md)保留为历史快照。
+近期开发全景：[阶段总结与架构债复核（2026-12-07）](development-review-2026-12-07.md) · [当前入口矩阵](architecture.md#6-检查与入口)；[11月27日复核](archive/history/development-review-2026-11-27.md)保留为历史快照。
 
-当前7.42原始字段补证：[树事件、树索引与视距来源](patch-tree-probe.md) · [本轮授权](decisions/2026-11-27-tree-probe.md)。
+当前7.42原始字段补证：[树事件、树索引与视距来源](archive/history/patch-tree-probe.md) · [本轮授权](decisions/2026-11-27-tree-probe.md)。
 
-当前7.42机制消费：[工程证据准入与保守派生](mechanics-evidence-admission.md) · [本轮授权范围](decisions/2026-11-27-mechanics-evidence-admission.md)。
+当前7.42机制消费：[工程证据准入与保守派生](archive/history/mechanics-evidence-admission.md) · [本轮授权范围](decisions/2026-11-27-mechanics-evidence-admission.md)。
 
-当前7.42时点消费与验证：[决策时可知证据](patch-decision-evidence.md) · [机制工程补证](patch742-engineering-evidence-followup.md) · [本轮授权](decisions/2026-11-27-decision-evidence.md)。
+当前7.42时点消费与验证：[决策时可知证据](archive/history/patch-decision-evidence.md) · [机制工程补证](archive/history/patch742-engineering-evidence-followup.md) · [本轮授权](decisions/2026-11-27-decision-evidence.md)。
 
-本轮7.42补证与复现：[营地、目标复活及视野证据](patch-evidence-followup.md) · [已执行的长局采集方案](patch742-evidence-collection-plan.md)。
+本轮7.42补证与复现：[营地、目标复活及视野证据](archive/history/patch-evidence-followup.md) · [已执行的长局采集方案](archive/history/patch742-evidence-collection-plan.md)。
 
-2026-11-27续：[7.42候选行动资产](patch-review-assets.md)（营地、动态目标、地形/视野、机制派生） · [机制待决清单](patch742-open-decisions.md)。
+2026-11-27续：[7.42候选行动资产](archive/history/patch-review-assets.md)（营地、动态目标、地形/视野、机制派生） · [机制待决清单](archive/history/patch742-open-decisions.md)。
 
-[行动比较框架](decision-framework.md) · [带线决策复核记录](lane-decision-audit.md)
+[行动比较框架](decision-framework.md) · [带线决策复核记录](archive/history/lane-decision-audit.md)
 
 
 [一号位兵线意识复盘与取样口径](lane-decision-review.md)
@@ -144,13 +146,13 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 | [路线变更总览](route-changes.md) | 一页看清方向改过哪几次、为什么改、被替代的是什么（每行指向决策记录） |
 | [长期产品目标](long-term-coach-goals.md) | 只做赛前/赛后、不做实时辅助；复盘信息边界原则（历史依据，仍有效） |
 | [单模块维护](modular-maintenance.md) | 各层API细节、10/17–10/28结构整理记录（入口职责已移到架构页） |
-| [技术选型与优化路线](long-term-roadmap.md) | 历史技术参考 |
-| [总路线R0–R4](roadmap.md)、[项目状态入口](project-status.md) | 已被开发计划替代，保留历史导航 |
-| [工程风险复核](project-review.md) | 后见之明、隐藏信息泄漏等风险清单 |
+| [技术选型与优化路线](archive/history/long-term-roadmap.md) | 历史技术参考 |
+| [总路线R0–R4](roadmap.md)、[项目状态入口](archive/history/project-status.md) | 已被开发计划替代，保留历史导航 |
+| [工程风险复核](archive/history/project-review.md) | 后见之明、隐藏信息泄漏等风险清单 |
 
 ## 2. 共享底座
 
-- [7.42地图与机制候选绑定](patch-asset-binding.md)：来源、能力矩阵、接口、实测和未决项。
+- [7.42地图与机制候选绑定](archive/history/patch-asset-binding.md)：来源、能力矩阵、接口、实测和未决项。
 
 ### 2.1 MK机制知识（初版完成，补丁维护中）
 
@@ -160,13 +162,13 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 - [对游戏的理解还缺什么](game-understanding-gaps.md)：上网查加自己数据核对后的缺口清单——视野、定时目标、肉山换坑、野点升级、传送和扫描等，按影响排序（2026-11-13，只是清单）
 - [地图知识设计](map-knowledge-design.md)：地图快照、静态路径及观察者区域组合已实现；战术区域语义、动态规则和完整FOW仍待验收，旧草案按顶部更新阅读。
 - [B0“被抓”规则](b0-gank-rules.md)：历史规则、回放抽查与开雾指标；§14记录U143冻结，§19记录后续验收未通过，不再作为待冻结任务。
-- [自动采集demo](demo-collection.md)：自己启动的全量demo采集脚本，怎么跑、看进度、续跑、补采（U128、U129）
+- [自动采集demo](archive/history/demo-collection.md)：自己启动的全量demo采集脚本，怎么跑、看进度、续跑、补采（U128、U129）
 - [知识读取接口](knowledge-api.md)：路线A、B读取机制知识的统一方式和固定含义（U124）
 - [M2b主宰针对装：触发条件与数据验证](m2b-triggers.md)：用户定的触发条件（U123）和在M1训练集上的验证（M2b-T6d、T8）
 - [机制知识库：补丁更新流程](mechanics-patch-update.md)：新补丁出来后怎么找变化、复核、出新版本（MK-T6e）
-- [MK-T3语义复核：批次与判定方法](mechanics-review.md)
-- [知识维护、路径映射与证据恢复](knowledge-maintenance.md)
-- [英雄知识能否作为训练冷启动？](knowledge-cold-start.md)
+- [MK-T3语义复核：批次与判定方法](archive/history/mechanics-review.md)
+- [知识维护、路径映射与证据恢复](archive/history/knowledge-maintenance.md)
+- [英雄知识能否作为训练冷启动？](archive/history/knowledge-cold-start.md)
 
 ### 2.2 来源、契约与数据管线
 
@@ -175,28 +177,28 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 - [版本化任务契约](task-contracts.md)
 - [Demo到训练样本的数据管线](data-pipeline.md)
 - [教练工作流：训练前后基础设施](coach-workflow.md)
-- [真实回放采集与准入](real-data-acceptance.md)
-- [训练准入与桌面核验交接](training-admission.md)
-- [数据流程与开发（历史主文档）](data-prep-progress.md)、[模型流程与开发（历史主文档）](model-foundation.md)
+- [真实回放采集与准入](archive/history/real-data-acceptance.md)
+- [训练准入与桌面核验交接](archive/history/training-admission.md)
+- [数据流程与开发（历史主文档）](archive/history/data-prep-progress.md)、[模型流程与开发（历史主文档）](archive/history/model-foundation.md)
 
 ### 2.3 工程、验收与日常操作
 
 - [验证与交付的完成标准及历史验收](validation-and-delivery.md) · [标题和书签复验](validation-and-delivery.md#文档导航复验)
 - [日常操作、迁移与恢复](workflow.md)
-- [Git结构与已合并分支清理（2026-10-30）](git-maintenance-2026-10-30.md)
-- [PR #7编码修复与审查记录（2026-10-29）](pr-review-2026-10-29.md)
+- [Git结构与已合并分支清理（2026-10-30）](archive/history/git-maintenance-2026-10-30.md)
+- [PR #7编码修复与审查记录（2026-10-29）](archive/history/pr-review-2026-10-29.md)
 
 ## 3. 路线A：推荐（比赛级机器学习）
 
 ### 3.1 既有里程碑产物（M1–M2b；路线A暂停）
 
 - [M1数据卡：多英雄比赛级数据表](m1-data-card.md)
-- [模型卡：死亡风险基线和死亡代价（路线B第一批模型）](b2-death-risk-baseline.md)
-- [计划§7的历史记录（2026-11-16之前）](plan-history.md)
-- [外部评估（2026-11-27）与处理](external-review-2026-11-17.md)
-- [审查与修复：死亡风险模型（2026-11-18）](review-2026-11-18-death-risk.md)
-- [7.42补丁预案](patch-7.42-plan.md)
-- [用Workshop Tools导出7.42地图数据](map-workshop-export.md)：历史五文件导出步骤；现已收到
+- [模型卡：死亡风险基线和死亡代价（路线B第一批模型）](archive/history/b2-death-risk-baseline.md)
+- [计划§7的历史记录（2026-11-16之前）](archive/history/plan-history.md)
+- [外部评估（2026-11-27）与处理](archive/history/external-review-2026-11-17.md)
+- [审查与修复：死亡风险模型（2026-11-18）](archive/history/review-2026-11-18-death-risk.md)
+- [7.42补丁预案](archive/history/patch-7.42-plan.md)
+- [用Workshop Tools导出7.42地图数据](archive/history/map-workshop-export.md)：历史五文件导出步骤；现已收到
 - [Workshop原生树表与6993录像核验](tree-identity-crossbuild-audit.md)：6999全表已核验，跨build完整映射仍未认证
 - [交接：7.42知识库更新与视野检验（2026-11-20）](handoff/patch-7.42-and-vision-2026-11-20.md)：交给Codex继续开发的入口
 - [7.42影响清单](patch-7.42-impact.md)：7.42对机制知识库的影响，需要用户裁定的部分和AI已定的部分（2026-11-20）
@@ -205,36 +207,36 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 - [demo数据卡：多英雄demo采集的覆盖（段位、时长、1/5号位英雄）](demo-data-card.md)
 - [M2设计](m2-design.md) · [M2结果](m2-results.md) · [M2模型卡](m2-model-card.md)（出装时间预测，已结案U13）
 - [M2b设计](m2b-design.md) · [M2b结果](m2b-results.md) · [M2b模型卡](m2b-model-card.md)（赛前针对装，暂停于T6c）
-- [英雄特性初步分析（U23）](hero-traits-analysis.md)
+- [英雄特性初步分析（U23）](archive/history/hero-traits-analysis.md)
 
 ### 3.2 阵容推荐原型与购买实验（历史，仅维护）
 
-- [本地阵容推荐：一号位主宰](lineup-recommendation.md)
-- [主宰A/B阵容对比：功能与案例复盘](lineup-comparison-review-2026-10-25.md)
-- [7.41f阵容推荐契约](recommendation-contracts.md)
-- [推荐质量评审](recommendation-quality-review.md) · [2026-10-13推荐报告内部审查](acceptance/recommendation-review-2026-10-13.md)
-- [首个机器学习实验](ml-first-experiment.md)
-- [整局实验层维护](experiment-maintenance.md)
-- [日志观测建模快照与玩家分组评估](purchase-log-modeling-snapshot.md)
-- [购买日志观测契约v1](purchase-observation-contract.md)
-- [主宰购买标签可行性审计](data-feasibility.md)
-- [主宰位置与装备标签语义核验](data-semantics.md)
-- [训练前数据准备与阻塞清单](pretraining-readiness.md)
+- [本地阵容推荐：一号位主宰](archive/history/lineup-recommendation.md)
+- [主宰A/B阵容对比：功能与案例复盘](archive/history/lineup-comparison-review-2026-10-25.md)
+- [7.41f阵容推荐契约](archive/history/recommendation-contracts.md)
+- [推荐质量评审](archive/history/recommendation-quality-review.md) · [2026-10-13推荐报告内部审查](acceptance/recommendation-review-2026-10-13.md)
+- [首个机器学习实验](archive/history/ml-first-experiment.md)
+- [整局实验层维护](archive/history/experiment-maintenance.md)
+- [日志观测建模快照与玩家分组评估](archive/history/purchase-log-modeling-snapshot.md)
+- [购买日志观测契约v1](archive/history/purchase-observation-contract.md)
+- [主宰购买标签可行性审计](archive/history/data-feasibility.md)
+- [主宰位置与装备标签语义核验](archive/history/data-semantics.md)
+- [训练前数据准备与阻塞清单](archive/history/pretraining-readiness.md)
 - [前瞻独立评估：已确认执行参数（已撤销）](evaluation-execution-proposal-2026-10-23.md)
 
 ## 4. 路线B：意识决策（录像证据）
 
 - [行动判断总架构](decision-framework.md)：**当前产品设计入口**
 - [路线B早期设计](awareness-track.md)：历史阶段与选型参考
-- [录像质量补齐、地图校准与阵营时间线](replay-quality-2026-10-26.md)
-- [视野、战斗与英雄状态接入](observer-context.md)
-- [教练任务字段核查：视野、装备、技能与战斗](coach-field-audit.md)
+- [录像质量补齐、地图校准与阵营时间线](archive/history/replay-quality-2026-10-26.md)
+- [视野、战斗与英雄状态接入](archive/history/observer-context.md)
+- [教练任务字段核查：视野、装备、技能与战斗](archive/history/coach-field-audit.md)
 - [本地地图回放器](replay-viewer.md)
-- [决策时点证据与五个复盘案例](data-decision-cases-2026-10-27.md)
-- [决策字段可用性清单与增强两例](decision-field-readiness-2026-10-27.md)
-- [决策状态卡：血蓝、技能CD与TP取证](decision-state-card-2026-10-27.md)
-- [支援vs刷钱：条件对照包与试标草稿](decision-comparison-2026-10-27.md)
-- [R1：修复蓝量接入新版本评审包（8770）](decision-mana-integration-2026-10-30.md)
+- [决策时点证据与五个复盘案例](archive/history/data-decision-cases-2026-10-27.md)
+- [决策字段可用性清单与增强两例](archive/history/decision-field-readiness-2026-10-27.md)
+- [决策状态卡：血蓝、技能CD与TP取证](archive/history/decision-state-card-2026-10-27.md)
+- [支援vs刷钱：条件对照包与试标草稿](archive/history/decision-comparison-2026-10-27.md)
+- [R1：修复蓝量接入新版本评审包（8770）](archive/history/decision-mana-integration-2026-10-30.md)
 - [决策学习任务草案（B0参考）](archive/history/decision-training-task-draft-2026-10-27.md)
 
 ## 5. 协作与交接
@@ -262,26 +264,26 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 - [行动模型 M1：版本契约与纯推理](action-model-m1.md)
 - [行动模型兼容迁移设计](action-model-migration-design.md)
-- [B5 营地条件：从可见单位到可确认范围](b5-camp-conditions.md)
-- [B5：营地事前可见证据](b5-camp-evidence.md)
-- [B5 决策自评与开发集基线](b5-decision-scoring.md)
-- [三场 B5 原始录像的发育金币核验](b5-farm-gold.md)
-- [B5 开发集分类实收：可恢复提取与对账](b5-farm-income-batch.md)
-- [从玩家反馈定位 B5 原报告](b5-feedback-verification.md)
-- [B5 收线／转野的开发覆盖盘点](b5-route-coverage.md)
+- [B5 营地条件：从可见单位到可确认范围](archive/history/b5-camp-conditions.md)
+- [B5：营地事前可见证据](archive/history/b5-camp-evidence.md)
+- [B5 决策自评与开发集基线](archive/history/b5-decision-scoring.md)
+- [三场 B5 原始录像的发育金币核验](archive/history/b5-farm-gold.md)
+- [B5 开发集分类实收：可恢复提取与对账](archive/history/b5-farm-income-batch.md)
+- [从玩家反馈定位 B5 原报告](archive/history/b5-feedback-verification.md)
+- [B5 收线／转野的开发覆盖盘点](archive/history/b5-route-coverage.md)
 - [记录 B5 玩家试用反馈](b5-trial-notebook.md)
-- [7.42 demo 小批量采集与解析审查（2026-11-26）](demo-742-pilot-2026-11-26.md)
-- [短期总结与PR集成（2026-11-28）](integration-closeout-2026-11-28.md)
-- [阶段一模型卡：补刀前实际动作的短期后果](lane-study-baseline.md)
-- [阶段二模型卡：补刀前的行为参照](lane-study-behavior.md)
-- [一号位补刀前的离线学习实验](lane-study-protocol.md)
-- [一号位补刀前留线与后撤的三阶段研究](lane-study-results.md)
-- [补刀前复盘 · 时序模型挑战结果](lane-study-sequence.md)
-- [距离可信意识复盘模型还有什么缺口](model-trust-status.md)
-- [一号位发育与支援的录像后果研究](outcome-autotrain.md)
-- [U191 留出评估冻结清单](outcome-freeze.md)
-- [从压缩录像包生成决策复盘（2026-11-27）](replay-bundle-consumption.md)
-- [精确补丁采集、单次解析与压缩存储（2026-11-27）](replay-pipeline-v2.md)
+- [7.42 demo 小批量采集与解析审查（2026-11-26）](archive/history/demo-742-pilot-2026-11-26.md)
+- [短期总结与PR集成（2026-11-28）](archive/history/integration-closeout-2026-11-28.md)
+- [阶段一模型卡：补刀前实际动作的短期后果](archive/history/lane-study-baseline.md)
+- [阶段二模型卡：补刀前的行为参照](archive/history/lane-study-behavior.md)
+- [一号位补刀前的离线学习实验](archive/history/lane-study-protocol.md)
+- [一号位补刀前留线与后撤的三阶段研究](archive/history/lane-study-results.md)
+- [补刀前复盘 · 时序模型挑战结果](archive/history/lane-study-sequence.md)
+- [距离可信意识复盘模型还有什么缺口](archive/history/model-trust-status.md)
+- [一号位发育与支援的录像后果研究](archive/history/outcome-autotrain.md)
+- [U191 留出评估冻结清单](archive/history/outcome-freeze.md)
+- [从压缩录像包生成决策复盘（2026-11-27）](archive/history/replay-bundle-consumption.md)
+- [精确补丁采集、单次解析与压缩存储（2026-11-27）](archive/history/replay-pipeline-v2.md)
 
 - [U191交接](handoff/codex-outcome-autotrain-2026-11-22.md)
 - [长程开发交接](handoff/long-development-prompt.md)

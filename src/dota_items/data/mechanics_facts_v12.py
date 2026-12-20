@@ -1,6 +1,6 @@
 """MK-T5 reviewed facts, version 12: v11 plus U85-U89 and the split of control terms."""
 
-from dota_items.data import mechanics_facts_v11 as v11
+from dota_items.data.mechanics_facts_history import v11
 
 SCHEMA = "mechanics-facts/12"
 VERSION = "mechanics-reviewed/12"

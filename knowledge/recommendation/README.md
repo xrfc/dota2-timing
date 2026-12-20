@@ -4,7 +4,7 @@
 
 当前包：[7.41f-v1](7.41f-v1/knowledge.json)，策略见 [policy.json](7.41f-v1/policy.json)。
 首版只启用一号位主宰；完整使用、来源边界、扩展方法和验收状态见
-[本地推荐说明](../../docs/lineup-recommendation.md)。
+[本地推荐说明](../../docs/archive/history/lineup-recommendation.md)。
 
 - `knowledge.json`：英雄身份、逐条事实/条件、装备白名单、来源 URL/字节哈希、版本关联。
 - `policy.json`：英雄/位置支持范围、需求规则和启发式装备权重，非官方最佳决策事实。

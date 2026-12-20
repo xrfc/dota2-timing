@@ -6,11 +6,11 @@ from itertools import product
 import pytest
 
 from dota_items.contracts.decision_match import clock
-from dota_items.data.decision_match_ranking import rank
-from dota_items.data.decision_match_scores import (
+from dota_items.data.decision_match.scoring import (
     _Example,
     _score_picks,
     blind_metrics,
+    rank,
     score,
     total_scores,
 )

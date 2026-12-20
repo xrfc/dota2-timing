@@ -4,7 +4,7 @@
 
 当英雄面前有一只残血兵，至少有三个不同的问题。半秒内它是否会死？届时还剩多少血？玩家最终能否取得这只兵的正补？即使一个人已经向它发射了普攻，另一名英雄也可能先反补。这里从所有符合观察条件的时刻开始取样，包含玩家还没出手的时刻。
 
-[开发决定](decisions/2026-12-12-carry-timing-versions.md) · [首批发射后半秒实验](projectile-flight-calibration.md) · [新批次清单](../configs/replay/carry-timing-plan-002.json) · [预登记比较](../configs/replay/carry-timing-protocol-002.json)
+[开发决定](decisions/2026-12-12-carry-timing-versions.md) · [首批发射后半秒实验](archive/history/projectile-flight-calibration.md) · [新批次清单](../configs/replay/carry-timing-plan-002.json) · [预登记比较](../configs/replay/carry-timing-protocol-002.json)
 
 ## 样本从哪里来
 

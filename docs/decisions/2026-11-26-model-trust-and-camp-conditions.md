@@ -8,4 +8,4 @@
 
 人口、动作、收益窗口、五折不变；原 337 场已正式评分，本轮不再读取或重称未触碰测试集。真实训练、新联网采集、新独立验证来源及研究关键选择继续依既定契约单独确认。本轮按 U135 在新功能分支开发、推送并开 PR，不合并 PR 或推送 main。
 
-交付与验收见[营地条件](../b5-camp-conditions.md)，研究缺口见[可信模型进度](../model-trust-status.md)。
+交付与验收见[营地条件](../archive/history/b5-camp-conditions.md)，研究缺口见[可信模型进度](../archive/history/model-trust-status.md)。

@@ -3,19 +3,28 @@
 from dataclasses import replace
 from itertools import pairwise
 from math import dist
+from types import SimpleNamespace
 
 import pytest
 
 from dota_items.contracts.decision_case import Camp
 from dota_items.contracts.decision_match import MATCHES, clock, player, site
 from dota_items.contracts.decision_trace import DecisionCase, Moment
-from dota_items.workflow import decision_match_exit as source
 from dota_items.workflow.decision_case import Selection
 from dota_items.workflow.decision_center import PracticeBook
+from dota_items.workflow.decision_match import world as source
+
+EXIT_SOURCE = SimpleNamespace(
+    schedule=lambda *a, **kw: source.exit_schedule(*a, **kw),
+    observation=lambda *a, **kw: source.observation(*a, **kw),
+    situation=lambda *a, **kw: source.situation(*a, **kw),
+    activity=lambda *a, **kw: source.exit_activity(*a, **kw),
+    results=lambda *a, **kw: source.exit_results(*a, **kw),
+)
 
 
 def _read(match, second=715):
-    book = PracticeBook(source)
+    book = PracticeBook(EXIT_SOURCE)
     item = next(
         r for r in book.catalog()["items"] if (r["match_id"], r["second"]) == (match, second)
     )
@@ -31,9 +40,11 @@ def _read(match, second=715):
 
 
 def test_preselected_times_and_observers_only():
-    assert source.schedule() == tuple(Selection(player(m), t) for t in (715, 716) for m in MATCHES)
+    assert source.exit_schedule() == tuple(
+        Selection(player(m), t) for t in (715, 716) for m in MATCHES
+    )
     for other in (Selection(player(401), 717), Selection(replace(player(401), hero_id=8), 715)):
-        for read in (source.observation, source.activity, source.results):
+        for read in (source.observation, source.exit_activity, source.exit_results):
             with pytest.raises(ValueError):
                 read(other)
 
@@ -47,10 +58,10 @@ def test_one_source_across_both_starts(match):
         source.situation(p).bind(p)
     if match == 403:
         for s in starts:
-            assert source.activity(s) is source.results(s) is None
+            assert source.exit_activity(s) is source.exit_results(s) is None
         return
-    a, b = (source.activity(s) for s in starts)
-    x, y = (source.results(s) for s in starts)
+    a, b = (source.exit_activity(s) for s in starts)
+    x, y = (source.exit_results(s) for s in starts)
     for left, right, span in ((a, b, 10), (x, y, 30)):
         assert len(left.trace.frames) == len(right.trace.frames) == span + 1
         assert left.trace.frames[1:] == right.trace.frames[:-1]
@@ -117,7 +128,7 @@ def test_tower_only_setup_and_later_amount_only_controls():
 
 
 def test_other_side_reverses_players_roster_and_positions_together():
-    a, b = (source.results(Selection(player(m), 716)) for m in (401, 404))
+    a, b = (source.exit_results(Selection(player(m), 716)) for m in (401, 404))
     for left, right in zip(a.trace.frames, b.trace.frames, strict=True):
         assert left.actor.position == tuple(-v for v in right.actor.position)
         assert left.camp.center == tuple(-v for v in right.camp.center)
@@ -187,7 +198,7 @@ def test_no_payment_read_for_observation_or_orders(monkeypatch):
         pytest.fail("Future packet consulted before outcome")
 
     monkeypatch.setattr(source, "_outcomes", forbidden)
-    book = PracticeBook(source)
+    book = PracticeBook(EXIT_SOURCE)
     item = book.catalog()["items"][0]
     req = dict(tab="0" * 32, revision=1, number=1, selection_id=item["selection_id"])
     p, ticket = book.reveal("observation", req)
@@ -253,8 +264,8 @@ def test_late_receipt_on_reentry_belongs_to_the_original_camp(monkeypatch):
         return altered
 
     monkeypatch.setattr(source, "_outcomes", delayed)
-    monkeypatch.setattr(source, "activity", introduce(source.activity))
-    monkeypatch.setattr(source, "results", introduce(source.results))
+    monkeypatch.setattr(source, "exit_activity", introduce(source.exit_activity))
+    monkeypatch.setattr(source, "exit_results", introduce(source.exit_results))
     _, _, result = _read(401)
     (trip,) = result["practice"]["facts"]["trips"]
     assert [row["site"] for row in trip["visits"]] == [11, 9, 11]

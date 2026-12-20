@@ -1,6 +1,7 @@
 """Parity, early-disclosure and conflicting-source probes for the departure ledger."""
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -9,12 +10,20 @@ from dota_items.contracts.decision_match import MATCHES, Start, clock, player, s
 from dota_items.contracts.decision_trace import Moment
 from dota_items.contracts.transition_player import PlayerSample
 from dota_items.data.decision_match import checked, windows
-from dota_items.data.decision_match_state import validate
-from dota_items.workflow import decision_match_exit as original
-from dota_items.workflow import decision_match_world as world
+from dota_items.data.decision_match.state import validate
 from dota_items.workflow.decision_case import Selection
 from dota_items.workflow.decision_center import PracticeBook
-from dota_items.workflow.decision_match_bridge import departure_events, departure_state
+from dota_items.workflow.decision_match import world as original
+from dota_items.workflow.decision_match import world as world
+from dota_items.workflow.decision_match.world import departure_events, departure_state
+
+EXIT_SOURCE = SimpleNamespace(
+    schedule=lambda *a, **kw: original.exit_schedule(*a, **kw),
+    observation=lambda *a, **kw: original.observation(*a, **kw),
+    situation=lambda *a, **kw: original.situation(*a, **kw),
+    activity=lambda *a, **kw: original.exit_activity(*a, **kw),
+    results=lambda *a, **kw: original.exit_results(*a, **kw),
+)
 
 
 def _when(value):
@@ -57,8 +66,8 @@ def test_projection_agrees_on_every_shared_observation_and_original_clock(match)
             assert not commands and not facts and state["status"] == "missing"
             continue
         source = Selection(p, t)
-        action = original.activity(source)
-        outcome = original.results(source)
+        action = original.exit_activity(source)
+        outcome = original.exit_results(source)
         assert commands[0].occurred == _when(action.order)
         assert commands[0].kind == action.order.kind
         assert commands[0].xy == action.order.destination
@@ -107,9 +116,9 @@ def test_before_and_action_do_not_consult_later_layers(monkeypatch):
     def forbidden(*_):
         pytest.fail("Revealed source too early")
 
-    monkeypatch.setattr(original, "results", forbidden)
+    monkeypatch.setattr(original, "exit_results", forbidden)
     with monkeypatch.context() as blind:
-        blind.setattr(original, "activity", forbidden)
+        blind.setattr(original, "exit_activity", forbidden)
         assert world.state(Start(p, 4, 715))["target"] == [341, 100]
     assert [r.kind for r in departure_events(p, True)] == ["move", "attack"]
 
@@ -150,14 +159,14 @@ def test_confirmation_exactly_at_the_first_tick_permits_its_own_seal(monkeypatch
 
 
 def test_lost_channel_cannot_be_sealed_from_apparently_complete_frames(monkeypatch):
-    read = original.results
+    read = original.exit_results
 
     def partial(s):
         layer = read(s)
         coverage = layer.trace.complete_channels - {(6, "death")}
         return replace(layer, trace=replace(layer.trace, complete_channels=coverage))
 
-    monkeypatch.setattr(original, "results", partial)
+    monkeypatch.setattr(original, "exit_results", partial)
     rows = departure_events(player(401), False)
     assert {r.ordinal for r in rows if r.kind == "close"} == {9008, 9009, 9021, 9030, 9031}
 
@@ -251,11 +260,11 @@ def test_cannot_erase_an_extra_visit_or_change_the_registered_map(monkeypatch, c
 
     if change == "shifted_camp":
         monkeypatch.setattr(original, "_frame", shifted)
-    monkeypatch.setattr(original, "activity", remap(original.activity))
-    monkeypatch.setattr(original, "results", remap(original.results))
+    monkeypatch.setattr(original, "exit_activity", remap(original.exit_activity))
+    monkeypatch.setattr(original, "exit_results", remap(original.exit_results))
     p = player(401)
     if change == "extra_camp":
-        for _, _, _, _, facts, _ in PracticeBook(original)._clips(p):
+        for _, _, _, _, facts, _ in PracticeBook(EXIT_SOURCE)._clips(p):
             (trip,) = facts["trips"]
             assert [v["site"] for v in trip["visits"]] == [11, 9, 11]
             assert not trip["catch"]
@@ -282,7 +291,7 @@ def test_uncorroborated_death_does_not_become_a_ranking_event(monkeypatch):
 def test_overlapping_slices_must_agree_on_shared_evidence(monkeypatch, change):
     command = change == "order"
     layer = "activity" if command else "results"
-    read = getattr(original, layer)
+    read = getattr(original, f"exit_{layer}")
 
     def mutate(s):
         part = read(s)
@@ -302,7 +311,9 @@ def test_overlapping_slices_must_agree_on_shared_evidence(monkeypatch, change):
             trace = replace(trace, frames=tuple(points))
         return replace(part, trace=trace)
 
-    monkeypatch.setattr(original, layer, mutate)
+    monkeypatch.setattr(
+        original, f"exit_{layer}" if layer in ("activity", "results") else layer, mutate
+    )
     with pytest.raises(ValueError, match="departure"):
         departure_events(player(401), command)
 
@@ -375,7 +386,7 @@ def _alter_confirmations(monkeypatch, change):
 
 def _comparison():
     p = player(401)
-    old = list(PracticeBook(original)._clips(p))
+    old = list(PracticeBook(EXIT_SOURCE)._clips(p))
     assert len(old) == 2
     for selection, _, _, _, facts, _ in old:
         start = Start(p, 4, selection.second)
@@ -438,7 +449,7 @@ def test_same_source_rejects_unwarranted_catches_at_both_starts(monkeypatch, cha
 
 def _alternate_victim(monkeypatch, place, valid_first):
     read_frame = original._frame
-    read_action = original.activity
+    read_action = original.exit_activity
     read_outcomes = original._outcomes
     victim = replace(original._NEUTRAL, entity=(412, 100))
 
@@ -479,7 +490,7 @@ def _alternate_victim(monkeypatch, place, valid_first):
     monkeypatch.setattr(original, "_frame", frame)
     monkeypatch.setattr(original, "_outcomes", outcomes)
     if place == "camp":
-        monkeypatch.setattr(original, "activity", action)
+        monkeypatch.setattr(original, "exit_activity", action)
 
 
 @pytest.mark.parametrize("place", ["lane", "camp"])

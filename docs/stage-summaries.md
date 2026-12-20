@@ -1,5 +1,9 @@
 # 阶段总结索引与完整性
 
+## 12 月 20 日代码收敛重构与开发前瞻治理
+
+按[用户决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md)完成：① 本地 `main` 快进合并 `006`（`db621c7`）并清理积压本地分支（3 个历史草稿保留 `archive/*` 标签）；② 历史机制 v2–v26 / 派生 v2–v17 收敛为 `mechanics_facts_history.py`、`mechanics_profiles_history.py`、`scripts/build_mechanics_history.py`、`tests/test_mechanics_history.py`，路线 A 9 个早期购买脚本合并为 `scripts/purchase_legacy_cli.py`；③ 活跃平铺模块子包化为 `data/decision_match/`、`workflow/decision_match/`、`data/wave/`，并在 `scripts/review_casebook.py` 新增标准库 `entrypoints` 子命令；④ 72 篇已结案历史过渡文档归档至 `docs/archive/history/` 并同步重写全库链接；⑤ 确立“合成沙盒封顶令”“反碎片化工程准则”与 **F1 真人试读 → F2 高确定性典型失误选例器 → F3 最小真实录像桥接试点**。数据口径、模型与 60 场封存状态未改变。
+
 ## 12 月 16 日复盘代码维护
 
 按[用户决定](decisions/2026-12-16-debt-maintenance.md)分项维护，进度只见[计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。[D1 普通练习和赛后账本](carry-integration.md#连续练习和跨题复习)已分开，160 个起点逐项核对，局限和下一步命令见[验证记录](validation-and-delivery.md#复盘代码维护验证)。
@@ -253,9 +257,9 @@
 
 一号位补刀阶段完成 50 场新录像。验证组共 76,165 个候选时点，V6 在 17/20 场改善了 V5 的半秒正补 Brier，平均增益仍低于事前门槛。[六版模型和复验](carry-timing.md)
 
-新录像的两个弹道终点因覆盖不足留在开发阶段。半秒线兵存活通过六场冻结验证，绝对概率校准仍待改进。[校准阶段记录](projectile-flight-calibration.md)
+新录像的两个弹道终点因覆盖不足留在开发阶段。半秒线兵存活通过六场冻结验证，绝对概率校准仍待改进。[校准阶段记录](archive/history/projectile-flight-calibration.md)
 
-前十分钟的 1,323 次验证场发射中，半血以上的兵只有 4 次确认在半秒内死亡，1 次缺证。冻结概率为 7.2%，实际比例最高为 1.4%。[时钟、计数及四档缺证范围](projectile-flight-calibration.md#前十分钟的回顾核查)
+前十分钟的 1,323 次验证场发射中，半血以上的兵只有 4 次确认在半秒内死亡，1 次缺证。冻结概率为 7.2%，实际比例最高为 1.4%。[时钟、计数及四档缺证范围](archive/history/projectile-flight-calibration.md#前十分钟的回顾核查)
 
 一号位云端集成先验收三层地图、盲看答卷和抬手复核工具，原机逐例验收与玩家反馈分别登记。[范围和运行方法](attack-arrival.md#跨地图复盘与六例盲看)
 
@@ -311,11 +315,11 @@
 
 | 阶段 | 总结与验证入口 | 文档覆盖和剩余工作 |
 |---|---|---|
-| 五项工程证据组合，#63含#58–#62 | [组合总结](evidence-integration-20261201.md) · [验收](acceptance/evidence-integration-20261201.json) | 目标、五项范围、保留历史方式、测试/来源核验、能力边界和后续均有记录；已合并 |
+| 五项工程证据组合，#63含#58–#62 | [组合总结](archive/history/evidence-integration-20261201.md) · [验收](acceptance/evidence-integration-20261201.json) | 目标、五项范围、保留历史方式、测试/来源核验、能力边界和后续均有记录；已合并 |
 | 7.42a独立来源与差异，#64 | [主题总结](patch742a-source-delta.md) · [验收](acceptance/patch742a-source-delta-20261201.json) | 固定来源、覆盖人口、API版本缺口、差异、命令和测试完整；旧“回归待做”语句已标为阶段历史；已合并 |
 | 7.42a机制来源连续性，#65 | [主题总结](patch742a-mechanics-continuity.md) · [验收](acceptance/patch742a-mechanics-20261201.json) | 3292行、2069复用候选/427工程复核、旧裁定/14行条件、严格读取与限制清楚；已合并，机制正式准入仍关闭 |
 | 上游7.42地图补缺，#66 | [主题总结](map742-upstream-supplement.md) · [验收](acceptance/map742-upstream-20261201.json) · [65/66组合](acceptance/patch742a-integration-20261201.json) | 来源、对账、8350高度差、格网/营地解释和未证机制完整；已合并，原生树ID兼容不扩大 |
-| 3场7.42a/6999工程回归 | [独立阶段总结](replay742a-regression.md) · [可分发摘要](acceptance/replay742a-regression-20261201.json) | 本次补齐：此前预算与结果分散在决定、计划和本地报告；现在集中记录筛选/排除、累计用量、时钟诊断、覆盖缺口与复核入口；采集已结束 |
+| 3场7.42a/6999工程回归 | [独立阶段总结](archive/history/replay742a-regression.md) · [可分发摘要](acceptance/replay742a-regression-20261201.json) | 本次补齐：此前预算与结果分散在决定、计划和本地报告；现在集中记录筛选/排除、累计用量、时钟诊断、覆盖缺口与复核入口；采集已结束 |
 | 7.42a离线事实报告，#67 | [固定版本文档](https://github.com/xrfc/dota2-timing/blob/cdc6b61e3079d2be439b9ad75a4518af398a1112/docs/replay-fact-report.md) · [固定验收摘要](https://github.com/xrfc/dota2-timing/blob/cdc6b61e3079d2be439b9ad75a4518af398a1112/docs/acceptance/replay-facts-browser-20261201.json) | r2实现、全量自动检查和真实Windows Chrome验收完成：262项交互断言、22张截图、8张助手视觉核对，修复窄屏溢出与刻度过小；3份事实JSON不变。PR未合并，不冒称用户人工体验完成 |
 | 首批41条机制证据审阅 | [阶段总结](patch742a-mechanics-continuity.md#2026-12-01阶段总结首批41条证据审阅) · [摘要](acceptance/patch742a-mechanics-batch1-20261201.json) | 18条来源差异解释、22条范围缩窄建议、1条力丸背刺保留阻断；只读证据阶段已完成，后续严格消费者见下行；原427队列与正式准入不变 |
 | 首批41条机制审阅严格复验，#69 | [严格接口阶段总结](https://github.com/xrfc/dota2-timing/blob/40faea55b145270a7b7720575f0745d66b057aad/docs/mechanics-review-consumer.md) · [固定验收](https://github.com/xrfc/dota2-timing/blob/40faea55b145270a7b7720575f0745d66b057aad/docs/acceptance/mechanics-review-consumer-20261202.json) | 已发布r1并完成1732来源/生产者复验、41行独立对账、137项真实Chrome检查和全量回归；原427条队列及正式准入不变，PR未合并 |
@@ -348,12 +352,12 @@
 
 | 阶段 | 主入口 | 阅读边界 |
 |---|---|---|
-| 2026-11-28研究、B5、M1与27个PR集成 | [阶段收尾](integration-closeout-2026-11-28.md) | 原337场已评分，26来源冻结；完整PR清单和实际冲突保留 |
-| 2026-11-27六轮7.42适配与架构复核 | [阶段总结](development-review-2026-11-27.md) | 日期快照内的未合并/下一步按当时解释，当前状态读计划§7 |
-| U191行动后果研究 | [研究结果](outcome-autotrain.md) | 独立评分与因果收益边界分别记录 |
-| B5复盘、评分器与营地条件 | [B5评分器](b5-decision-scoring.md) · [营地条件](b5-camp-conditions.md) | 实现、案例与真实玩家反馈分开，未完成反馈保留 |
+| 2026-11-28研究、B5、M1与27个PR集成 | [阶段收尾](archive/history/integration-closeout-2026-11-28.md) | 原337场已评分，26来源冻结；完整PR清单和实际冲突保留 |
+| 2026-11-27六轮7.42适配与架构复核 | [阶段总结](archive/history/development-review-2026-11-27.md) | 日期快照内的未合并/下一步按当时解释，当前状态读计划§7 |
+| U191行动后果研究 | [研究结果](archive/history/outcome-autotrain.md) | 独立评分与因果收益边界分别记录 |
+| B5复盘、评分器与营地条件 | [B5评分器](archive/history/b5-decision-scoring.md) · [营地条件](archive/history/b5-camp-conditions.md) | 实现、案例与真实玩家反馈分开，未完成反馈保留 |
 | 行动模型迁移M1 | [M1契约与纯推理](action-model-m1.md) | M2–M4尚未完成，真实兼容矩阵为空 |
-| 早期路线A与MK | [历史阶段记录](plan-history.md) · [M1数据卡](m1-data-card.md) · [M2结果](m2-results.md) · [M2b结果](m2b-results.md) · [机制维护](knowledge-maintenance.md) | 作为历史入口保留，本次不认证所有旧阶段均已满足现行总结模板 |
+| 早期路线A与MK | [历史阶段记录](archive/history/plan-history.md) · [M1数据卡](m1-data-card.md) · [M2结果](m2-results.md) · [M2b结果](m2b-results.md) · [机制维护](archive/history/knowledge-maintenance.md) | 作为历史入口保留，本次不认证所有旧阶段均已满足现行总结模板 |
 
 2026-12-02第二批登记：本阶段文档分支串行全量4409项pytest、22项unittest及Ruff/格式/Node通过，10110文件前后无漂移。随后只补最终排期和验收文字，生产源码与资产未改；这些检查不包含#70独立分支的113项新测试，不将两分支通过数累加。
 

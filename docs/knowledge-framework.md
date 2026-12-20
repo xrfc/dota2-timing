@@ -66,7 +66,7 @@
 
 ## U31：指向方式与物品响应分开
 
-用户确认三项独立记录：能否主动选择敌方单位、是否触发林肯格挡、是否触发莲花反弹。`vocabulary-v2.json`只修订单体指向定义，允许兼容友方目标；具体交互逐项核对，缺证据为未知。原词表/抽取v1保持不变，语义复核引用v2。例子与来源见[复核说明](mechanics-review.md)，用户决定见[U31](decisions/2026-11-01-targeting-interactions.md)。
+用户确认三项独立记录：能否主动选择敌方单位、是否触发林肯格挡、是否触发莲花反弹。`vocabulary-v2.json`只修订单体指向定义，允许兼容友方目标；具体交互逐项核对，缺证据为未知。原词表/抽取v1保持不变，语义复核引用v2。例子与来源见[复核说明](archive/history/mechanics-review.md)，用户决定见[U31](decisions/2026-11-01-targeting-interactions.md)。
 
 ## 6. 第2版证据（MK-T3，2026-11-01）
 

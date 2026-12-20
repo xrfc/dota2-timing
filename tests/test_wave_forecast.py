@@ -8,7 +8,7 @@ import pytest
 from test_whole_wave_review import first, original, unit
 
 from dota_items.data import whole_wave_review as wave
-from dota_items.data.wave_forecast import access_rule, predict
+from dota_items.data.wave.forecast import access_rule, predict
 
 
 def forecast(frames):

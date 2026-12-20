@@ -12,9 +12,9 @@ import pytest
 
 from dota_items.contracts.decision_match import clock
 from dota_items.data.decision_match import windows
-from dota_items.data.decision_match_continuity import history
-from dota_items.workflow import decision_match_world as world
+from dota_items.data.decision_match.state import history
 from dota_items.workflow.decision_match import MatchBook
+from dota_items.workflow.decision_match import world as world
 
 
 def _start(t, match=401):

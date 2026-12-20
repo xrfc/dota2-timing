@@ -1,6 +1,6 @@
 # 交接：7.42知识库更新与视野检验（2026-11-20，Claude→Codex）
 
-2026-11-27：本页保留当时交接，当前顺序已由[计划§7](../development-plan-2026-10-30.md#7-状态表唯一进度来源)和[7.42绑定](../patch-asset-binding.md)替代。Workshop导出已收到，v27当前spec已重建；旧“暂缓地图/等待demo/写操作文件”不再是未开始任务。未裁定语义仍按原证据保留；巨魔减速抗性删除按U183，不把旧核对提醒当成裁定撤回。
+2026-11-27：本页保留当时交接，当前顺序已由[计划§7](../development-plan-2026-10-30.md#7-状态表唯一进度来源)和[7.42绑定](../archive/history/patch-asset-binding.md)替代。Workshop导出已收到，v27当前spec已重建；旧“暂缓地图/等待demo/写操作文件”不再是未开始任务。未裁定语义仍按原证据保留；巨魔减速抗性删除按U183，不把旧核对提醒当成裁定撤回。
 
 用户要求把下面两件事交给Codex继续开发。先读本页，再读[当前状态](../current-status.md)、[开发计划](../development-plan-2026-10-30.md)§0和§7、[7.42影响清单](../patch-7.42-impact.md)。
 
@@ -56,4 +56,4 @@ origin/main
 - Codex复核脚本用`~/.local/bin/codex-prefer`，模型`gpt-6.2-astra`，推理强度high（U180）；只读、空目录、不存会话。
 - 账号ID只在未跟踪的`configs/user.local.json`。
 
-2026-11-20 更新：候选 v27 的已完成项与剩余裁定见[执行顺序](../patch-7.42-plan.md)。旧差异计数由 revision-2 取代。
+2026-11-20 更新：候选 v27 的已完成项与剩余裁定见[执行顺序](../archive/history/patch-7.42-plan.md)。旧差异计数由 revision-2 取代。

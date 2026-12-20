@@ -74,6 +74,6 @@ python3 knowledge/hero-capabilities/draft_assessment.py \
 python3 -m unittest discover -s knowledge/hero-capabilities -p 'test_*.py' -v
 ```
 
-初版 9 项边界测试通过。当前目录已迁入仓库，作为独立能力理解与知识候选模块；不属于正式工程包，也未接入真实训练入口。迁移及路径映射见[知识维护与路径清单](../../docs/knowledge-maintenance.md)，冷启动用途见[训练用途说明](../../docs/knowledge-cold-start.md)。回放证据和真实训练准入状态未改变。
+初版 9 项边界测试通过。当前目录已迁入仓库，作为独立能力理解与知识候选模块；不属于正式工程包，也未接入真实训练入口。迁移及路径映射见[知识维护与路径清单](../../docs/archive/history/knowledge-maintenance.md)，冷启动用途见[训练用途说明](../../docs/archive/history/knowledge-cold-start.md)。回放证据和真实训练准入状态未改变。
 
 下一步按当前官网快照共同核验能力机制、目标方向和限制，逐批将待核验线索变成有依据的判断规则。历史版本映射与回放适配后置；保留原始快照便于后续比较。

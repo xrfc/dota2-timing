@@ -9,8 +9,8 @@ from test_decision_match_contract import edit
 
 from dota_items.contracts.decision_match import PRIMARY, clock
 from dota_items.data.decision_match import forecast
-from dota_items.workflow import decision_match_world as world
 from dota_items.workflow.decision_match import MatchBook
+from dota_items.workflow.decision_match import world as world
 
 
 def facts_at(m, index, plus=0):

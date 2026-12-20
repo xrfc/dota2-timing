@@ -1,7 +1,7 @@
 # 版本化任务契约（2026-10-20）
 
 
-> 2026-10-27目标同步：注意地图与走位倾向的新任务尚未注册，COACH-01～06只是开发编号，不是可运行task_id。待案例评审确认英雄/角色/补丁、决策tick、窗口、标签、可知字段与划分后单独版本化；旧购买任务不改名或扩用途。新研究流程见[模型](model-foundation.md)§13。
+> 2026-10-27目标同步：注意地图与走位倾向的新任务尚未注册，COACH-01～06只是开发编号，不是可运行task_id。待案例评审确认英雄/角色/补丁、决策tick、窗口、标签、可知字段与划分后单独版本化；旧购买任务不改名或扩用途。新研究流程见[模型](archive/history/model-foundation.md)§13。
 
 ## 2026-10-21 新登记任务
 
@@ -127,4 +127,4 @@ python scripts/model_foundation.py inspect --model MODEL.json
 
 ## 2026-10-27专用取证schema非训练任务
 
-decision-live-probe/1和decision-state-card/1是[状态卡](decision-state-card-2026-10-27.md)的专用展示/取证结构，不是新增task_id；既有任务注册、默认校验及训练授权不变。候选行动任务、范围、标签、划分、窗口与收益口径仍依草案待确认。
+decision-live-probe/1和decision-state-card/1是[状态卡](archive/history/decision-state-card-2026-10-27.md)的专用展示/取证结构，不是新增task_id；既有任务注册、默认校验及训练授权不变。候选行动任务、范围、标签、划分、窗口与收益口径仍依草案待确认。

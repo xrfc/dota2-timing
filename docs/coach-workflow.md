@@ -5,14 +5,14 @@
 
 ## 2026-10-13 进度同步
 
-正式训练工作流不变。新增独立[数据可行性审计](data-feasibility.md)及[标签语义核验](data-semantics.md)，输出不直接作为训练样本或准入收据。
+正式训练工作流不变。新增独立[数据可行性审计](archive/history/data-feasibility.md)及[标签语义核验](archive/history/data-semantics.md)，输出不直接作为训练样本或准入收据。
 
 > v0.4 数据准备更新：`prepare` 已实现单文件清洗/特征/标签；`build-samples` 输出固定 split 的训练数组和 train-only 预处理。输入、错误策略、任务 mask 和操作示例以[数据管线](data-pipeline.md)为准。实际模型与真实字段验收仍待完成。
 
 本阶段提供数据和程序执行管线。特征窗口、初始标签策略和预处理已实现；训练算法、网络结构和模型权重由下一阶段实现。
 程序可在本地或云端的 Python 环境运行；当前通过文件夹接入回放，尚无网页上传服务。
 
-核对日期：2026-10-02。实际完成度见[项目状态](project-status.md)，字段与限制见[数据契约](data-contracts.md)，技术取舍见[选型路线](long-term-roadmap.md)。
+核对日期：2026-10-02。实际完成度见[项目状态](archive/history/project-status.md)，字段与限制见[数据契约](data-contracts.md)，技术取舍见[选型路线](archive/history/long-term-roadmap.md)。
 
 ## 1. 安装与离线验证
 
@@ -124,7 +124,7 @@ datasets/<dataset-id>/
 `coach-match/1` 是数据集声明的观测契约名称，目前没有完整的 Pydantic Match 类或独立 Schema。
 比赛必须包含 `match_id`、`duration`、`players`；玩家需要有效 `player_slot`、`hero_id`。
 `purchase_log` 缺失会记录警告并阻止该玩家成为训练参考；位置/经济通道可缺失。
-Gem 的导出版本为 `gem-adapter/3.0`；新增上下文与玩家视角见[接入说明](observer-context.md)。
+Gem 的导出版本为 `gem-adapter/3.0`；新增上下文与玩家视角见[接入说明](archive/history/observer-context.md)。
 
 | 通道 | 字段 | 语义 |
 |---|---|---|
@@ -307,4 +307,4 @@ Gem 的原始购买流程来自已有项目；新增位置/经济字段的真实
 
 ## 2026-10-27决策状态卡接口
 
-新增本地状态卡与真实两场现场取证，不变更原训练编排或默认数据契约。当前可展示源一致血量/等级、技能CD和TP充能；mana单位、完整就绪、到场与收益仍受限。入口和验收见[状态卡](decision-state-card-2026-10-27.md)，工程通过不升级训练或建议质量。
+新增本地状态卡与真实两场现场取证，不变更原训练编排或默认数据契约。当前可展示源一致血量/等级、技能CD和TP充能；mana单位、完整就绪、到场与收益仍受限。入口和验收见[状态卡](archive/history/decision-state-card-2026-10-27.md)，工程通过不升级训练或建议质量。

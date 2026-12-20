@@ -6,7 +6,7 @@ import pytest
 from test_whole_wave_review import first, original
 
 from dota_items.data import whole_wave_review as wave
-from dota_items.data.wave_observation import diagnose
+from dota_items.data.wave.forecast import diagnose
 
 
 def grade(frames, opposing=None):

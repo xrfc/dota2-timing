@@ -7,10 +7,9 @@ from test_decision_match_action_chain import _node
 from test_decision_match_checks import consume
 
 from dota_items.contracts.decision_match import clock
-from dota_items.data.decision_match_ranking import rank
-from dota_items.data.decision_match_scores import blind_metrics
-from dota_items.workflow import decision_match_world as world
+from dota_items.data.decision_match.scoring import blind_metrics, rank
 from dota_items.workflow.decision_match import MatchBook
+from dota_items.workflow.decision_match import world as world
 
 
 def _sample(changes, match=401):

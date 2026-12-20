@@ -390,6 +390,7 @@ def main():
             "continuous-trace",
             "feasibility-empty",
             "feasibility-synthetic",
+            "entrypoints",
         ],
     )
     parser.add_argument("--directory", type=Path)
@@ -423,10 +424,70 @@ def main():
             "continuous-trace",
             "feasibility-empty",
             "feasibility-synthetic",
+            "entrypoints",
         )
         and args.directory is not None
     ):
         parser.error("合成示例不接受复盘目录。")
+    if args.command == "entrypoints":
+        summary = {
+            "schema": "review-entrypoints/1",
+            "north_star": "F1 真人试读 -> F2 高确定性典型失误选例 -> F3 最小真实录像桥接",
+            "active": [
+                {
+                    "id": "review-center",
+                    "role": "一号位合成复盘中心（六段对局进程 / 连续五分钟 / 单点练习）",
+                    "command": (
+                        "PYTHONPATH=src .venv/bin/python -B -S "
+                        "scripts/review_casebook.py center --port 18773"
+                    ),
+                    "archive_required": False,
+                },
+                {
+                    "id": "player-readthrough",
+                    "role": "F1 优先级：8 例 7.42a 真实开发局盲读（本地私有答案，不外传）",
+                    "command": (
+                        "PYTHONPATH=src .venv/bin/python "
+                        "scripts/review_player_readthrough.py --help"
+                    ),
+                    "archive_required": True,
+                },
+                {
+                    "id": "full-check",
+                    "role": "全库串行工程验收（Ruff / pytest / unittest / Node）",
+                    "command": (
+                        "env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY "
+                        "NO_PROXY='*' no_proxy='*' PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 "
+                        ".venv/bin/python scripts/check.py --scope all"
+                    ),
+                    "archive_required": False,
+                },
+            ],
+            "optional_local": [
+                {
+                    "id": "center-with-local",
+                    "role": "在复盘中心同时挂接已验签开局四图与中期开发复盘册",
+                    "command": (
+                        "PYTHONPATH=src .venv/bin/python "
+                        "scripts/review_casebook.py center --port 18773 --with-local"
+                    ),
+                },
+                {
+                    "id": "carry-maps",
+                    "role": "独立开局四图跨图回看服务",
+                    "command": (
+                        "PYTHONPATH=src .venv/bin/python "
+                        "scripts/review_carry_maps.py serve --with-single"
+                    ),
+                },
+            ],
+            "legacy_consolidated": [
+                "scripts/build_mechanics_history.py (facts v2-v26, derived v2-v17)",
+                "scripts/purchase_legacy_cli.py (9 legacy Track A purchase commands)",
+            ],
+        }
+        sys.stdout.buffer.write(json_bytes(summary))
+        return
     if args.command in ("feasibility-empty", "feasibility-synthetic"):
         from dota_items.workflow.decision_pilot import rehearsal
 
@@ -435,7 +496,7 @@ def main():
         )
         return
     if args.command == "match-audit":
-        from dota_items.workflow.decision_match_audit import match_audit
+        from dota_items.workflow.decision_match.audit import match_audit
 
         sys.stdout.buffer.write(json_bytes(match_audit(details=args.details)))
         return

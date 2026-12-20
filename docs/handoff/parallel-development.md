@@ -6,7 +6,7 @@
 
 2026-12-08复盘架构接口维护：contracts版本／身份契约、data父研究视图、modeling候选／推理／工件、workflow工程入口的所有权与协作验收见[专项接口](../review-study-architecture.md)。本轮三个执行者只新增各自文件，当前执行者串行整合架构登记、检查scope和文档；最终全量验收仍按前后文件指纹判断是否发生写入漂移。旧冻结源码不搬迁、不覆盖。
 
-2026-11-26 整理：按 U135 本地使用功能分支＋PR，单 worktree 与共享 index 不变；Git 操作串行。旧 10 月 30 日 main-only 状态已被取代，保留在[历史记录](../git-maintenance-2026-10-30.md)。当前流程见[分支契约](ai-temp-branch-contract.md)。
+2026-11-26 整理：按 U135 本地使用功能分支＋PR，单 worktree 与共享 index 不变；Git 操作串行。旧 10 月 30 日 main-only 状态已被取代，保留在[历史记录](../archive/history/git-maintenance-2026-10-30.md)。当前流程见[分支契约](ai-temp-branch-contract.md)。
 
 
 更新：2026-10-28，用户取消其他开发者停写确认门禁；下方历史授权记录不恢复该要求。保持一个工作区、同一时刻一个检出分支和现有环境；不拆仓库或 worktree。
@@ -74,18 +74,18 @@ examples/model-foundation-lineup.json、docs/model-foundation.md。
 
 ## 2026-10-22整局实验模块补充
 
-`src/dota_items/experiments/`为跨模块编排，按共享范围串行协调；`modeling/whole_log_comparison.py`为模型专属纯计算。整局实验脚本只保留CLI／兼容导出。用户已确认本轮无其他开发者，由当前执行者串行整理；此确认不构成未来永久独占授权。入口与专项范围见[实验层维护](../experiment-maintenance.md)。
+`src/dota_items/experiments/`为跨模块编排，按共享范围串行协调；`modeling/whole_log_comparison.py`为模型专属纯计算。整局实验脚本只保留CLI／兼容导出。用户已确认本轮无其他开发者，由当前执行者串行整理；此确认不构成未来永久独占授权。入口与专项范围见[实验层维护](../archive/history/experiment-maintenance.md)。
 
 ## 2026-10-27状态卡文件归属补充
 
-本轮新增sources/decision_state_capture.py、data/decision_state.py、scripts/probe_decision_state.py、scripts/build_decision_state_cards.py及对应decision_state测试为数据侧专属；既有gem_capture/2和冻结compat副本保持原字节。应用页面、公共导航/API/验收和本协议修改沿用本轮已获确认的串行停写窗口，不构成未来永久独占。新raw探针、旧包和生产者实现各自保留指纹；正常开发不得覆盖历史capture或把后一个tick送入当前卡。完整接口和验收入口见[状态卡交付](../decision-state-card-2026-10-27.md)。
+本轮新增sources/decision_state_capture.py、data/decision_state.py、scripts/probe_decision_state.py、scripts/build_decision_state_cards.py及对应decision_state测试为数据侧专属；既有gem_capture/2和冻结compat副本保持原字节。应用页面、公共导航/API/验收和本协议修改沿用本轮已获确认的串行停写窗口，不构成未来永久独占。新raw探针、旧包和生产者实现各自保留指纹；正常开发不得覆盖历史capture或把后一个tick送入当前卡。完整接口和验收入口见[状态卡交付](../archive/history/decision-state-card-2026-10-27.md)。
 
 本轮数据侧新增`data/decision_comparison.py`、`scripts/build_decision_comparisons.py`、`scripts/audit_decision_mana.py`及对应测试；页面/样式、全部相关文档、最终全量验收由当前执行者串行集成。已封存旧解析器与probe源码不修改，新产物独立留存。
 
 ### 2026-10-27案例评审追补
 
-新增scripts/revise_decision_review.py及对应测试为数据侧；examples修订规格、页面/文档/服务切换由当前执行者沿用本轮停写授权串行集成。 详见[对照包追加反馈](../decision-comparison-2026-10-27.md)。
+新增scripts/revise_decision_review.py及对应测试为数据侧；examples修订规格、页面/文档/服务切换由当前执行者沿用本轮停写授权串行集成。 详见[对照包追加反馈](../archive/history/decision-comparison-2026-10-27.md)。
 
 ### 2026-10-27英雄集中面板
 
-当前执行者沿用本轮已确认的串行停写授权，仅修改评审页三份资源、页面专项测试与入口/状态/协作/验收文档；无新依赖或共享数据契约变更。8769重新加载页面、8768保留。当前UI证据与复现入口见[集中面板](../decision-comparison-2026-10-27.md#地图选中英雄与集中状态面板2026-10-27)；旧封存包不更新指纹，当前页面身份由新验收收据绑定。
+当前执行者沿用本轮已确认的串行停写授权，仅修改评审页三份资源、页面专项测试与入口/状态/协作/验收文档；无新依赖或共享数据契约变更。8769重新加载页面、8768保留。当前UI证据与复现入口见[集中面板](../archive/history/decision-comparison-2026-10-27.md#地图选中英雄与集中状态面板2026-10-27)；旧封存包不更新指纹，当前页面身份由新验收收据绑定。

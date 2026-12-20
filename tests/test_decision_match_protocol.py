@@ -10,8 +10,7 @@ import pytest
 from decision_loopback import cli, running_service
 
 from dota_items.contracts import decision_match as wire
-from dota_items.data.decision_match_ranking import rank
-from dota_items.data.decision_match_scores import blind_metrics
+from dota_items.data.decision_match.scoring import blind_metrics, rank
 from dota_items.workflow.decision_center import UI
 from dota_items.workflow.decision_match import MatchBook
 

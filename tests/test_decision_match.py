@@ -8,9 +8,9 @@ import pytest
 from dota_items.contracts.decision_match import CHAPTERS, Start, clock
 from dota_items.data.decision_match import forecast, windows
 from dota_items.storage import json_bytes
-from dota_items.workflow import decision_match_world as sources
 from dota_items.workflow.decision_case import OutOfSequence
 from dota_items.workflow.decision_match import MatchBook
+from dota_items.workflow.decision_match import world as sources
 
 
 def moment(match=401, index=0, plus=0):

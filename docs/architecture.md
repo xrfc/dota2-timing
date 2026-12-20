@@ -1,23 +1,25 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-16）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-20）
+
+> **反碎片化子包演进准则（2026-12-20）**：活跃领域代码优先在既有子包（如 `data/decision_match/`、`workflow/decision_match/`、`data/wave/`）及既有主 CLI 子命令内演进；除受冻结产物 `PRODUCER_PATHS`/`PRODUCER_FILES` 锁定的历史模块外，禁止在 `data/`、`workflow/`、`scripts/`、`docs/` 顶层平铺新建单次版本号文件。历史机制 v2–v26 已收敛至 `mechanics_facts_history.py`、`mechanics_profiles_history.py`、`scripts/build_mechanics_history.py` 与 `tests/test_mechanics_history.py`；早期 9 个购买脚本已收敛至 `scripts/purchase_legacy_cli.py`。
 
 ## 同一场的分步揭晓
 
 [六段规则表](../src/dota_items/workflow/review_casebook_ui/match-contract-v1.json)供页面和 Node 读入，逐项对照 Python 契约。规则表只含稳定字段。分步观察、离线证据和页面结果各有独立检查。[维护与反例](carry-integration.md#核对六段协议)保留导航、输入边界及缺证说明。
 
-普通票据逐层只投影本题事件，跨题时间线只在显式总结和离线账本中展开。[离线证据复核](../src/dota_items/data/decision_match_proof.py)独立使用公开事件和本方状态，按每个截止时钟核对主问题的明确结论。它不调用生成窗口的函数、不读取手写参照。预判先冻结，证据核对后才能记分，排序内部还会独立筛去证据不符的主问题。
+普通票据逐层只投影本题事件，跨题时间线只在显式总结和离线账本中展开。[离线证据复核](../src/dota_items/data/decision_match/proof.py)独立使用公开事件和本方状态，按每个截止时钟核对主问题的明确结论。它不调用生成窗口的函数、不读取手写参照。预判先冻结，证据核对后才能记分，排序内部还会独立筛去证据不符的主问题。
 
-[离线返线复核](../src/dota_items/data/decision_match_return_proof.py)从每个窗口内已确认的位置、兵线和定向收款重建同一趟行程，同时复验中间结论与最终结果。证据不足时不允许用封窗记录给出确定的否定答案。支援以第一条耗时和目的地均成立的路线核对参战。浏览器选择赛后片段时也从已揭晓事件重新检查主问题。
+[离线返线复核](../src/dota_items/data/decision_match/proof.py)从每个窗口内已确认的位置、兵线和定向收款重建同一趟行程，同时复验中间结论与最终结果。证据不足时不允许用封窗记录给出确定的否定答案。支援以第一条耗时和目的地均成立的路线核对参战。浏览器选择赛后片段时也从已揭晓事件重新检查主问题。
 
 [六段协议](acceptance/decision-progression-plan-001.json)走路线 B，使用 `carry-journey/1` 与 `carry-journey-report/1`。保留原中心、连续练习和 600–899 秒捕获协议。独立合成来源的三个时钟只按登记校准，不能外推到其他录像。
 
 | 层 | 可以读到什么 | 边界与验证 |
 |---|---|---|
 | [标准库契约](../src/dota_items/contracts/decision_match.py) | 观察者与来源、章节、绝对起点、目标、批次、英雄实体与生命段、发生／接收／可确认时钟 | 题号绑定来源与版本，事件键跨相邻起点不变。暂停只推进包时钟。同包不编造先后 |
-| [世界与采样](../src/dota_items/workflow/decision_match_world.py) | 目录只含预排身份和时刻。首看取本人和可见单位、过去露头、资源和条件。指令和结果各有读取入口 | [离路来源](../src/dota_items/workflow/decision_match_exit.py)由[桥接器](../src/dota_items/workflow/decision_match_bridge.py)按原 DecisionCase 与 PracticeBook 验签，首看不取后窗。世界按绝对时刻生成一次，重叠只作裁切 |
-| [纯数据](../src/dota_items/data/decision_match.py) | 首看试判只接状态。[状态](../src/dota_items/data/decision_match_state.py)、[跨窗核对](../src/dota_items/data/decision_match_continuity.py)和[账本](../src/dota_items/data/decision_match_ledger.py)先验字段与时钟，行动最晚 +10，结果 +30 | 6/8/20/30 秒窗按最早能确认时刻截断，事实先后看发生时钟。只有完整封口且无中断才用缺席作否定。[离路九问](../src/dota_items/data/decision_match_return.py)按同一趟核。缺动作、结果、完整性分别处理 |
-| [分步服务](../src/dota_items/workflow/decision_match.py) | 沿用[单次票据](../src/dota_items/workflow/decision_case.py)的页签、递增版本和选择。每步验证后才换票 | 预排起点 → 观察 → 指令 → 结果。赛后单独请求本场重点或含全场依据的总结。答案不在请求契约中。配套[命令入口](../scripts/review_casebook.py) |
+| [世界与采样](../src/dota_items/workflow/decision_match/world.py) | 目录只含预排身份和时刻。首看取本人和可见单位、过去露头、资源和条件。指令和结果各有读取入口 | [离路来源](../src/dota_items/workflow/decision_match/world.py)由[桥接器](../src/dota_items/workflow/decision_match/world.py)按原 DecisionCase 与 PracticeBook 验签，首看不取后窗。世界按绝对时刻生成一次，重叠只作裁切 |
+| [纯数据](../src/dota_items/data/decision_match/__init__.py) | 首看试判只接状态。[状态](../src/dota_items/data/decision_match/state.py)、[跨窗核对](../src/dota_items/data/decision_match/state.py)和[账本](../src/dota_items/data/decision_match/state.py)先验字段与时钟，行动最晚 +10，结果 +30 | 6/8/20/30 秒窗按最早能确认时刻截断，事实先后看发生时钟。只有完整封口且无中断才用缺席作否定。[离路九问](../src/dota_items/data/decision_match/proof.py)按同一趟核。缺动作、结果、完整性分别处理 |
+| [分步服务](../src/dota_items/workflow/decision_match/__init__.py) | 沿用[单次票据](../src/dota_items/workflow/decision_case.py)的页签、递增版本和选择。每步验证后才换票 | 预排起点 → 观察 → 指令 → 结果。赛后单独请求本场重点或含全场依据的总结。答案不在请求契约中。配套[命令入口](../scripts/review_casebook.py) |
 | [浏览器](../src/dota_items/workflow/review_casebook_ui/match.js) | 控制当前题与已揭晓层。map、guide、view 只用已放行的层 | checks、outcomes、review 独立重算四窗、证据键与排序，不能只验传输摘要。简版重点只给定位，不从单一时刻推断结论。总结含全场三层明细 |
-| [离线评估](../src/dota_items/workflow/decision_match_audit.py) | 只给事前状态与全部预排问题上锁，再开放后窗。按本场[排序](../src/dota_items/data/decision_match_ranking.py)，最后读手写核对表[评分](../src/dota_items/data/decision_match_scores.py) | 核验登记内容、首看、全体证据和排序摘要。只读工程核对表，真实资料不在输入内 |
+| [离线评估](../src/dota_items/workflow/decision_match/audit.py) | 只给事前状态与全部预排问题上锁，再开放后窗。按本场[排序](../src/dota_items/data/decision_match/scoring.py)，最后读手写核对表[评分](../src/dota_items/data/decision_match/scoring.py) | 核验登记内容、首看、全体证据和排序摘要。只读工程核对表，真实资料不在输入内 |
 
 开局只比较两人起始和当前的位置。目标在视野中时，单位类型、阵营和兵批应符合题意。只见到另一代不能替代当前目标。对重复收款，先在同题、同人同代、同一生命段和已确认范围按目标实体及代次分组，再查地点、兵批与先后。杂项标签不准掩盖第二笔款。金额仍合计。核对单发致死收款还须确认收款所在秒的观察已收齐。支援参与须核实际伤害且已排除更早的结束记录。后段缺口不抹去早先已足够的证据。
 
@@ -114,9 +116,9 @@
 
 一号位接线后的出刀复盘属路线 B。读取器绑定原生录像与己方视野，数据模块逐秒比较残血、伤害和几何距离，工作流按冻结回执分发当秒证据和录像核验。[契约与复验](last-hit-window.md)
 
-2026-11-28组合更新：M1契约／纯推理已入本次集成；原26个U191来源保持冻结，当前工程复盘使用版本化入口。[迁移与低耦合边界](integration-closeout-2026-11-28.md#集成中的实际冲突)。下文历史评审计数只代表当时，当前统计由登记表生成。
+2026-11-28组合更新：M1契约／纯推理已入本次集成；原26个U191来源保持冻结，当前工程复盘使用版本化入口。[迁移与低耦合边界](archive/history/integration-closeout-2026-11-28.md#集成中的实际冲突)。下文历史评审计数只代表当时，当前统计由登记表生成。
 
-当前产品优先级：路线B一号位意识决策复盘；路线A暂停，保留代码和历史能力。近期代码、证据成果及结构评审集中见[2026-12-07阶段总结与架构债](development-review-2026-12-07.md)；[11月27日总结](development-review-2026-11-27.md)保留为历史快照。本页描述当前结构，历史每轮验收保留在各专项文档。
+当前产品优先级：路线B一号位意识决策复盘；路线A暂停，保留代码和历史能力。近期代码、证据成果及结构评审集中见[2026-12-07阶段总结与架构债](development-review-2026-12-07.md)；[11月27日总结](archive/history/development-review-2026-11-27.md)保留为历史快照。本页描述当前结构，历史每轮验收保留在各专项文档。
 
 路线 B 的行动比较、因素表和逐段复核格式见[决策总架构](decision-framework.md)。
 
@@ -183,9 +185,9 @@
 <!-- track-table: generated by dota_items.architecture.track_table(); python scripts/architecture_stats.py --write -->
 | 线 | 名称 | 模块数（活跃/仅维护） | 脚本数 |
 |---|---|---|---|
-| `shared` | 共享底座 | 162 / 23 | 82 |
-| `recommend` | 路线A 推荐 | 18 / 36 | 38 |
-| `awareness` | 路线B 意识决策 | 269 / 3 | 141 |
+| `shared` | 共享底座 | 149 / 10 | 40 |
+| `recommend` | 路线A 推荐 | 18 / 36 | 32 |
+| `awareness` | 路线B 意识决策 | 258 / 3 | 141 |
 <!-- /track-table -->
 
 依赖规则：
@@ -233,7 +235,7 @@
 | 决策时视图（B） | `data/patch_decision_{source,view,context,validation}.py` | 来源→观察者/time/tick投影→静态区域组合→核验；不能注入未来动态营地状态 |
 | 编排和发布（捕获/时点属B，机制属共享） | `scripts/capture_tree_probe.py`、`capture_patch_evidence.py`、`build_patch_decision_audit.py`、`build_mechanics_evidence_assets.py` | 固定输入、调用下层、发布独立产物。历史动态调用已有[合成检查](review-study-recovery.md#冻结调用与合成接口检查)，具名接口留给新生产者 |
 
-API与专项验收依次见[绑定](patch-asset-binding.md)、[行动资产](patch-review-assets.md)、[补证](patch-evidence-followup.md)、[时点接口](patch-decision-evidence.md)、[机制准入](mechanics-evidence-admission.md)、[原始探针](patch-tree-probe.md)。这些是不同能力的证据链，不能因最后一个环节通过就自动开放7.42模型。
+API与专项验收依次见[绑定](archive/history/patch-asset-binding.md)、[行动资产](archive/history/patch-review-assets.md)、[补证](archive/history/patch-evidence-followup.md)、[时点接口](archive/history/patch-decision-evidence.md)、[机制准入](archive/history/mechanics-evidence-admission.md)、[原始探针](archive/history/patch-tree-probe.md)。这些是不同能力的证据链，不能因最后一个环节通过就自动开放7.42模型。
 
 2026-11-30新增昼夜来源派生：共享 `data.daynight_source` 做纯转换，`data.daynight_source_io` 做精确旧来源及新回执核验，B线 `experiments.awareness.daynight_source` 注入用途门禁并发布，`build_daynight_source.py` 仅收参数。仅登记新派生产物，未修改旧解析器或冻结源码；详见[接口](viewer-wire-and-tree-identity.md#2026-11-30昼夜来源id显式派生)。
 

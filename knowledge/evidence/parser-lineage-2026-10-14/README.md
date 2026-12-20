@@ -6,4 +6,4 @@
 
 Parse中的PURCHASE投影及首次库存补写流入CreateParsedDataBlob.handlePurchase。
 不证明API采用该部署版本，不证明引擎事件等同于合成、交付或可使用时间。
-结论与训练阻塞见[训练前清单](../../../docs/pretraining-readiness.md)。
+结论与训练阻塞见[训练前清单](../../../docs/archive/history/pretraining-readiness.md)。

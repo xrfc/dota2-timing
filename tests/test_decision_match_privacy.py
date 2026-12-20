@@ -12,8 +12,8 @@ from decision_loopback import cli, request, running_service, ticket
 from test_decision_match import moment
 
 from dota_items.contracts.decision_match import clock
-from dota_items.workflow import decision_match_world as world
 from dota_items.workflow.decision_match import MatchBook
+from dota_items.workflow.decision_match import world as world
 
 CHANGES = {"hidden": 0, "money": 1, "death": 7, "buyback": 7, "order": 5}
 

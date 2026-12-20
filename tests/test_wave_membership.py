@@ -6,9 +6,11 @@ from copy import deepcopy
 import pytest
 from test_whole_wave_review import frame, original, unit
 
-from dota_items.data import wave_forecast, wave_history, wave_tracks
-from dota_items.data import wave_membership as members
 from dota_items.data import whole_wave_review as wave
+from dota_items.data.wave import forecast as wave_forecast
+from dota_items.data.wave import history as wave_history
+from dota_items.data.wave import tracks as members
+from dota_items.data.wave import tracks as wave_tracks
 from dota_items.workflow import lane_forecast_cases as cases
 from dota_items.workflow import wave_geometry as workflow
 

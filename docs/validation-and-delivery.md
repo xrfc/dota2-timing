@@ -248,14 +248,14 @@ verification.json、preservation.json、document-audit.json、audit-differences.
 
 新增12项测试，全项目329项通过；Ruff/格式检查通过。固定7场重跑并精确复现，
 来源哈希与诊断不输出账号检查通过。train/validation重叠9人、train/test重叠4人，
-已接入阻塞而非修改原划分。未提交、推送或训练。详见[就绪清单](pretraining-readiness.md)。
+已接入阻塞而非修改原划分。未提交、推送或训练。详见[就绪清单](archive/history/pretraining-readiness.md)。
 
 ## 2026-10-14 训练前预检（本地）
 
 新增12项测试，全量317项通过（工程289、学习Python10、知识12、JS6），Ruff与格式通过。
 固定10场离线预检保留7场预演、3场排除，split=5/1/1、39英雄词表、80列，全标签未知。
 重复离线结果精确一致，来源/代码哈希核对通过；旧训练入口拒绝预演文件的回归通过。
-固定上游解析器源码证据不等于部署版本或真实成装认证；完整待办见[训练前就绪清单](pretraining-readiness.md)。
+固定上游解析器源码证据不等于部署版本或真实成装认证；完整待办见[训练前就绪清单](archive/history/pretraining-readiness.md)。
 未提交、推送或训练；以下10月13日交付仍为当时远端状态。
 
 ## 2026-10-13 整体检查与分支交付
@@ -284,7 +284,7 @@ verification.json、preservation.json、document-audit.json、audit-differences.
 通过：工程241、学习Python 10、知识12、JavaScript 6，共269项；Ruff/237文件格式通过。
 实际获取公开主宰列表后固定前三场，3次详情获取均成功；真实审计中3场均有日志且均不足30分钟。
 来源/选择/文件哈希见[机器记录](acceptance/data-feasibility-2026-10-13.json)，
-可运行命令和语义边界见[使用说明](data-feasibility.md)。
+可运行命令和语义边界见[使用说明](archive/history/data-feasibility.md)。
 首次网络读取遇到环境NO_PROXY的IPv6条目解析问题，仅对子进程设置
 `NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` 后重试成功，未修改全局配置。
 未训练、未客户端核验、未推送/合并或运行远端CI；原数据准入保持held。
@@ -345,7 +345,7 @@ verification.json、preservation.json、document-audit.json、audit-differences.
 该收据的 `base_commit=112056a…` 是验收时未提交改动的父提交；逐文件哈希对应最终
 `47b8f7f`，应同时检查文件身份，不能仅凭base_commit认为当时只有契约实现。
 6个已运行案例属于开发回归；HTML生成与转义已检查，浏览器视觉检查、客户端机制核验和
-独立推荐质量评估尚未完成。下一阶段出口以[质量评审流程](recommendation-quality-review.md)为准。
+独立推荐质量评估尚未完成。下一阶段出口以[质量评审流程](archive/history/recommendation-quality-review.md)为准。
 
 本日只读核对：远端main为 `c6a5e1ff5eaa597d6c68567ef00f3acc973a64c9`；
 [PR #6](https://github.com/xrfc/dota2-timing/pull/6)仍开放，base为main，head为
@@ -353,7 +353,7 @@ verification.json、preservation.json、document-audit.json、audit-differences.
 其[检查](https://github.com/xrfc/dota2-timing/actions/runs/38065310259)成功，
 但对象是该文档PR，不包含本地推荐器，不能用作本地提交的远程CI证明。
 
-推荐入口复现见[使用说明](lineup-recommendation.md)；以下按日期保留原基础设施证据。
+推荐入口复现见[使用说明](archive/history/lineup-recommendation.md)；以下按日期保留原基础设施证据。
 
 ## 知识迁入与冷启动候选检查（2026-10-10）
 
@@ -365,7 +365,7 @@ verification.json、preservation.json、document-audit.json、audit-differences.
 - 已初始化的空临时工作区 doctor 通过，验证比赛数为0；这不是八场回放审计。
 - 学习页面重新生成；相对路径检查通过。精确计数和来源范围见[本轮记录](../knowledge/maintenance-verification.json)。
 
-本轮改动不触碰新比赛采集／固定回放回归的配置触发路径。远端合并结果与 CI 以本轮 [PR #5](https://github.com/xrfc/dota2-timing/pull/5) 及精确提交的 Actions 为准；知识说明和训练用途见[冷启动文档](knowledge-cold-start.md)。
+本轮改动不触碰新比赛采集／固定回放回归的配置触发路径。远端合并结果与 CI 以本轮 [PR #5](https://github.com/xrfc/dota2-timing/pull/5) 及精确提交的 Actions 为准；知识说明和训练用途见[冷启动文档](archive/history/knowledge-cold-start.md)。
 
 ## 历史主干验证（2026-10-09）
 
@@ -495,7 +495,7 @@ Windows 的解释器路径为 `.venv/Scripts/python.exe`。只核对 JSON 工作
 ## 2026-10-22：整局实验编排层结构整理
 
 用户确认本轮仅一个执行者，串行完成跨模块整理；未安装依赖、未真实训练、未提交或推送。
-当前入口及API见[实验层维护](experiment-maintenance.md)。旧CLI兼容，研究协议与历史产物不变。
+当前入口及API见[实验层维护](archive/history/experiment-maintenance.md)。旧CLI兼容，研究协议与历史产物不变。
 
 - 最终全量：1043 pytest＋22学习/知识＋6 JS＝1071项通过，Ruff及406文件格式检查通过。
 - 前后865份源码／文档指纹一致；2014份旧输入／交接文件不变。
@@ -557,7 +557,7 @@ PR目标：[现有PR #7](https://github.com/xrfc/dota2-timing/pull/7)，`feat/pu
 - 统一检查使用既有`.venv/bin/python scripts/check.py`。本轮终态、逐套结果、受测tracked/untracked交付文件前后集合与SHA-256、冻结输入及案例包保护、真实HTTP和案例兼容核验统一见`reports/decision-review-acceptance-2026-10-27-v1/`，以`acceptance.json`为准；无通过收据不把专项升级为全量。
 - 真实浏览器视觉/点击验收仍被导航策略阻塞，HTTP/DOM桩不能替代；游戏语义评审、COACH-03任务冻结、新模型和独立复盘质量未完成。
 
-操作及字段边界见[本轮数据侧交付](data-decision-cases-2026-10-27.md)。此记录在全量检查前写入并纳入指纹，不在验收后改写受测文档。
+操作及字段边界见[本轮数据侧交付](archive/history/data-decision-cases-2026-10-27.md)。此记录在全量检查前写入并纳入指纹，不在验收后改写受测文档。
 
 ## 2026-10-27 字段清单、增强两例与训练草案
 
@@ -565,17 +565,17 @@ PR目标：[现有PR #7](https://github.com/xrfc/dota2-timing/pull/7)，`feat/pu
 
 统一工程检查、前后tracked/untracked指纹、旧案例与raw保护、两例原decision_input兼容、事件截止/隐藏眼雾/未来端点隔离和真实HTTP记录见`reports/decision-enhanced-acceptance-2026-10-27-v1/acceptance.json`及同目录日志；以终态收据为准，文档先于全量窗口写入。浏览器视觉/点击仍未认证，HTTP/DOM不代替游戏语义验收。
 
-交付入口：[字段可用性](decision-field-readiness-2026-10-27.md)、[研究任务草案](archive/history/decision-training-task-draft-2026-10-27.md)。未提交、推送、安装依赖或远端合并。
+交付入口：[字段可用性](archive/history/decision-field-readiness-2026-10-27.md)、[研究任务草案](archive/history/decision-training-task-draft-2026-10-27.md)。未提交、推送、安装依赖或远端合并。
 
 ## 2026-10-27 血蓝/CD/TP最小提取与状态卡
 
 用户授权按建议开发并维护全部相关文档。单执行者先冻结原两场录像/兼容解析器/源码哈希，再独立完整读取并各留3条指定状态，后样本仅核对；不联网、不修改.venv/旧capture2/缓存/标签/split，不训练/提交/推送。原当前输入与历史后续包保留。
 
-新状态卡/source探针与API/命令/主文档/协作边界/准入同步后，冻结源码文档运行统一检查。真实采样收据、前后输入/源码保护、原决策输入兼容、HTTP、链接及全量终态统一见reports/decision-state-acceptance-2026-10-27-v1/acceptance.json；以终态为准，不预报通过。mana单位、完整施放/路径/收益和浏览器视觉仍未独立认证。详见[状态卡交付](decision-state-card-2026-10-27.md)。此条在验收前写入并纳入指纹。
+新状态卡/source探针与API/命令/主文档/协作边界/准入同步后，冻结源码文档运行统一检查。真实采样收据、前后输入/源码保护、原决策输入兼容、HTTP、链接及全量终态统一见reports/decision-state-acceptance-2026-10-27-v1/acceptance.json；以终态为准，不预报通过。mana单位、完整施放/路径/收益和浏览器视觉仍未独立认证。详见[状态卡交付](archive/history/decision-state-card-2026-10-27.md)。此条在验收前写入并纳入指纹。
 
 ## 2026-10-27地图点选与英雄集中状态面板
 
-本轮仅重组评审页既有数据，保护封存包/原输入/after与来源字节；使用当前任务单执行者停写窗口。交互回归覆盖缩放命中、过滤、无坐标名单、身份与tick连接、历史清空/恢复、切案例重置、后续隔离及无隐式请求。全量、真实案例逐英雄状态、HTTP、文档链接、前后全部源码与旧证据指纹见`reports/decision-hero-inspector-acceptance-2026-10-27-v1/acceptance.json`，以终态为准。浏览器视觉未验证，不将DOM桩作为真实渲染证据。详见[集中面板](decision-comparison-2026-10-27.md#地图选中英雄与集中状态面板2026-10-27)。
+本轮仅重组评审页既有数据，保护封存包/原输入/after与来源字节；使用当前任务单执行者停写窗口。交互回归覆盖缩放命中、过滤、无坐标名单、身份与tick连接、历史清空/恢复、切案例重置、后续隔离及无隐式请求。全量、真实案例逐英雄状态、HTTP、文档链接、前后全部源码与旧证据指纹见`reports/decision-hero-inspector-acceptance-2026-10-27-v1/acceptance.json`，以终态为准。浏览器视觉未验证，不将DOM桩作为真实渲染证据。详见[集中面板](archive/history/decision-comparison-2026-10-27.md#地图选中英雄与集中状态面板2026-10-27)。
 
 ## 2026-10-28架构与任务整理验收
 
@@ -618,7 +618,7 @@ PR目标：[现有PR #7](https://github.com/xrfc/dota2-timing/pull/7)，`feat/pu
 | 同帧调整两只敌兵的记录顺序，换阵营、重复致死，或在先前露头后转入战争迷雾 | 首轮 24 项有 21 项失败。可能按首条挑错兵或丢掉已知位置 | 先找出同一时刻交汇的全部合法兵对，再按实体身份比较距离。不同兵独立判定，观察中断不凭空产生新身份。第二轮 28 项通过 |
 | 支援落点、出手目标、阻断、指令顺序及过窗回执只改一项 | 早先能由首条指令代替真正相关操作。列表有时只列施法，19:01 的对照会回到 19:00 | 52 个原始变体、全部十场各自核对 Python 与 JS。补齐题内指令、定位和异步切题。行动条件另经 75 个定向断言和 160 × 13 个选项检查。双人换路原有 8 项缺历史位置，补齐后均通过 |
 | 一只兵多付一笔，改写第二笔的地点、兵批或先后，或让它晚一个模拟步确认 | 7 个正面误判。只改金额合计和账本再送评估，另有 4 种仍能通过。只改生产端后有 3 项失败，更新独立核对后一度还有 2 项失败 | 同目标先核所有已知回执，再核地点、时间和兵批。只见金额不足以确认同一发的唯一归属。指令、回执与完整性记录都能点回。补齐了过窗与死亡前后两种有效对照。新题组合 390 项通过 |
-| 换掉首看单位类型或兵批，同一时刻混入同索引不同代的射击记录，越出浏览器接受的数值范围 | 反例与对照首轮 25 失败、98 通过。仅摘要一致仍可误收 | [首看投影](../src/dota_items/data/decision_match_state.py)和浏览器按可见目标的类型、代次、兵批和阵营核对。重叠视野、同帧冲突、两阵营均验。新题专项最终 413 项通过 |
+| 换掉首看单位类型或兵批，同一时刻混入同索引不同代的射击记录，越出浏览器接受的数值范围 | 反例与对照首轮 25 失败、98 通过。仅摘要一致仍可误收 | [首看投影](../src/dota_items/data/decision_match/state.py)和浏览器按可见目标的类型、代次、兵批和阵营核对。重叠视野、同帧冲突、两阵营均验。新题专项最终 413 项通过 |
 
 **验收命令。** 在仓库根目录使用现有环境，沿用[原专项和公开命令](#一号位证据与连续行为复验)。服务由一个执行者管，回环调试端口和截图目录只给浏览器专项。先跑原组合，再跑附加检查。普通无端口的测试不能充当浏览器验收。
 

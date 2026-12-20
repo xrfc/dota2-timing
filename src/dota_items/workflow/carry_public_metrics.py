@@ -5,8 +5,8 @@ from hashlib import sha256
 from math import isclose
 from pathlib import Path
 
-from dota_items.data import wave_comparison
 from dota_items.data.source_io import parse_source_json, read_source_bytes
+from dota_items.data.wave import history as wave_comparison
 from dota_items.storage import inside
 
 ROOT = Path(__file__).absolute().parents[3]

@@ -94,7 +94,7 @@ assert all(len(r["labels"]) == len(r["label_mask"]) == len(items) for r in rows)
 
 ## 历史打包命令（当前命令见顶部公共读取接口）
 
-先按 [数据进度中的可重现命令](../data-prep-progress.md) 运行audit与逐项比较，
+先按 [数据进度中的可重现命令](../archive/history/data-prep-progress.md) 运行audit与逐项比较，
 确认统计/队列/边界不变。下例使用已完成该验证的当前生产者审计；如果实现再次变化，
 必须重新生成新审计并比较，不可跳过来源哈希。输出必须是新的不存在目录。
 

@@ -14,9 +14,9 @@ from test_decision_match_bridge import (
 )
 
 from dota_items.contracts.decision_match import clock
-from dota_items.workflow import decision_match_world as source
 from dota_items.workflow.decision_match import MatchBook
-from dota_items.workflow.decision_match_bridge import departure_events
+from dota_items.workflow.decision_match import world as source
+from dota_items.workflow.decision_match.world import departure_events
 
 
 def consume(**payload):

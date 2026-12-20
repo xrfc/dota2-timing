@@ -43,7 +43,7 @@
 - 卡片默认 `status=candidate_not_training_admitted`、`training_allowed=false`。用户认为有帮助，表示个人学习反馈，不等于批准机制事实、最佳动作标签或真实训练。
 - 同一片段的转述、改写和剪辑引用保留共同来源身份；多个卡片或多个转述作者不自动构成独立证据。未来若进入研究，需按来源/比赛分组审查训练与评价污染，不能随机拆同源改写。
 - 个人复盘时，先依据当时可知信息记录理由和改判条件，再揭示实际动作与结果。未选动作的真实结果仍未知；一次成功或失败不能验证普遍策略。
-- 机制说法若要进入正式知识，仍走现有来源核验与准入流程；不直接修改 `knowledge/mechanics/current.json`。知识用途边界见[冷启动说明](../../../../docs/knowledge-cold-start.md)；来源和修订保留方式见[知识维护](../../../../docs/knowledge-maintenance.md)。历史文档中的权限描述以当前 AGENTS 和用户决定为准。
+- 机制说法若要进入正式知识，仍走现有来源核验与准入流程；不直接修改 `knowledge/mechanics/current.json`。知识用途边界见[冷启动说明](../../../../docs/archive/history/knowledge-cold-start.md)；来源和修订保留方式见[知识维护](../../../../docs/archive/history/knowledge-maintenance.md)。历史文档中的权限描述以当前 AGENTS 和用户决定为准。
 - 后续如决定保存，使用仓库 `knowledge/strategy-notes/` 下独立版本的非执行候选；不让应用或训练自动消费。此路径是拟用位置，当前没有实际视频时只提供方案与空模板。
 - 整篇字幕、原媒体和大段第三方正文不直接进入公开 Git。可保存的卡片以自己的简要概括为主，保留来源定位、核验范围与修订依据；实际采集、持久化和发布按当次任务范围处理。
 

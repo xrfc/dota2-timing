@@ -65,7 +65,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 | `scripts/decision_review.py`（8768–8770） | B | R1两个历史支援/刷钱案例 | 历史人工案例，非训练标签 |
 | `knowledge/mechanics/` | 共享 | 机制词表v15、复核后事实v26、规则v13、派生层v17（档案、克制关系候选，草稿），统一入口`current.json`、交叉复核记录 | 初版已完成；正式入口仍为7.41f，7.42候选待验收 |
 
-7.42候选地图与行动资产见[适配说明](docs/patch-review-assets.md)，八场营地、目标复活与视野见[补证说明](docs/patch-evidence-followup.md)。[决策时证据接口](docs/patch-decision-evidence.md)按实际时间/tick和观察队伍过滤信息；[机制准入](docs/mechanics-evidence-admission.md)已消费14条补证，保留条件和交互门。
+7.42候选地图与行动资产见[适配说明](docs/archive/history/patch-review-assets.md)，八场营地、目标复活与视野见[补证说明](docs/archive/history/patch-evidence-followup.md)。[决策时证据接口](docs/archive/history/patch-decision-evidence.md)按实际时间/tick和观察队伍过滤信息；[机制准入](docs/archive/history/mechanics-evidence-admission.md)已消费14条补证，保留条件和交互门。
 
 八场[昼夜与viewer证据](docs/viewer-wire-and-tree-identity.md)、[弹道核验](docs/viewer-projectile-motion.md)和[原生树核验](docs/tree-identity-crossbuild-audit.md)已有实测。6993完整树身份和有效视距待补。7.42a的[来源差异](docs/patch742a-source-delta.md)、[地图](docs/map742-upstream-supplement.md)和[七项安装资源身份](docs/resource-identity-742a.md)按各自用途核验，正式知识入口仍为7.41f。
 

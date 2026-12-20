@@ -7,8 +7,8 @@ from dataclasses import replace
 import pytest
 from test_whole_wave_review import original
 
-from dota_items.data import wave_access as audit
 from dota_items.data import whole_wave_review as wave
+from dota_items.data.wave import forecast as audit
 from dota_items.workflow import lane_forecast_cases as cases
 from dota_items.workflow import wave_geometry as run
 

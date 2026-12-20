@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from dota_items.data import wave_comparison
+from dota_items.data.wave import history as wave_comparison
 from dota_items.storage import json_bytes
 from dota_items.workflow import carry_public_metrics as metrics
 from scripts import verify_carry_public as cli

@@ -15,7 +15,7 @@
 3. [机制知识框架设计](../knowledge-framework.md)：三层结构、已确认内容、用户回答。
 4. `docs/decisions/`中U26–U30（2026-10-31～11-01）：知识框架的全部用户决定与原话。
 5. `knowledge/mechanics/README.md`与其中两个JSON。
-6. [英雄特性分析](../hero-traits-analysis.md)§6：用户抽查反馈（v2要吸收）。
+6. [英雄特性分析](../archive/history/hero-traits-analysis.md)§6：用户抽查反馈（v2要吸收）。
 
 用户是在学ML的Dota玩家（主玩1/5号位、传奇段）。**回复用中文**，不要只给结果，要讲清数据、规则、局限和备选（AGENTS“学习与决策透明”）。用户的游戏知识非常关键：多次纠正了数据推断（见§4）。
 
@@ -117,7 +117,7 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ### MK-T5 推导层（T4后）
 
-由规则自动生成：英雄机制档案、装备机制档案、克制关系图、hero-traits v2（替代`knowledge/hero-traits/hero-traits-v1.json`，v1不改）。每条附证据链；人工改动须登记理由。吸收[英雄特性分析](../hero-traits-analysis.md)§6的抽查反馈（朗戈证据技能、3条不可驱散、致盲≠金箍棒、扫射复查等）。交用户抽查约1/3（含助手标注的“关键被动”）。
+由规则自动生成：英雄机制档案、装备机制档案、克制关系图、hero-traits v2（替代`knowledge/hero-traits/hero-traits-v1.json`，v1不改）。每条附证据链；人工改动须登记理由。吸收[英雄特性分析](../archive/history/hero-traits-analysis.md)§6的抽查反馈（朗戈证据技能、3条不可驱散、致盲≠金箍棒、扫射复查等）。交用户抽查约1/3（含助手标注的“关键被动”）。
 
 ### MK-T6 维护（T5后）
 

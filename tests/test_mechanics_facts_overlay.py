@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from dota_items.data import mechanics_facts_v21 as v21
+from dota_items.data.mechanics_facts_history import v21
 from dota_items.data.mechanics_facts_overlay import CONDITIONS, SCHEMA, build_reviewed
 
 ROOT = Path(__file__).resolve().parents[1]

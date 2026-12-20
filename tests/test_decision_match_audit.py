@@ -12,8 +12,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from dota_items.workflow import decision_match_audit as audit
-from dota_items.workflow import decision_match_world as world
+from dota_items.workflow.decision_match import audit as audit
+from dota_items.workflow.decision_match import world as world
 
 ROOT = Path(__file__).resolve().parents[1]
 MATCHES = list(range(401, 411))

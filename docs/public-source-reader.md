@@ -91,4 +91,4 @@ audit-comparison.json记录统计完全一致及实现证据变化。旧原始�
 
 ## 2026-10-27决策状态调用者
 
-probe_decision_state和build_decision_state_cards均复用data.source_io；新源取证与状态投影保持来源/业务层边界，无私有feasibility读取依赖。未扩大默认读取限额、忽略哈希或覆盖旧实现记录。详见[状态卡说明](decision-state-card-2026-10-27.md)。
+probe_decision_state和build_decision_state_cards均复用data.source_io；新源取证与状态投影保持来源/业务层边界，无私有feasibility读取依赖。未扩大默认读取限额、忽略哈希或覆盖旧实现记录。详见[状态卡说明](archive/history/decision-state-card-2026-10-27.md)。
