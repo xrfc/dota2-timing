@@ -960,6 +960,116 @@ def check_pace_report(browser) -> None:
         ctx.close()
 
 
+def check_recovery_report(browser) -> None:
+    """Frozen post-fight choice, alternate paths, actual movement and prior pace links."""
+    report = (ROOT / "exercises/carry-recovery.html").as_uri()
+    pace = (ROOT / "exercises/carry-pace.html").as_uri()
+    for width in (1440, 1024, 768, 560, 390, 320):
+        mobile = width <= 768
+        ctx = browser.new_context(
+            viewport={"width": width, "height": 840},
+            is_mobile=mobile,
+            has_touch=mobile,
+            offline=True,
+        )
+        page = ctx.new_page()
+        errors, requests = [], []
+        page.on("pageerror", lambda e, items=errors: items.append(str(e)))
+        page.on("request", lambda r, items=requests: items.append(r.url.split("#")[0]))
+
+        def click(selector, p=page, touch=mobile):
+            control = p.locator(selector)
+            control.tap() if touch else control.click()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        page.goto(report)
+        expect(page.locator("#time")).to_contain_text("14:36")
+        expect(page.locator("#wave")).to_contain_text("刚好赶上")
+        expect(page.locator("#facts")).to_contain_text("本人近期打过塔")
+        expect(page.locator("#navigator")).to_be_hidden()
+        expect(page.locator("#reveal")).to_be_hidden()
+        expect(page.locator("#advice")).to_be_empty()
+        assert not any(word in page.inner_text("body") for word in ("14:41", "+41", "正补领先"))
+        click("[data-vote=tower]")
+        expect(page.locator("#advice h2")).to_contain_text("跟兵压塔")
+        click("[data-path=detour]")
+        expect(page.locator("#advice h2")).to_contain_text("回去收线")
+        expect(page.locator("#wave")).to_contain_text("晚到 0.4 秒")
+        click("[data-time='4']")
+        expect(page.locator("#wave")).to_contain_text("晚到 2.4 秒")
+        click("[data-time='0']")
+        expect(page.locator("#wave")).to_contain_text("还余 1.6 秒")
+        click("#restart")
+        expect(page.locator("#advice")).to_be_empty()
+        click("[data-vote=creep]")
+        click("#show")
+        expect(page.locator("#result")).to_contain_text("14:41")
+        expect(page.locator("#tracking")).to_contain_text("14:40 看到同一只兵")
+        expect(page.locator("#turns")).to_contain_text("14:37")
+        expect(page.locator("#turns")).to_contain_text("这波兵已在己塔附近")
+        click("#turns button:has-text('14:37')")
+        expect(page.locator("#time")).to_contain_text("14:37")
+        expect(page.locator("#advice")).to_contain_text("再留这段时间")
+        click("#back")
+        expect(page.locator("#actual")).to_contain_text("打塔")
+        expect(page.locator("#seek a")).to_have_count(0)
+        result = page.inner_text("#result")
+        click("[data-path=detour]")
+        assert page.inner_text("#result") == result
+        page.locator("#cursor").press("ArrowRight")
+        expect(page.locator("#time")).to_contain_text("14:37")
+        click("#back")
+        click("#forward")
+        expect(page.locator("#strip [aria-current=true]")).to_have_attribute("data-index", "6")
+        click("#strip button.hit")
+        expect(page.locator("#time")).to_contain_text("14:41")
+        expect(page.locator("#forward")).to_be_disabled()
+        click("#again")
+        expect(page.locator("#reveal")).to_be_hidden()
+        expect(page.locator("#advice")).to_be_empty()
+        assert page.url.endswith("#exercise-a-870-881-pause")
+        page.reload()
+        expect(page.locator("#time")).to_contain_text("14:41")
+        expect(page.locator("#role")).to_be_hidden()
+        click("#replay")
+        click("#shortlist button:first-child")
+        expect(page.locator("#time")).to_contain_text("10:36")
+        expect(page.locator("#strip button.review")).to_have_count(5)
+        expect(page.locator("#diagnosis")).to_contain_text("连续 5 秒")
+        click("#ledger summary")
+        expect(page.locator("#cash")).to_contain_text("10:42 第 1 批")
+        click("#next")
+        expect(page.locator("#result")).to_contain_text("没有能接到这一下的实收")
+        click("#next")
+        range_value(page, "#cursor", 5)
+        expect(page.locator("#advice h2")).to_contain_text("掩护队友")
+        expect(page.locator("#facts")).to_contain_text("相距 1600")
+        click("#prev")
+        expect(page.locator("#origin")).to_contain_text("11:30")
+        page.select_option("#team", "exercise-b")
+        expect(page.locator("#study")).to_be_hidden()
+        expect(page.locator("#role")).to_contain_text("身份未定")
+        page.select_option("#team", "prior-a")
+        click("#record summary")
+        expect(page.locator("#rows button")).to_have_count(8)
+        click("#rows button:nth-child(7)")
+        expect(page.locator("#time")).to_contain_text("10:51")
+        expect(page.locator("#diagnosis")).to_contain_text("圈出了 3 秒")
+        expect(page.locator("#actual")).to_contain_text("367")
+        expect(page.locator("#shortlist button")).to_have_count(0)
+        page.select_option("#case", "7")
+        expect(page.locator("#status")).to_have_text("本人死亡")
+        expect(page.locator("#study")).to_be_hidden()
+        expect(page.locator("#timeline")).to_be_hidden()
+        page.select_option("#case", "0")
+        target = page.locator("#seek a")
+        target.tap() if mobile else target.click()
+        page.wait_for_url(pace + "#exercise-a-649*")
+        expect(page.locator("#now")).to_contain_text("10:49")
+        assert not errors and requests == [report, report, pace]
+        ctx.close()
+
+
 def main() -> None:
     (ROOT / "output").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="browser-") as folder:
@@ -997,10 +1107,11 @@ def main() -> None:
             check_relay_report(browser)
             check_defense_report(browser)
             check_pace_report(browser)
+            check_recovery_report(browser)
             browser.close()
     print(
         "Browser checks passed for lessons, waves, macro, journey, support, exit, "
-        "routes, relay, defense and pace."
+        "routes, relay, defense, pace and recovery."
     )
 
 
