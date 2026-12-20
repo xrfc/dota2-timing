@@ -1,5 +1,18 @@
 # 项目架构：共享底座＋两条产品线（更新于2026-12-20）
 
+## 每局关键决定
+
+[短复盘](carry-focus.md)接在既有的两份匿名投影之后。数据层没有文件入口。用 `data.carry_focus.review(pace, recovery)` 按双方原顺序独立核对并选题。身份不确定时保留原因，`report` 为 `None`。有时间线但缺证据时保留 `sequence` 和 `contacts`，`picks` 为空。
+
+| 环节 | 接口与约束 |
+|---|---|
+| 同一次观察 | [audit](../src/dota_items/data/carry_focus_audit.py) 复用 `carry_recovery.reconcile`，核身份、900 秒、两套间隔、线野计数与正向收包。覆盖全部交手、暂停、试算、目标可见性和连续末段，包括没有进入清单的观察 |
+| 当时比较 | [choices](../src/dota_items/data/carry_focus_choices.py) 从已冻结的局面和建议产生候选。[questions](../src/dota_items/workflow/carry_focus_questions.py) 只接当时条件和此前线野出手，不接实收、行动结果或名次 |
+| 实际走法 | [trail](../src/dota_items/data/carry_focus_trail.py) 先跟本人行动和中断，再按时间核对每一批款。[review](../src/dota_items/data/carry_focus.py) 合并重复任务和动作区间，选至多三处。按时钟输出，另记优先级、未入选原因和逐秒活动 |
+| 输出 | [notes](../src/dota_items/workflow/carry_focus_notes.py) 给文字与[离线页](../src/dota_items/workflow/carry_focus_report.py)同一套解释。[工作流](../src/dota_items/workflow/carry_focus.py)的 `publication()` 只从原两组构造函数重做。受限 `local()` 校验六个既有文件、输入登记、目录权限和公开版本，再在原目录独立写出。两种输出不能混用 |
+
+原件与身份计算仍走既有合并入口。本轮没有新增解析器字段、录像参数、服务、训练或运行时依赖。[清单与验证](validation-and-delivery.md#一号位关键决定复验)。
+
 ## 交战结束与重新出手
 
 [恢复发育](../src/dota_items/data/carry_recovery.py)的 `with_pace` 共用一份观察重算旧时间线与新结果，`review` 只返后者。`reconcile` 逐项核身份、交手起点、观察边界、首次命中、逐秒活动和付款。输入仍为原分路、帧和事件。未确定身份时不派发问题。
@@ -375,6 +388,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
+| [review_carry_focus.py](../scripts/review_carry_focus.py) | 两组构造题，或原工作区已登记的匿名报告 | [每局关键决定](carry-focus.md)。[复验](validation-and-delivery.md#一号位关键决定复验) |
 | [review_carry_recovery.py](../scripts/review_carry_recovery.py) | 独立构造练习及受限原工作区 | [一号位交战后恢复发育](carry-recovery.md)。[复验](validation-and-delivery.md#交战后恢复发育复验) |
 | [review_carry_pace.py](../scripts/review_carry_pace.py) | 独立构造练习及受限原工作区 | [一号位整段发育效率](carry-pace.md)。[复验](validation-and-delivery.md#发育节奏复验) |
 | [review_carry_defense.py](../scripts/review_carry_defense.py) | 独立构造练习及受限原工作区 | [交接失效后的回防](carry-defense.md)。[复验](validation-and-delivery.md#回防取舍复验) |

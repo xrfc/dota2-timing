@@ -1,6 +1,8 @@
 # 当前状态（2026-12-20）
 
-**[当前重点为交战后恢复发育](development-plan-2026-10-30.md#2026-12-20-交战后恢复发育)**　[先做压塔和赶线的选择](../learning/exercises/carry-recovery.html#exercise-a-870-876-pause)，再回看[上轮提示的三秒](../learning/exercises/carry-recovery.html#prior-a-644-649)。公开构造练习已串起当时任务、目标、位移、首次命中与实收。七组构造观察均做了遮挡复算。原 140 场公开汇总另验。新原件许可未取得，完整单场验证仍待办。[判断方法](carry-recovery.md) · [复验](validation-and-delivery.md#交战后恢复发育复验)
+**[当前重点为每局一至三处关键决定](development-plan-2026-10-30.md#2026-12-20-一号位关键决定)**　[先看整局](../learning/exercises/carry-focus.html#pace-a-all)或[做一次暂停](../learning/exercises/carry-focus.html#recovery-a-876-pause)。公开练习串起 10–25 分钟的路线、交手、恢复出手与到账。按[本次许可](decisions/2026-12-20-carry-focus.md)在原工作区完成同场一次核验和本地短复盘，原件许可已用完。单场事实和结论均留在原工作区。[挑选方法](carry-focus.md) · [复验](validation-and-delivery.md#一号位关键决定复验)
+
+**[交战后恢复发育](development-plan-2026-10-30.md#2026-12-20-交战后恢复发育)**　[先做压塔和赶线的选择](../learning/exercises/carry-recovery.html#exercise-a-870-876-pause)，再回看[上轮提示的三秒](../learning/exercises/carry-recovery.html#prior-a-644-649)。七组构造观察均做了遮挡复算。原 140 场公开汇总另验。上轮的原件核验待办由本页首项接续完成。[判断方法](carry-recovery.md) · [复验](validation-and-delivery.md#交战后恢复发育复验)
 
 **[一号位整段发育效率](development-plan-2026-10-30.md#2026-12-19-一号位整段发育效率)**　[两笔收入之间](carry-pace.md)串起支援、离场、收线、转野、换区、交接和回防。[逐秒练习](../learning/exercises/carry-pace.html)可对照相同长度的两段和何时恢复出手。已核公开构造输入与原 140 场汇总。原工作区已把六份旧匿名复盘按实收秒对齐。完整逐秒复核由本页首项接续。[复验与恢复](validation-and-delivery.md#发育节奏复验)
 

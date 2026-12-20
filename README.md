@@ -1,5 +1,7 @@
 # Dota 2 离线分析与机器学习实践
 
+**[一号位这局最值得回看的决定](learning/exercises/carry-focus.html#pace-a-all)**　用 10–25 分钟的一条连续路线，挑出一至三处有依据的取舍。先试[步行已晚要不要交 TP](learning/exercises/carry-focus.html#pace-a-660-pause)，再比[两段同样长的战后等待](docs/carry-focus.md#什么时候该恢复发育)。公开页只用构造题。[使用说明](docs/carry-focus.md) · [复验](docs/validation-and-delivery.md#一号位关键决定复验)
+
 **[打完这波，还能再留两秒吗？](learning/exercises/carry-recovery.html#exercise-a-870-876-pause)**　先看队友、塔压和下一波兵，切换直走与绕行，再揭晓构造练习中的走法、首次命中和收款时刻。[三个构造对照](docs/carry-recovery.md) · [复验](docs/validation-and-delivery.md#交战后恢复发育复验)
 
 **[两笔收入之间，时间去了哪里？](learning/exercises/carry-pace.html)**　沿同一名一号位看支援、离场、收线、转野、换区、交接和回防。点选实收间隔，分开核对实际任务、重新出手和下一笔到账。先试[两段同为 20 秒的路线](learning/exercises/carry-pace.html#exercise-a-800)。[阅读说明](docs/carry-pace.md)

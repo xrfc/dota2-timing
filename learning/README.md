@@ -1,5 +1,7 @@
 # 独立学习区
 
+**[这一局先看哪几处](exercises/carry-focus.html#pace-a-all)**　只有一分钟时，先做[11:00 补位](exercises/carry-focus.html#pace-a-660-pause)，分清最早到账与第一次回线收款。再比较[10:36 回刷](exercises/carry-focus.html#recovery-a-636-pause)和[12:36 掩护](exercises/carry-focus.html#recovery-a-756-pause)。试着说出哪一个当时可见的条件改变了选择。[练习方法](../docs/carry-focus.md) · [为什么要遮住结果](docs/project-ml-notes.md#为什么赛后选题和暂停判断要分开)
+
 **[交战后何时能回去刷](exercises/carry-recovery.html)**　对照 [10:36](exercises/carry-recovery.html#exercise-a-630-636-pause)、[11:36](exercises/carry-recovery.html#exercise-a-690-696-pause) 和 [12:36](exercises/carry-recovery.html#exercise-a-750-756-pause)。前两题暂停条件相同，后续收款不同。第三题查队友是否还在受压。再看[原时间线的三秒](exercises/carry-recovery.html#prior-a-644-649)。[学习笔记](docs/project-ml-notes.md#为什么要从交手开始计时) · [试算说明](../docs/carry-recovery.md)
 
 **[两次收款之间](exercises/carry-pace.html)**　先做 [10:42 的支援](exercises/carry-pace.html#exercise-a-642-pause)和 [11:00 的补位](exercises/carry-pace.html#exercise-a-660-pause)。切换收款口径，核对 11:02 的钱来自哪里。再比较[同为 20 秒的两段](exercises/carry-pace.html#exercise-a-800)和[最长一段](exercises/carry-pace.html#exercise-a-919)。[读图与判断](../docs/carry-pace.md) · [学习笔记](docs/project-ml-notes.md#为什么两次收款的间隔不能直接当作浪费)

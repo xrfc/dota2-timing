@@ -1,5 +1,49 @@
 # 验证与交付
 
+## 一号位关键决定复验
+
+[整局构造题](../learning/exercises/carry-focus.html#pace-a-all) · [用法与判断](carry-focus.md) · [公开清单](acceptance/carry-focus-20261220-001.json) · [许可与边界](decisions/2026-12-20-carry-focus.md) · [提交和全量结果](https://github.com/xrfc/dota2-timing/pull/173)
+
+### 复原公开练习
+
+在仓库根目录执行。前三种输出分别是两组独立构造题的 JSON、文字和离线页，最后一条复算并和已登记版本逐字节核对。四条都只需标准库，不读工作区报告或录像。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_focus.py
+PYTHONPATH=src python3 -B -S scripts/review_carry_focus.py --text
+PYTHONPATH=src python3 -B -S scripts/review_carry_focus.py --html
+PYTHONPATH=src python3 -B -S scripts/review_carry_focus.py --check
+```
+
+实现 `decb8ea2`，页面和清单 `70422282`。在后一个提交按 `source_sha256` 取出 158 个来源，加页面与清单共 160 文件。保留相对路径及原字节。含可点回的两份旧页面和对应清单。在独立目录用 Python 3.12.14、3.13.5 各运行四种模式，JSON 150004 字节、文字 11808 字节、页面 63471 字节，散列均一致。分别改候选模块、脚本资源、样式、两张旧页、新页和清单的副本，七次都拒绝，恢复原字节后再次通过。
+
+### 复查筛选和跳转
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_recovery.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_pace.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_macro.py --check
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_focus*.py tests/test_carry_recovery*.py tests/test_carry_pace*.py tests/test_carry_defense*.py tests/test_architecture.py
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_docs_links.py
+PYTHONPATH=src .venv/bin/python -B learning/tests/browser_check.py
+PYTHONPATH=src .venv/bin/python -B scripts/check.py --scope all
+```
+
+| 对照 | 已核范围 |
+|---|---|
+| 从每秒到每局 | 七组构造输入的 80 个交手秒、575 个交手后暂停。另有 369 个跨阶段问题，321 个有动作，48 个缺后续动作。逐人合并任务、检查名额、单调时钟和实际账本。遮住当秒动作与以后信息，互换双方，核身份未定、零至三处、重复交手与重叠任务 |
+| 收入和恢复 | 逐组去掉正向款、另把金额乘 99，同步重算计数器。前后对比候选计数、名单、优先级、暂停题面、倾向、依据和行动，均不变。另查旧出手后到账、同秒多笔、无款、先打资源再支援、死亡、跳变、再接战及窗尾。原 140 场的六份公开汇总只按历史口径单独复验 |
+| 短复盘交付 | 上述关联专项 459 项通过。完整离线浏览器流程通过。另用 Chromium 在 320、390、560、768、1024、1440 像素逐秒与两套构造原记录比较，共 10800 个活动和收款显示点、114 次选项操作。最宽与最窄页面共查 70 次跨页定位，未见联网请求。另在桌面和窄屏核对本轮文档中的 12 个不同页面入口，时间、视角和暂停状态一致 |
+| 已登记来源 | 只在原工作区核对同一受限目录、所有者、非共享普通文件与读写权限，复验六份输入、两份清单引用、逐秒对时、未入选交手、打到线野与到账。受限浏览器检查仅在本地运行，不外传截图和逐例日志。仓库测试用构造输入模拟缺件、错配、过宽权限和写入冲突 |
+
+### 原工作区怎样看结果
+
+**同一场的一次重解析已经完成。不要再执行原件命令。** 已有结果位于受限的 `reports/recovery-20261220/anonymous/`。直接在本机打开 `carry-focus.html` 或 `focus.md`。同目录 `carry-pace.html` 和 `carry-recovery.html` 对应整段与交战原记录。公开构造页与本机页不可混放。
+
+需要复核既有匿名结果时，仅在原工作区使用 `PYTHONPATH=src python3 -B -S scripts/review_carry_focus.py --local`。命令不读原件，不接受输入路径。先复算公开版本，核对一次核验后留存的 `focus-input.json`、两份 JSON、两份文字及两份原页。输出短复盘的 JSON、文字、页面和 `focus-receipt.json`。目录仅本人可进入，文件仅本人可读写，已有不同内容拒绝覆盖。回执约束同一工作区的版本一致性，不能证明外来文件的来源。没有原始登记就停止，不能靠重建登记绕过核对。
+
+单场内容、命中情况、数量、时刻与判断只留本地。公开代码、清单、构造练习、文档、持续集成和 PR 都不含这些结果。下节保留上轮实现记录，原件入口仅作历史说明。
+
 ## 交战后恢复发育复验
 
 [离线练习](../learning/exercises/carry-recovery.html) · [对照说明](carry-recovery.md) · [观察约定](decisions/2026-12-20-carry-recovery.md) · [公开清单](acceptance/carry-recovery-20261220-001.json) · [提交与检查](https://github.com/xrfc/dota2-timing/pull/173)
@@ -38,9 +82,9 @@ PYTHONPATH=src .venv/bin/python -B scripts/check.py --scope all
 
 ### 受限的两份报告
 
-仅在原工作区、获得本次用途的原件许可后，才可在新进程执行 `PYTHONPATH=src .venv/bin/python -B scripts/review_carry_recovery.py --fixture`。这一个入口共用一次观察，**不要另跑上一轮的原件命令**。按旧规则复核身份和七份既有投影，前后验证公开登记，核两份结果一致再写出。没有输入路径、改窗、增加样本、下载或输出到公开页面的选项。
+**历史入口，本次已使用。** 原合并命令为 `scripts/review_carry_recovery.py --fixture`。[同场一次核验](decisions/2026-12-20-carry-focus.md)已从新进程用它共用一次观察，按旧规则复核身份和七份既有投影，前后验证公开登记，核两份结果一致再写出。没有输入路径、改窗、增加样本、下载或输出到公开页面的选项。当前只按上节复核既有匿名报告，不再运行这个入口。
 
-输出固定在 `reports/recovery-20261220/anonymous/`。两份的文件名分别为 `pace.json`、`pace.md`、`carry-pace.html` 和 `recovery.json`、`recovery.md`、`carry-recovery.html`。目录权限 `0700`，文件 `0600`。写入前先检查全部目标，拒绝链接、宽权限和内容不同的已有文件。相同内容不重写。受限报告与单场事实、时间、数量和判断均只留工作区。自动测试全部使用构造输入或替身。真实材料状态见[当前进度](development-plan-2026-10-30.md#2026-12-20-交战后恢复发育)。
+输出固定在 `reports/recovery-20261220/anonymous/`。两份的文件名分别为 `pace.json`、`pace.md`、`carry-pace.html` 和 `recovery.json`、`recovery.md`、`carry-recovery.html`。目录权限 `0700`，文件 `0600`。写入前先检查全部目标，拒绝链接、宽权限和内容不同的已有文件。相同内容不重写。受限报告与单场事实、时间、数量和判断均只留工作区。自动测试全部使用构造输入或替身。真实材料状态见[当前进度](development-plan-2026-10-30.md#2026-12-20-一号位关键决定)。
 
 ## 发育节奏复验
 

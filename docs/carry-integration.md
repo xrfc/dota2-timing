@@ -1,5 +1,11 @@
 # 一号位开局研究与跨图集成
 
+## 从这局最值得回看的决定开始
+
+[整局复盘](../learning/exercises/carry-focus.html#pace-a-all)按优先级列出三处构造决定。点[接战](../learning/exercises/carry-focus.html#pace-a-642-pause)，自己判断何时动，再揭晓向队友靠近、交手与接回兵线的时间。点“查看整段发育”回到 10:42。点“查看战后恢复”进入 10:44 那次交手的 10:50，核查最早具备回线条件的时刻。这两个入口回答的问题不同。
+
+[另一组练习](../learning/exercises/carry-focus.html#recovery-a-all)也能逐秒查看主要活动与各批收款。它只有自己的战后原页，不接到别组的整段练习。受限本地版使用同一份观察产生的两份报告。跳转只在同一目录内进行。[选择方法](carry-focus.md) · [复验与范围](validation-and-delivery.md#一号位关键决定复验)
+
 ## 从整段发育进入一次交战
 
 先打开[两笔收入之间](../learning/exercises/carry-pace.html#exercise-a-649)，在“何时能重新出手”找到原先的三秒。转到[同一观察的复查页](../learning/exercises/carry-recovery.html#prior-a-644-649)，从 10:49 走到 10:52，核安静期和实际下一步位移。点“回到整段发育”会回到同一方的原间隔。新题组使用另一套构造输入，不能连接到旧时间线。
@@ -497,6 +503,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773
 
 | 想看什么 | 入口和前提 |
 |---|---|
+| 这局从哪一次改道开始复盘 | 直接打开[整局构造题](../learning/exercises/carry-focus.html#pace-a-all)。按优先级看或按时间重做，点入原秒核对。离线页无需服务。已有匿名结果只在[原工作区](validation-and-delivery.md#一号位关键决定复验)查看。 |
 | 看同一批兵怎样进营，再核下一批的交汇位置和实收 | 进入[整波复盘](#从拉野到收款)，先练 401 场 00:46。只想查证据可用 010 包里的 `WAVES.html`。 |
 | 本人收到了 38 金，哪一发打掉了最后 43 点生命 | 打开 010 包里的 `ATTACKS.html`，对照[交汇后的这一刀](#交汇后的这一刀)的原题和独立副本。 |
 | 练习怎样离线，按场挑重点 | [复盘中心](#打开一号位复盘中心)默认只用公开源码，提供 3 场连续五分钟和原两场 13 个单点练习、估时、逐步揭晓和赛后总结。 |

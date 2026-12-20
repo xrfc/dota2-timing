@@ -1,5 +1,7 @@
 # 一号位发育复盘，两笔收入之间
 
+**日常复盘先看[这局的关键决定](carry-focus.md)。** 下文保留原实收间隔和旧索引的证据范围。[后续一次核验](decisions/2026-12-20-carry-focus.md)已在原工作区把整段逐秒资料和每次交手后的恢复对齐。旧索引没有补写。原件许可已用完。
+
 [打开 15 分钟时间线](../learning/exercises/carry-pace.html) · [直接做暂停题](../learning/exercises/carry-pace.html#exercise-a-660-pause) · [核查约定](decisions/2026-12-19-carry-pace.md) · [复验与恢复](validation-and-delivery.md#发育节奏复验)
 
 **先找本人最后一次在做什么，再看何时重新打到兵或野，最后看钱何时到账。** 收款慢可能是中途有另一件事要做，也可能一路都在打。第一次恢复出手可以早于局部战斗完全安静，也可以早于下一批钱很多秒。
