@@ -1,5 +1,7 @@
 # 脚本职责导航
 
+[一号位交战后恢复发育](../docs/carry-recovery.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_recovery.py --check` 核对旧、新构造输入的逐秒判断、收款、文字与离线页。无参数输出 JSON，`--text` 输出文字，`--html` 输出页面。受限入口要有当次原件许可，在原工作区共用一次观察输出整段时间线和交战复盘。见[复验和限制](../docs/validation-and-delivery.md#交战后恢复发育复验)。
+
 [一号位整段发育效率](../docs/carry-pace.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_pace.py --check` 复验独立构造时间线、文字和页面。无参数输出 JSON，`--text` 输出文字，`--html` 输出单文件页面。收入、活动、各阶段暂停与排除原因保留在同一时钟。受限模式需要单独许可，详见[核查说明](../docs/validation-and-delivery.md#发育节奏复验)。
 
 [交接失效后的回防](../docs/carry-defense.md)用 `PYTHONPATH=src python3 -B -S scripts/review_carry_defense.py --check` 核验构造题、离线页与源码指纹。无参数输出 JSON，`--text` 输出文字，`--html` 输出离线练习。受限入口只在另获单独许可时按[复验说明](../docs/validation-and-delivery.md#回防取舍复验)使用。

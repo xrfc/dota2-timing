@@ -1,5 +1,7 @@
 # 文档索引
 
+**交战后恢复发育**　[留场还是回去刷](carry-recovery.md) · [压塔与赶线](../learning/exercises/carry-recovery.html#exercise-a-870-876-pause) · [方法与范围](decisions/2026-12-20-carry-recovery.md) · [复验](validation-and-delivery.md#交战后恢复发育复验) · [阶段总结](stage-summaries.md#12-月-20-日交战后恢复发育)
+
 **一号位整段发育效率**　[两笔实收之间](carry-pace.md) · [逐秒回看](../learning/exercises/carry-pace.html) · [假设与依据](decisions/2026-12-19-carry-pace.md) · [复验与恢复](validation-and-delivery.md#发育节奏复验)
 
 **交接失效后的回防**　[花 TP 值不值](carry-defense.md) · [逐秒试算](../learning/exercises/carry-defense.html) · [核查约定](decisions/2026-12-19-carry-defense.md) · [复验与恢复](validation-and-delivery.md#回防取舍复验)

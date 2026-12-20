@@ -1,5 +1,47 @@
 # 验证与交付
 
+## 交战后恢复发育复验
+
+[离线练习](../learning/exercises/carry-recovery.html) · [对照说明](carry-recovery.md) · [观察约定](decisions/2026-12-20-carry-recovery.md) · [公开清单](acceptance/carry-recovery-20261220-001.json) · [提交与检查](https://github.com/xrfc/dota2-timing/pull/173)
+
+### 公开材料
+
+在仓库根目录用标准库执行。默认输出 JSON，文字和页面输出到标准输出。没有原件读取、网络或训练步骤。
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_recovery.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_recovery.py
+PYTHONPATH=src python3 -B -S scripts/review_carry_recovery.py --text
+PYTHONPATH=src python3 -B -S scripts/review_carry_recovery.py --html
+```
+
+实现为 `4bcad425`，公开清单和页面为 `d393159e`。从后一个提交按清单 `source_sha256` 提取 143 个输入，另取清单与页面，共 145 个文件。含前一轮页面，供跳回相同的原收款间隔。Python 3.12.14、3.13.5 在独立副本分别运行以上四条命令。JSON、文字、HTML 各 1,014,456、45,686、350,080 字节，哈希均一致。分别在副本改动判断模块、样式、前序页面、本轮页面和清单，五次均拒绝，恢复后通过。项目原文件不动。
+
+### 从交手起点核到账本
+
+```bash
+PYTHONPATH=src python3 -B -S scripts/review_carry_pace.py --check
+PYTHONPATH=src python3 -B -S scripts/review_carry_macro.py --check
+PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_carry_recovery*.py tests/test_carry_pace*.py tests/test_carry_defense*.py tests/test_architecture.py tests/test_docs_links.py
+PYTHONPATH=src .venv/bin/python -B learning/tests/browser_check.py
+PYTHONPATH=src .venv/bin/python -B scripts/check.py --scope all
+```
+
+| 检查 | 能复核的范围 |
+|---|---|
+| 遮去未来 | 构造支援、离场、战后选路、交接、回防、整段发育、恢复发育共七组。逐组重算 4、25、20、1、5、8、17 个交手秒及 120、95、128、22、40、20、150 个暂停。逐一屏蔽当秒事件和未来数据后重做判断。阵营互换、两侧独立、未达身份门槛和只替换当秒后续动作另测 |
+| 改一个条件 | 同时间有款与无款、队友靠近与实际在打、目标换代、视野断档、掉血的是另一座塔、瞬间移动与连续小步。试算直走或多走两成，立刻走或再等 2、4、6 秒。预估进塔与揭晓后的同代进塔分开 |
+| 账本和交接 | 从原时间线复查参与、首次命中、时间分配和每一批收入。覆盖同刻多笔、同秒分批、早于命中的款、重接战同秒、旧命中延迟付款和末秒截断。不同来源、错配时钟、账目变化、文件冲突和权限过宽均检查 |
+| 浏览器 | 离线 Chromium，1440、1024、768、560、390、320 像素。先选后揭晓，改变试算不改实际记录。查时间条、触摸和键盘、更换观察方、刷新、重做与跳回原间隔。完整结果按提交记录在草稿 PR |
+
+登记后在本工作区核对恢复发育、上一轮整段发育、回防和架构，309 项均通过。完整离线浏览器流程通过。另逐个检查本轮文档中跳转到离线练习的九个不同时间链接，落点与暂停状态一致。全库串行验收与远端结果按上述 PR 的具体提交查看。
+
+### 受限的两份报告
+
+仅在原工作区、获得本次用途的原件许可后，才可在新进程执行 `PYTHONPATH=src .venv/bin/python -B scripts/review_carry_recovery.py --fixture`。这一个入口共用一次观察，**不要另跑上一轮的原件命令**。按旧规则复核身份和七份既有投影，前后验证公开登记，核两份结果一致再写出。没有输入路径、改窗、增加样本、下载或输出到公开页面的选项。
+
+输出固定在 `reports/recovery-20261220/anonymous/`。两份的文件名分别为 `pace.json`、`pace.md`、`carry-pace.html` 和 `recovery.json`、`recovery.md`、`carry-recovery.html`。目录权限 `0700`，文件 `0600`。写入前先检查全部目标，拒绝链接、宽权限和内容不同的已有文件。相同内容不重写。受限报告与单场事实、时间、数量和判断均只留工作区。自动测试全部使用构造输入或替身。真实材料状态见[当前进度](development-plan-2026-10-30.md#2026-12-20-交战后恢复发育)。
+
 ## 发育节奏复验
 
 [时间线](../learning/exercises/carry-pace.html) · [完整口径](carry-pace.md) · [假设与许可](decisions/2026-12-19-carry-pace.md) · [构造清单](acceptance/carry-pace-20261219-001.json) · [草稿 PR](https://github.com/xrfc/dota2-timing/pull/173)

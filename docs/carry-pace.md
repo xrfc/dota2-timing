@@ -6,6 +6,8 @@
 
 本页时间、金额和路线均来自[独立构造练习](../src/dota_items/workflow/carry_pace_examples.py)。用于检查一段复盘能否说清每一秒。真实资料的范围和局限[单列在最后](#真实资料能回答什么)。
 
+**接续复查。** 在这页找到[10:49 起的三秒](../learning/exercises/carry-pace.html#exercise-a-649)后，打开[同一观察的交战复盘](../learning/exercises/carry-recovery.html#prior-a-644-649)。后者从交手出发，连未立即到账的出手也查。初筛只提示先看哪里，具体能否更早动身另核队友压力、同一目标与下一步位移。见[对照说明](carry-recovery.md#上轮圈出的三秒能不能省)。
+
 ## 先比较相同的 20 秒
 
 在时间线上选“等长对照”。两段相邻兵线或野怪收入都隔了 20 秒。

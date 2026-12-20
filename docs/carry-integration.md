@@ -1,5 +1,11 @@
 # 一号位开局研究与跨图集成
 
+## 从整段发育进入一次交战
+
+先打开[两笔收入之间](../learning/exercises/carry-pace.html#exercise-a-649)，在“何时能重新出手”找到原先的三秒。转到[同一观察的复查页](../learning/exercises/carry-recovery.html#prior-a-644-649)，从 10:49 走到 10:52，核安静期和实际下一步位移。点“回到整段发育”会回到同一方的原间隔。新题组使用另一套构造输入，不能连接到旧时间线。
+
+[回线或留场](carry-recovery.md)从每个局部交手秒起算，不要求已有两笔钱。这样可看到没有前款、没有后款、出手后仍未到账和观察被截断的片段。真正回到发育区的依据仍要核同代目标、本人行动和同一账本。[复验与原件范围](validation-and-delivery.md#交战后恢复发育复验)
+
 ## 全程回看先选哪两个时刻
 
 在[整段发育](carry-pace.md)里先选[队友接战](../learning/exercises/carry-pace.html#exercise-a-642)，再定位[接线失效](../learning/exercises/carry-pace.html#exercise-a-660)。同一人先回到线旁，换区打野，再折回己塔。每个时刻显示该秒成立的各项比较，建议与发生过的动作分别列出。打开“依次看改道与实收”可选阶段，切换“全部正向收入”可看到其他收款怎样切开线野间隔。

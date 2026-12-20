@@ -1,6 +1,8 @@
-# 当前状态（2026-12-19）
+# 当前状态（2026-12-20）
 
-**[当前重点为一号位整段发育效率](development-plan-2026-10-30.md#2026-12-19-一号位整段发育效率)**　[两笔收入之间](carry-pace.md)串起支援、离场、收线、转野、换区、交接和回防。[逐秒练习](../learning/exercises/carry-pace.html)可对照相同长度的两段和何时恢复出手。已核公开构造输入与原 140 场汇总。原工作区已把六份旧匿名复盘按实收秒对齐。完整逐秒复核仍待本轮原件重解析许可。[复验与恢复](validation-and-delivery.md#发育节奏复验)
+**[当前重点为交战后恢复发育](development-plan-2026-10-30.md#2026-12-20-交战后恢复发育)**　[先做压塔和赶线的选择](../learning/exercises/carry-recovery.html#exercise-a-870-876-pause)，再回看[上轮提示的三秒](../learning/exercises/carry-recovery.html#prior-a-644-649)。公开构造练习已串起当时任务、目标、位移、首次命中与实收。七组构造观察均做了遮挡复算。原 140 场公开汇总另验。新原件许可未取得，完整单场验证仍待办。[判断方法](carry-recovery.md) · [复验](validation-and-delivery.md#交战后恢复发育复验)
+
+**[一号位整段发育效率](development-plan-2026-10-30.md#2026-12-19-一号位整段发育效率)**　[两笔收入之间](carry-pace.md)串起支援、离场、收线、转野、换区、交接和回防。[逐秒练习](../learning/exercises/carry-pace.html)可对照相同长度的两段和何时恢复出手。已核公开构造输入与原 140 场汇总。原工作区已把六份旧匿名复盘按实收秒对齐。完整逐秒复核由本页首项接续。[复验与恢复](validation-and-delivery.md#发育节奏复验)
 
 **[交接失效后的回防](development-plan-2026-10-30.md#2026-12-19-交接失效后的回防)**　[传塔、换人与对侧资源](carry-defense.md)沿同一波兵比较落点、赶到时间、两侧塔压与当前投入。[离线练习](../learning/exercises/carry-defense.html)先选择再看实际轨迹和本人收款。公开验证使用构造材料。按单独许可完成一次同一份原材料的受限核验，匿名索引与结论只在原工作区。本轮许可已用完。
 

@@ -1,4 +1,14 @@
-# 项目架构：共享底座＋两条产品线（更新于2026-12-19）
+# 项目架构：共享底座＋两条产品线（更新于2026-12-20）
+
+## 交战结束与重新出手
+
+[恢复发育](../src/dota_items/data/carry_recovery.py)的 `with_pace` 共用一份观察重算旧时间线与新结果，`review` 只返后者。`reconcile` 逐项核身份、交手起点、观察边界、首次命中、逐秒活动和付款。输入仍为原分路、帧和事件。未确定身份时不派发问题。
+
+| 环节 | 接口与隔离 |
+|---|---|
+| 暂停 | [freeze](../src/dota_items/data/carry_recovery_options.py) 用当秒及更早采样和严格早于当秒的动作。目标连接键只在内存传递。[compare](../src/dota_items/data/carry_recovery_choice.py) 按状态、队友、塔线、最近可见资源给出八组试算 |
+| 揭晓 | [trail](../src/dota_items/data/carry_recovery_trail.py) 在第一次同类命中或中断处停止逐秒判断，单独追款。对照实际接近和同一只兵的进塔时间。[assess](../src/dota_items/data/carry_recovery_return.py) 反向检查紧邻命中的连续时段，保留初筛、移动尺度和排除原因 |
+| 交付 | [工作流](../src/dota_items/workflow/carry_recovery.py) 公开入口仅构造[本轮练习](../src/dota_items/workflow/carry_recovery_examples.py)与旧连续练习，受限入口核前序投影和两份复盘。[文字](../src/dota_items/workflow/carry_recovery_notes.py)和[离线页](../src/dota_items/workflow/carry_recovery_report.py)共用判断解释。前序页面作为跳转依赖登记，不改其内容 |
 
 ## 从上次到账到恢复发育
 
@@ -365,6 +375,7 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
+| [review_carry_recovery.py](../scripts/review_carry_recovery.py) | 独立构造练习及受限原工作区 | [一号位交战后恢复发育](carry-recovery.md)。[复验](validation-and-delivery.md#交战后恢复发育复验) |
 | [review_carry_pace.py](../scripts/review_carry_pace.py) | 独立构造练习及受限原工作区 | [一号位整段发育效率](carry-pace.md)。[复验](validation-and-delivery.md#发育节奏复验) |
 | [review_carry_defense.py](../scripts/review_carry_defense.py) | 独立构造练习及受限原工作区 | [交接失效后的回防](carry-defense.md)。[复验](validation-and-delivery.md#回防取舍复验) |
 | [review_carry_relay.py](../scripts/review_carry_relay.py) | 独立构造练习及受限原工作区 | [换区后的接线分工](carry-relay.md)。[复验](validation-and-delivery.md#换区接线复验) |

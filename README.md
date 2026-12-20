@@ -1,5 +1,7 @@
 # Dota 2 离线分析与机器学习实践
 
+**[打完这波，还能再留两秒吗？](learning/exercises/carry-recovery.html#exercise-a-870-876-pause)**　先看队友、塔压和下一波兵，切换直走与绕行，再揭晓构造练习中的走法、首次命中和收款时刻。[三个构造对照](docs/carry-recovery.md) · [复验](docs/validation-and-delivery.md#交战后恢复发育复验)
+
 **[两笔收入之间，时间去了哪里？](learning/exercises/carry-pace.html)**　沿同一名一号位看支援、离场、收线、转野、换区、交接和回防。点选实收间隔，分开核对实际任务、重新出手和下一笔到账。先试[两段同为 20 秒的路线](learning/exercises/carry-pace.html#exercise-a-800)。[阅读说明](docs/carry-pace.md)
 
 **[接线人撤走，值得交 TP 回防吗？](learning/exercises/carry-defense.html)**　走回去已经晚了。逐座检查落点和余程，看看换人接手、对侧换塔或继续打野的条件。先选再揭晓相符轨迹、到位和本人收款。[时间与判断依据](docs/carry-defense.md)
