@@ -1,6 +1,6 @@
 # 文档索引
 
-**当前开发北极星（2026-12-20）**　[一页状态与入口](current-status.md#一页导航与当前开发北极星) · [重构与防偏航决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md) · [第二批历史归档（72 篇）](archive/history/README.md#第二批归档2026-12-20代码与文档收敛治理)
+**当前开发北极星（2026-12-20）**　[一页状态与入口](current-status.md#一页导航与当前开发北极星) · [重构与防偏航决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md) · [维护版 007 清单](acceptance/decision-progression-20261220-007/manifest.json) · [第二批历史归档（72 篇）](archive/history/README.md#第二批归档2026-12-20代码与文档收敛治理)
 
 **按对局进程练习**　[六段逐题指引](carry-integration.md#六段练习逐题核对) · [预判和筛选](carry-integration.md#先锁问题再看结果) · [协议](acceptance/decision-progression-plan-001.json) · [实测简表](acceptance/decision-progression-001.json) · [工程复验](validation-and-delivery.md#六段公开练习验收)
 

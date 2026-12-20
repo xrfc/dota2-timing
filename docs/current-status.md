@@ -9,9 +9,9 @@
 
 ---
 
-## 既有状态与明细（2026-12-16 基线）
+## 既有状态与明细（2026-12-20 登记公开维护版 007）
 
-**当前公开维护版为 [006](acceptance/decision-progression-20261216-006/manifest.json)**。已补上滚动后截图和步骤栏遮挡的[回归验证](validation-and-delivery.md#复盘代码维护验证)。在 [401 场的返线和支援题](carry-integration.md#同时核对过程和结果)检查行程、最早到达和实际收款。修复过程与结果同时改错仍能通过评分的问题，原有输入和成绩保持不变。Windows 可独立运行[公开练习的浏览器验收](validation-and-delivery.md#复盘代码维护验证)。已复现并修复 004 试包的 Windows 连接重置。旧地图与完整仓库继续使用项目环境。
+**当前公开维护版为 [007](acceptance/decision-progression-20261220-007/manifest.json)**（对应 `4872889`，148 份公开源码，将 `decision_match` 模块子包化并保留全部 3 输入、7 输出、11 条命令摘要不变）。历史 [006](acceptance/decision-progression-20261216-006/manifest.json) 仍可通过 `--release 006 --recorded` 复算。已补上滚动后截图和步骤栏遮挡的[回归验证](validation-and-delivery.md#复盘代码维护验证)。在 [401 场的返线和支援题](carry-integration.md#同时核对过程和结果)检查行程、最早到达和实际收款。修复过程与结果同时改错仍能通过评分的问题，原有输入和成绩保持不变。Windows 可独立运行[公开练习的浏览器验收](validation-and-delivery.md#复盘代码维护验证)。已复现并修复 004 试包的 Windows 连接重置。旧地图与完整仓库继续使用项目环境。
 
 **历史维护版 003** 对应 `9d684f5`。[独立校验器](carry-integration.md#复算已登记的公开交付)已用 WSL 和 Windows 复算全部 11 条合成命令与三个入口。相邻题隔离、按发生时钟核对支援、同生命段累计读数及时间窗口提示均可试。每个起点的事前预测和原有失败对照保留。
 

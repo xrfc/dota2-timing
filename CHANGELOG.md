@@ -6,6 +6,7 @@
 - 合并 28 个历史机制数据模块、41 个历史机制构建脚本、25 个碎片机制测试至 `mechanics_facts_history.py`、`mechanics_profiles_history.py`、`scripts/build_mechanics_history.py`、`tests/test_mechanics_history.py`（保留全部 `PRODUCER_PATHS` 绑定文件与冻结包复算能力）；合并路线 A 9 个零引用早期购买脚本至 `scripts/purchase_legacy_cli.py`。
 - 子包化活跃平铺模块：`data/decision_match/{__init__,state,proof,scoring}.py`、`workflow/decision_match/{__init__,world,audit}.py`、`data/wave/{__init__,tracks,forecast,history}.py`；在 `scripts/review_casebook.py` 新增只读 `entrypoints` 子命令汇总活跃入口；同步更新 `architecture.py` 与架构统计表。
 - 将 72 篇已结案且不被代码/测试/入口表引用的历史过渡文档归档至 `docs/archive/history/`，自动重写全库相对链接并更新归档索引。
+- 登记公开维护版 [007](docs/acceptance/decision-progression-20261220-007/manifest.json)（绑定 `4872889` 与 148 份公开源码，3 输入、7 输出、11 命令摘要不变），保留历史 002–006。
 - 新增[2026-12-20 治理与前瞻决定](docs/decisions/2026-12-20-refactoring-and-roadmap-focus.md)，在[当前状态](docs/current-status.md)、[开发计划](docs/development-plan-2026-10-30.md)、[行动判断总架构](docs/decision-framework.md)与[架构文档](docs/architecture.md)确立“合成沙盒封顶令”、“反碎片化子包演进准则”及 F1→F2→F3 开发前瞻。
 
 ## 2026-12-16 复盘维护

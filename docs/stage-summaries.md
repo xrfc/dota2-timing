@@ -2,7 +2,7 @@
 
 ## 12 月 20 日代码收敛重构与开发前瞻治理
 
-按[用户决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md)完成：① 本地 `main` 快进合并 `006`（`db621c7`）并清理积压本地分支（3 个历史草稿保留 `archive/*` 标签）；② 历史机制 v2–v26 / 派生 v2–v17 收敛为 `mechanics_facts_history.py`、`mechanics_profiles_history.py`、`scripts/build_mechanics_history.py`、`tests/test_mechanics_history.py`，路线 A 9 个早期购买脚本合并为 `scripts/purchase_legacy_cli.py`；③ 活跃平铺模块子包化为 `data/decision_match/`、`workflow/decision_match/`、`data/wave/`，并在 `scripts/review_casebook.py` 新增标准库 `entrypoints` 子命令；④ 72 篇已结案历史过渡文档归档至 `docs/archive/history/` 并同步重写全库链接；⑤ 确立“合成沙盒封顶令”“反碎片化工程准则”与 **F1 真人试读 → F2 高确定性典型失误选例器 → F3 最小真实录像桥接试点**。数据口径、模型与 60 场封存状态未改变。
+按[用户决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md)完成：① 本地 `main` 快进合并 `006`（`db621c7`）并清理积压本地分支（3 个历史草稿保留 `archive/*` 标签）；② 历史机制 v2–v26 / 派生 v2–v17 收敛为 `mechanics_facts_history.py`、`mechanics_profiles_history.py`、`scripts/build_mechanics_history.py`、`tests/test_mechanics_history.py`，路线 A 9 个早期购买脚本合并为 `scripts/purchase_legacy_cli.py`；③ 活跃平铺模块子包化为 `data/decision_match/`、`workflow/decision_match/`、`data/wave/`，并在 `scripts/review_casebook.py` 新增标准库 `entrypoints` 子命令；④ 72 篇已结案历史过渡文档归档至 `docs/archive/history/` 并同步重写全库链接；⑤ 确立“合成沙盒封顶令”“反碎片化工程准则”与 **F1 真人试读 → F2 高确定性典型失误选例器 → F3 最小真实录像桥接试点**。数据口径、模型与 60 场封存状态未改变。公开维护版登记为 [007](acceptance/decision-progression-20261220-007/manifest.json)（`4872889`，148 份源码，11 条命令摘要不变）。
 
 ## 12 月 16 日复盘代码维护
 
