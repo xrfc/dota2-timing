@@ -57,9 +57,8 @@ def _header(scope):
     sources = (
         "data/whole_wave_review",
         "data/lane_decision_assessment",
-        "data/wave_forecast",
+        "data/wave/forecast",
         "data/lane_forecast",
-        "data/wave_observation",
         "workflow/whole_wave_inputs",
         "workflow/lane_forecast_inputs",
         "workflow/lane_forecast_cases",
