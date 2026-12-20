@@ -1070,6 +1070,105 @@ def check_recovery_report(browser) -> None:
         ctx.close()
 
 
+def check_focus_report(browser) -> None:
+    """Only the two public exercises. Test both blind and retrospective entry points."""
+    report = (ROOT / "exercises/carry-focus.html").as_uri()
+    pace = (ROOT / "exercises/carry-pace.html").as_uri()
+    recovery = (ROOT / "exercises/carry-recovery.html").as_uri()
+    for width in (1440, 1024, 768, 560, 390, 320):
+        mobile = width <= 768
+        ctx = browser.new_context(
+            viewport={"width": width, "height": 840},
+            is_mobile=mobile,
+            has_touch=mobile,
+            offline=True,
+        )
+        page = ctx.new_page()
+        errors, requests = [], []
+        page.on("pageerror", lambda e, items=errors: items.append(str(e)))
+        page.on("request", lambda r, items=requests: items.append(r.url.split("#")[0]))
+
+        def click(selector, p=page, touch=mobile):
+            item = p.locator(selector)
+            item.tap() if touch else item.click()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        page.goto(report)
+        expect(page.locator("#time")).to_have_text("10:42")
+        expect(page.locator("#menu button")).to_have_count(3)
+        expect(page.locator("#role")).to_be_empty()
+        expect(page.locator("#call")).to_be_empty()
+        expect(page.locator("#summary")).to_be_empty()
+        click("#menu button:nth-child(2)")
+        expect(page.locator("#time")).to_have_text("11:00")
+        click("#options button:last-child")
+        expect(page.locator("#call")).to_contain_text("TP")
+        expect(page.locator("#comparison")).to_be_focused()
+        expect(page.locator("#outcome")).to_be_hidden()
+        expect(page.locator("#money")).to_be_empty()
+        click("#show")
+        expect(page.locator("#actual")).to_be_focused()
+        expect(page.locator("#money")).to_contain_text("11:02")
+        expect(page.locator("#money")).to_contain_text("+32")
+        expect(page.locator("#summary")).to_contain_text("+75")
+        click('#route button[data-time="665"]')
+        expect(page.locator("#now")).to_have_text("11:05")
+        click("#back")
+        expect(page.locator("#now")).to_have_text("11:04")
+        page.locator("#cursor").press("End")
+        expect(page.locator("#forward")).to_be_disabled()
+        page.reload()
+        expect(page.locator("#actual")).to_be_visible()
+        expect(page.locator("#chosen")).not_to_contain_text("你的选择")
+        click("#again")
+        expect(page.locator("#call")).to_be_empty()
+        expect(page.locator("#summary")).to_be_empty()
+        click("#all")
+        expect(page.locator("#picks article")).to_have_count(3)
+        expect(page.locator("#picks article:first-child")).to_contain_text("11:00")
+        page.locator("#scrub").press("Home")
+        expect(page.locator("#earlier")).to_be_disabled()
+        page.locator("#scrub").press("End")
+        expect(page.locator("#later")).to_be_disabled()
+        range_value(page, "#scrub", 670)
+        expect(page.locator("#wallet")).to_contain_text("+75")
+        click("#earlier")
+        expect(page.locator("#sample")).to_contain_text("11:09")
+        click("#later")
+        click("#coverage summary")
+        expect(page.locator("#contacts a")).to_have_count(8)
+        click("#picks article:first-child button:last-child")
+        expect(page.locator("#wallet")).to_be_empty()
+        expect(page.locator("#picks")).to_be_empty()
+        page.select_option("#team", "pace-b")
+        expect(page.locator("#empty")).to_be_visible()
+        expect(page.locator("#menu")).to_be_empty()
+        page.select_option("#team", "recovery-a")
+        click("#menu button:last-child")
+        expect(page.locator("#time")).to_have_text("14:36")
+        click("#options button:first-child")
+        expect(page.locator("#trials")).to_contain_text("刚好赶上")
+        expect(page.locator("#trials")).to_contain_text("预计晚 0.4 秒")
+        expect(page.locator("#notes")).to_be_empty()
+        click("#show")
+        expect(page.locator("#notes")).to_contain_text("14:37")
+        expect(page.locator("#links a")).to_have_count(1)
+        link = page.locator("#links a")
+        link.tap() if mobile else link.click()
+        page.wait_for_url(recovery + "#exercise-a-870-876*")
+        expect(page.locator("#time")).to_contain_text("14:36")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.goto(report + "#pace-a-all")
+        range_value(page, "#scrub", 642)
+        target = page.locator("#deep a")
+        target.tap() if mobile else target.click()
+        page.wait_for_url(pace + "#exercise-a-642*")
+        expect(page.locator("#now")).to_contain_text("10:42")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not errors and requests == [report, report, recovery, report, pace]
+        ctx.close()
+
+
 def main() -> None:
     (ROOT / "output").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "output", prefix="browser-") as folder:
@@ -1108,10 +1207,11 @@ def main() -> None:
             check_defense_report(browser)
             check_pace_report(browser)
             check_recovery_report(browser)
+            check_focus_report(browser)
             browser.close()
     print(
         "Browser checks passed for lessons, waves, macro, journey, support, exit, "
-        "routes, relay, defense, pace and recovery."
+        "routes, relay, defense, pace, recovery and focus."
     )
 
 
