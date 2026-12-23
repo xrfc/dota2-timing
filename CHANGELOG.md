@@ -1,5 +1,10 @@
 # 变更记录
 
+## 2026-12-23 轻量一号位赛后体检卡与双场录像桥接试点
+
+- 按[用户决定](docs/decisions/2026-12-23-carry-checkup-and-replay-pilot.md)新增路线 B 子包 `src/dota_items/data/carry_checkup/`、阶段 C 离线录像桥接 `src/dota_items/sources/carry_replay_pilot.py`、工作流 `src/dota_items/workflow/carry_checkup.py` 与薄 CLI `scripts/carry_checkup.py`（支持 `demo` / `checkup` / `batch`），同步登记 `architecture.py` 与 `docs/architecture.md` 统计表。
+- 完成 20 场本地脱敏结算批量回测与 2 场授权录像试点：体检卡可稳定输出四维硬伤与自包含 HTML 报告；2 场实测录像为 build `7046` / `7049`，在锁定 6999 的 `gem-dota==0.10.0` 下触发截断，桥接模块已显式返回 `decoder_incompatible` 回执，拒绝伪造时间线数值。保持 `007` 交付清单、依赖锁定、U166 与 60 场封存不变。
+
 ## 2026-12-20 代码收敛重构、分支整合与开发前瞻治理
 
 - 本地 `main` 快进合并维护版 `006`（`db621c7`）；3 个含独立草稿提交的历史分支打 `archive/*` 本地标签后清理本地积压分支（保留外部 worktree 占用的 `codex/outcome-autotrain-20261122`，未推送远端）。
