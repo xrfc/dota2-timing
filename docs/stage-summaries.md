@@ -1,5 +1,11 @@
 # 阶段总结索引与完整性
 
+## 12 月 23 日目标用户实盘复盘与 F1–F3 权重校准
+
+- **范围与成果**：结合目标用户近期 20 场 7.42a 天梯一号位公开结算统计与 7.42a 公开分段对照，在[计划 §7](development-plan-2026-10-30.md#2026-12-23-目标用户近期实盘复盘对-f1f3-的重心与权重校准)、[当前状态](current-status.md)与[学习笔记](../learning/docs/project-ml-notes.md#从目标用户-20-场实盘看指标代理偏差与非对称代价2026-12-23)中完成 F1–F3 研发重心与指标权重校准，并在[计划 §8](development-plan-2026-10-30.md#8-待办池不在当前里程碑执行)登记轻量赛后出装/BKB/加点体检卡及对局强度/英雄生态位分层候选项。本轮为纯文档与研发方向维护，不涉及代码逻辑、模型参数或冻结产物变更。
+- **证据与局限**：统计源自 20 场脱敏聚合指标（单排 10 场 + 跨分段双排 10 场，均未触发逐秒录像解析，不含 10 分钟补刀与具体成装秒数；个人账号、场次与本地 JSON 仅保留于未跟踪路径，不进入仓库）。
+- **接续条件**：继续按 F1 真人试读优先推进；轻量出装体检卡与 F3 真实录像桥接试点均须用户单独确认范围后再实施，60 场独立验收继续封存。
+
 ## 12 月 20 日代码收敛重构与开发前瞻治理
 
 按[用户决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md)完成：① 本地 `main` 快进合并 `006`（`db621c7`）并清理积压本地分支（3 个历史草稿保留 `archive/*` 标签）；② 历史机制 v2–v26 / 派生 v2–v17 收敛为 `mechanics_facts_history.py`、`mechanics_profiles_history.py`、`scripts/build_mechanics_history.py`、`tests/test_mechanics_history.py`，路线 A 9 个早期购买脚本合并为 `scripts/purchase_legacy_cli.py`；③ 活跃平铺模块子包化为 `data/decision_match/`、`workflow/decision_match/`、`data/wave/`，并在 `scripts/review_casebook.py` 新增标准库 `entrypoints` 子命令；④ 72 篇已结案历史过渡文档归档至 `docs/archive/history/` 并同步重写全库链接；⑤ 确立“合成沙盒封顶令”“反碎片化工程准则”与 **F1 真人试读 → F2 高确定性典型失误选例器 → F3 最小真实录像桥接试点**。数据口径、模型与 60 场封存状态未改变。公开维护版登记为 [007](acceptance/decision-progression-20261220-007/manifest.json)（`4872889`，148 份源码，11 条命令摘要不变）。
