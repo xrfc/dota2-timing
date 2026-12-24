@@ -6,11 +6,11 @@
 
 2026-10-21学习更新：[当前路线L13–L17](docs/roadmap.md)进入频率基线、逻辑回归、概率评价、误差诊断和静态推荐质量；[本轮动手练习](docs/whole-log-baseline-lab.md)附可运行复算。L01–L12保留作基础查漏，不自动勾选个人完成。新版离线页面将额外显示新增任务。
 
-这里只保存可视化学习页面、L01–L17个人任务、模板、教学实验与测试，不独立维护项目开发路线。工程方向统一见[总路线](../docs/roadmap.md)，细节见[数据](../docs/data-prep-progress.md)和[模型](../docs/model-foundation.md)。正式管线在 `src/`，工程验收在 `docs/`；学习工具不作为 Python 工程包或 CLI 的一部分发布。
+这里只保存可视化学习页面、L01–L17个人任务、模板、教学实验与测试，不独立维护项目开发路线。工程方向统一见[总路线](../docs/roadmap.md)，细节见[数据](../docs/archive/history/data-prep-progress.md)和[模型](../docs/archive/history/model-foundation.md)。正式管线在 `src/`，工程验收在 `docs/`；学习工具不作为 Python 工程包或 CLI 的一部分发布。
 
-新增实践：[一场回放、一次魔瓶购买的完整追踪](exercises/event-lineage/9031371970/README.md)。英雄机制资料统一维护在[知识区](../knowledge/README.md)，避免在学习区复制另一套英雄表；[路径与证据恢复](../docs/knowledge-maintenance.md)说明如何在不同机器重现。统一 learning scope 同时执行知识边界测试，但学习理解、知识准入与正式训练结果仍分别记录。
+新增实践：[一场回放、一次魔瓶购买的完整追踪](exercises/event-lineage/9031371970/README.md)。英雄机制资料统一维护在[知识区](../knowledge/README.md)，避免在学习区复制另一套英雄表；[路径与证据恢复](../docs/archive/history/knowledge-maintenance.md)说明如何在不同机器重现。统一 learning scope 同时执行知识边界测试，但学习理解、知识准入与正式训练结果仍分别记录。
 
-2026-10-13工程练习入口：[固定采样与数据审计](../docs/data-feasibility.md)、[字段语义与标签限制](../docs/data-semantics.md)、[ML实验设计](../docs/ml-first-experiment.md)。工程305项测试不代表L01–L12已完成，个人学习任务状态不变。
+2026-10-13工程练习入口：[固定采样与数据审计](../docs/archive/history/data-feasibility.md)、[字段语义与标签限制](../docs/archive/history/data-semantics.md)、[ML实验设计](../docs/archive/history/ml-first-experiment.md)。工程305项测试不代表L01–L12已完成，个人学习任务状态不变。
 
 ## 打开可视化学习
 

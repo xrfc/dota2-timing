@@ -6,7 +6,8 @@ from math import dist
 from dota_items.contracts.decision_context import Situation
 from dota_items.contracts.decision_trace import DecisionCase
 
-from .decision_trips import WAVE_RADIUS, competing_shots, excursions
+from .decision_segments import tower_path
+from .decision_trips import WAVE_RADIUS, camp_timing, contest_pairs, excursions, payment_witnesses
 
 # Registered only for the invented practice map. A circle does not imply path access.
 _FOUNTAINS = {2: (-6750, -6450), 3: (6750, 6450)}
@@ -26,7 +27,7 @@ def _contacts(point, frames):
     ]
 
 
-def _cohort(point, sightings, outcome, lane_center):
+def _cohort(point, sightings, outcome, lane_center, payments):
     """The next observed, separately registered wave near the start of the lane.
 
     Use simultaneous observations, never the predicted ETA. A broken or partial
@@ -75,6 +76,7 @@ def _cohort(point, sightings, outcome, lane_center):
         close=any(v for _, v in contacts) if complete else None,
         credited=any(
             e["kind"] == "lane_gold"
+            and e["event_id"] in payments
             and tuple(e["target"]["entity"]) in members_at.get(e["end"]["second"], ())
             and e["entity"] == point.actor.entity
             for e in outcome["events"]
@@ -108,6 +110,22 @@ def _relocations(point, sightings, outcome):
     return home, other
 
 
+def _observations(frames):
+    """Post-game witnesses only, including single exercises without another wave."""
+    identities = {}
+    for frame in frames:
+        for unit in frame.units:
+            target = unit.target
+            if identities.setdefault(target.entity, target) != target:
+                raise ValueError("Same entity changed team or unit kind")
+        yield dict(
+            second=frame.actor.second,
+            units=[asdict(u) for u in frame.units],
+            wave=[asdict(t) for t in frame.wave],
+            unit_feed=frame.unit_feed,
+        )
+
+
 def review_facts(case: DecisionCase, situation: Situation, action, outcome):
     """Require the same stage, actor and point for every retrospective comparison."""
     p = case.point
@@ -124,22 +142,19 @@ def review_facts(case: DecisionCase, situation: Situation, action, outcome):
     frames = case.results.trace.frames if case.results else ()
     events = action["events"]
     after = outcome["events"]
+    observations = list(_observations(frames))
+    payments = payment_witnesses(after, observations)
     sightings = _contacts(p, frames)
     home, other = _relocations(p, sightings, outcome)
     new_wave = _cohort(
-        p, sightings, outcome, case.results.trace.lane_center if case.results else None
+        p, sightings, outcome, case.results.trace.lane_center if case.results else None, payments
     )
-    steps = []
-    for row in action["positions"]:
-        if row["connection"] not in ("initial", "continuous") or not row["position"]:
-            break
-        steps.append(row["position"])
+    # An overview can include stops and turns. Only individual continuous
+    # runs of the raw positions may warrant a movement cue.
+    towards = tower_path(situation.tower, action["positions"])
     tower_change = None
-    if situation.tower and len(steps) > 1:
-        towards = [dist(xy, situation.tower) for xy in steps[:5]]
-        tower_change = dict(
-            start=round(towards[0]), closest=round(min(towards)), end=round(towards[-1])
-        )
+    if len(towards) > 1:
+        tower_change = dict(start=towards[0], closest=min(towards), end=towards[-1])
     income = outcome.get("attack_income", {})
     mine = [
         e
@@ -156,27 +171,19 @@ def review_facts(case: DecisionCase, situation: Situation, action, outcome):
     attacks = [e for e in events if e["kind"] == "attack_neutral"]
     observed_damage = [e for e in after if e["kind"] == "neutral_damage"]
     rivals.extend(e for e in after if e["kind"] == "competing_damage")
-    shots = list(competing_shots(attacks, rivals, action, outcome))
+    pairs = list(contest_pairs(attacks, rivals, action, outcome, observations))
+    joined = {p["shot"] for p in pairs if p["joined"]}
+    shots = [e for e in attacks if e["event_id"] in joined]
+    trips = excursions(case, action, outcome, new_wave, sightings, payments)
     contested = {tuple(e["target"]["entity"]) for e in shots}
-    # Full sampled unit witnesses are post-game only. In continuous mode the
-    # consumer can independently bind a site and a participating hero at each tick.
-    observed = {}
-    if case.results and case.results.trace.lane_center is not None:
-        observed["observations"] = [
-            dict(
-                second=p.actor.second,
-                units=[asdict(u) for u in p.units],
-                wave=[asdict(t) for t in p.wave],
-                unit_feed=p.unit_feed,
-            )
-            for p in frames
-        ]
     # No attack, money, inventory or path is imputed from a near position.
     return dict(
         case_id=p.case_id,
         wave_contacts=sightings,
         next_wave=new_wave,
-        trips=excursions(case, action, outcome, new_wave, sightings),
+        trips=trips,
+        camp_timing=camp_timing(p, trips, action, outcome),
+        contest_pairs=pairs,
         fountain_after_death=home,
         other_area=other,
         tower=tower_change,
@@ -199,5 +206,5 @@ def review_facts(case: DecisionCase, situation: Situation, action, outcome):
             None,
         ),
         exit_safe=None,
-        **observed,
+        **({"observations": observations} if case.results else {}),
     )

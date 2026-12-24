@@ -6,8 +6,8 @@ from copy import deepcopy
 import pytest
 from test_wave_history import _case
 
-from dota_items.data import wave_history
 from dota_items.data.source_io import parse_source_json, read_source_bytes
+from dota_items.data.wave import history as wave_history
 from dota_items.workflow import wave_geometry as flow
 
 

@@ -15,7 +15,7 @@ from dota_items.contracts.decision_case import (
     Target,
     VisibleUnit,
 )
-from dota_items.contracts.decision_context import CENTER, Situation
+from dota_items.contracts.decision_context import PRACTICE_SOURCE, Situation
 from dota_items.contracts.decision_trace import (
     ACTION_SPAN,
     AMOUNTS,
@@ -79,7 +79,7 @@ def _player(match):
         2 if first else 3,
         "7.42a",
         6999,
-        digest(dict(protocol=CENTER, match=match, source="practice-observer/1")),
+        digest(dict(protocol=PRACTICE_SOURCE, match=match, source="practice-observer/1")),
     )
 
 

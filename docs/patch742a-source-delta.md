@@ -46,8 +46,8 @@ PYTHONPATH=src .venv/bin/python scripts/build_patch_source_delta.py \
 
 spec固定基线`7.42`、目标`7.42a`、候选root/manifest SHA、官方说明ref及五组旧新来源manifest。当前登记五份旧manifest和旧候选registry的路径/SHA，其他基线不能改标签套入。发布前再次核对内容及目录清单，输出`delta.json`和`receipt.json`；消费调用`read_delta(..., target_patch="7.42a", repository_root=...)`，重新派生完整正文并检查生产者清单，不只相信输出摘要。
 
-本地实际spec为 `reports/patch742a-source-preparation-20261201/publication-spec.json`，产物为 `reports/patch742a-source-delta-20261201/r2/`；976项输入/生产者引用和确定性读回均通过。输出约11.2MB，完整原始差异保留在本地报告，不复制到每个候选行。没有本地旧候选/报告的干净克隆须先按[旧候选构建说明](patch-asset-binding.md)准备输入。
+本地实际spec为 `reports/patch742a-source-preparation-20261201/publication-spec.json`，产物为 `reports/patch742a-source-delta-20261201/r2/`；976项输入/生产者引用和确定性读回均通过。输出约11.2MB，完整原始差异保留在本地报告，不复制到每个候选行。没有本地旧候选/报告的干净克隆须先按[旧候选构建说明](archive/history/patch-asset-binding.md)准备输入。
 
 专项51项已通过，覆盖错字母补丁、基线替换、错摘要、缺/多文件、双语集合、重复JSON键、非有限数值、完整字段差异、所有note及所有候选行、输入漂移、输出竞争和联合重签伪造。独立差异核验不导入生产delta，946个源文件前后SHA一致；最终全库4299项pytest、22项unittest及Ruff/格式/Node均通过，10086文件前后无漂移。r2最终独立核验1819个文件、976项生产者/输入引用全部通过；[可分发验收摘要](acceptance/patch742a-source-delta-20261201.json)。r1为补充装备语义闭包前的历史产物，保留但不冒充当前生产者。合成故障注入不代表真实来源出现同类错误。
 
-本阶段当时的下一项是机制复核与有界录像回归；后续已完成[机制来源连续性](patch742a-mechanics-continuity.md)及[3场6999工程回归](replay742a-regression.md)，不再把后者列为未获准或待采集。当前次序只看[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)；新采集数量/用途和研究目标仍需明确，未开展真实训练或重新使用原337场作独立验收。
+本阶段当时的下一项是机制复核与有界录像回归；后续已完成[机制来源连续性](patch742a-mechanics-continuity.md)及[3场6999工程回归](archive/history/replay742a-regression.md)，不再把后者列为未获准或待采集。当前次序只看[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)；新采集数量/用途和研究目标仍需明确，未开展真实训练或重新使用原337场作独立验收。

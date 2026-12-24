@@ -6,8 +6,8 @@ from math import nextafter
 
 import pytest
 
-from dota_items.data import wave_comparison as comparison
-from dota_items.data.wave_comparison import BINARY, ToyAnchor, paired_rehearsal, scores
+from dota_items.data.wave import history as comparison
+from dota_items.data.wave.history import BINARY, ToyAnchor, paired_rehearsal, scores
 from dota_items.storage import json_bytes
 
 EXAMPLE = ToyAnchor(1, "radiant", 40, -500, 3200, "hold", "push")

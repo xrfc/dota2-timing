@@ -7,10 +7,10 @@ from statistics import median
 import pytest
 from test_wave_membership import freeze, grade, projected
 
-from dota_items.data import wave_axis as axis
-from dota_items.data import wave_membership as members
-from dota_items.data import wave_tracks
 from dota_items.data import whole_wave_review as wave
+from dota_items.data.wave import tracks as axis
+from dota_items.data.wave import tracks as members
+from dota_items.data.wave import tracks as wave_tracks
 from dota_items.workflow import wave_geometry as run
 
 
@@ -59,13 +59,13 @@ def compare(views):
         members.compare(views, [packet], registered, members.views_digest(views), axis_rows=rows)
     )
     baseline = wave_tracks.summarize(wave_tracks.trajectories(views, [after]))
-    counts = members.summarize(totals, baseline)
+    counts = members.summarize_membership(totals, baseline)
     return rows, baseline, counts
 
 
 def test_owner_members_and_identity_intersection_are_different_pools():
     rows, baseline, counts = compare(projected())
-    result = axis.summarize(iter(rows), baseline, counts)
+    result = axis.summarize_axis(iter(rows), baseline, counts)
     own = result["bot"]["own"]
     assert own["common"]["members"] == 2
     assert own["complete"]["members"] == 3
@@ -84,7 +84,7 @@ def test_missing_owner_frame_has_no_imputed_terms():
     views = projected()
     views[3][36]["creeps"].pop()
     rows, baseline, counts = compare(views)
-    result = axis.summarize(rows, baseline, counts)["bot"]["enemy"]
+    result = axis.summarize_axis(rows, baseline, counts)["bot"]["enemy"]
     assert result["complete"]["members"] == 1
     assert result["complete"]["member_means"]["sampled_length"] == pytest.approx(1000)
 
@@ -133,7 +133,7 @@ def test_denominator_or_scale_drift_cannot_be_published(bad):
     else:
         baseline["bot"]["own"][bad] += 1
     with pytest.raises(ValueError):
-        axis.summarize(rows, baseline, counts)
+        axis.summarize_axis(rows, baseline, counts)
 
 
 def test_old_membership_mode_does_not_request_new_measurement(monkeypatch):

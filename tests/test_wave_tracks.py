@@ -4,8 +4,8 @@ import math
 
 import pytest
 
-from dota_items.data import wave_tracks as tracks
 from dota_items.data import whole_wave_review as wave
+from dota_items.data.wave import tracks as tracks
 
 
 def _views():

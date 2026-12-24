@@ -10,8 +10,9 @@ import pytest
 from test_wave_stops import scene
 from test_whole_wave_review import first, original
 
-from dota_items.data import wave_forecast, wave_history
 from dota_items.data import whole_wave_review as wave
+from dota_items.data.wave import forecast as wave_forecast
+from dota_items.data.wave import history as wave_history
 from dota_items.workflow import wave_geometry as flow
 
 

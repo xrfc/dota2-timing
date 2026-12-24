@@ -1,10 +1,33 @@
-# 当前状态（2026-12-15）
+# 当前状态（2026-12-20）
 
-**先试[一号位复盘中心](carry-integration.md#连续五分钟练习)。** 本工作站可双击 [Windows 启动器](../scripts/open_review_center.cmd)，或运行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773`。在“连续五分钟”里逐秒选 301 场 10:13 与 13:10，分趟核对出手、实收、清营和返线。三场合成练习共 900 个决策秒，另保留原 13 个单点练习。默认不探测档案，未开放个人录像导入、行为留档或实战辅助。
+## 一页导航与当前开发北极星
 
-[复盘中心集成记录](carry-integration.md#组合验收记录)涵盖 [#166](https://github.com/xrfc/dota2-timing/pull/166)。单点练习里，即使操作记录先结束，也会[核对收款前是否再次离线](carry-transition.md#操作记录先结束时还能确认接线吗)。真实复盘仍处于验证准备阶段。
+- **日常入口速查**：`PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py entrypoints`（汇总复盘中心、真人试读、全库检查与可选本机档案入口）。
+- **代码与文档已大幅收敛**（[决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md)）：历史机制 v2–v26 与派生 v2–v17 合并为 `mechanics_*_history.py` / `build_mechanics_history.py` / `test_mechanics_history.py`；路线 A 9 个早期购买脚本合并为 `scripts/purchase_legacy_cli.py`；活跃模块子包化为 `data/decision_match/`、`workflow/decision_match/`、`data/wave/`；72 篇历史过渡文档归档至 `docs/archive/history/`；本地积压分支已整合清理至 `main`（3 个历史草稿分支保留 `archive/*` 本地标签，不推送远端）。
+- **防偏航门禁（即时生效）**：① **合成沙盒封顶令**——完成 F1 真人试读前，暂停一切新增合成边缘案例、合成评分细节与非阻塞 UI 微调；② **反碎片化准则**——活跃功能在领域子包与既有主 CLI 子命令内演进，禁止顶层平铺单次版本号文件。
+- **下一步唯一主线（F1 → F2 → F3）**：**F1** 真人试读（`scripts/review_player_readthrough.py` 8 例开发局盲读 + `18773` 401 场体验，零采集/零训练）→ **F2** 高确定性典型失误选例器（只抓高把握高代价失误，击败均匀抽样基线才准入）→ **F3** 最小真实录像桥接试点（1–3 场，需单独授权）。**60 场独立验收继续封存**，正式知识仍为 7.41f，路线 A 按 U166 暂缓。
 
-[连续筛选](carry-transition.md#四种筛选方法怎样比较)在 18 个开发者参照中命中 10 个，风险 5/8、正面 4/4，平稳场未选例。已在同一批场景上迭代，有设计偏差。[三场空输入与合成演练](carry-transition.md#三场证据覆盖演练)只验证核验程序。下一步建议先判断既有捕获能支持哪些复盘事实，真实用途和人工复核仍待另批。
+---
+
+## 既有状态与明细（2026-12-20 登记公开维护版 007）
+
+**当前公开维护版为 [007](acceptance/decision-progression-20261220-007/manifest.json)**（对应 `4872889`，148 份公开源码，将 `decision_match` 模块子包化并保留全部 3 输入、7 输出、11 条命令摘要不变）。历史 [006](acceptance/decision-progression-20261216-006/manifest.json) 仍可通过 `--release 006 --recorded` 复算。已补上滚动后截图和步骤栏遮挡的[回归验证](validation-and-delivery.md#复盘代码维护验证)。在 [401 场的返线和支援题](carry-integration.md#同时核对过程和结果)检查行程、最早到达和实际收款。修复过程与结果同时改错仍能通过评分的问题，原有输入和成绩保持不变。Windows 可独立运行[公开练习的浏览器验收](validation-and-delivery.md#复盘代码维护验证)。已复现并修复 004 试包的 Windows 连接重置。旧地图与完整仓库继续使用项目环境。
+
+**历史维护版 003** 对应 `9d684f5`。[独立校验器](carry-integration.md#复算已登记的公开交付)已用 WSL 和 Windows 复算全部 11 条合成命令与三个入口。相邻题隔离、按发生时钟核对支援、同生命段累计读数及时间窗口提示均可试。每个起点的事前预测和原有失败对照保留。
+
+**复盘代码维护。** [本轮次序与进度](development-plan-2026-10-30.md#2026-12-16-复盘代码维护)和[验证记录](validation-and-delivery.md#复盘代码维护验证)跟随分阶段复验。连续练习默认只给本题证据，揭晓全局后会标记复习。离线评分会用当时已确认的事实复核主问题。真实核验仍停在既有结论。
+
+**公开练习的启动方式。** [仓库与 Windows 命令](carry-integration.md#沿一局从接线走到回守)使用本机 Python。原生 Windows 复算合成捕获会导入 Unix 文件锁的问题由 `3faba71` 修正，原协议和输出未改变。[失败记录与标准库复验](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验)只涉及合成入口，未增加档案权限。
+
+**从开局一路练到回守。** 运行 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py center --port 18773`，打开[按对局进程](http://127.0.0.1:18773/match/)。从[401 场的六个问题](carry-integration.md#六段练习逐题核对)开始，换 402 比较一个前提，再看 403 的缺证退路。10 场共 160 个合成起点，另有提前的支援与后期的整波。命令 `match-audit --details` 分开核验事前试判和事后选例。两项各有[未胜过简单对照的结果](carry-integration.md#先锁问题再看结果)。真实覆盖仅做了下述一次受限核验，尚无真实选例质量或学习效果实证。
+
+**本轮独立复核。** [重复收款、换代与前压](carry-transition.md#能证明到哪一步)三组反例已修正。新命令 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py evidence-audit` 区分证据下界、完整观察和同一回执落入几个窗口。当前范围见[计划 §7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。
+
+**复习[一号位复盘中心](carry-integration.md#连续五分钟练习)。** 本工作站可双击 [Windows 启动器](../scripts/open_review_center.cmd)，或运行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py center --port 18773`。在“连续五分钟”里逐秒选 301 场 10:13 与 13:10，分趟核对出手、实收、清营和返线。三场合成练习共 900 个决策秒，另保留原 13 个单点练习。默认不探测档案，未开放个人录像导入、行为留档或实战辅助。
+
+**检查连续练习的行程绑定时可试 301 场 12:26。** “清理营地”填 6 秒、回程 4 秒。点 10 号营 +3 秒的清营，再点 9 号营 +5 秒的入营。现在[估时表只对照 9 号营](carry-transition.md#估时和接线如何核到同一对象)，清营与清后返线均未确认。接线查返线至收款发生的轨迹，争野查双方之间的观察断点。先前 [#166 的复验](carry-integration.md#组合验收记录)只覆盖部分截止情形。[本轮验收](validation-and-delivery.md#一号位证据与连续行为复验)另查同秒 tick、切题和赛后回看。
+
+[连续筛选](carry-transition.md#哪些片段没有进入前五)从 357 条提示到 10 条展示，命中 18 个开发参照中的 10 个，风险 5/8、正面 4/4，303 为空。保留八个漏例与每场五条上限。[三场合成捕获](carry-transition.md#十二条规则逐项还缺什么)另有 9000 玩家秒，12 条完整规则均缺关键证据，触发数未知。按[两次用户决定](decisions/2026-12-15-carry-public-progression.md#身份通过后单独批准的一次覆盖核验)完成了[一次受限的真实覆盖核验](carry-transition.md#一次受限的真实覆盖核验)。只在本机交匿名计数，复验后已清除本次凭据，停止扩样。另获一次[首场清单核对](carry-motion.md#需要重新解析时的最小方案)许可，已在没有可用字段登记处停止。未读真实录像、未推角色、未做真实选例、训练或独立验收。[仍需单独同意的研究](carry-transition.md#哪些决定还会影响这项工作)不影响练习。
 
 [受伤消息新适配器](attack-arrival.md#从收到受伤事件到能够确认)已用真实类型的合成消息核验，保留原生产者。原短序列对[单项收入的路线排序无法随局势反转](review-742a-study.md#短序列能否随局势改变路线排序)。[旧 PR 的处理](carry-integration.md#组合验收记录) · [当前工作与待决定事项](development-plan-2026-10-30.md#7-状态表唯一进度来源)
 
@@ -182,4 +205,4 @@
 | 行动模型迁移 | [M1纯推理](action-model-m1.md)；原337场已评分 | M2–M4未完成，真实兼容矩阵为空，26个历史来源保留 |
 | 7.42地图与视野 | [6999树表](tree-identity-crossbuild-audit.md)、[viewer与昼夜证据](viewer-wire-and-tree-identity.md)、[地图补缺](map742-upstream-supplement.md) | 6993全树表兼容、viewer归因和有效视距待补 |
 
-路线A按U166暂缓。下一项研究决定见[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。较早的#30–#56交付见[11月集成记录](integration-closeout-2026-11-28.md)，12月初各主题的原始单分支检查和范围见[阶段索引](stage-summaries.md)。
+路线A按U166暂缓。下一项研究决定见[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。较早的#30–#56交付见[11月集成记录](archive/history/integration-closeout-2026-11-28.md)，12月初各主题的原始单分支检查和范围见[阶段索引](stage-summaries.md)。

@@ -1,7 +1,7 @@
 # Demo 到训练样本的数据管线
 
 
-> 2026-10-27目标同步：现有prepare/build-samples不自动产生“注意地图／保守／激进”标签；新用途先依[数据](data-prep-progress.md)§19建立当时可知证据，再经任务确认制作独立快照。下方命令与旧schema保持兼容，不将未来购买/位移标签当正确决策。
+> 2026-10-27目标同步：现有prepare/build-samples不自动产生“注意地图／保守／激进”标签；新用途先依[数据](archive/history/data-prep-progress.md)§19建立当时可知证据，再经任务确认制作独立快照。下方命令与旧schema保持兼容，不将未来购买/位移标签当正确决策。
 
 ## 模块位置更新 — 2026-10-17
 
@@ -10,9 +10,9 @@
 
 ## 2026-10-13 进度同步
 
-新增[独立审计器v3](data-feasibility.md)与[语义核验](data-semantics.md)，不改变下方coach-features/1或已有购买任务定义；新阵容ML实验正式标签仍待冻结。
+新增[独立审计器v3](archive/history/data-feasibility.md)与[语义核验](archive/history/data-semantics.md)，不改变下方coach-features/1或已有购买任务定义；新阵容ML实验正式标签仍待冻结。
 
-更新：**2026-10-09 / main 725f35c / 0.4**，清洗版本 `coach-preparation/3`。新增 context 与 observer JSONL，使用方法和边界见[上下文接入](observer-context.md)；原 X 数组保持原定义。本页描述已实现的数据准备；[8 场真实验收](real-data-acceptance.md)已完成机械检查，游戏语义仍有未解决项。入口是本地文件/目录，网页上传尚未实现。
+更新：**2026-10-09 / main 725f35c / 0.4**，清洗版本 `coach-preparation/3`。新增 context 与 observer JSONL，使用方法和边界见[上下文接入](archive/history/observer-context.md)；原 X 数组保持原定义。本页描述已实现的数据准备；[8 场真实验收](archive/history/real-data-acceptance.md)已完成机械检查，游戏语义仍有未解决项。入口是本地文件/目录，网页上传尚未实现。
 
 ## 最短使用路径
 
@@ -173,6 +173,6 @@ with np.load(folder / "train.npz", allow_pickle=False) as batch:
 
 ## 2026-10-27状态取证旁路
 
-原两场冻结demo→哈希固定兼容解析器新进程→指定tick现场探针→与旧raw同tick/实体/资源对照→新状态卡包；不覆盖默认raw/cache、训练快照或原模型交接。下一秒仅验证，不作为当前输入。实现和命令见[状态卡](decision-state-card-2026-10-27.md)，源一致性不替代游戏语义认证。
+原两场冻结demo→哈希固定兼容解析器新进程→指定tick现场探针→与旧raw同tick/实体/资源对照→新状态卡包；不覆盖默认raw/cache、训练快照或原模型交接。下一秒仅验证，不作为当前输入。实现和命令见[状态卡](archive/history/decision-state-card-2026-10-27.md)，源一致性不替代游戏语义认证。
 
 回放缓存命中时，将清单中的解压后 SHA-256 与 SQLite 中首次导入时记录的摘要核对。旧索引从原始录像重新计算摘要后补登记；不一致时重新解析。

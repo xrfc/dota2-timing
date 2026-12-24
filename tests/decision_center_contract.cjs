@@ -32,6 +32,26 @@ for (const {index,layers,forbidden} of input.alternatives) {
   layers[2].practice.cues.push(forbidden);
   expectReject(()=>verify(layers,index));
 }
+for (const {index,layers,offset} of input.endpoints) {
+  verify(layers,index);
+  const o=layers[2],f=o.practice.facts;
+  const id=o.events.find(e=>e.kind==="camp_clear").event_id;
+  assert.equal(f.clear_confirmed,722);
+  assert.equal(f.camp_timing.clear,offset===0?id:null);
+  f.camp_timing.clear=offset===0?null:id;
+  expectReject(()=>verify(layers,index));
+}
+for (const {index,layers,linked} of input.cutoffs) {
+  verify(layers,index);
+  const review=layers[2].practice;
+  assert.equal(review.cues.includes("clear_and_catch"),linked);
+  assert(review.facts.next_wave.credited);
+  if (!linked) {
+    review.facts.trips[0].catch=input.cutoffs[0].layers[2].practice.facts.trips[0].catch;
+    review.cues.push("clear_and_catch");
+    expectReject(()=>verify(layers,index));
+  }
+}
 for (const {index,layers} of input.waves) {
   verify(layers,index);
   const wave=layers[2].practice.facts.next_wave;
@@ -107,7 +127,7 @@ for(const bad of [
   {objective_eta:-1},{support_departed:615},{next_wave_eta:1.1},{refresh_eta:2**53}
 ]) invalid(610,p=>Object.assign(p.practice.situation,bad));
 for(const change of [
-  p=>p.practice.schema="synthetic-review-center/2",
+  p=>p.practice.schema="synthetic-review-center/1",
   p=>p.practice.case_id="b".repeat(64),
   p=>p.actor.player.player_slot=128,
   p=>p.actor.player.build=7000,
@@ -125,6 +145,10 @@ for(const change of [
   (p,a)=>a.practice=p.practice,
   (p,a)=>a.events[0].amount=32,
   (p,a)=>a.selection_id=items[1].selection_id,
+  (p,a,o)=>delete o.practice.thresholds,
+  (p,a,o)=>o.practice.thresholds.received_300.status="unknown",
+  (p,a,o)=>o.practice.thresholds.received_200.value++,
+  (p,a,o)=>o.practice.thresholds.zero_hits.complete=false,
   (p,a,o)=>o.practice.cues.push("clear_and_catch"),
   (p,a,o)=>o.practice.unknown.push("partial_amounts"),
   (p,a,o)=>o.practice.facts.case_id="a".repeat(64),
@@ -193,6 +217,8 @@ for(const change of [
   expectReject(()=>rules.highlights(bad,items,items[1],true,guide));
 }
 for (const edit of [
+  rows=>rows.find(r=>r.figures.cleared).figures.clear_site++,
+  rows=>rows.find(r=>r.figures.cleared).figures.clear_event="a".repeat(64),
   rows=>delete rows[0].figures,
   rows=>rows[0].figures=rows[1].figures,
   rows=>rows[0].figures.damage_6.value=299,

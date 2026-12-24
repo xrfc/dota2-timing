@@ -1,6 +1,6 @@
 # 7.42补丁更新（2026-11-19，进行中）
 
-按[补丁更新流程](../../../../docs/mechanics-patch-update.md)和[7.42预案](../../../../docs/patch-7.42-plan.md)执行。用户2026-11-19授权联网。**本目录只是复核范围，不是判断；知识库尚未改动，`current.json`仍指向7.41f。**
+按[补丁更新流程](../../../../docs/mechanics-patch-update.md)和[7.42预案](../../../../docs/archive/history/patch-7.42-plan.md)执行。用户2026-11-19授权联网。**本目录只是复核范围，不是判断；知识库尚未改动，`current.json`仍指向7.41f。**
 
 ## 已完成
 

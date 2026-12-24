@@ -1,7 +1,7 @@
 # 数据与模型接口契约
 
 
-> 2026-10-27目标同步：决策复盘新接口尚待实现：必须携带比赛/英雄/观察阵营/决策tick、字段可知性、时间/采样年龄、来源引用与未知原因；时点输入与事后结果分区。购买、持有、交付和实际可用装备不可互换。现有schema不被文档更新隐式扩展；计划见[数据](data-prep-progress.md)§19。
+> 2026-10-27目标同步：决策复盘新接口尚待实现：必须携带比赛/英雄/观察阵营/决策tick、字段可知性、时间/采样年龄、来源引用与未知原因；时点输入与事后结果分区。购买、持有、交付和实际可用装备不可互换。现有schema不被文档更新隐式扩展；计划见[数据](archive/history/data-prep-progress.md)§19。
 
 ## 公共读取契约收尾 — 2026-10-17
 
@@ -20,7 +20,7 @@ coach-context/1格式不变，纯实现下沉contracts.replay_context。完整�
 
 ## 2026-10-14 续接
 
-2026-10-14新增 `lineup-preflight-config/1`（严格配置）与 `lineup-preflight/1`（程序生成的诊断字典，非正式样本契约）；全部训练mask=false，旧训练入口拒绝。字段见[预检说明](pretraining-readiness.md)。
+2026-10-14新增 `lineup-preflight-config/1`（严格配置）与 `lineup-preflight/1`（程序生成的诊断字典，非正式样本契约）；全部训练mask=false，旧训练入口拒绝。字段见[预检说明](archive/history/pretraining-readiness.md)。
 
 ## 新增审计契约（2026-10-13）
 
@@ -32,7 +32,7 @@ coach-context/1格式不变，纯实现下沉contracts.replay_context。完整�
 | 审计报告 | purchase-feasibility-report/1 | 程序生成字典，auditor_version为purchase-feasibility/3；非完整Pydantic输出Schema |
 | 语义核验 | purchase-semantics/1 | 程序生成字典，比较状态与位置线索；training_allowed固定false |
 
-上述不修改旧样本/模型Schema，不是训练标签契约。字段和复现见[审计](data-feasibility.md)、[语义](data-semantics.md)。
+上述不修改旧样本/模型Schema，不是训练标签契约。字段和复现见[审计](archive/history/data-feasibility.md)、[语义](archive/history/data-semantics.md)。
 
 > v0.4 数据准备更新：`prepare` 已实现单文件清洗/特征/标签；`build-samples` 输出固定 split 的训练数组和 train-only 预处理。输入、错误策略、任务 mask 和操作示例以[数据管线](data-pipeline.md)为准。实际模型与真实字段验收仍待完成。
 
@@ -188,7 +188,7 @@ manifest 包含 schema_version、observation_schema、config、filters、matches
 
 ## 6. 训练器协议和模型描述
 
-2026-10-08：真实训练新增必需的 `--admission`，契约 `coach-training-admission/1`，详见[训练准入](training-admission.md)。记录精确绑定 `coach-samples/1` 的 ID、manifest 哈希、特征版本、比赛/玩家及任务；不更改旧快照。旧真实观察快照仅可读取/准备，不能直接 train。运行新增 admission.json、admission-evidence/ 及 run.json 的 admission_sha256；synthetic-only 接口测试仍可运行。适配器的 model.json 必须在审查的 feature_schema/tasks 范围内；此检查不能证明模型内部没有使用其他字段。
+2026-10-08：真实训练新增必需的 `--admission`，契约 `coach-training-admission/1`，详见[训练准入](archive/history/training-admission.md)。记录精确绑定 `coach-samples/1` 的 ID、manifest 哈希、特征版本、比赛/玩家及任务；不更改旧快照。旧真实观察快照仅可读取/准备，不能直接 train。运行新增 admission.json、admission-evidence/ 及 run.json 的 admission_sha256；synthetic-only 接口测试仍可运行。适配器的 model.json 必须在审查的 feature_schema/tasks 范围内；此检查不能证明模型内部没有使用其他字段。
 
 调用形式：
 
@@ -266,4 +266,4 @@ Gem 导入缓存使用 `demo-import/1.1`：清单保存 `source_sha256`（输入
 
 ## 2026-10-27专用状态卡边界
 
-新增decision-live-probe/1和decision-state-card/1仅用于本地离线取证/展示，不登记ML task_id，不变更标准库contracts/handoff或既有observer/1。完整API、字段、哈希与未知语义见[状态卡交付](decision-state-card-2026-10-27.md)；当前卡在enhancement.live_state_card，原decision_input保留。禁止用未来样本、敌方隐藏真实CD或零值填补缺失。
+新增decision-live-probe/1和decision-state-card/1仅用于本地离线取证/展示，不登记ML task_id，不变更标准库contracts/handoff或既有observer/1。完整API、字段、哈希与未知语义见[状态卡交付](archive/history/decision-state-card-2026-10-27.md)；当前卡在enhancement.live_state_card，原decision_input保留。禁止用未来样本、敌方隐藏真实CD或零值填补缺失。

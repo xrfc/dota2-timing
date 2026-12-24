@@ -1,15 +1,38 @@
 # 脚本职责导航
 
+维护版 007 的三个入口、固定输入和命令输出可以用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 一起核对。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py`。只读当前源码，检查通过后在临时目录运行合成核验。
+
+[verify_decision_delivery.py](verify_decision_delivery.py) 在空目录核对[公开交付](../docs/carry-integration.md#复算已登记的公开交付)。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 006 --recorded` 从本机 Git 取 006 的指定文件。把版本换成 002、003、004、005、006 或 007 可按相同方式核对其他登记。省略 `--recorded` 会严格核对当前目录，已维护的文件与旧版不同时会失败。命令清单仅用于比对，实际执行参数在脚本中列明。
+
+[按对局进程](../docs/carry-integration.md#沿一局从接线走到回守)与单点、连续练习共用 `center`。默认只用公开源码。`/match/` 走独立合成协议。验收时只给浏览器专项设置回环调试端口，命令行报告不用浏览器、录像或第三方包。
+
+```bash
+export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
+.venv/bin/python -B -S scripts/review_casebook.py center --port 18773
+# 在另一终端使用同一环境，复算 160 题和本场至多五条重点
+.venv/bin/python -B -S scripts/review_casebook.py match-audit
+.venv/bin/python -B -S scripts/review_casebook.py match-audit --details
+```
+
+报告两份输入均须保留[登记摘要](../src/dota_items/workflow/decision_match/audit.py)。明细是合成观察，不接受文件路径、用户答案或新数据。遇到错误先核对检出版本、端口、浏览器缓存的页面和参照，禁止略过校验。
+
+公开命令支持[原生 Windows 的启动方式](../docs/carry-integration.md#沿一局从接线走到回守)。在仓库根用 PowerShell 设置 `$env:PYTHONPATH = "src"` 后执行 `py -3 -B -S tests/test_decision_public_delivery.py`。它会在没有原档案模块和 Unix 文件锁的进程里核对三份输出，再逐个起点检查 HTTP 交付。此范围不含 `--with-local`、原研究档案、正式发布和 `verify_carry_public.py`。
+
 [复盘中心](../docs/carry-integration.md#打开一号位复盘中心)用 [review_casebook.py](review_casebook.py) 的 `center --port 18773` 可打开[三场连续五分钟](../docs/carry-integration.md#连续五分钟练习)和原两场 13 个单点练习。Windows 可双击 [open_review_center.cmd](open_review_center.cmd)。只有显式给 `center` 加 `--with-local` 才尝试同时挂接既有验签四图和中期册。中心不接收自定义资料目录。旧 `synthetic`、`view`、`serve` 和 [review_carry_maps.py](review_carry_maps.py) 各自保留。
 
-在仓库根目录执行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py`，末尾加下表中的一个子命令。四条命令均向标准输出写入 JSON，不需要录像或本机档案。
+在仓库根目录执行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py`，末尾加下表中的一个子命令。以下命令均向标准输出写入 JSON，不需要录像或本机档案。
 
 | 子命令 | 可以核对什么 |
 |---|---|
-| `center-audit` | 原两场 [13 个单点练习](../docs/acceptance/decision-center-synthetic-001.json) |
+| `match-audit` | 六段练习的 [160 个合成起点和两个对照](../docs/acceptance/decision-progression-001.json)。加 `--details` 查看四窗证据、逐条线索去向与错题。可按[指纹](../docs/acceptance/decision-progression-20261215-002/manifest.json)复核 |
+| `center-audit` | 原两场 [13 个单点练习](../docs/acceptance/decision-center-synthetic-002.json)，[旧版](../docs/acceptance/decision-center-synthetic-001.json)仍保留 |
+| `evidence-audit` | [已证下界、完整性、窗口和独立回执](../docs/carry-transition.md#完整观察与足够证据) |
 | `continuous-audit` | 三场 900 秒的[四种筛选方法](../docs/carry-transition.md#四种筛选方法怎样比较)和[第二轮结果](../docs/acceptance/decision-continuous-synthetic-002.json) |
-| `feasibility-empty` | 空输入的场表为空，分母为零的比率保持未知 |
-| `feasibility-synthetic` | [三份模拟采样的覆盖与缺口](../docs/carry-transition.md#三场证据覆盖演练)，共 9000 个合成玩家秒。没有读取真实比赛 |
+| `continuous-trace` | [357 条提示各层去向](../docs/carry-transition.md#哪些片段没有进入前五)、争野跨断点分母和首次访问。加 `--details` 展开按场逐条记录 |
+| `feasibility-empty` | 空输入的场表为空，分母为零的比率保持未知。加 `--details` 查看新版空表 |
+| `feasibility-synthetic` | [三份模拟采样的覆盖与缺口](../docs/carry-transition.md#三场证据覆盖演练)，共 9000 个合成玩家秒。加 `--details` 输出[来源矩阵与按场核账](../docs/acceptance/decision-feasibility-synthetic-002.json)。均无目录或真实读取入口 |
+
+下列涉及本机档案的历史研究入口不在公开练习验收内。需按当前用途单独核准。
 
 在原 140 场档案上运行 [diagnose_wave_geometry.py](diagnose_wave_geometry.py) 的 `directions --verify`，[核对方向配对与保持比例](../docs/wave-geometry.md#传播在哪些方向多答对了)。
 
@@ -75,15 +98,17 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 
 新批次用 `download_carry_timing.py` 下载与核验原件，`capture_carry_timing.py` 读取英雄、线兵、弹道与玩家计数，`evaluate_carry_timing.py` 执行开发分折、冻结和独立验证。[六版模型运行顺序](../docs/carry-timing.md#重跑与恢复)
 
-弹道校准的下载、单场提取、开发覆盖诊断和验证命令见[校准协议](../docs/projectile-flight-calibration.md)。
+弹道校准的下载、单场提取、开发覆盖诊断和验证命令见[校准协议](../docs/archive/history/projectile-flight-calibration.md)。
 
-`bind_survival_lane_clock.py` 从录像的开局时钟定位每次发射。`audit_survival_laning.py` 重现每场原始评分，再统计前十分钟和后续时段的概率误差与缺证范围。[命令和结果](../docs/projectile-flight-calibration.md#前十分钟的回顾核查)
+`bind_survival_lane_clock.py` 从录像的开局时钟定位每次发射。`audit_survival_laning.py` 重现每场原始评分，再统计前十分钟和后续时段的概率误差与缺证范围。[命令和结果](../docs/archive/history/projectile-flight-calibration.md#前十分钟的回顾核查)
 
 一号位复盘的整波、出刀、攻击时序、盲看与证据核查命令见[本地运行说明](../docs/attack-arrival.md#跨地图复盘与六例盲看)。
 
 `review_attack_arrival.py` 提供出刀时序冻结、原录像读取、发布、复验与本机地图入口。[命令与数据前提](../docs/attack-arrival.md)。地图和 `review_arrival_blind.py` 六例反馈按[生命记录终点](../docs/attack-arrival.md#生命记录终点能证明什么)解释旧区间，六例仍按事后分类选例。
 
 [review_last_hit_window.py](review_last_hit_window.py) 和 [review_attack_arrival.py](review_attack_arrival.py) 的 `serve` 分别显示[采样区间与事件位置](../docs/carry-integration.md#采样区间和事件位置)。对照旧版时给相应入口添加 `--original-view`。从时序脚本打开上层整波和出刀地图时同样适用。
+
+整波、出刀、到达三个独立入口复用[回环文件服务](../docs/carry-integration.md#三个独立地图入口的交付和揭晓)。原有参数及端口不变。有合成复验命令可在没有本机档案时核对请求和揭晓。
 
 一号位接线后，逐秒查看残血兵、本人射程、辅助和五个敌人的最后露头。覆盖原整波档案中接到兵线且补刀计数未增加的 516 段。[出刀复盘地图与判读依据](../docs/last-hit-window.md)
 
@@ -127,21 +152,21 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 
 2026-11-27：`capture_viewer_wire.py`只收参数，运行逻辑在B线experiments；`build_viewer_membership.py`经严格来源复验生成去重协议成员表。命令及准入边界见[说明](../docs/viewer-wire-and-tree-identity.md)。
 
-2026-11-27最新：`build_mechanics_evidence_assets.py --spec <JSON> --output <新目录>`从登记基线及14条补证生成新准入和保守派生，拒绝未登记基线、来源漂移和覆盖发布。命令、输出及局限见[工程证据准入](../docs/mechanics-evidence-admission.md#接口运行与验收)。
+2026-11-27最新：`build_mechanics_evidence_assets.py --spec <JSON> --output <新目录>`从登记基线及14条补证生成新准入和保守派生，拒绝未登记基线、来源漂移和覆盖发布。命令、输出及局限见[工程证据准入](../docs/archive/history/mechanics-evidence-admission.md#接口运行与验收)。
 
-2026-11-27当前工程入口：`build_patch_decision_audit.py --spec <显式JSON> --output <新目录>`复用固定八场补证，生成当时观察卡片、时序/扰动验证、营地诊断与机制附件，原子发布且拒绝覆盖。命令与spec选择见[决策时证据](../docs/patch-decision-evidence.md#验证与工程探针)；不评分、不切换正式知识入口。
+2026-11-27当前工程入口：`build_patch_decision_audit.py --spec <显式JSON> --output <新目录>`复用固定八场补证，生成当时观察卡片、时序/扰动验证、营地诊断与机制附件，原子发布且拒绝覆盖。命令与spec选择见[决策时证据](../docs/archive/history/patch-decision-evidence.md#验证与工程探针)；不评分、不切换正式知识入口。
 
-2026-11-27再续：`capture_patch_evidence.py`捕获独立目标/完整视野字段，`build_patch_evidence.py`发布营地/复活/视野补证；spec与复验见[说明](../docs/patch-evidence-followup.md)。
+2026-11-27再续：`capture_patch_evidence.py`捕获独立目标/完整视野字段，`build_patch_evidence.py`发布营地/复活/视野补证；spec与复验见[说明](../docs/archive/history/patch-evidence-followup.md)。
 
-2026-11-27续：`capture_map_runtime.py --spec ... --output <新目录>`捕获动态或视野事实；`build_patch_review_assets.py --spec ... --output <新目录>`统一发布版本固定的候选资产。配置与边界见[候选行动资产](../docs/patch-review-assets.md)。
+2026-11-27续：`capture_map_runtime.py --spec ... --output <新目录>`捕获动态或视野事实；`build_patch_review_assets.py --spec ... --output <新目录>`统一发布版本固定的候选资产。配置与边界见[候选行动资产](../docs/archive/history/patch-review-assets.md)。
 
-7.42候选适配：`inspect_patch_assets.py --spec <固定输入清单> --output <新目录>`只做地图/机制来源与录像几何诊断；不开放行动排序或训练。配置与API见[说明](../docs/patch-asset-binding.md)。
+7.42候选适配：`inspect_patch_assets.py --spec <固定输入清单> --output <新目录>`只做地图/机制来源与录像几何诊断；不开放行动排序或训练。配置与API见[说明](../docs/archive/history/patch-asset-binding.md)。
 
 静态地标补提取：`capture_map_landmarks.py --replay-manifest <固定manifest> --manifest-sha256 <SHA> --patch 7.42 --compat <已有兼容目录> --output <新目录>`。只读取已有非留出demo，产出`capture.json`与来源回执，当前需Linux无覆盖原子发布支持。
 
 7.41f B5使用 `lane_decision_review_v2.py`，必须显式选择 `--bundle-reference` 或旧版 `--root`。打野用 `--mode jungle`。见[口径与命令](../docs/lane-decision-review.md)。
 
-> 2026-10-27对照包增量：当前8769改为两例[支援/刷钱对照与试标草稿](../docs/decision-comparison-2026-10-27.md)，新增双方同刻可见血量、队友库存、TP到场条件拆解与草稿下载。蓝量已定位schema版本初始化导致范围65536→8192的问题，但未修正旧数据/生产者；敌方装备/CD、完整施放、合法落点/路径及数值收益仍未齐。旧包/旧结果保留，非盲评、非正式标签，不授权训练；后文旧状态按原阶段解释。
+> 2026-10-27对照包增量：当前8769改为两例[支援/刷钱对照与试标草稿](../docs/archive/history/decision-comparison-2026-10-27.md)，新增双方同刻可见血量、队友库存、TP到场条件拆解与草稿下载。蓝量已定位schema版本初始化导致范围65536→8192的问题，但未修正旧数据/生产者；敌方装备/CD、完整施放、合法落点/路径及数值收益仍未齐。旧包/旧结果保留，非盲评、非正式标签，不授权训练；后文旧状态按原阶段解释。
 
 > 2026-10-27目标同步：当前计划见[开发计划](../docs/development-plan-2026-10-30.md)（原总路线已替代）。replay_viewer.py仅供证据复盘，尚无保守/激进建议CLI；不能以旧训练脚本直接启动新任务。时点证据、案例、契约与模型按阶段开发，旧命令/冻结输入不变。
 
@@ -167,14 +192,14 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 |---|---|---|
 | 完整验收 | `check.py` | 单写者窗口；模块scope不代替all |
 | 独立7.42a研究与报告 | [review_study.py](review_study.py) | [协议与命令](../docs/review-742a-study.md)；`status --root <研究根目录>`，`serve --root <已导出报告目录> --port 18742`。两种root含义不同；其他阶段按研究授权执行 |
-| 单阵容/A-B | `lineup_analysis.py` / `lineup_comparison.py` | 本地冻结模型/快照；[案例说明](../docs/lineup-comparison-review-2026-10-25.md) |
+| 单阵容/A-B | `lineup_analysis.py` / `lineup_comparison.py` | 本地冻结模型/快照；[案例说明](../docs/archive/history/lineup-comparison-review-2026-10-25.md) |
 | 前瞻采集 | `collect_evaluation_cohort.py` | 冻结协议、预算与窗口；[执行方案](../docs/evaluation-execution-proposal-2026-10-23.md)；本次整理不执行run |
-| 录像tick导出 | `align_replay_ticks.py` | 原始/cleaned/manifest及冻结Gem兼容目录；[质量报告](../docs/replay-quality-2026-10-26.md) |
+| 录像tick导出 | `align_replay_ticks.py` | 原始/cleaned/manifest及冻结Gem兼容目录；[质量报告](../docs/archive/history/replay-quality-2026-10-26.md) |
 | 大文件恢复 | `recover_large_replay_cleaning.py` | 已有缓存，512 MiB显式上限，clean-only，无样本/训练 |
 | 地标重读 | `audit_replay_map_landmarks.py` | 已下载录像、收据、兼容目录，独立输出 |
 | 原始通道 | `export_raw_replay_channels.py` | 与清洗导出分开，不默认消除重复tick |
 
-录像对齐/原始导出在导入时使用Gem：`PYTHONPATH=data/replay-pilot-2026-10-22/compat-v1:src`。兼容目录是本地冻结资产，不随Git克隆；不能用任意安装版本冒充。其他生产/训练命令见[数据主文档](../docs/data-prep-progress.md)、[模型主文档](../docs/model-foundation.md)和[实验维护](../docs/experiment-maintenance.md)。
+录像对齐/原始导出在导入时使用Gem：`PYTHONPATH=data/replay-pilot-2026-10-22/compat-v1:src`。兼容目录是本地冻结资产，不随Git克隆；不能用任意安装版本冒充。其他生产/训练命令见[数据主文档](../docs/archive/history/data-prep-progress.md)、[模型主文档](../docs/archive/history/model-foundation.md)和[实验维护](../docs/archive/history/experiment-maintenance.md)。
 
 ## 完整脚本目录
 
@@ -191,7 +216,7 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 ### 冻结模型与实验
 
 - [compare_purchase_sensitivity.py](compare_purchase_sensitivity.py)
-- [diagnose_purchase_baseline.py](diagnose_purchase_baseline.py)
+- [purchase_legacy_cli.py diagnose-baseline](purchase_legacy_cli.py)
 - [diagnose_whole_log_experiment.py](diagnose_whole_log_experiment.py)
 - [model_foundation.py](model_foundation.py)
 - [prepare_whole_log_cohort.py](prepare_whole_log_cohort.py)
@@ -199,7 +224,7 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 - [report_whole_log_regularization.py](report_whole_log_regularization.py)
 - [run_whole_log_experiment.py](run_whole_log_experiment.py)
 - [run_whole_log_regularization.py](run_whole_log_regularization.py)
-- [train_purchase_baseline.py](train_purchase_baseline.py)
+- [purchase_legacy_cli.py train-baseline](purchase_legacy_cli.py)
 - [verify_whole_log_handoff.py](verify_whole_log_handoff.py)
 - [whole_log_experiment.py](whole_log_experiment.py)
 - [whole_log_regularization.py](whole_log_regularization.py)
@@ -229,31 +254,31 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 
 - [analyze_cohort_splits.py](analyze_cohort_splits.py)
 - [audit_evaluation_feasibility.py](audit_evaluation_feasibility.py)
-- [audit_purchase_cohorts.py](audit_purchase_cohorts.py)
-- [audit_purchase_observations.py](audit_purchase_observations.py)
+- [purchase_legacy_cli.py audit-cohorts](purchase_legacy_cli.py)
+- [purchase_legacy_cli.py audit-observations](purchase_legacy_cli.py)
 - [collect_evaluation_cohort.py](collect_evaluation_cohort.py)
 - [collect_purchase_additional.py](collect_purchase_additional.py)
 - [collect_purchase_candidates.py](collect_purchase_candidates.py)
-- [collect_purchase_guarded.py](collect_purchase_guarded.py)
+- [purchase_legacy_cli.py collect-guarded](purchase_legacy_cli.py)
 - [collect_purchase_latest.py](collect_purchase_latest.py)
 - [collect_purchase_until_daily.py](collect_purchase_until_daily.py)
 - [export_collection_table.py](export_collection_table.py)
 - [package_purchase_handoff.py](package_purchase_handoff.py)
-- [prepare_purchase_preview.py](prepare_purchase_preview.py)
-- [prepare_purchase_snapshot.py](prepare_purchase_snapshot.py)
+- [purchase_legacy_cli.py prepare-preview](purchase_legacy_cli.py)
+- [purchase_legacy_cli.py prepare-snapshot](purchase_legacy_cli.py)
 - [prepare_random_cohort.py](prepare_random_cohort.py)
 - [probe_evaluation_sources.py](probe_evaluation_sources.py)
 - [report_purchase_cohorts.py](report_purchase_cohorts.py)
-- [run_purchase_additional.py](run_purchase_additional.py)
-- [summarize_purchase_collection.py](summarize_purchase_collection.py)
+- [purchase_legacy_cli.py run-additional](purchase_legacy_cli.py)
+- [purchase_legacy_cli.py summarize-collection](purchase_legacy_cli.py)
 
 ### 人工决策复盘案例（2026-10-27）
 
-`PYTHONPATH=src .venv/bin/python scripts/decision_review.py --output reports/decision-review-2026-10-27-v2 --serve --port 8768`。生成新包须加`--build`并使用不存在的目录，不覆盖冻结证据。提供时点证据和人工建议/独立事后对照，不训练。Windows及字段限制见[数据侧说明](../docs/data-decision-cases-2026-10-27.md)。
+`PYTHONPATH=src .venv/bin/python scripts/decision_review.py --output reports/decision-review-2026-10-27-v2 --serve --port 8768`。生成新包须加`--build`并使用不存在的目录，不覆盖冻结证据。提供时点证据和人工建议/独立事后对照，不训练。Windows及字段限制见[数据侧说明](../docs/archive/history/data-decision-cases-2026-10-27.md)。
 
 ### 两例增强与字段来源核查（2026-10-27）
 
-`scripts/enhance_decision_cases.py --output reports/decision-enhanced-new`复用原包/反馈，生成新目录；不覆盖、不采集或训练。查看最终包：`PYTHONPATH=src .venv/bin/python scripts/decision_review.py --output reports/decision-enhanced-2026-10-27-v3 --serve --port 8769`。原五例仍在8768。字段/分母/Windows操作见[字段清单](../docs/decision-field-readiness-2026-10-27.md)。
+`scripts/enhance_decision_cases.py --output reports/decision-enhanced-new`复用原包/反馈，生成新目录；不覆盖、不采集或训练。查看最终包：`PYTHONPATH=src .venv/bin/python scripts/decision_review.py --output reports/decision-enhanced-2026-10-27-v3 --serve --port 8769`。原五例仍在8768。字段/分母/Windows操作见[字段清单](../docs/archive/history/decision-field-readiness-2026-10-27.md)。
 
 ### 决策状态探针与状态卡（2026-10-27）
 
@@ -261,19 +286,19 @@ Windows 使用 [open_attack_arrival.cmd](open_attack_arrival.cmd) 打开本机�
 - scripts/build_decision_state_cards.py --output NEWDIR：只读完整探针收据和增强v3，保持原decision_input及历史后续文件。
 - 当前页面：`PYTHONPATH=src .venv/bin/python scripts/decision_review.py --output reports/decision-state-cards-2026-10-27-v1 --serve --port 8769`。
 
-示例、Windows、来源边界与恢复见[状态卡说明](../docs/decision-state-card-2026-10-27.md)。未扩大为任意比赛解析或训练入口。
+示例、Windows、来源边界与恢复见[状态卡说明](../docs/archive/history/decision-state-card-2026-10-27.md)。未扩大为任意比赛解析或训练入口。
 
 ## 2026-10-27评审追补
 
-`scripts/revise_decision_review.py --revision examples/decision-review-followup-2026-10-27.json --output reports/decision-review-followup-new`在新目录应用绑定基础包的文本/具体问题修订，拒绝改身份和不实最后可见断言。命令前加`PYTHONPATH=src .venv/bin/python`，Windows沿用既有解释器说明。当前8769服务包为`reports/decision-review-followup-2026-10-27-v1`，不改原始输入/后续/空白模板，不训练。见[案例追补](../docs/decision-comparison-2026-10-27.md)。
+`scripts/revise_decision_review.py --revision examples/decision-review-followup-2026-10-27.json --output reports/decision-review-followup-new`在新目录应用绑定基础包的文本/具体问题修订，拒绝改身份和不实最后可见断言。命令前加`PYTHONPATH=src .venv/bin/python`，Windows沿用既有解释器说明。当前8769服务包为`reports/decision-review-followup-2026-10-27-v1`，不改原始输入/后续/空白模板，不训练。见[案例追补](../docs/archive/history/decision-comparison-2026-10-27.md)。
 
 ### 英雄集中状态展示（2026-10-27）
 
-`decision_review_assets`已加入地图点选／名单切换及集中状态面板；仍用上节followup-v1启动命令及8769，无新HTTP字段、采集或依赖。修改静态页须重启本地评审服务后刷新；先下载内存草稿。专项沿用`node --test tests/test_decision_review_ui.cjs`。见[面板与验证](../docs/decision-comparison-2026-10-27.md#地图选中英雄与集中状态面板2026-10-27)。
+`decision_review_assets`已加入地图点选／名单切换及集中状态面板；仍用上节followup-v1启动命令及8769，无新HTTP字段、采集或依赖。修改静态页须重启本地评审服务后刷新；先下载内存草稿。专项沿用`node --test tests/test_decision_review_ui.cjs`。见[面板与验证](../docs/archive/history/decision-comparison-2026-10-27.md#地图选中英雄与集中状态面板2026-10-27)。
 
 ### 修复蓝量接入（2026-10-30，R1）
 
-`scripts/attach_decision_mana.py --base reports/decision-review-followup-2026-10-27-v1 --repair reports/decision-mana-repair-2026-10-28-v1 --output NEWDIR`只替换状态卡决策时点蓝量，生成新目录，基础包不变。当前页面：`PYTHONPATH=src .venv/bin/python scripts/decision_review.py --output reports/decision-review-mana-2026-10-30-v2 --serve --port 8770`，替代8769的followup-v1。见[接入记录](../docs/decision-mana-integration-2026-10-30.md)。
+`scripts/attach_decision_mana.py --base reports/decision-review-followup-2026-10-27-v1 --repair reports/decision-mana-repair-2026-10-28-v1 --output NEWDIR`只替换状态卡决策时点蓝量，生成新目录，基础包不变。当前页面：`PYTHONPATH=src .venv/bin/python scripts/decision_review.py --output reports/decision-review-mana-2026-10-30-v2 --serve --port 8770`，替代8769的followup-v1。见[接入记录](../docs/archive/history/decision-mana-integration-2026-10-30.md)。
 
 全队状态（方案A）：`scripts/probe_team_state.py --freeze-plan FILE`后`--plan FILE --match ID --output NEWDIR`离线抓两场10名英雄决策时点状态；`scripts/attach_team_state.py --base reports/decision-review-mana-2026-10-30-v2 --probe reports/decision-team-state-2026-10-30-v1 --output NEWDIR`生成新包。当前8770服务包为`reports/decision-review-team-2026-10-30-v2`。
 

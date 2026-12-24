@@ -1,18 +1,18 @@
 # 单模块维护与长期扩展（2026-10-17）
 
-2026-11-28：当前工程复盘入口为 `scripts/lane_decision_review_v2.py`，旧入口及U191的26源码保留冻结；新旧入口精确摘要、调用方和限制见[集成总结](integration-closeout-2026-11-28.md)。行动模型M1已完成，后续M2–M4仍待实现。
+2026-11-28：当前工程复盘入口为 `scripts/lane_decision_review_v2.py`，旧入口及U191的26源码保留冻结；新旧入口精确摘要、调用方和限制见[集成总结](archive/history/integration-closeout-2026-11-28.md)。行动模型M1已完成，后续M2–M4仍待实现。
 
-2026-11-27树索引API：`map_tree_probe.capture(path, *, expected_match_id, expected_game_build)`保留原始证据；`map_tree_probe_io.open_tree_anchor`与`read_tree_probe`负责来源及精确清单校验。CLI单独管理私有解析器、解压校验和原子发布；见[探针说明](patch-tree-probe.md)。
+2026-11-27树索引API：`map_tree_probe.capture(path, *, expected_match_id, expected_game_build)`保留原始证据；`map_tree_probe_io.open_tree_anchor`与`read_tree_probe`负责来源及精确清单校验。CLI单独管理私有解析器、解压校验和原子发布；见[探针说明](archive/history/patch-tree-probe.md)。
 
-2026-11-27当前增量：[新机制准入与投影](mechanics-evidence-admission.md)重算14条证据，保持既有用户依据和旧生产者。投影重新验证新准入全文，档案/图/特性明细与计数均携条件；与模型、workflow无依赖。
+2026-11-27当前增量：[新机制准入与投影](archive/history/mechanics-evidence-admission.md)重算14条证据，保持既有用户依据和旧生产者。投影重新验证新准入全文，档案/图/特性明细与计数均携条件；与模型、workflow无依赖。
 
-2026-11-27当前API：`patch_decision_source`固定来源，`VisionDecisionIndex`执行双时间/观察者查询，`DecisionContextIndex`只组合静态触发区域；独立validation和两个共享补证模块不依赖模型或workflow。签名、返回字段及未知策略见[决策时证据](patch-decision-evidence.md)。
+2026-11-27当前API：`patch_decision_source`固定来源，`VisionDecisionIndex`执行双时间/观察者查询，`DecisionContextIndex`只组合静态触发区域；独立validation和两个共享补证模块不依赖模型或workflow。签名、返回字段及未知策略见[决策时证据](archive/history/patch-decision-evidence.md)。
 
-2026-11-27再续：补充捕获IO和纯营地/目标/视野分析API见[补证说明](patch-evidence-followup.md)，来源collector与CLI仍归B线，共享层不导入B线。
+2026-11-27再续：补充捕获IO和纯营地/目标/视野分析API见[补证说明](archive/history/patch-evidence-followup.md)，来源collector与CLI仍归B线，共享层不导入B线。
 
-2026-11-27续：7.42候选资产API和完整依赖复验见[候选行动资产](patch-review-assets.md)；旧冻结模块仍可原样复现。
+2026-11-27续：7.42候选资产API和完整依赖复验见[候选行动资产](archive/history/patch-review-assets.md)；旧冻结模块仍可原样复现。
 
-2026-11-27新增API：[地图与机制版本绑定](patch-asset-binding.md#2-分层与api)。源校验、纯几何计算和B线编排分离；旧入口维护方式不代表新补丁已获支持。
+2026-11-27新增API：[地图与机制版本绑定](archive/history/patch-asset-binding.md#2-分层与api)。源校验、纯几何计算和B线编排分离；旧入口维护方式不代表新补丁已获支持。
 
 > **2026-11-01（U37）**：架构入口改为[架构](architecture.md)（层×线、模块归属、迁移策略）。本页保留各层API细节与10/17–10/28的结构整理记录；“当前工程结构入口”等说法以架构页为准。2026-12-08新增复盘协议／候选、工件身份和推理隔离的API见[复盘工程接口](review-study-architecture.md)。
 
@@ -44,7 +44,7 @@
 共享任务回归同时加入模块专项；接口和 /2 兼容规则见[任务契约](task-contracts.md)。
 下文“仅默认规格”仍成立；新契约只登记既有任务，不接受任意研究配置。
 
-2026-10-18续接：evaluation增加已观测二值标签、有限概率、组ID及bootstrap参数校验；不执行真实评估，合法历史数值保持parity。API及未知标签处理见[模型基础](model-foundation.md)。
+2026-10-18续接：evaluation增加已观测二值标签、有限概率、组ID及bootstrap参数校验；不执行真实评估，合法历史数值保持parity。API及未知标签处理见[模型基础](archive/history/model-foundation.md)。
 
 ## 收尾更新：公共读取接口（2026-10-17）
 
@@ -54,7 +54,7 @@
 
 
 2026-10-22：整局实验脚本已拆为experiments.whole_log与modeling纯统计，
-命令兼容、维护边界和验收见[实验层维护](experiment-maintenance.md)。
+命令兼容、维护边界和验收见[实验层维护](archive/history/experiment-maintenance.md)。
 
 本文是当前工程结构入口，替代10/16架构审查中的“待拆分”描述；旧文档保留历史验收。
 下列10/17重构授权与验收为历史记录；当前协作按AGENTS和并行协议执行，不再要求其他开发者停写确认。
@@ -176,8 +176,8 @@ Windows使用.venv/Scripts/python.exe。
 
 ## 6. 文档和恢复
 
-结构与维护以本文为准；语义见[模型基础闭环](model-foundation.md)、[数据交接协议](handoff/purchase-data-interface.md)。
-[项目状态](project-status.md)、[验证交付](validation-and-delivery.md)只记录实际结果。
+结构与维护以本文为准；语义见[模型基础闭环](archive/history/model-foundation.md)、[数据交接协议](handoff/purchase-data-interface.md)。
+[项目状态](archive/history/project-status.md)、[验证交付](validation-and-delivery.md)只记录实际结果。
 带日期历史验收保留并标明替代关系，不改写冻结reports中的INTERFACE快照。
 起始源码/文档归档：reports/refactor-2026-10-17/source-before.tar.gz及source-before.json；
 学习开发指南原文另存learning-development-before.md；既存data/reports指纹：protected-before.json。恢复时先解到独立暂存位置核对，再逐文件合并；
@@ -210,12 +210,12 @@ experiments位于data/modeling之上，可协调两者；data、modeling、sourc
 
 ### 数据侧决策案例证据（2026-10-27）
 
-data.replay_status为纯展示分类；data.decision_evidence提供只读同tick、同身份友方库存与阵营位置证据，不含行动策略或训练。scripts/decision_review.py及decision_review_assets消费固定人工案例并提供独立本地评审页，后续文件仅主动展开。接口、命令、专项和未完成验收见[交付说明](data-decision-cases-2026-10-27.md)；新Python测试按既有默认归属data，新Node检查在统一检查集成补丁中登记。
+data.replay_status为纯展示分类；data.decision_evidence提供只读同tick、同身份友方库存与阵营位置证据，不含行动策略或训练。scripts/decision_review.py及decision_review_assets消费固定人工案例并提供独立本地评审页，后续文件仅主动展开。接口、命令、专项和未完成验收见[交付说明](archive/history/data-decision-cases-2026-10-27.md)；新Python测试按既有默认归属data，新Node检查在统一检查集成补丁中登记。
 
 ### 增强案例来源附录（2026-10-27）
 
-data.decision_context为纯投影，不读文件或实现行动策略，严格排除未来事件、敌方隐藏眼/雾和完整团战结果。scripts/enhance_decision_cases.py复用公共读取及DecisionEvidenceStore，校验来源/旧包/时钟字节，把未认证附录与原decision_input隔离。行动条件来自独立人工修订，不进入data策略；增强页复用兼容的decision_review_assets。新测试按既有默认归data；不改共享contracts/handoff。操作、API边界及研究未决项见[字段清单](decision-field-readiness-2026-10-27.md)与[任务草案](archive/history/decision-training-task-draft-2026-10-27.md)。
+data.decision_context为纯投影，不读文件或实现行动策略，严格排除未来事件、敌方隐藏眼/雾和完整团战结果。scripts/enhance_decision_cases.py复用公共读取及DecisionEvidenceStore，校验来源/旧包/时钟字节，把未认证附录与原decision_input隔离。行动条件来自独立人工修订，不进入data策略；增强页复用兼容的decision_review_assets。新测试按既有默认归data；不改共享contracts/handoff。操作、API边界及研究未决项见[字段清单](archive/history/decision-field-readiness-2026-10-27.md)与[任务草案](archive/history/decision-training-task-draft-2026-10-27.md)。
 
 ### 独立现场探针与状态卡（2026-10-27）
 
-sources.decision_state_capture只依赖标准库和传入的解析器实体；不依赖data/workflow，不修改历史gem_capture或默认缓存键。data.decision_state为纯投影，按唯一原生tick和实体身份对照旧raw，丢弃未来样本；sources不反向依赖它。scripts/probe_decision_state负责冻结原两场计划、fresh-process兼容解析器与完整收据，scripts/build_decision_state_cards负责只读打包。专用/1 schema不是共享contracts或ML task_id，未改数据/模型交接协议。完整API、操作和验证见[状态卡交付](decision-state-card-2026-10-27.md)。
+sources.decision_state_capture只依赖标准库和传入的解析器实体；不依赖data/workflow，不修改历史gem_capture或默认缓存键。data.decision_state为纯投影，按唯一原生tick和实体身份对照旧raw，丢弃未来样本；sources不反向依赖它。scripts/probe_decision_state负责冻结原两场计划、fresh-process兼容解析器与完整收据，scripts/build_decision_state_cards负责只读打包。专用/1 schema不是共享contracts或ML task_id，未改数据/模型交接协议。完整API、操作和验证见[状态卡交付](archive/history/decision-state-card-2026-10-27.md)。

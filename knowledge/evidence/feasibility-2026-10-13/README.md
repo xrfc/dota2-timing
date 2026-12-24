@@ -5,5 +5,5 @@
 - `semantic-sources.json` / `opendota-*.ts.txt`：上游mutable master文本快照，不是部署版本证明。
 - `OPENDOTA-LICENSE.txt`：OpenDota来源代码的MIT许可，保留原版权。
 
-实测与边界：[数据审计](../../../docs/data-feasibility.md)、[语义核验](../../../docs/data-semantics.md)。
+实测与边界：[数据审计](../../../docs/archive/history/data-feasibility.md)、[语义核验](../../../docs/archive/history/data-semantics.md)。
 原玩家JSON/账号不进入本目录；脱敏记录见[验收目录](../../../docs/acceptance/)。

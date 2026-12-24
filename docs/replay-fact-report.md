@@ -54,7 +54,7 @@ documents = read_report(
 )
 ```
 
-读回用途只有`engineering_facts`，不能由调用参数开放训练、评分或行动建议。底层调用约定见[压缩包消费](replay-bundle-consumption.md)，新报告不放宽旧7.41f地图消费者的补丁门禁。
+读回用途只有`engineering_facts`，不能由调用参数开放训练、评分或行动建议。底层调用约定见[压缩包消费](archive/history/replay-bundle-consumption.md)，新报告不放宽旧7.41f地图消费者的补丁门禁。
 
 ## 验收与下一出口
 

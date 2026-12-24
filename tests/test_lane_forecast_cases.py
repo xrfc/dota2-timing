@@ -6,8 +6,8 @@ import pytest
 from test_lane_forecast import decision, followup, seal
 from test_whole_wave_review import original
 
-from dota_items.data import wave_forecast
 from dota_items.data import whole_wave_review as wave
+from dota_items.data.wave import forecast as wave_forecast
 from dota_items.workflow.lane_forecast_cases import (
     blind_knife,
     blind_wave,

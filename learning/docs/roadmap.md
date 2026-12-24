@@ -3,7 +3,7 @@
 ## 当前学习入口（2026-10-22）
 
 本文只维护个人学习任务与验收，不再作为另一份项目开发路线。
-工程整体方向见[总路线](../../docs/roadmap.md)，数据流程见[数据主文档](../../docs/data-prep-progress.md)，模型实验和后续任务见[模型主文档](../../docs/model-foundation.md)。
+工程整体方向见[总路线](../../docs/roadmap.md)，数据流程见[数据主文档](../../docs/archive/history/data-prep-progress.md)，模型实验和后续任务见[模型主文档](../../docs/archive/history/model-foundation.md)。
 
 当前优先L13–L16：读懂频率基线、逻辑回归、评价指标和已完成的诊断，围绕MODEL-01至06学习更强正则化的假设及验证方法。工程诊断完成不等于个人L16已完成；L01–L12按需补基础，不要求从头重建管线。
 练习：[基线](whole-log-baseline-lab.md)、[校准诊断](calibration-lab.md)。所有个人状态保持原样，不因本次整理自动勾选。

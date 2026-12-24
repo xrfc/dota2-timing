@@ -8,7 +8,7 @@
 - 文档：新增`docs/`文件要列入[文档索引](docs/README.md)，用户决定写入`docs/decisions/`并列入其README；`tests/test_docs_links.py`检查索引完整和相对链接。
 - 每阶段维护总结并登记[阶段索引](docs/stage-summaries.md)，使用[交付模板](docs/validation-and-delivery.md#阶段总结模板)；实现、自动验收、实际使用验收及合并状态分别报告。
 
-当前Git流程按U135：保留单worktree，从最新`origin/main`开单主题分支，可提交、推送该分支并开PR；合并PR、推送main和删除分支仍须用户明确同意。保留其他改动，只在实际文件冲突处协调；不重建旧数据/模型双工作区。10月30日单main清理只作[历史记录](docs/git-maintenance-2026-10-30.md)，现行流程见[分支契约](docs/handoff/ai-temp-branch-contract.md)。
+当前Git流程按U135：保留单worktree，从最新`origin/main`开单主题分支，可提交、推送该分支并开PR；合并PR、推送main和删除分支仍须用户明确同意。保留其他改动，只在实际文件冲突处协调；不重建旧数据/模型双工作区。10月30日单main清理只作[历史记录](docs/archive/history/git-maintenance-2026-10-30.md)，现行流程见[分支契约](docs/handoff/ai-temp-branch-contract.md)。
 
 > 2026-10-27目标同步：当前产品贡献优先服务“位置＋装备→注意地图／保守／激进走位复盘”，开发流程见[总路线](docs/roadmap.md)。提交时区分事实证据、规则原型、学习模型与建议有效性；不得混入隐藏/未来信息，历史实验协议和用户学习勾选不改。
 
@@ -18,7 +18,7 @@
 使用scripts/check.py对应modeling/data/recommendation scope，最终串行全量验收；新增测试核对scope归属，脚本和公共文件仍需all检查。
 冻结生产者的兼容副本是有parity测试的例外，不为消除重复破坏历史证据。首次安装示例不授权覆盖现有环境；Git操作遵循上面的U135范围。
 
-当前进度与下一步以[计划§7](docs/development-plan-2026-10-30.md#7-状态表唯一进度来源)为准；旧总路线、数据/模型主文档与[规则质量评审](docs/recommendation-quality-review.md)保留各阶段背景。规则权重不是模型，汇总一致不是成装认证。
+当前进度与下一步以[计划§7](docs/development-plan-2026-10-30.md#7-状态表唯一进度来源)为准；旧总路线、数据/模型主文档与[规则质量评审](docs/archive/history/recommendation-quality-review.md)保留各阶段背景。规则权重不是模型，汇总一致不是成装认证。
 默认通过主题分支和PR交付，不自动合并、部署或发布；本次具体授权见决定记录。
 新增审计功能需保持：缺失不转负例、固定采样不换场、来源表示方式明确、诊断不解除训练门禁。
 
@@ -69,7 +69,7 @@ coach.py            自动使用 venv 的工程启动入口
 
 新增或修改接口时同时更新[数据契约](docs/data-contracts.md)、适配器模板及有意义的边界测试。更改缓存/快照含义时明确版本兼容策略；禁止原地修改已冻结的数据来让旧哈希继续通过。
 
-推荐接口变更更新[推荐契约](docs/recommendation-contracts.md)及对应知识/策略版本。
+推荐接口变更更新[推荐契约](docs/archive/history/recommendation-contracts.md)及对应知识/策略版本。
 现有6个推荐案例已用于开发；不得反复调参后把它们称为独立质量测试。
 
 ## 数据与验证
@@ -78,7 +78,7 @@ coach.py            自动使用 venv 的工程启动入口
 
 真实数据核验需要保存来源、补丁、解析环境和人工对照记录；可不公开回放本体。模型效果必须在独立比赛上验证，不能把桩程序接口测试或同局样本当成泛化结果。
 
-公开知识的冻结来源及明确未准入的可再生候选可放入 `knowledge/`，第三方内容保持来源及权利说明，不适用“所有生成输出都忽略”的规则；不将真实回放或完整玩家资料迁入其中。用户要求本轮及后续成果同步仓库，路径映射、证据边界和维护约定见[知识维护](docs/knowledge-maintenance.md)。
+公开知识的冻结来源及明确未准入的可再生候选可放入 `knowledge/`，第三方内容保持来源及权利说明，不适用“所有生成输出都忽略”的规则；不将真实回放或完整玩家资料迁入其中。用户要求本轮及后续成果同步仓库，路径映射、证据边界和维护约定见[知识维护](docs/archive/history/knowledge-maintenance.md)。
 
 ## 提交要求
 

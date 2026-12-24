@@ -12,7 +12,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from dota_items.data.mechanics_facts_v3 import stale_upgrades
+from dota_items.data.mechanics_facts_history import v3
+
+stale_upgrades = v3.stale_upgrades
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = "knowledge/hero-capabilities/sources"

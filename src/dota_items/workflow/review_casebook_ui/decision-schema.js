@@ -428,6 +428,10 @@ const DecisionRecords = (() => {
     const before = (a,b) => sameStamp(a,b) || ordered(a,b) ||
       (a.tick === null || b.tick === null) && a.second < b.second;
     const stamp = t => exact(t,"second tick net_tick") && fits(t,rows);
+    // Ordinals belong to one event log and occurrence tick. Two independent
+    // layers can legitimately use the same number, even in the same packet.
+    const loggedKeys = new Set();
+    let previousLog;
     o.events.forEach((e,i) => {
       const hasAttack = Object.hasOwn(e,"attack");
       const received=Object.hasOwn(e,"received"), site=Object.hasOwn(e,"site");
@@ -459,6 +463,15 @@ const DecisionRecords = (() => {
           ? scalar(e.amount) && e.amount > 0 && (!e.kind.endsWith("_gold") || count(e.amount)) : e.amount === null) &&
         (e.change === null || ["lane","wave"].includes(e.source) && exact(e.change,"player reference") &&
           Number.isFinite(e.change.player) && Number.isFinite(e.change.reference)));
+      if (logged) {
+        const key=e.end.tick+"/"+e.ordinal;
+        check(!loggedKeys.has(key));
+        loggedKeys.add(key);
+        if (previousLog && e.known.tick===previousLog.known.tick)
+          check(e.end.tick>previousLog.end.tick ||
+            e.end.tick===previousLog.end.tick && e.ordinal>previousLog.ordinal);
+        previousLog=e;
+      }
       lookup.set(e.event_id,e);
     });
     if (prior) lifeEvents(o.events,rows);

@@ -1,6 +1,6 @@
 # 日常操作、迁移与恢复
 
-2026-10-30 Git入口：当前单工作区使用`main`/`origin/main`；已合并分支清单、安全删除与恢复方式见[Git维护记录](git-maintenance-2026-10-30.md)。
+2026-10-30 Git入口：当前单工作区使用`main`/`origin/main`；已合并分支清单、安全删除与恢复方式见[Git维护记录](archive/history/git-maintenance-2026-10-30.md)。
 
 
 > 2026-10-27目标同步：日常开发先按[总路线](roadmap.md)选择一个可验收的决策复盘切片；复用现有录像，不因缺口自动重采/训练。页面异常先记录比赛、英雄、视角、tick/时间与轨迹设置，由助手核查，用户仅审游戏语义。服务启动不等于持久部署；命令见[回放器](replay-viewer.md)。
@@ -12,7 +12,7 @@
 
 ## 2026-10-13 进度同步
 
-新增只读诊断入口 `python audit_data.py`：本地JSON、固定采样计划、离线缓存与失败记录；命令见[审计说明](data-feasibility.md)。诊断退出码0不代表训练准入，原始玩家JSON不提交Git。
+新增只读诊断入口 `python audit_data.py`：本地JSON、固定采样计划、离线缓存与失败记录；命令见[审计说明](archive/history/data-feasibility.md)。诊断退出码0不代表训练准入，原始玩家JSON不提交Git。
 
 > v0.4 数据准备更新：`prepare` 已实现单文件清洗/特征/标签；`build-samples` 输出固定 split 的训练数组和 train-only 预处理。输入、错误策略、任务 mask 和操作示例以[数据管线](data-pipeline.md)为准。实际模型与真实字段验收仍待完成。
 
@@ -177,4 +177,4 @@ SOURCE_HASH 替换为实际目录。不要递归导入整个 data：raw、manife
 
 ## 2026-10-27状态卡操作旁路
 
-状态卡为独立本地取证/评审命令，不接入真实训练工作流，不自动注册任务。8769当前状态卡包、固定计划重放、Windows与恢复命令见[状态卡](decision-state-card-2026-10-27.md)；原五例与旧缓存保留，不因程序更新自动重解析。
+状态卡为独立本地取证/评审命令，不接入真实训练工作流，不自动注册任务。8769当前状态卡包、固定计划重放、Windows与恢复命令见[状态卡](archive/history/decision-state-card-2026-10-27.md)；原五例与旧缓存保留，不因程序更新自动重解析。

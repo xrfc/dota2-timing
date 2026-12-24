@@ -3,8 +3,10 @@
 from collections import Counter
 from copy import deepcopy
 
-from dota_items.data import lane_forecast, wave_forecast, wave_observation
+from dota_items.data import lane_forecast
 from dota_items.data import whole_wave_review as wave
+from dota_items.data.wave import forecast as wave_forecast
+from dota_items.data.wave import forecast as wave_observation
 
 _CODES = {
     "meeting": {wave.MOVE[key]: code for key, code in wave_forecast.DIRECTIONS.items()},

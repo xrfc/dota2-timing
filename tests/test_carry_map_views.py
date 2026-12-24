@@ -2,6 +2,7 @@
 
 import importlib.util
 import threading
+from contextlib import contextmanager
 from dataclasses import replace
 from hashlib import sha256
 from http.client import HTTPConnection
@@ -30,6 +31,41 @@ def module(stem):
 
 def digest(data):
     return sha256(data).hexdigest()
+
+
+@contextmanager
+def running(server):
+    with server:
+        assert server.server_address[0] == "127.0.0.1"
+        worker = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
+        worker.start()
+        try:
+            yield server
+        finally:
+            server.shutdown()
+            worker.join()
+
+
+def synthetic_map(cli, tmp_path, monkeypatch, files):
+    """Only replace initial book verification. Each request uses the book's own reader."""
+    for name, contents in files.items():
+        path = tmp_path / "public" / name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_bytes(contents)
+    inventory = {name: digest(data) for name, data in files.items()}
+    monkeypatch.setattr(cli, "verify", lambda *_: (inventory, {}))
+    args = (tmp_path, None, None) if cli.__name__ == "review_attack_arrival" else (tmp_path, None)
+    return cli.make_server(*args, port=0)
+
+
+def fetch(server, path, *, method="GET", **headers):
+    conn = HTTPConnection(*server.server_address, timeout=5)
+    try:
+        conn.request(method, path, headers=headers)
+        response = conn.getresponse()
+        return response.status, response.read(), response.headers
+    finally:
+        conn.close()
 
 
 def test_view_is_bound_to_the_same_ui_as_integrated_maps():
@@ -114,38 +150,26 @@ def test_map_bookmarks_and_original_bytes_survive_refresh(tmp_path, monkeypatch,
     else:
         args.append(alias)
     for old in (True, False):
-        with cli.make_server(*args, original_view=old, **kwargs) as srv:
-            worker = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.02})
-            worker.start()
+        with running(cli.make_server(*args, original_view=old, **kwargs)) as srv:
 
             def get(path):
-                conn = HTTPConnection("127.0.0.1", srv.server_port, timeout=5)
-                try:
-                    conn.request("GET", path)
-                    res = conn.getresponse()
-                    return res.status, res.read()
-                finally:
-                    conn.close()
+                return fetch(srv, path)[:2]
 
-            try:
-                html = (
-                    (pin.folder / "index.html").read_bytes()
-                    if not old and pin.html
-                    else original["index.html"]
-                )
-                js = original[script] if old else (pin.folder / script).read_bytes()
-                assert get("/") == get("/?case=1-2-40") == (200, html)
-                assert get("/" + script) == (200, js)
-                assert get("/" + sample) == (200, b"{}")
-                for path in (script, "index.html"):
-                    f = tmp_path / "public" / path
-                    assert f.read_bytes() == original[path]
-                    f.write_bytes(b"changed")
-                    assert get("/" + path)[0] == 409
-                    f.write_bytes(original[path])
-            finally:
-                srv.shutdown()
-                worker.join()
+            html = (
+                (pin.folder / "index.html").read_bytes()
+                if not old and pin.html
+                else original["index.html"]
+            )
+            js = original[script] if old else (pin.folder / script).read_bytes()
+            assert get("/") == get("/?case=1-2-40") == (200, html)
+            assert get("/" + script) == (200, js)
+            assert get("/" + sample) == (200, b"{}")
+            for path in (script, "index.html"):
+                f = tmp_path / "public" / path
+                assert f.read_bytes() == original[path]
+                f.write_bytes(b"changed")
+                assert get("/" + path)[0] == 409
+                f.write_bytes(original[path])
 
 
 def test_replacements_require_both_the_pinned_release_and_current_view(tmp_path, monkeypatch):

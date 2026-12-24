@@ -7,9 +7,9 @@ from itertools import product
 import pytest
 from test_wave_access import scene
 
-from dota_items.data import wave_access
 from dota_items.data.source_io import parse_source_json, read_source_bytes
-from dota_items.data.wave_access import window_bounds as bounds
+from dota_items.data.wave import forecast as wave_access
+from dota_items.data.wave.forecast import window_bounds as bounds
 from dota_items.workflow import wave_geometry as flow
 
 

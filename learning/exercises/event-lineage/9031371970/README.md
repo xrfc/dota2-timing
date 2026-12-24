@@ -13,7 +13,7 @@
 
 ## 1. 来源：不要从一张无来源表格开始
 
-- 回放：外部证据目录内的 `replays/9031371970.dem.bz2`（仓库不含二进制回放；见[路径与恢复](../../../../docs/knowledge-maintenance.md)）。
+- 回放：外部证据目录内的 `replays/9031371970.dem.bz2`（仓库不含二进制回放；见[路径与恢复](../../../../docs/archive/history/knowledge-maintenance.md)）。
 - 原始 Gem JSON：原始回放与工作区 ZIP 内的 `workspaces/9031371970/cache/matches/476dfa6a7b7328121c17103ab6fd2ea0ea72424162742d1608eeb16bb4296ede/raw-gem.json`。
 - 最终清洗与样本：最终审计 ZIP 内的 `exports/9031371970/`。
 - 完整哈希、归档成员路径和核对结果见 [trace-result.json](trace-result.json)。

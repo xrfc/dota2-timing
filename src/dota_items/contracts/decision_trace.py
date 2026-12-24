@@ -532,6 +532,8 @@ class NeutralRecord:
 def _verify_living_neutrals(records, trace):
     """Tick-start sightings may precede a death in that tick, never follow it."""
     deaths = {r.target: r.at.tick for r in records if r.kind == "death"}
+    targets = {r.target.entity for r in records if r.target is not None}
+    observed, retired = {}, set()
     identities = {}
     for record in records:
         for unit in (record.hero, record.target):
@@ -541,6 +543,16 @@ def _verify_living_neutrals(records, trace):
         for unit in point.units:
             if identities.get(unit.target.entity, unit.target) != unit.target:
                 raise ValueError("Recorded identity conflicts with an observed unit")
+            # Only a visible successor retires a serial. A late payment is not
+            # a new sighting of the victim, nor is an empty sample a successor.
+            entity = unit.target.entity
+            previous = observed.get(entity[0])
+            if previous != entity:
+                if previous in targets:
+                    retired.add(previous)
+                if entity in retired:
+                    raise ValueError("Recorded target reappeared after a generation change")
+                observed[entity[0]] = entity
             tick = deaths.get(unit.target)
             if tick is not None and point.actor.tick > tick:
                 raise ValueError("Observed a living neutral after its recorded death")

@@ -4,6 +4,66 @@
 
 - 新增仓库级 [`.agents/environment.json`](.agents/environment.json) 并同步更新[开发与贡献指南](CONTRIBUTING.md#环境与检查)，使新云端会话启动时自动执行 `python3 scripts/bootstrap.py --dev --data --replay` 幂等安装并将 `.venv/bin` 写入 `~/.bashrc` 的 `PATH`；不涉及依赖版本、研究范围或冻结产物变更。
 
+## 2026-12-20 代码收敛重构、分支整合与开发前瞻治理
+
+- 本地 `main` 快进合并维护版 `006`（`db621c7`）；3 个含独立草稿提交的历史分支打 `archive/*` 本地标签后清理本地积压分支（保留外部 worktree 占用的 `codex/outcome-autotrain-20261122`，未推送远端）。
+- 合并 28 个历史机制数据模块、41 个历史机制构建脚本、25 个碎片机制测试至 `mechanics_facts_history.py`、`mechanics_profiles_history.py`、`scripts/build_mechanics_history.py`、`tests/test_mechanics_history.py`（保留全部 `PRODUCER_PATHS` 绑定文件与冻结包复算能力）；合并路线 A 9 个零引用早期购买脚本至 `scripts/purchase_legacy_cli.py`。
+- 子包化活跃平铺模块：`data/decision_match/{__init__,state,proof,scoring}.py`、`workflow/decision_match/{__init__,world,audit}.py`、`data/wave/{__init__,tracks,forecast,history}.py`；在 `scripts/review_casebook.py` 新增只读 `entrypoints` 子命令汇总活跃入口；同步更新 `architecture.py` 与架构统计表。
+- 将 72 篇已结案且不被代码/测试/入口表引用的历史过渡文档归档至 `docs/archive/history/`，自动重写全库相对链接并更新归档索引。
+- 登记公开维护版 [007](docs/acceptance/decision-progression-20261220-007/manifest.json)（绑定 `4872889` 与 148 份公开源码，3 输入、7 输出、11 命令摘要不变），保留历史 002–006。
+- 新增[2026-12-20 治理与前瞻决定](docs/decisions/2026-12-20-refactoring-and-roadmap-focus.md)，在[当前状态](docs/current-status.md)、[开发计划](docs/development-plan-2026-10-30.md)、[行动判断总架构](docs/decision-framework.md)与[架构文档](docs/architecture.md)确立“合成沙盒封顶令”、“反碎片化子包演进准则”及 F1→F2→F3 开发前瞻。
+
+## 2026-12-16 复盘维护
+
+- [维护版 006](docs/acceptance/decision-progression-20261216-006/manifest.json)在字体就绪和两次绘制回调后保存复盘测试截图。连续练习另查六个步骤按钮，未指定截图目录时也检查。练习、判定及参照未变。
+
+- [维护版 005](docs/acceptance/decision-progression-20261216-005/manifest.json)修复 Windows 有时收不到拒绝响应的问题。保留 [004 试包](docs/acceptance/decision-progression-20261216-004/manifest.json)定位中断，002 至 004 可按各自登记提交复算，11 条公开命令摘要不变。
+
+- Windows 直接运行[公开练习浏览器验收](docs/validation-and-delivery.md#复盘代码维护验证)时不再经旧归档测试导入文件锁。
+
+- [同时核对过程和结果](docs/carry-integration.md#同时核对过程和结果)。即使返线里的中间结论也错了，仍能通过轨迹与两笔收款独立复核。支援不能用晚到覆盖先到，重复命中不作确定未收款。
+
+- 登记[公开维护版 003](docs/acceptance/decision-progression-20261216-003/manifest.json)和 Windows 解压复验。原 001、002 保留。
+
+- [六段规则表](docs/carry-integration.md#核对六段协议)消除多处手写导航，离线评分按章节和揭晓顺序拒绝越界事件。
+
+- 新增[独立公开副本对账](docs/carry-integration.md#复算已登记的公开交付)，分开核对历史提交与当前目录。
+
+- [独立浏览器发布命令](docs/carry-integration.md#浏览器验收)逐项核对场景、视口和版本。普通测试缺专用端口时显示跳过。原 CI 保留。
+
+- [估时表和依据页](docs/carry-integration.md#从估时表回到原窗口)写明 30 秒全窗或所选秒数，标记迟到的成功确认，允许回到原窗口。
+
+- [累计正补](docs/carry-integration.md#核对正补读数)同时参考起始读数与事件，拒绝缺一次记录后倒退。
+
+- [支援判断](docs/carry-integration.md#按支援先后核对到场)保留已经完成的旅程，区分中途取消、抵达后追加指令和另一次尝试。
+
+- [窗口证据复核](docs/carry-integration.md#怎样复核窗口结论)补查站位方向、行动归属与生死结论，避免错误结论进入离线报告。
+
+- [连续首看](docs/carry-integration.md#连续练习和跨题复习)只显示本题操作及结果。跨题时间线移至本场总结，同页重看有复习提示。
+
+## 2026-12-15 有限的覆盖核验
+
+- 原序身份通过后，按[独立授权](docs/decisions/2026-12-15-carry-public-progression.md)完成一次本机匿名计数。受限适配和结果不随仓库发布。没有开放真实查询、训练或逐例展示。另批的[首场清单核对](docs/carry-motion.md#需要重新解析时的最小方案)已在清单处停止，未读取录像或重解析。
+
+## 2026-12-15 沿一局练习
+
+- [Windows 复验](docs/validation-and-delivery.md#公开命令在-windows-与-wsl-的复验)发现合成覆盖命令加载 Unix 文件锁。将原校时、前缀和槽位校验独立给公开入口使用，保留档案验签。新增无档案回归和 [002 清单](docs/acceptance/decision-progression-20261215-002/manifest.json)。十一条命令的结果均未改变。
+- 统一 README 和逐题路线的复盘中心启动命令，另列标准库隔离复算方法。[整库首轮失败和入口复验](docs/validation-and-delivery.md#六段公开练习验收)保留原始结论。
+- 复盘中心新增[按对局进程](docs/carry-integration.md#沿一局从接线走到回守)。同一视角练六个问题，支持相邻秒、估时、事件定位、回看和本场总结。保留空场。
+- 新增 `match-audit` 和 `--details`。预排 160 个起点，分别核验四档证据与赛后筛选。预判 74/116，低于同题全猜是。前五 22/43，低于均匀 25/43。与真实核验分开。[固定简表](docs/acceptance/decision-progression-001.json)和[复算指纹](docs/acceptance/decision-progression-20261215-001/manifest.json)配套保存。
+- 一号位公开练习先登记[六段协议和手写核对表](docs/carry-integration.md#六段练习的事前核对表)，独立于原 13 题与三场连续练习。
+
+## 2026-12-15 复盘证据反例与合成读入
+
+- [中心投影第二版](docs/carry-transition.md#能证明到哪一步)撤回重复收款和目标换代造成的误判。前压和后撤定位到连续合格段。保留整秒争夺规则，修正 302 场表格。
+- [evidence-audit](docs/acceptance/decision-evidence-001.json)分开核完整性、阈值、窗口和不同回执。受限合成投影不再访问魔法值，原始来源摘要仍须通过。
+
+## 2026-12-15 一号位复盘证据、连续筛选和三场演练
+
+- 修复[跨营估时、操作截尾影响接线和缺帧误接争野](docs/carry-transition.md#估时和接线如何核到同一对象)。核到同代同站和原始时钟，单条事实仍可定位。补充[六步交互与异常恢复](docs/validation-and-delivery.md#一号位证据与连续行为复验)。
+- 新增 [`continuous-trace`](docs/acceptance/decision-continuous-trace-001.json) 追溯 357 条提示和八个漏例。修复重叠参照的占位统计，保留同源重复与身份未知的区别。原答案、筛选顺序、展示上限和旧报告不动。
+- 为 [`feasibility-synthetic --details`](docs/acceptance/decision-feasibility-synthetic-002.json) 独立登记名单顺序与来源摘要，按场列观察、规则证据和收款失败原因。新输出只对空输入和合成来源开放。[真实三场](docs/carry-transition.md#真实前三场只读验证的授权提案)在当时仅为提案，后续见上方有限核验。
+
 ## 2026-12-15 一号位复盘中心集成与文档核对
 
 - 审查 [#166](https://github.com/xrfc/dota2-timing/pull/166) 时发现，操作记录先结束会漏掉再次离线。[行程和浏览器核对](docs/carry-transition.md#操作记录先结束时还能确认接线吗)现在检查收款前的剩余位置，保留独立实收，避免把下一趟收入并入上一趟。
@@ -55,6 +115,8 @@
 - 更新[五项开发建议](docs/current-status.md#审查后的开发建议)，澄清[937 个可识别路线时点与 927 个可按路线计分时点](docs/review-742a-study.md#完整开发预检与固定模型比较)的区别。原样本、标签和评分不变。
 
 ## 2026-12-13 原地图的状态与证据
+
+- 12 月 16 日维护 [三个独立地图入口](docs/carry-integration.md#三个独立地图入口的交付和揭晓)。整波、出刀、攻击到达共用文件响应，保留逐册复验和不同的揭晓时机。
 
 - [八秒核验](docs/lane-decision-assessment.md#第二轮核查与兼容展示)恢复旧合并状态的正确解释。两张地图均不再将观察兵的濒死直接写作确认死亡。正补计数保留下界，技能冷却保留微小正值。
 - [四图切换与刷新](docs/carry-integration.md#四图切换和刷新)在请求前更新选择，拒绝重复案例和过期响应。更新五入口的当前脚本摘要，原包与核验规则不变。
@@ -368,9 +430,9 @@
 
 加入第二批公开录像分组与可恢复采集、原生视野和正反补归属核查、连续观察样本、V1 至 V6 比较、模型冻结与逐条推断。[阶段记录](docs/carry-timing.md)
 
-新录像校准加入按比赛预分的下载清单、原生弹道观察和独立校准比较。[使用与实测](docs/projectile-flight-calibration.md)
+新录像校准加入按比赛预分的下载清单、原生弹道观察和独立校准比较。[使用与实测](docs/archive/history/projectile-flight-calibration.md)
 
-加入录像原生时钟绑定和前十分钟误差核查。六场早期发射的四档死亡概率均偏高，逐档给出缺证计数和死亡比例上下界。[分时段结果](docs/projectile-flight-calibration.md#前十分钟的回顾核查)
+加入录像原生时钟绑定和前十分钟误差核查。六场早期发射的四档死亡概率均偏高，逐档给出缺证计数和死亡比例上下界。[分时段结果](docs/archive/history/projectile-flight-calibration.md#前十分钟的回顾核查)
 
 一号位复盘集成了整波与出刀窗口的原分支，新增跨图定位、六例盲看、抬手证据复核和离线片段的工程入口。[复验范围](docs/attack-arrival.md#跨地图复盘与六例盲看)
 
@@ -432,6 +494,8 @@
 
 ## 2026-12-09 开发录像准备的解析环境预检
 
+- 12 月 16 日维护 [冻结调用和合成接口验证](docs/review-study-recovery.md#冻结调用与合成接口检查)，补充旧脚本的输入再核以及 v2 实际调用的 Gem 接口检查。
+
 7.42a / 6999 固定 Gem 可从公开发行包精确重建。新版准备在登记尝试前核验包文件、实际导入、依赖、回调及目标 build，缺失或不符时保留原账本。[操作与验证](docs/review-study-recovery.md#ad5-固定解析环境的重建与预检)
 
 ## 2026-12-09 开发研究中断恢复
@@ -459,6 +523,8 @@
 按用户授权新增[版本化研究接口、可信工件与纯推理链](docs/review-study-architecture.md)：v1精确读取、v2工程视图继承父预算／验收身份；两阶段收入及内层三折Sigmoid校准的固定编排；模型、消费者、展示身份分离和完整组合冻结；显式数值拟合适配与独立数值前向。新增工程CLI只提供协议检查／构造状态集成验证，登记模块归属和专项测试，同步架构／API／命令／计划／决定／学习记录。新增164项测试，组合全量5119项pytest、22项unittest及Ruff／全部Node通过，10191文件无漂移；11248项研究文件摘要不变。旧冻结生产者及来源保留；未新训练、迁移真实模型或开启60场独立验收，Q17仍待确认。
 
 ## 2026-12-07：近期开发与架构债复核
+
+- 12 月 16 日维护 [Q17 结案与架构债结转](docs/development-plan-2026-10-30.md#8-待办池不在当前里程碑执行)，加入[标题和书签回归](docs/validation-and-delivery.md#文档导航复验)。
 
 新增[阶段总结与架构债清单](docs/development-review-2026-12-07.md)，记录AD1–AD8的源码证据、影响、最小整改与验收出口；区分协议／候选和冻结身份等维护债、旧M2–M4工程缺口及模型／事实能力不足。同步架构入口矩阵、计划§7／§8、当前状态、脚本／文档导航和学习记录；补齐`review_study.py`，限定旧B5的7.41f范围，修正统一外壳的过时触发条件。架构／M1专项44项通过；本轮仅文档整理，未重构生产代码、训练、改写冻结来源或开启60场独立验收，Q17仍待确认。
 
@@ -612,7 +678,7 @@ v2必须显式选择bundle或旧版目录，正文读取前整批检查身份和
 
 ## 2026-12-01：五项工程证据组合与7.42a开发排期
 
-本地整合#58–#62的昼夜来源、viewer片段、候选格网、弹道与树身份核验，保留精确历史生产者和冻结26来源；统一最新状态，6999原生表已取得、6993全表兼容仍待证。按用户接受的排期继续独立7.42a来源/差异资产，树身份缺口按能力保留。见[整合与验收](docs/evidence-integration-20261201.md)。
+本地整合#58–#62的昼夜来源、viewer片段、候选格网、弹道与树身份核验，保留精确历史生产者和冻结26来源；统一最新状态，6999原生表已取得、6993全表兼容仍待证。按用户接受的排期继续独立7.42a来源/差异资产，树身份缺口按能力保留。见[整合与验收](docs/archive/history/evidence-integration-20261201.md)。
 
 ## 2026-11-30：梳理待开发项并实现昼夜来源ID登记派生
 
@@ -643,17 +709,17 @@ v2必须显式选择bundle或旧版目录，正文读取前整批检查身份和
 - 统一#30–#56的研究、B5、M1及7.42工程状态；纠正原337场已评分事实。
 - 冻结26来源保持原路径/SHA，新增7个当前复盘入口并登记精确迁移；保留本地边界与bundle消费。
 - 整合架构登记、混合模型scope、B5页面测试与全量指纹验收；未执行真实训练、新采集或重评留出。
-- 详见[阶段总结](docs/integration-closeout-2026-11-28.md)。
+- 详见[阶段总结](docs/archive/history/integration-closeout-2026-11-28.md)。
 
 2026-11-28：八场新鲜捕获补齐临时viewer逻辑长度及协议成员重放，来源/迁移严格校验，旧字段独立对账；新增原生树ID完整性入口和只读导出辅助脚本。新运行逻辑与CLI解耦，旧生产者不改。完整树映射和有效视距尚未认证；见[实测](docs/viewer-wire-and-tree-identity.md)。
 
-2026-11-27：整理六轮7.42开发进度与源码结构，集中记录证据能力、模型准入缺口及维护债务；更新架构导航，修正B线子包和页面集成的过时描述。仅文档整理，不修改冻结生产者；见[阶段总结](docs/development-review-2026-11-27.md)。
+2026-11-27：整理六轮7.42开发进度与源码结构，集中记录证据能力、模型准入缺口及维护债务；更新架构导航，修正B线子包和页面集成的过时描述。仅文档整理，不修改冻结生产者；见[阶段总结](docs/archive/history/development-review-2026-11-27.md)。
 
-2026-11-27：复用已有录像新增原始树/世界/视野源独立探针，保留协议字节、完成包序号、栖树索引与期间位置，字段和树原字差分存储；严格登记来源、身份先行及精确依赖闭包。八场独立S2扫描、旧树/昼夜快照全量对账，150个原生栖树索引中取得86个局部对应；10英雄signed编号集合核对一致。修复非空FieldState读取为保守存储槽证据，容器按索引无损差分+有界流式写出，较同内容展开参照减少91.24%。旧解析器/产物不改。见[实测与限制](docs/patch-tree-probe.md)。
+2026-11-27：复用已有录像新增原始树/世界/视野源独立探针，保留协议字节、完成包序号、栖树索引与期间位置，字段和树原字差分存储；严格登记来源、身份先行及精确依赖闭包。八场独立S2扫描、旧树/昼夜快照全量对账，150个原生栖树索引中取得86个局部对应；10英雄signed编号集合核对一致。修复非空FieldState读取为保守存储槽证据，容器按索引无损差分+有界流式写出，较同内容展开参照减少91.24%。旧解析器/产物不改。见[实测与限制](docs/archive/history/patch-tree-probe.md)。
 
-2026-11-27：14条机制补证接入独立新准入：8提升、1降级、3补关联、2继续阻断；2496候选可用/700排除/96未准入，已有用户批准不变。完整条件传播到档案、图、特性双视图及效果分组，不因目标文本解锁格挡/反弹；新旧准入引用与来源等价附件闭包复验。另查明确当前视距字段、树索引和历史营地阶段规则缺口，见[交付](docs/mechanics-evidence-admission.md)。
+2026-11-27：14条机制补证接入独立新准入：8提升、1降级、3补关联、2继续阻断；2496候选可用/700排除/96未准入，已有用户批准不变。完整条件传播到档案、图、特性双视图及效果分组，不因目标文本解锁格挡/反弹；新旧准入引用与来源等价附件闭包复验。另查明确当前视距字段、树索引和历史营地阶段规则缺口，见[交付](docs/archive/history/mechanics-evidence-admission.md)。
 
-2026-11-27：新增7.42观察者时点接口与静态工程报告，显式time/tick截断、过期未知与字段白名单；修复隐藏阵营/canonical归属泄漏，增加全秒独立核对及扰动测试。新增489条营地未关联句柄诊断、96个动态窗口和14条机制条件/关联补证。来源、投影、组合、验证和CLI分层，正式知识及旧冻结产物不变。见[交付与验证](docs/patch-decision-evidence.md)。
+2026-11-27：新增7.42观察者时点接口与静态工程报告，显式time/tick截断、过期未知与字段白名单；修复隐藏阵营/canonical归属泄漏，增加全秒独立核对及扰动测试。新增489条营地未关联句柄诊断、96个动态窗口和14条机制条件/关联补证。来源、投影、组合、验证和CLI分层，正式知识及旧冻结产物不变。见[交付与验证](docs/archive/history/patch-decision-evidence.md)。
 
 2026-11-27：继续7.42营地类型、目标复活和视野补证；新增当前来源与经验枚举分阶段语义、独立死亡事件/实体核对、去重存储的潜在视野来源及动态树证据，旧生产者不修改。用户批准的3场长局采集解析已结束，八场共22直接类型候选＋6动态阶段、2肉山复活区间及308900双队标签核验；状态/位数组去重较同内容展开节省77.20%。机制问题改为逐项可回答清单；见`docs/patch-evidence-followup.md`。
 
@@ -695,7 +761,7 @@ v2必须显式选择bundle或旧版目录，正文读取前整批检查身份和
 
 ## 2026-11-20 7.42适配候选
 
-修复英雄定义差异，重新计算影响；另存7.42注册表，构建器支持条件迁移与新版英雄字段重建。候选含 3,292 行，纳入 R09 的 U181 说明。详见[执行清单](docs/patch-7.42-plan.md)。
+修复英雄定义差异，重新计算影响；另存7.42注册表，构建器支持条件迁移与新版英雄字段重建。候选含 3,292 行，纳入 R09 的 U181 说明。详见[执行清单](docs/archive/history/patch-7.42-plan.md)。
 
 ## 2026-11-20 交接给Codex
 
@@ -781,7 +847,7 @@ v2必须显式选择bundle或旧版目录，正文读取前整批检查身份和
 - 死亡风险基线：`data.death_risk`（只用玩家可知信息的23个特征）、`scripts/build_death_risk_table.py`、`scripts/train_death_risk.py`。1335场、112万个样本、按比赛分5组交叉验证；“还没挨打”口径20秒内死亡的平均精度：规则0.055、逻辑回归0.104、梯度提升0.144（随机0.033），校准良好；42%的死亡在挨打前报过警，中位提前13秒。
 - 死亡代价：`scripts/death_importance.py`，胜率模型AUC 0.79、Brier 0.186；1号位死亡前后胜率平均掉4.8个百分点。
 - 标签可靠性：`gank_review.py reliability`（一致率和kappa）、`rejudge`（重判页8775，等用户判30个）。验收难例上规则对用户kappa 0.17，Codex对用户0.35。
-- 文档：[外部评估与处理](docs/external-review-2026-11-17.md)、[模型卡](docs/b2-death-risk-baseline.md)、[7.42预案](docs/patch-7.42-plan.md)。留出集没有读。
+- 文档：[外部评估与处理](docs/archive/history/external-review-2026-11-17.md)、[模型卡](docs/archive/history/b2-death-risk-baseline.md)、[7.42预案](docs/archive/history/patch-7.42-plan.md)。留出集没有读。
 
 ## 2026-11-17 U160：路线B改为预测“会不会死”
 
@@ -1714,14 +1780,14 @@ v2必须显式选择bundle或旧版目录，正文读取前整批检查身份和
 - 导入清单升级为 `demo-import/1.1`，缓存命中同时核验 raw/normalized 文件哈希、源文件及解析器/适配器/采集版本；旧清单或损坏缓存重新解析。
 - 缓存命中返回与首次导入相同的来源字段，包括解压后 `demo_sha256`，避免新 catalog 丢失回放来源。
 - 外部 Gem 证据按 raw `player_id` 绑定槽位/英雄，独立核验英雄别名目录与来源，拒绝跨玩家购买、位置及经济引用。
-- 固定八场证据已在本地留存并核验，历史审计与准入结论不变；未训练模型。恢复方法及限制见[真实回放验收](docs/real-data-acceptance.md#固定证据留存与缓存修复2026-10-09)。
+- 固定八场证据已在本地留存并核验，历史审计与准入结论不变；未训练模型。恢复方法及限制见[真实回放验收](docs/archive/history/real-data-acceptance.md#固定证据留存与缓存修复2026-10-09)。
 
 ## 训练入口准入 — 2026-10-08（已合入 main）
 
 - 新增 `coach-training-admission/1`、默认 held 的核验模板和 `check-admission`。
 - 真实 `train` 必须绑定经人工审查的样本快照、玩家、特征与任务，并冻结核验记录及证据；旧观察快照不能绕过。
 - 保留明确 synthetic-only 的工程测试；准备/快照仍允许待审数据，未实现全入口统一门禁。
-- 新上下文与真实游戏语义保持待审，未训练模型。桌面核验分工见 [训练准入](docs/training-admission.md)。
+- 新上下文与真实游戏语义保持待审，未训练模型。桌面核验分工见 [训练准入](docs/archive/history/training-admission.md)。
 
 ## 观察阵营上下文接入 — 2026-10-07（已合入 main）
 

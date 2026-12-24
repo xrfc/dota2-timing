@@ -5,18 +5,16 @@ import re
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import closing, contextmanager
 
-from dota_items.contracts.review_study import PATCH, experiment_spec, partition_for
+from dota_items.contracts.review_study import PATCH, experiment_spec
 from dota_items.contracts.review_study_versions import protocol_digest
 from dota_items.contracts.transition_player import (
     SCHEMA,
     SLOTS,
     START,
     STOP,
-    PlayerKey,
     PlayerSample,
 )
 from dota_items.data.review_study_artifacts import verified_reference
-from dota_items.data.review_study_projection import validate_hero_roster
 from dota_items.data.source_io import parse_source_json, read_source_bytes
 from dota_items.data.transition_player import merge_counts, observe, slot_counts, summarize_counts
 from dota_items.storage import digest, json_bytes
@@ -27,66 +25,11 @@ from .transition_coverage import (
     registered_capture,
     transition_clock,
 )
+from .transition_validation import bound_players
 from .whole_wave_inputs import CLOSEOUT, ROOT
 
 _FRAME_CLOCK = re.compile(rb'^\{"t":([0-9]+),"tick":([0-9]+),"net_tick":([0-9]+),')
 _MAX_FRAME_BYTES = 16 * 1024**2
-
-
-def bound_players(capture, manifest, hero_registry, slots):
-    """Bind requested slots to the original protocol, roster, team and resource indices."""
-    if not (
-        manifest.get("schema") == "review-study-preparation/1"
-        and manifest.get("partition") == "development" == partition_for(manifest["match_id"])
-        and manifest.get("protocol_sha256") == protocol_digest(experiment_spec())
-        and manifest.get("patch") == PATCH
-        and type(manifest.get("build")) is int
-        and manifest["build"] == capture["game_build"] == 6999
-    ):
-        raise ValueError("Expected the original 7.42a development protocol")
-    identities = manifest["identity_check"]
-    roster = validate_hero_roster(capture["roster"], identities["players"], hero_registry)
-    if json_bytes(roster) != json_bytes(identities) or any(
-        type(h["team"]) is not int
-        or type(h.get("slot")) is not int
-        or h["slot"] != h["player_slot"] % 128
-        or type(h.get("resource_index")) is not int
-        or not 0 <= h["resource_index"] < 30
-        for h in capture["roster"]
-    ):
-        raise ValueError("Inconsistent registered hero identities")
-    resources = {h["player_slot"]: h["resource_index"] for h in capture["roster"]}
-    if len(set(resources.values())) != len(resources):
-        raise ValueError("Repeated player resource index")
-    if any(type(slot) is not int or slot not in SLOTS for slot in slots):
-        raise ValueError("Expected a player slot in the original roster")
-    # File, event and post-game hashes belong to provenance outside the observation.
-    source = digest(
-        {
-            "capture_schema": capture["schema"],
-            "protocol": manifest["protocol_sha256"],
-            "partition": manifest["partition"],
-            "compatibility": manifest["compat_manifest_sha256"],
-            "roster": roster,
-            "resource_indices": sorted(resources.items()),
-        }
-    )
-    players = {}
-    for actor in roster["players"]:
-        slot = actor["player_slot"]
-        if slot in slots:
-            player = PlayerKey(
-                manifest["match_id"],
-                slot,
-                actor["hero_id"],
-                actor["npc_name"],
-                2 if slot < 5 else 3,
-                PATCH,
-                manifest["build"],
-                source,
-            )
-            players[slot] = (player, resources[slot])
-    return players
 
 
 def _timelines(capture, manifest, hero_registry, frames, slots, stop_exclusive, *, audit=False):
