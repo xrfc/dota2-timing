@@ -1,0 +1,275 @@
+"""Self-contained Chinese HTML report renderer for Position 1 checkups."""
+
+from __future__ import annotations
+
+import html
+from typing import Any
+
+_CSS = """
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  background: #0f1419; color: #e6edf3; margin: 0; padding: 24px; line-height: 1.55;
+}
+.wrap { max-width: 980px; margin: 0 auto; }
+.card {
+  background: #161d26; border: 1px solid #263241; border-radius: 10px;
+  padding: 18px 20px; margin-bottom: 16px;
+}
+h1, h2, h3 { margin: 0 0 10px; font-weight: 600; }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; margin-right: 6px;
+}
+.win { background: #143d28; color: #56d364; }
+.loss { background: #491d22; color: #ff7b72; }
+.sev-high { background: #491d22; color: #ff7b72; }
+.sev-medium { background: #4a3513; color: #e3b341; }
+.sev-low { background: #1d354d; color: #79c0ff; }
+.sev-info { background: #263241; color: #c9d1d9; }
+.grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px; margin-top: 10px;
+}
+.kpi { background: #0f1419; border: 1px solid #263241; border-radius: 8px; padding: 10px 12px; }
+.kpi .label { font-size: 12px; color: #8b949e; }
+.kpi .val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid #263241; text-align: left; }
+th { color: #8b949e; font-weight: 600; }
+.muted { color: #8b949e; font-size: 13px; }
+.finding { border-left: 3px solid #30363d; padding: 8px 12px; margin: 10px 0; background: #111820; }
+.finding.high { border-left-color: #f85149; }
+.finding.medium { border-left-color: #d29922; }
+.finding.low { border-left-color: #58a6ff; }
+"""
+
+
+def _esc(value: Any) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def _render_replay_section(replay: dict[str, Any]) -> str:
+    status = replay.get("status", "not_provided")
+    if status == "not_provided":
+        return (
+            '<div class="card"><h2>录像时间线证据（阶段 C 桥接）</h2>'
+            '<p class="muted">未提供离线录像，当前仅基于公开结算统计；'
+            "10 分钟补刀、精确出装秒数与阵亡前视野保持未知。</p></div>"
+        )
+    if status == "decoder_incompatible":
+        return (
+            '<div class="card"><h2>录像时间线证据（解码器版本不兼容）</h2>'
+            f'<p class="muted">检测到录像构建版本 <code>{_esc(replay.get("game_build"))}</code> '
+            f"在当前锁定解析器 <code>{_esc(replay.get('parser_version'))}</code> 下于 "
+            f"tick <code>{_esc(replay.get('truncated_at_tick'))}</code> 提前截断"
+            f"（<code>{_esc(replay.get('error'))}</code>）。按证据边界不伪造局部数值，"
+            "时间线保持未知。</p></div>"
+        )
+    if status != "ok":
+        return (
+            '<div class="card"><h2>录像时间线证据</h2>'
+            f'<p class="muted">状态：{_esc(status)}（{_esc(replay.get("error", ""))}）</p></div>'
+        )
+    m10 = replay.get("minute_10") or {}
+    purchases = replay.get("key_purchases") or []
+    deaths = replay.get("death_windows") or []
+    purch_rows = (
+        "".join(
+            f"<tr><td>{_esc(p.get('time_str'))}</td><td>{_esc(p.get('item_key'))}</td></tr>"
+            for p in purchases
+        )
+        or '<tr><td colspan="2" class="muted">无关键成品购买记录</td></tr>'
+    )
+    death_rows = (
+        "".join(
+            f"<tr><td>{_esc(d.get('time_str'))}</td><td>{_esc(d.get('attacker'))}</td>"
+            f"<td>{_esc(d.get('phase'))}</td></tr>"
+            for d in deaths
+        )
+        or '<tr><td colspan="3" class="muted">无记录阵亡窗口</td></tr>'
+    )
+    return (
+        '<div class="card"><h2>录像时间线证据（已离线解析）</h2>'
+        f'<p class="muted">构建版本 {_esc(replay.get("game_build"))} · 解析器 '
+        f"{_esc(replay.get('parser_version'))} · 10 分钟补刀 {_esc(m10.get('lh', '未知'))} "
+        f"· 10 分钟净值 {_esc(m10.get('net_worth', '未知'))}</p>"
+        "<h3>关键装备完成时刻</h3>"
+        f"<table><thead><tr><th>时刻</th><th>装备</th></tr></thead><tbody>{purch_rows}</tbody></table>"
+        '<h3 style="margin-top:14px">阵亡窗口</h3>'
+        "<table><thead><tr><th>时刻</th><th>击杀来源</th><th>阶段</th></tr></thead>"
+        f"<tbody>{death_rows}</tbody></table></div>"
+    )
+
+
+def render_checkup_html(report: dict[str, Any]) -> str:
+    """Render a single-match Position 1 checkup into a standalone HTML page."""
+    hero = report["hero"]
+    metrics = report["metrics"]
+    items = report["items"]
+    ctx = report["match_context"]
+    res_cls = "win" if report["result"] == "win" else "loss"
+    res_txt = "胜" if report["result"] == "win" else "负"
+
+    findings_html = ""
+    if report["findings"]:
+        for item in report["findings"]:
+            sev = item["severity"]
+            findings_html += (
+                f'<div class="finding {_esc(sev)}">'
+                f'<span class="badge sev-{_esc(sev)}">{_esc(sev.upper())}</span>'
+                f"<strong>{_esc(item['title'])}</strong>"
+                f"<div class='muted' style='margin-top:4px'>依据：{_esc(item['evidence'])}</div>"
+                f"<div style='margin-top:4px'>建议：{_esc(item['action'])}</div>"
+                "</div>"
+            )
+    else:
+        findings_html = '<p class="muted">未触发高代价硬伤规则（仍可结合录像检查局部细节）。</p>'
+
+    inv_text = ", ".join(items["inventory"]) if items["inventory"] else "无"
+    threats_text = ", ".join(items["enemy_threats"]) if items["enemy_threats"] else "无已登记强控"
+    limits_html = "".join(f"<li>{_esc(line)}</li>" for line in report.get("limitations", []))
+
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一号位赛后体检 · {_esc(hero["name_cn"])}</title>
+  <style>{_CSS}</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>
+        <span class="badge {res_cls}">{res_txt}</span>
+        {_esc(hero["name_cn"])}（{_esc(hero["archetype_label"])}）
+      </h1>
+      <div class="muted">
+        时长 {_esc(report["duration_min"])} 分钟 · 阵营 {_esc(report["side"])} ·
+        {_esc(ctx["label"])} · BKB：{"有" if items["has_bkb"] else "无"} ·
+        魔晶：{"有" if items["has_shard"] else "无"}
+      </div>
+      <div class="grid">
+        <div class="kpi"><div class="label">K / D / A</div>
+          <div class="val">{metrics["kills"]} / {metrics["deaths"]} / {metrics["assists"]}</div>
+        </div>
+        <div class="kpi"><div class="label">补刀/分（同英雄分位）</div>
+          <div class="val">{metrics["lh_per_min"]} ({metrics["lh_benchmark_pct"]}%)</div>
+        </div>
+        <div class="kpi"><div class="label">GPM（同英雄分位）</div>
+          <div class="val">{metrics["gpm"]} ({metrics["gpm_benchmark_pct"]}%)</div>
+        </div>
+        <div class="kpi"><div class="label">建筑伤害（塔伤）</div>
+          <div class="val">{metrics["tower_damage"]}</div>
+        </div>
+        <div class="kpi"><div class="label">参战率 / 伤害占比</div>
+          <div class="val">{metrics["kp_pct"]}% / {metrics["hd_share_pct"]}%</div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:12px">
+        终局装备：{_esc(inv_text)}<br>
+        敌方高威胁先手/爆发：{_esc(threats_text)}
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>30 秒赛后体检结论（按代价排序）</h2>
+      {findings_html}
+    </div>
+
+    {_render_replay_section(report.get("replay_evidence") or {})}
+
+    <div class="card">
+      <h2>证据与口径说明</h2>
+      <ul class="muted">{limits_html}</ul>
+    </div>
+  </div>
+</body>
+</html>
+"""
+
+
+def render_batch_html(summary: dict[str, Any]) -> str:
+    """Render a multi-match batch Position 1 checkup summary page."""
+    avg_w = summary["averages"]["win"]
+    avg_l = summary["averages"]["loss"]
+    bkb = summary["bkb_split"]
+
+    rows_html = ""
+    for r in summary["matches"]:
+        res_cls = "win" if r["result"] == "win" else "loss"
+        res_txt = "胜" if r["result"] == "win" else "负"
+        top_titles = "；".join(f["title"] for f in r["findings"][:2]) or "无高代价硬伤"
+        rows_html += (
+            "<tr>"
+            f'<td><span class="badge {res_cls}">{res_txt}</span></td>'
+            f"<td>{_esc(r['hero']['name_cn'])}</td>"
+            f"<td>{_esc(r['duration_min'])}m</td>"
+            f"<td>{r['metrics']['kills']}/{r['metrics']['deaths']}/{r['metrics']['assists']}</td>"
+            f"<td>{r['metrics']['lh_per_min']}</td>"
+            f"<td>{r['metrics']['gpm']}</td>"
+            f"<td>{r['metrics']['tower_damage']}</td>"
+            f"<td>{'有' if r['items']['has_bkb'] else '无'}</td>"
+            f"<td>{_esc(top_titles)}</td>"
+            "</tr>"
+        )
+
+    flag_rows = "".join(
+        f"<tr><td><code>{_esc(k)}</code></td><td>{v}</td></tr>"
+        for k, v in summary["flag_counts"].items()
+    )
+
+    record_label = f"{summary['wins']}胜 {summary['losses']}负 ({summary['win_rate_pct']}%)"
+    wb = bkb["with_bkb"]
+    nb = bkb["without_bkb"]
+    bkb_label = f"{wb['wins']}W-{wb['losses']}L / {nb['wins']}W-{nb['losses']}L"
+
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一号位批量赛后体检（{summary["total_matches"]} 场）</title>
+  <style>{_CSS}</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>一号位批量赛后体检（{summary["total_matches"]} 场）</h1>
+      <div class="grid">
+        <div class="kpi"><div class="label">总战绩</div>
+          <div class="val">{record_label}</div>
+        </div>
+        <div class="kpi"><div class="label">胜/负 补刀/分</div>
+          <div class="val">{avg_w["lh_per_min"]} / {avg_l["lh_per_min"]}</div>
+        </div>
+        <div class="kpi"><div class="label">胜/负 GPM</div>
+          <div class="val">{avg_w["gpm"]} / {avg_l["gpm"]}</div>
+        </div>
+        <div class="kpi"><div class="label">胜/负 塔伤均值</div>
+          <div class="val">{avg_w["tower_damage"]} / {avg_l["tower_damage"]}</div>
+        </div>
+        <div class="kpi"><div class="label">有 BKB / 无 BKB 战绩</div>
+          <div class="val">{bkb_label}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>高频触发项统计</h2>
+      <table><thead><tr><th>规则码</th><th>场次</th></tr></thead><tbody>{flag_rows}</tbody></table>
+    </div>
+
+    <div class="card">
+      <h2>逐场明细</h2>
+      <table>
+        <thead>
+          <tr><th>胜负</th><th>英雄</th><th>时长</th><th>KDA</th><th>补刀/分</th><th>GPM</th><th>塔伤</th><th>BKB</th><th>首要体检项</th></tr>
+        </thead>
+        <tbody>{rows_html}</tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
+"""

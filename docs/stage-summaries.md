@@ -1,5 +1,11 @@
 # 阶段总结索引与完整性
 
+## 12 月 23 日轻量一号位赛后体检卡与双场录像桥接试点
+
+- **范围与成果**：按[用户决定](decisions/2026-12-23-carry-checkup-and-replay-pilot.md)实现 `data/carry_checkup/`（四维体检规则 + 自包含中文 HTML/JSON 渲染器）、`sources/carry_replay_pilot.py`（带截断/版本门禁的离线录像桥接）、`workflow/carry_checkup.py` 与 `scripts/carry_checkup.py`（`demo` / `checkup` / `batch`），并登记至 `architecture.py` 与 `docs/architecture.md`。未改动 `007` 交付清单绑定文件与 `.venv` 锁定依赖。
+- **证据与局限**：离线单测与架构/交付校验全过；20 场本地脱敏结算批量回测完整产出 HTML/JSON 报告；2 场授权录像实测为 Valve build `7046` / `7049`，锁定 6999 的 `gem-dota==0.10.0` 于 tick `3822` / `4448` 触发 `BufferReadError`，桥接器按证据边界返回 `decoder_incompatible`，未伪造时间线数据。
+- **接续条件**：若需完整解出 build `7046` / `7049` 的 10 分钟补刀、精确出装秒数与 15–35 分钟阵亡窗口，需单独授权新建独立解析虚拟环境（不改动主 `.venv` / `pyproject.toml`）。
+
 ## 12 月 23 日目标用户实盘复盘与 F1–F3 权重校准
 
 - **范围与成果**：结合目标用户近期 20 场 7.42a 天梯一号位公开结算统计与 7.42a 公开分段对照，在[计划 §7](development-plan-2026-10-30.md#2026-12-23-目标用户近期实盘复盘对-f1f3-的重心与权重校准)、[当前状态](current-status.md)与[学习笔记](../learning/docs/project-ml-notes.md#从目标用户-20-场实盘看指标代理偏差与非对称代价2026-12-23)中完成 F1–F3 研发重心与指标权重校准，并在[计划 §8](development-plan-2026-10-30.md#8-待办池不在当前里程碑执行)登记轻量赛后出装/BKB/加点体检卡及对局强度/英雄生态位分层候选项。本轮为纯文档与研发方向维护，不涉及代码逻辑、模型参数或冻结产物变更。
