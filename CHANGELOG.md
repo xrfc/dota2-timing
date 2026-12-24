@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-20 云端仓库环境自动初始化配置
+
+- 新增仓库级 [`.agents/environment.json`](.agents/environment.json) 并同步更新[开发与贡献指南](CONTRIBUTING.md#环境与检查)，使新云端会话启动时自动执行 `python3 scripts/bootstrap.py --dev --data --replay` 幂等安装并将 `.venv/bin` 写入 `~/.bashrc` 的 `PATH`；不涉及依赖版本、研究范围或冻结产物变更。
+
 ## 2026-12-20 代码收敛重构、分支整合与开发前瞻治理
 
 - 本地 `main` 快进合并维护版 `006`（`db621c7`）；3 个含独立草稿提交的历史分支打 `archive/*` 本地标签后清理本地积压分支（保留外部 worktree 占用的 `codex/outcome-autotrain-20261122`，未推送远端）。
