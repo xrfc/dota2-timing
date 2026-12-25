@@ -300,3 +300,139 @@ def test_replay_pilot_surfaces_truncation_honestly(monkeypatch: pytest.MonkeyPat
     assert result["status"] == "decoder_incompatible"
     assert result["game_build"] == 7049
     assert result["truncated_at_tick"] == 3822
+
+
+def test_replay_pilot_midgame_context_and_subprocess_bridge(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    from contextlib import contextmanager
+
+    import dota_items.sources.carry_replay_pilot as pilot
+
+    dummy = tmp_path / "fake.dem"
+    dummy.write_bytes(b"PBDEMS2" + b"\x00" * 16)
+
+    @contextmanager
+    def _fake_prepared(source: Path, scratch: Path):
+        yield source
+
+    class _OkParser:
+        def __init__(self, _path: str):
+            self.game_build = 7046
+            self.parse_error = None
+            self.truncated_at_tick = None
+
+        def parse(self) -> None:
+            return None
+
+    # Synthetic gem.parse() output mimicking gem-dota 0.18.2 schema
+    target_player = SimpleNamespace(
+        player_id=0,  # Radiant slot 0
+        hero_name="npc_dota_hero_slark",
+        game_times_min=[0, 600, 900, 1200, 1500],
+        lh_t_min=[0, 68, 120, 185, 240],
+        net_worth_t_min=[600, 4400, 7200, 11200, 14800],
+        tower_damage_t_min=[0, 200, 500, 500, 500],
+        purchase_log=[
+            SimpleNamespace(value_name="item_bfury", game_time_s=880.0, tick=30000),
+            SimpleNamespace(value_name="item_black_king_bar", game_time_s=1320.0, tick=45000),
+        ],
+        # At tick 39000 (20:00), Radiant hero is in enemy side (wx=+3000, wy=+2000)
+        # At tick 48000 (25:00), Radiant hero is in ally side (wx=-2500, wy=-2500)
+        position_log=[
+            (38970, 16384.0 + 3000.0, 16384.0 + 2000.0),
+            (47970, 16384.0 - 2500.0, 16384.0 - 2500.0),
+        ],
+    )
+    vis_events = [
+        # Only 1 of 5 Dire enemies visible 5s before tick 39000 -> 4 missing!
+        SimpleNamespace(tick=38000, player_id=5, radiant_state="visible", dire_state="visible"),
+        SimpleNamespace(tick=38000, player_id=6, radiant_state="hidden", dire_state="visible"),
+        SimpleNamespace(tick=38000, player_id=7, radiant_state="hidden", dire_state="visible"),
+        SimpleNamespace(tick=38000, player_id=8, radiant_state="hidden", dire_state="visible"),
+        SimpleNamespace(tick=38000, player_id=9, radiant_state="hidden", dire_state="visible"),
+    ]
+    combat_log = [
+        # Illusion death must be ignored
+        SimpleNamespace(
+            log_type="DEATH",
+            tick=36000,
+            game_time_s=1100.0,
+            target_name="npc_dota_hero_slark",
+            attacker_name="npc_dota_hero_mars",
+            target_is_illusion=True,
+            will_reincarnate=False,
+            assist_players=(),
+        ),
+        # 20:00 death in enemy side, 4 enemies missing, no BKB yet
+        SimpleNamespace(
+            log_type="DEATH",
+            tick=39000,
+            game_time_s=1200.0,
+            target_name="npc_dota_hero_slark",
+            attacker_name="npc_dota_hero_nyx_assassin",
+            target_is_illusion=False,
+            will_reincarnate=False,
+            assist_players=(6, 7),
+        ),
+        # 25:00 death with BKB owned since 22:00 and never activated -> unused BKB
+        SimpleNamespace(
+            log_type="DEATH",
+            tick=48000,
+            game_time_s=1500.0,
+            target_name="npc_dota_hero_slark",
+            attacker_name="npc_dota_hero_queenofpain",
+            target_is_illusion=False,
+            will_reincarnate=False,
+            assist_players=(8,),
+        ),
+    ]
+    fake_parsed = SimpleNamespace(
+        duration=2100,
+        players=[target_player],
+        hero_visibility_events=vis_events,
+        combat_log=combat_log,
+    )
+
+    monkeypatch.setattr(pilot, "prepared_demo", _fake_prepared)
+    monkeypatch.setitem(sys.modules, "gem", SimpleNamespace(parse=lambda _p: fake_parsed))
+    monkeypatch.setitem(sys.modules, "gem.parser", SimpleNamespace(ReplayParser=_OkParser))
+
+    ev = pilot.extract_carry_replay_evidence(dummy, tmp_path / "scratch", player_slot=0)
+    assert ev["status"] == "ok"
+    assert ev["minute_10"] == {"lh": 68, "net_worth": 4400}
+    assert [m["minute"] for m in ev["milestones"]] == [10, 15, 20, 25]
+    assert len(ev["death_windows"]) == 2
+    d0, d1 = ev["death_windows"]
+    assert d0["zone"] == "enemy_side"
+    assert d0["enemies_visible_5s_before"] == 1
+    assert d0["enemies_missing_5s_before"] == 4
+    assert d0["bkb_state"] == "no_bkb"
+    assert d1["zone"] == "ally_side"
+    assert d1["bkb_state"] == "bkb_unused_on_death"
+    assert ev["midgame_death_summary"] == {
+        "window": "15-35m",
+        "total_deaths": 2,
+        "enemy_side_deaths": 1,
+        "fog_deep_deaths": 1,
+        "no_bkb_deaths": 1,
+        "unused_bkb_deaths": 1,
+    }
+
+    # Verify checkup rules and HTML rendering consume the new replay context
+    fixtures = synthetic_checkup_fixtures()
+    report = checkup_match(fixtures[1][0], account_id=fixtures[1][1], replay_evidence=ev)
+    assert "replay_fog_deep_death" in report["flags"]["replay_timeline"]
+    assert "replay_bkb_unused_death" in report["flags"]["replay_timeline"]
+    rendered = render_checkup_html(report)
+    assert "关键节点进度" in rendered
+    assert "可见 1 / 消失 4" in rendered
+    assert "已有 BKB 且死前 95s 无开启记录" in rendered
+
+    # Verify subprocess error handling when parser_python does not exist
+    missing_py = tmp_path / "no-such-python"
+    err = pilot.extract_carry_replay_evidence(
+        dummy, tmp_path / "scratch2", player_slot=0, parser_python=missing_py
+    )
+    assert err["status"] == "subprocess_failed"
+    assert err["parser_mode"] == "subprocess"

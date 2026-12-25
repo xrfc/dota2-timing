@@ -71,8 +71,45 @@ def _render_replay_section(replay: dict[str, Any]) -> str:
             f'<p class="muted">状态：{_esc(status)}（{_esc(replay.get("error", ""))}）</p></div>'
         )
     m10 = replay.get("minute_10") or {}
+    milestones = replay.get("milestones") or []
     purchases = replay.get("key_purchases") or []
     deaths = replay.get("death_windows") or []
+    mid = replay.get("midgame_death_summary") or {}
+    parser_mode = "独立解析环境" if replay.get("parser_mode") == "subprocess" else "主环境进程内"
+
+    milestone_html = ""
+    if milestones:
+        m_rows = "".join(
+            f"<tr><td>{m.get('minute')} 分钟</td>"
+            f"<td>{_esc(m.get('lh') if m.get('lh') is not None else '未知')}</td>"
+            f"<td>{_esc(m.get('net_worth') if m.get('net_worth') is not None else '未知')}</td>"
+            f"<td>{_esc(m.get('tower_damage') if m.get('tower_damage') is not None else '未知')}"
+            "</td></tr>"
+            for m in milestones
+        )
+        milestone_html = (
+            '<h3 style="margin-top:14px">关键节点进度（补刀 / 净值 / 累计塔伤）</h3>'
+            "<table><thead><tr><th>节点</th><th>补刀</th><th>净值</th><th>累计塔伤</th></tr></thead>"
+            f"<tbody>{m_rows}</tbody></table>"
+        )
+
+    mid_html = ""
+    if mid:
+        mid_html = (
+            '<div class="grid" style="margin-bottom:12px">'
+            f'<div class="kpi"><div class="label">15–35m 阵亡次数</div>'
+            f'<div class="val">{_esc(mid.get("total_deaths", 0))}</div></div>'
+            f'<div class="kpi"><div class="label">敌方半区阵亡</div>'
+            f'<div class="val">{_esc(mid.get("enemy_side_deaths", 0))}</div></div>'
+            f'<div class="kpi"><div class="label">敌方≥4消失深线死</div>'
+            f'<div class="val">{_esc(mid.get("fog_deep_deaths", 0))}</div></div>'
+            f'<div class="kpi"><div class="label">15–35m 无 BKB 死</div>'
+            f'<div class="val">{_esc(mid.get("no_bkb_deaths", 0))}</div></div>'
+            f'<div class="kpi"><div class="label">疑似未开 BKB 死</div>'
+            f'<div class="val">{_esc(mid.get("unused_bkb_deaths", 0))}</div></div>'
+            "</div>"
+        )
+
     purch_rows = (
         "".join(
             f"<tr><td>{_esc(p.get('time_str'))}</td><td>{_esc(p.get('item_key'))}</td></tr>"
@@ -80,23 +117,50 @@ def _render_replay_section(replay: dict[str, Any]) -> str:
         )
         or '<tr><td colspan="2" class="muted">无关键成品购买记录</td></tr>'
     )
+
+    def _vis_text(d: dict[str, Any]) -> str:
+        vis = d.get("enemies_visible_5s_before")
+        miss = d.get("enemies_missing_5s_before")
+        if vis is None or miss is None:
+            return "未知"
+        return f"可见 {vis} / 消失 {miss}"
+
+    def _attacker_text(d: dict[str, Any]) -> str:
+        atk = str(d.get("attacker") or "unknown").removeprefix("npc_dota_hero_")
+        ac = d.get("assist_count")
+        if isinstance(ac, int) and ac > 0:
+            return f"{atk} (+{ac}助攻)"
+        return atk
+
     death_rows = (
         "".join(
-            f"<tr><td>{_esc(d.get('time_str'))}</td><td>{_esc(d.get('attacker'))}</td>"
-            f"<td>{_esc(d.get('phase'))}</td></tr>"
+            f"<tr><td>{_esc(d.get('time_str'))}</td>"
+            f"<td>{_esc(d.get('phase'))}</td>"
+            f"<td>{_esc(d.get('zone_label', '位置未知'))}</td>"
+            f"<td>{_esc(_vis_text(d))}</td>"
+            f"<td>{_esc(d.get('bkb_label', '未知'))}</td>"
+            f"<td>{_esc(_attacker_text(d))}</td>"
+            f"<td>{_esc('；'.join(d.get('high_cost_risk_tags') or []) or '—')}</td></tr>"
             for d in deaths
         )
-        or '<tr><td colspan="3" class="muted">无记录阵亡窗口</td></tr>'
+        or '<tr><td colspan="7" class="muted">无记录阵亡窗口</td></tr>'
     )
+    m10_lh = m10.get("lh") if m10.get("lh") is not None else "未知"
+    m10_nw = m10.get("net_worth") if m10.get("net_worth") is not None else "未知"
     return (
         '<div class="card"><h2>录像时间线证据（已离线解析）</h2>'
         f'<p class="muted">构建版本 {_esc(replay.get("game_build"))} · 解析器 '
-        f"{_esc(replay.get('parser_version'))} · 10 分钟补刀 {_esc(m10.get('lh', '未知'))} "
-        f"· 10 分钟净值 {_esc(m10.get('net_worth', '未知'))}</p>"
-        "<h3>关键装备完成时刻</h3>"
+        f"{_esc(replay.get('parser_version'))}（{_esc(parser_mode)}）· "
+        f"10 分钟补刀 {_esc(m10_lh)} · 10 分钟净值 {_esc(m10_nw)}</p>"
+        f"{mid_html}"
+        f"{milestone_html}"
+        '<h3 style="margin-top:14px">关键装备完成时刻</h3>'
         f"<table><thead><tr><th>时刻</th><th>装备</th></tr></thead><tbody>{purch_rows}</tbody></table>"
-        '<h3 style="margin-top:14px">阵亡窗口</h3>'
-        "<table><thead><tr><th>时刻</th><th>击杀来源</th><th>阶段</th></tr></thead>"
+        '<h3 style="margin-top:14px">逐次阵亡上下文（事前视野 / 半区 / BKB 状态）</h3>'
+        "<table><thead><tr>"
+        "<th>时刻</th><th>阶段</th><th>半区</th><th>死前5s敌情</th>"
+        "<th>BKB 状态</th><th>击杀来源</th><th>15–35m 风险标记</th>"
+        "</tr></thead>"
         f"<tbody>{death_rows}</tbody></table></div>"
     )
 

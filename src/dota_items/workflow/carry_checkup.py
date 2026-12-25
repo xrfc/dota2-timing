@@ -69,6 +69,7 @@ def run_single_checkup(
     account_id: int | None = None,
     player_slot: int | None = None,
     replay_path: Path | None = None,
+    parser_python: Path | None = None,
     items_json: Path | None = None,
     heroes_json: Path | None = None,
     output_dir: Path | None = None,
@@ -83,6 +84,7 @@ def run_single_checkup(
             replay_path,
             scratch,
             player_slot=slot,
+            parser_python=parser_python,
         )
     report = checkup_match(
         match,

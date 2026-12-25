@@ -25,6 +25,11 @@ def main() -> int:
     p_one.add_argument("--account-id", type=int, help="32-bit Dota account_id")
     p_one.add_argument("--player-slot", type=int, help="Player slot (0-4 or 128-132)")
     p_one.add_argument("--replay", type=Path, help="Optional local .dem/.dem.bz2/.dem.zst replay")
+    p_one.add_argument(
+        "--parser-python",
+        type=Path,
+        help="Optional external Python executable (e.g. .venv-replay-latest/bin/python)",
+    )
     p_one.add_argument("--items-json", type=Path, help="Optional OpenDota items.json constants")
     p_one.add_argument("--heroes-json", type=Path, help="Optional OpenDota heroes.json constants")
     p_one.add_argument("--output", type=Path, help="Optional directory to write checkup JSON/HTML")
@@ -45,6 +50,7 @@ def main() -> int:
             account_id=args.account_id,
             player_slot=args.player_slot,
             replay_path=args.replay,
+            parser_python=args.parser_python,
             items_json=args.items_json,
             heroes_json=args.heroes_json,
             output_dir=args.output,

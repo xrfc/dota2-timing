@@ -1,5 +1,7 @@
 # 决策记录
 
+- [2026-12-25 独立最新解析环境与一号位录像桥接深化](2026-12-25-carry-replay-bridge-and-latest-env.md)
+
 - [2026-12-23 轻量一号位赛后体检卡与双场录像闭环试点](2026-12-23-carry-checkup-and-replay-pilot.md)
 
 - [2026-12-20 代码收敛重构、本地分支整合与 F1–F3 开发前瞻防偏航](2026-12-20-refactoring-and-roadmap-focus.md)

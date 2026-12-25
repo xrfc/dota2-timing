@@ -483,6 +483,52 @@ def checkup_match(
             }
         )
 
+    replay_flags: list[str] = []
+    limitations = [
+        "公开结算数据不含逐秒视野与出装精确秒数；未提供兼容录像时，时间线证据保持未知。",
+        "规则体检反映高代价失误线索与 7.42a 机制对照，不宣称最优决策或因果胜率保证。",
+    ]
+    if isinstance(replay_evidence, dict) and replay_evidence.get("status") == "ok":
+        mid_summary = replay_evidence.get("midgame_death_summary") or {}
+        fog_deep = int(mid_summary.get("fog_deep_deaths") or 0)
+        unused_bkb = int(mid_summary.get("unused_bkb_deaths") or 0)
+        if fog_deep >= 1:
+            replay_flags.append("replay_fog_deep_death")
+            findings.append(
+                {
+                    "dimension": "replay_timeline",
+                    "severity": "high",
+                    "code": "replay_fog_deep_death",
+                    "title": f"15–35 分钟存在 {fog_deep} 次敌方多人消失时的深线/河道阵亡",
+                    "evidence": (
+                        f"录像时间线显示 15–35 分钟共阵亡 {mid_summary.get('total_deaths', 0)} 次，"
+                        f"其中 {fog_deep} 次在死前 5 秒敌方 ≥4 人消失于视野且位于河道或敌方半区。"
+                    ),
+                    "action": (
+                        "敌方关键先手消失超过 5 秒且缺乏视野保护时，"
+                        "立即放弃深线或退回己方半区/塔下。"
+                    ),
+                }
+            )
+        if unused_bkb >= 1:
+            replay_flags.append("replay_bkb_unused_death")
+            findings.append(
+                {
+                    "dimension": "replay_timeline",
+                    "severity": "high",
+                    "code": "replay_bkb_unused_death",
+                    "title": f"15–35 分钟存在 {unused_bkb} 次持有 BKB 却疑似未开出即阵亡",
+                    "evidence": (
+                        f"已有黑皇杖且阵亡前 95 秒内无 BKB 开启战斗日志（共 {unused_bkb} 次）。"
+                    ),
+                    "action": "预判敌方先手链时提前手放 BKB，避免被无缝控制秒杀导致带 BKB 阵亡。",
+                }
+            )
+        limitations.append(
+            "录像时间线补充说明：半区由坐标对角线近似划分；敌方可见人数取阵亡前 5 秒视野事件重放；"
+            "BKB 冷却状态按 95 秒保守窗口推估（未直读技能实体冷却）。"
+        )
+
     # Sort findings by severity so the top 3-5 actionable items surface first.
     rank_order = {"high": 0, "medium": 1, "low": 2, "info": 3}
     findings.sort(key=lambda item: rank_order.get(item["severity"], 9))
@@ -532,13 +578,11 @@ def checkup_match(
             "defense": defense_flags,
             "item_identity": item_flags,
             "skill_build": skill_flags,
+            "replay_timeline": replay_flags,
         },
         "findings": findings,
         "replay_evidence": replay_evidence or {"status": "not_provided"},
-        "limitations": [
-            "公开结算数据不含逐秒视野与出装精确秒数；未提供兼容录像时，时间线证据保持未知。",
-            "规则体检反映高代价失误线索与 7.42a 机制对照，不宣称最优决策或因果胜率保证。",
-        ],
+        "limitations": limitations,
     }
 
 

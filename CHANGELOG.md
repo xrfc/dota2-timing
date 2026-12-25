@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-25 独立最新解析环境与一号位录像桥接深化（模块 A）
+
+- 按[用户决定](docs/decisions/2026-12-25-carry-replay-bridge-and-latest-env.md)将 `.venv-replay-latest/` 加入 `.gitignore`，在不改动主 `.venv`（`gem-dota==0.10.0`）与 `pyproject.toml` 的前提下，为 `sources/carry_replay_pilot.py`、`workflow/carry_checkup.py` 与 `scripts/carry_checkup.py` 新增 `--parser-python` 受控子进程隔离桥接模式。
+- 修复 `times_min` 分钟对齐口径，补齐 10/15/20/25 分钟节点进度（补刀/净值/累计塔伤）、非幻象真身阵亡过滤及 15–35 分钟阵亡事前上下文（半区归属、死前 5 秒敌方可见/消失人数、BKB 四态与高代价风险标签）；升级 `data/carry_checkup/rules.py` 与 `report.py` 的规则诊断与自包含 HTML 展示。
+- 经 `.venv-replay-latest`（`gem-dota==0.18.2`）实测完整无截断解析本地 2 场 build `7045`/`7046` 真实录像并产出本地 HTML/JSON 报告（不入库）；同步维护状态页、开发计划 §7 与阶段总结索引，60 场独立验收、7.41f 正式知识与 U166 均保持不变。
+
 ## 2026-12-23 轻量一号位赛后体检卡与双场录像桥接试点
 
 - 按[用户决定](docs/decisions/2026-12-23-carry-checkup-and-replay-pilot.md)新增路线 B 子包 `src/dota_items/data/carry_checkup/`、阶段 C 离线录像桥接 `src/dota_items/sources/carry_replay_pilot.py`、工作流 `src/dota_items/workflow/carry_checkup.py` 与薄 CLI `scripts/carry_checkup.py`（支持 `demo` / `checkup` / `batch`），同步登记 `architecture.py` 与 `docs/architecture.md` 统计表。

@@ -411,6 +411,15 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-25 模块 A 独立最新解析环境与一号位录像桥接深化
+
+按[用户决定](decisions/2026-12-25-carry-replay-bridge-and-latest-env.md)完成以下三步并在功能分支 `antigravity/carry-replay-bridge-20261225` 交付：
+
+1. **基线收口**：已将 12 月 23 日两个分支（`carry-review-priorities-20261223`、`carry-checkup-pilot-20261223`）合入 `main`（`a35ccaf`）并推送至 `origin/main`。
+2. **双环境隔离解析与子进程桥接（A1–A2）**：新建未跟踪 `.venv-replay-latest`（已加入 `.gitignore`，安装 `gem-dota==0.18.2`），主 `.venv`（`gem-dota==0.10.0`）与 `pyproject.toml` 保持冻结不变。`sources/carry_replay_pilot.py` 新增 `--parser-python` 受控子进程 worker 模式（仅依赖标准库 + `gem`，零 `dota_items` 依赖），修复原 `times_min` 分钟对齐 bug（改用 `game_times_min`），新增 10/15/20/25 分钟节点曲线（补刀/净值/累计塔伤）、非幻象真身阵亡过滤与 15–35 分钟阵亡事前上下文（半区归属、死前 5 秒敌方可见/消失人数、BKB 四态与高代价风险标签）。
+3. **体检卡增强与双场实盘实测（A3）**：`data/carry_checkup/rules.py` 与 `report.py` 接入 `replay_fog_deep_death` / `replay_bkb_unused_death` 诊断及节点/逐次阵亡 HTML 展示；离线单测与架构校验（43 项）+ Ruff 全过。本地 2 场授权录像（build `7045` 斯拉克败局 + build `7046` 巨魔赢局）经 `.venv-replay-latest` 完整无截断解析并生成本地 HTML/JSON 体检卡（斯拉克败局 15–35m 检出 2 次敌方 ≥4 人消失深线/河道阵亡且全为无 BKB 阶段；巨魔赢局无迷雾深线阵亡且 27:02 买出 BKB 后 2 次阵亡均核实为死前 15s 内已开 BKB）。
+4. **接续条件**：由用户审阅本地 2 场 HTML 报告反馈误报/命中情况，随后在既有 140 场 build `6999` 开发集上推进 **F2（高确定性高代价失误选例器，严格对照均匀抽样基线）**；`60` 场独立验收继续封存，正式知识仍为 7.41f，路线 A 按 U166 暂缓。
+
 ### 2026-12-23 目标用户近期实盘复盘对 F1–F3 的重心与权重校准
 
 基于目标用户（传奇 4 一号位）近期 20 场 7.42a 天梯一号位公开结算统计（9 胜 11 负；单排 10 场与跨分段双排 10 场，原始结果仅留本地未跟踪 `data/`，不入库账号与场次 ID），对照 7.42a 公开分段统计，对既有 **F1 → F2 → F3** 主线补充四项重心与权重校准（均在现有边界内，不恢复新采集/新训练，不解封 60 场独立验收，正式知识仍为 7.41f，路线 A 仍按 U166 暂缓）：

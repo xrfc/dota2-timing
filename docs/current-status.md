@@ -1,8 +1,9 @@
-# 当前状态（2026-12-23）
+# 当前状态（2026-12-25）
 
 ## 一页导航与当前开发北极星
 
-- **日常入口速查**：`PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py entrypoints`（汇总复盘中心、真人试读、全库检查与可选本机档案入口）。
+- **日常入口速查**：`PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py entrypoints`（汇总复盘中心、真人试读、全库检查与可选本机档案入口）；轻量一号位体检卡：`PYTHONPATH=src .venv/bin/python -B -S scripts/carry_checkup.py checkup --match <match.json> --replay <match.dem.zst> --parser-python .venv-replay-latest/bin/python`。
+- **2026-12-25 模块 A 独立最新解析环境与录像桥接落地**（[决定](decisions/2026-12-25-carry-replay-bridge-and-latest-env.md) · [计划 §7](development-plan-2026-10-30.md#2026-12-25-模块-a-独立最新解析环境与一号位录像桥接深化)）：在保持主 `.venv`（`gem-dota==0.10.0`）与 `pyproject.toml` 冻结不变的前提下，通过未跟踪独立环境 `.venv-replay-latest`（`gem-dota==0.18.2`）与受控子进程桥接（`--parser-python`），已完整无截断实测 2 场个人 build `7045`/`7046` 真实录像，并在体检卡中补齐 10/15/20/25 分钟节点曲线、关键装完成秒数与 15–35 分钟阵亡事前上下文（半区、死前 5 秒敌方露头/消失人数、BKB 状态与风险标签）。下一步：完成 2 场本地 HTML 体检卡真人复核反馈后，推进 **F2（140 场开发集高代价典型失误选例器）**。
 - **2026-12-23 实盘复盘权重校准**（[计划 §7](development-plan-2026-10-30.md#2026-12-23-目标用户近期实盘复盘对-f1f3-的重心与权重校准)）：基于目标用户近期 20 场 7.42a 天梯一号位匿名汇总（输局补刀仍在同英雄全服 68.5% 分位，但 GPM 仅 25.1%、场均 7.73 死、建筑伤害均值 410 vs 赢局 10,900，无 BKB 0 胜 5 负），确认 0–10 分钟微观补刀已非主要瓶颈；**F1 → F2 → F3** 后续重心进一步向 **15–35 分钟高代价决策**倾斜——下调“30 秒精确金币 MAE”优先级，上调“非对称死亡风险 / 净值留存”与“推塔/参战转化”权重，并在 §8 登记轻量“出装/BKB/加点”赛后体检卡与对局强度/英雄生态位分层作为待决候选项（不改动 U166、7.41f 正式知识与 60 场封存）。
 - **代码与文档已大幅收敛**（[决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md)）：历史机制 v2–v26 与派生 v2–v17 合并为 `mechanics_*_history.py` / `build_mechanics_history.py` / `test_mechanics_history.py`；路线 A 9 个早期购买脚本合并为 `scripts/purchase_legacy_cli.py`；活跃模块子包化为 `data/decision_match/`、`workflow/decision_match/`、`data/wave/`；72 篇历史过渡文档归档至 `docs/archive/history/`；本地积压分支已整合清理至 `main`（3 个历史草稿分支保留 `archive/*` 本地标签，不推送远端）。
 - **防偏航门禁（即时生效）**：① **合成沙盒封顶令**——完成 F1 真人试读前，暂停一切新增合成边缘案例、合成评分细节与非阻塞 UI 微调；② **反碎片化准则**——活跃功能在领域子包与既有主 CLI 子命令内演进，禁止顶层平铺单次版本号文件。

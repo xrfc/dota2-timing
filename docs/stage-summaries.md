@@ -1,5 +1,11 @@
 # 阶段总结索引与完整性
 
+## 12 月 25 日独立最新解析环境与一号位录像桥接深化（模块 A）
+
+- **范围与成果**：按[用户决定](decisions/2026-12-25-carry-replay-bridge-and-latest-env.md)完成 12-23 两分支合入并推送 `main`（`a35ccaf`）；在未跟踪独立环境 `.venv-replay-latest`（`gem-dota==0.18.2`）下打通 `sources/carry_replay_pilot.py` 的 `--parser-python` 子进程隔离桥接，修复 `game_times_min` 分钟对齐，补齐 10/15/20/25 分钟节点曲线与 15–35 分钟阵亡事前上下文（半区、死前 5 秒敌方可见/消失人数、BKB 四态与风险标签），并升级 `data/carry_checkup/` 规则与自包含 HTML 渲染器。主 `.venv`（`0.10.0`）与 `pyproject.toml` 保持冻结不变。
+- **证据与局限**：`tests/test_carry_checkup.py`、`tests/test_architecture.py`（43 项）与 Ruff 全过；2 场授权个人录像（build `7045` 斯拉克败局 + build `7046` 巨魔赢局）经子进程桥接完整无截断解析并生成本地 HTML/JSON 体检卡（未入库）。半区由对角线近似划分、敌方视野取死前 5 秒事件重放、BKB 冷却按 95 秒保守窗口推估（未直读实体技能冷却），相关边界已在报告中明示。
+- **接续条件**：用户复核 2 场本地 HTML 体检卡后，进入 **F2（140 场开发集高代价典型失误选例器）**；`60` 场独立验收继续封存。
+
 ## 12 月 23 日轻量一号位赛后体检卡与双场录像桥接试点
 
 - **范围与成果**：按[用户决定](decisions/2026-12-23-carry-checkup-and-replay-pilot.md)实现 `data/carry_checkup/`（四维体检规则 + 自包含中文 HTML/JSON 渲染器）、`sources/carry_replay_pilot.py`（带截断/版本门禁的离线录像桥接）、`workflow/carry_checkup.py` 与 `scripts/carry_checkup.py`（`demo` / `checkup` / `batch`），并登记至 `architecture.py` 与 `docs/architecture.md`。未改动 `007` 交付清单绑定文件与 `.venv` 锁定依赖。
