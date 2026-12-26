@@ -1,5 +1,12 @@
 # 变更记录
 
+## 2026-12-26 F2 高代价失误选例器与单场关键决策切片联动
+
+- 加固 `src/dota_items/sources/carry_replay_pilot.py`：修复格式差异，新增空 `hero_npc` 与 2s 重复死亡去重、买活死（Dieback）追踪、`game_clock` 时间对齐、赛前负时钟阶段、坐标排序与中心坐标归一化、7.42 静态 22 座塔存活距离、死前 5s 视野起始边界与读秒阵亡剔除、TP 近期施放及 30/35 分钟节点扩展。
+- 完成 F1 双试读包只读哈希与 `0/8` 空白状态核验，在 `docs/decision-framework.md` 增补《F1 交互减负与单条失误卡片字段规范（草案）》与《F2 140 场开发集高代价失误选例器与单场切片联动总结》。
+- 新增 `src/dota_items/data/carry_checkup/{selector,evaluation}.py` 与 `scripts/carry_checkup.py evaluate-f2`（支持 `--verify` 只读复算），在 140 场开发集（2,074 时点）完成零拟合 5,000 次配对 Bootstrap 对照，产出公开聚合回执 `docs/acceptance/carry-mistake-selector-20261226.json`；诚实保留纯事前风险排序未击败均匀基线的负结果。
+- 联动单场 `carry_checkup` 宏观体检卡与 Top 3–5 关键决策回看切片四栏 HTML 渲染（无录像优雅降级）；复用 `.venv-replay-latest` 完成本地 2 场授权个人录像离线回测至未跟踪 `reports/personal-carry-checkup-20261226/`。保持主 `.venv`、`pyproject.toml`、`007` 其余 147 份源码、`7.41f` 正式知识与 60 场封存不变。
+
 ## 2026-12-25 独立最新解析环境与一号位录像桥接深化（模块 A）
 
 - 按[用户决定](docs/decisions/2026-12-25-carry-replay-bridge-and-latest-env.md)将 `.venv-replay-latest/` 加入 `.gitignore`，在不改动主 `.venv`（`gem-dota==0.10.0`）与 `pyproject.toml` 的前提下，为 `sources/carry_replay_pilot.py`、`workflow/carry_checkup.py` 与 `scripts/carry_checkup.py` 新增 `--parser-python` 受控子进程隔离桥接模式。

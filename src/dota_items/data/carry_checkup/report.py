@@ -41,6 +41,18 @@ th { color: #8b949e; font-weight: 600; }
 .finding.high { border-left-color: #f85149; }
 .finding.medium { border-left-color: #d29922; }
 .finding.low { border-left-color: #58a6ff; }
+.slice {
+  border: 1px solid #263241; border-left: 3px solid #58a6ff;
+  border-radius: 8px; padding: 12px 14px; margin: 10px 0; background: #111820;
+}
+.slice-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px; margin-top: 8px; font-size: 13px;
+}
+.slice-col {
+  background: #0f1419; border: 1px solid #263241; border-radius: 6px; padding: 8px 10px;
+}
+.slice-col .label { font-size: 11px; color: #8b949e; margin-bottom: 4px; font-weight: 600; }
 """
 
 
@@ -121,8 +133,12 @@ def _render_replay_section(replay: dict[str, Any]) -> str:
     def _vis_text(d: dict[str, Any]) -> str:
         vis = d.get("enemies_visible_5s_before")
         miss = d.get("enemies_missing_5s_before")
+        dead_est = d.get("enemies_dead_5s_before")
+        miss_alive = d.get("enemies_missing_alive_5s_before")
         if vis is None or miss is None:
             return "未知"
+        if dead_est is not None and miss_alive is not None:
+            return f"可见 {vis} / 存活消失 {miss_alive} / 读秒 {dead_est}"
         return f"可见 {vis} / 消失 {miss}"
 
     def _attacker_text(d: dict[str, Any]) -> str:
@@ -162,6 +178,46 @@ def _render_replay_section(replay: dict[str, Any]) -> str:
         "<th>BKB 状态</th><th>击杀来源</th><th>15–35m 风险标记</th>"
         "</tr></thead>"
         f"<tbody>{death_rows}</tbody></table></div>"
+    )
+
+
+def _render_decision_slices(slices: list[dict[str, Any]], replay_status: str) -> str:
+    if not slices:
+        if replay_status == "ok":
+            note = "本局未触发高确定性 Top 3–5 关键失误切片（宁缺毋滥，不强凑误报）。"
+        else:
+            note = "未提供兼容离线录像，无法生成逐时刻回看切片；当前仅展示公开结算宏观体检卡。"
+        return (
+            '<div class="card"><h2>Top 3–5 关键决策回看切片（F1 减负四栏卡）</h2>'
+            f'<p class="muted">{_esc(note)}</p></div>'
+        )
+    cards = []
+    for idx, sl in enumerate(slices, 1):
+        sig_html = "<br>".join(_esc(s) for s in (sl.get("known_signals") or []))
+        bound_html = "；".join(_esc(b) for b in (sl.get("boundaries") or []))
+        cards.append(
+            '<div class="slice">'
+            f'<div><span class="badge sev-high">#{idx}</span>'
+            f"<strong>{_esc(sl.get('category_label'))}</strong> "
+            f'<span class="muted">（{_esc(sl.get("moment_and_location"))}）</span></div>'
+            '<div class="slice-grid">'
+            f'<div class="slice-col"><div class="label">1. 时刻与地图位置</div>'
+            f"{_esc(sl.get('moment_and_location'))}</div>"
+            f'<div class="slice-col"><div class="label">2. 当时可知关键信号</div>'
+            f"{sig_html or '未知'}</div>"
+            f'<div class="slice-col"><div class="label">3. 实际高代价后果</div>'
+            f"{_esc(sl.get('consequence'))}</div>"
+            f'<div class="slice-col"><div class="label">4. 可执行替代动作与边界</div>'
+            f"<div>{_esc(sl.get('action'))}</div>"
+            f"<div class='muted' style='margin-top:4px'>{bound_html}</div></div>"
+            "</div></div>"
+        )
+    return (
+        '<div class="card">'
+        f"<h2>Top {len(slices)} 关键决策回看切片（F1 减负四栏卡）</h2>"
+        '<p class="muted">仅保留「时刻位置 → 当时可知信号 → 实际代价 → 替代动作与未知边界」；'
+        "事后结果仅用于选例定位，未选路线后果不可观测。</p>"
+        f"{''.join(cards)}</div>"
     )
 
 
@@ -240,6 +296,13 @@ def render_checkup_html(report: dict[str, Any]) -> str:
       <h2>30 秒赛后体检结论（按代价排序）</h2>
       {findings_html}
     </div>
+
+    {
+        _render_decision_slices(
+            report.get("decision_slices") or [],
+            str((report.get("replay_evidence") or {}).get("status", "not_provided")),
+        )
+    }
 
     {_render_replay_section(report.get("replay_evidence") or {})}
 

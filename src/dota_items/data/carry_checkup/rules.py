@@ -10,6 +10,8 @@ from __future__ import annotations
 import statistics
 from typing import Any
 
+from .selector import select_replay_decision_slices
+
 CHECKUP_SCHEMA = "carry-checkup/1"
 
 # Explicit 7.42a carry archetype mapping (hero_id -> (cn_name, en_name, archetype)).
@@ -533,6 +535,12 @@ def checkup_match(
     rank_order = {"high": 0, "medium": 1, "low": 2, "info": 3}
     findings.sort(key=lambda item: rank_order.get(item["severity"], 9))
 
+    decision_slices = select_replay_decision_slices(
+        hero_id=hero_id,
+        hero_cn=hero_cn,
+        replay_evidence=replay_evidence,
+    )
+
     return {
         "schema": CHECKUP_SCHEMA,
         "match_id": match.get("match_id"),
@@ -581,6 +589,7 @@ def checkup_match(
             "replay_timeline": replay_flags,
         },
         "findings": findings,
+        "decision_slices": decision_slices,
         "replay_evidence": replay_evidence or {"status": "not_provided"},
         "limitations": limitations,
     }

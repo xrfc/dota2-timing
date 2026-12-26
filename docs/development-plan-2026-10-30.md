@@ -411,6 +411,18 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 ## 7. 状态表（唯一进度来源）
 
+### 2026-12-26 F2 140 场开发集高代价失误选例器与单场宏微观体检联动
+
+在功能分支 `antigravity/carry-f2-selector-20261226`（基于 `c7cab9e`）完成五阶段连续交付，严守零模型拟合、零联网补采、零触碰 60 场独立验收集及 `007` 其余 147 份源码零改动红线：
+
+1. **模块 A 确定性边界加固**：在 `sources/carry_replay_pilot.py` 修复 Format 换行、空 `hero_npc` 与 2s 重复死亡日志防护、买活/买活死追踪（`is_dieback` / `dieback_deaths`）、`game_clock` 时间对齐与赛前负时钟阶段、坐标排序与中心坐标归一化、7.42 静态 22 座塔存活距离、死前 5s 视野起始边界与读秒阵亡剔除、`item_tpscroll`/飞鞋近期施放识别，以及 10/15/20/25/30/35 分钟节点扩展。
+2. **F1 试读就绪预检与交互减负草案**：只读核验文字版（`16648ae7…`）与地图版（`ededa6bd…`）试读包冻结哈希与 `0/8` 空白计分卡（未伪造答卷）；在[行动判断总架构](decision-framework.md#f1-交互减负与单条失误卡片字段规范草案2026-12-26)补入三套复盘界面字段裁剪表与单条失误固定四栏规范。
+3. **F2 140 场开发集零拟合选例器与基线对照**：在 `data/carry_checkup/{selector,evaluation}.py` 与 `scripts/carry_checkup.py evaluate-f2` 严格区分“纯事前风险分”与“赛后联合定位器（事前可知风险/机会 × 事后 30s 高代价）”，在 140 场（2,074 时点）上完成 5,000 次整场配对 Bootstrap 对照（[公开聚合回执](acceptance/carry-mistake-selector-20261226.json)）：
+   - 赛后联合定位器（`K=3`）：`Precision@3 = 1.0000`（`n=79`，61 场空选），`pre_evidence = 1.0000`，相对 Uniform（`+0.9198`）、Distance（`+0.8692`）、Hindsight（`+0.3734`）均显著提升（自指定义边界已在文档明示）；
+   - 纯事前风险分（`0` 事后信息，辅助因果对照）：死亡命中率 `0.1055` vs Uniform `0.1151`（差 `-0.0096 [-0.0432, +0.0228]`）、Distance `0.1103`，分箱轻度倒挂，已诚实保留失败数据与字段缺口诊断（`book-v2` 缺实时 BKB/TP/技能 CD）。
+4. **产品 C 单场宏微观联动**：在 `data/carry_checkup/{rules,report}.py` 集成 Top 3–5 关键决策回看切片（F1 四栏 HTML 卡片），无录像或版本不兼容时优雅降级；已用 `.venv-replay-latest` 对本地 2 场授权个人录像离线回测至未跟踪 `reports/personal-carry-checkup-20261226/`（不入库）。
+5. **接续条件**：用户审阅 2 场新版 HTML 报告、拍板 F1 减负草案并确认是否合并分支到 `main`；`60` 场独立验收继续封存，正式知识仍为 `7.41f`，路线 A 按 U166 暂缓。
+
 ### 2026-12-25 模块 A 独立最新解析环境与一号位录像桥接深化
 
 按[用户决定](decisions/2026-12-25-carry-replay-bridge-and-latest-env.md)完成以下三步并在功能分支 `antigravity/carry-replay-bridge-20261225` 交付：

@@ -1,5 +1,11 @@
 # 阶段总结索引与完整性
 
+## 12 月 26 日 F2 高代价失误选例器与单场宏微观体检联动
+
+- **范围与成果**：在分支 `antigravity/carry-f2-selector-20261226` 完成 `sources/carry_replay_pilot.py` 6 项确定性边界加固、F1 试读双题包只读预检与[四栏减负卡片草案](decision-framework.md#f1-交互减负与单条失误卡片字段规范草案2026-12-26)、`data/carry_checkup/{selector,evaluation}.py` 零拟合 F2 选例器（含 `scripts/carry_checkup.py evaluate-f2 --verify`），并打通单场体检卡 Top 3–5 关键决策切片四栏 HTML 展示；同步更新 `architecture.py` 与 `docs/architecture.md` 模块计数。
+- **证据与局限**：140 场开发集（2,074 时点）公开聚合回执见[carry-mistake-selector-20261226.json](acceptance/carry-mistake-selector-20261226.json)（零模型拟合、零访问 60 场验收集）。赛后联合定位器 `Precision@3 = 1.0000`（`n=79`，61 场空选），显著高于 Uniform / Distance / Hindsight 基线；纯事前风险排序（0 事后信息）死亡命中率 `0.1055` 未击败 Uniform（`0.1151`，配对差 `-0.0096 [-0.0432, +0.0228]`），已诚实保留负结果并注明 `book-v2` 缺实时 BKB/TP/技能 CD。本地 2 场授权个人录像离线回测产物仅留未跟踪 `reports/personal-carry-checkup-20261226/`。
+- **接续条件**：用户审阅 2 场新版 HTML 报告、确认 F1 减负规范及是否合并分支；`60` 场独立验收继续封存，正式知识仍为 `7.41f`，路线 A 暂缓。
+
 ## 12 月 25 日独立最新解析环境与一号位录像桥接深化（模块 A）
 
 - **范围与成果**：按[用户决定](decisions/2026-12-25-carry-replay-bridge-and-latest-env.md)完成 12-23 两分支合入并推送 `main`（`a35ccaf`）；在未跟踪独立环境 `.venv-replay-latest`（`gem-dota==0.18.2`）下打通 `sources/carry_replay_pilot.py` 的 `--parser-python` 子进程隔离桥接，修复 `game_times_min` 分钟对齐，补齐 10/15/20/25 分钟节点曲线与 15–35 分钟阵亡事前上下文（半区、死前 5 秒敌方可见/消失人数、BKB 四态与风险标签），并升级 `data/carry_checkup/` 规则与自包含 HTML 渲染器。主 `.venv`（`0.10.0`）与 `pyproject.toml` 保持冻结不变。

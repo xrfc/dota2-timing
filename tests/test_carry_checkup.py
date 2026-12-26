@@ -417,6 +417,7 @@ def test_replay_pilot_midgame_context_and_subprocess_bridge(
         "fog_deep_deaths": 1,
         "no_bkb_deaths": 1,
         "unused_bkb_deaths": 1,
+        "dieback_deaths": 0,
     }
 
     # Verify checkup rules and HTML rendering consume the new replay context
@@ -426,7 +427,7 @@ def test_replay_pilot_midgame_context_and_subprocess_bridge(
     assert "replay_bkb_unused_death" in report["flags"]["replay_timeline"]
     rendered = render_checkup_html(report)
     assert "关键节点进度" in rendered
-    assert "可见 1 / 消失 4" in rendered
+    assert "可见 1 / 存活消失 4" in rendered
     assert "已有 BKB 且死前 95s 无开启记录" in rendered
 
     # Verify subprocess error handling when parser_python does not exist
@@ -436,3 +437,433 @@ def test_replay_pilot_midgame_context_and_subprocess_bridge(
     )
     assert err["status"] == "subprocess_failed"
     assert err["parser_mode"] == "subprocess"
+
+
+def test_replay_pilot_boundary_hardening(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """Covers dieback, duplicate death dedup, pre-stream vision, empty hero_npc,
+    negative clock phase, coordinate normalization and enemy respawn exclusion."""
+    from contextlib import contextmanager
+
+    import dota_items.sources.carry_replay_pilot as pilot
+
+    assert pilot._phase_label(-24.0) == "赛前抢符期 (<00:00)"
+    # Center-world coords like (5500, -5000) or (6000, 5800) must NOT be shifted by -16384.
+    assert pilot._normalize_world_xy(5500.0, -5000.0) == (5500.0, -5000.0)
+    assert pilot._normalize_world_xy(6000.0, 5800.0) == (6000.0, 5800.0)
+    assert pilot._normalize_world_xy(16384.0 + 1200.0, 16384.0 - 800.0) == (1200.0, -800.0)
+
+    dummy = tmp_path / "fake.dem"
+    dummy.write_bytes(b"PBDEMS2" + b"\x00" * 16)
+
+    @contextmanager
+    def _fake_prepared(source: Path, scratch: Path):
+        yield source
+
+    class _OkParser:
+        def __init__(self, _path: str):
+            self.game_build = 7046
+            self.parse_error = None
+            self.truncated_at_tick = None
+
+        def parse(self) -> None:
+            return None
+
+    target_player = SimpleNamespace(
+        player_id=0,
+        hero_name="npc_dota_hero_troll_warlord",
+        game_times_min=[0, 600, 900, 1200, 1500, 1800, 2100],
+        lh_t_min=[0, 55, 110, 170, 230, 290, 350],
+        net_worth_t_min=[600, 3800, 6500, 9800, 13200, 16800, 20400],
+        tower_damage_t_min=[0, 0, 200, 1200, 2400, 4200, 6500],
+        purchase_log=[
+            SimpleNamespace(value_name="item_black_king_bar", game_time_s=1500.0, tick=45000),
+        ],
+        buyback_log=[
+            SimpleNamespace(tick=50000, game_time_s=1660.0),
+        ],
+        # Intentionally unsorted position_log
+        position_log=[
+            (51000, 2500.0, 2500.0),
+            (30000, -4500.0, -4500.0),
+        ],
+    )
+    enemy_p = SimpleNamespace(player_id=5, hero_name="npc_dota_hero_axe")
+    # Visibility events start at tick 32000; an early death at tick 29000 must return None.
+    vis_events = [
+        SimpleNamespace(tick=32000, player_id=5, radiant_state="hidden", dire_state="visible"),
+        SimpleNamespace(tick=32000, player_id=6, radiant_state="visible", dire_state="visible"),
+        SimpleNamespace(tick=32000, player_id=7, radiant_state="hidden", dire_state="visible"),
+        SimpleNamespace(tick=32000, player_id=8, radiant_state="hidden", dire_state="visible"),
+        SimpleNamespace(tick=32000, player_id=9, radiant_state="hidden", dire_state="visible"),
+    ]
+    combat_log = [
+        # Pre-stream death (before visibility index starts) -> vision must be None
+        SimpleNamespace(
+            log_type="DEATH",
+            tick=30000,
+            game_time_s=1000.0,
+            target_name="npc_dota_hero_troll_warlord",
+            attacker_name="npc_dota_hero_axe",
+            target_is_hero=True,
+            target_is_illusion=False,
+            will_reincarnate=False,
+            assist_players=(),
+        ),
+        # Duplicate DEATH emission 0.8s later with no buyback -> deduplicated
+        SimpleNamespace(
+            log_type="DEATH",
+            tick=30024,
+            game_time_s=1000.8,
+            target_name="npc_dota_hero_troll_warlord",
+            attacker_name="npc_dota_hero_axe",
+            target_is_hero=True,
+            target_is_illusion=False,
+            will_reincarnate=False,
+            assist_players=(),
+        ),
+        # Enemy Axe dies at 1690s, so at 1700s - 5s = 1695s Axe is dead (not missing alive)
+        SimpleNamespace(
+            log_type="DEATH",
+            tick=50700,
+            game_time_s=1690.0,
+            target_name="npc_dota_hero_axe",
+            attacker_name="npc_dota_hero_troll_warlord",
+            target_is_hero=True,
+            target_is_illusion=False,
+            will_reincarnate=False,
+            assist_players=(),
+        ),
+        # TP used 40s before dieback at 1700s (buyback was at 1660s -> dieback!)
+        SimpleNamespace(
+            log_type="ITEM",
+            tick=49800,
+            game_time_s=1660.0,
+            attacker_name="npc_dota_hero_troll_warlord",
+            inflictor_name="item_tpscroll",
+        ),
+        # Reincarnation death must be ignored
+        SimpleNamespace(
+            log_type="DEATH",
+            tick=50900,
+            game_time_s=1695.0,
+            target_name="npc_dota_hero_troll_warlord",
+            attacker_name="npc_dota_hero_axe",
+            target_is_hero=True,
+            target_is_illusion=False,
+            will_reincarnate=True,
+            assist_players=(),
+        ),
+        # True dieback at 1700s
+        SimpleNamespace(
+            log_type="DEATH",
+            tick=51000,
+            game_time_s=1700.0,
+            target_name="npc_dota_hero_troll_warlord",
+            attacker_name="npc_dota_hero_axe",
+            target_is_hero=True,
+            target_is_illusion=False,
+            will_reincarnate=False,
+            assist_players=(6, 7),
+        ),
+    ]
+    fake_parsed = SimpleNamespace(
+        duration=2200,
+        players=[target_player, enemy_p],
+        hero_visibility_events=vis_events,
+        combat_log=combat_log,
+    )
+    monkeypatch.setattr(pilot, "prepared_demo", _fake_prepared)
+    monkeypatch.setitem(sys.modules, "gem", SimpleNamespace(parse=lambda _p: fake_parsed))
+    monkeypatch.setitem(sys.modules, "gem.parser", SimpleNamespace(ReplayParser=_OkParser))
+
+    ev = pilot.extract_carry_replay_evidence(dummy, tmp_path / "scratch", player_slot=0)
+    assert [m["minute"] for m in ev["milestones"]] == [10, 15, 20, 25, 30, 35]
+    assert len(ev["death_windows"]) == 2
+    d_early, d_dieback = ev["death_windows"]
+    assert d_early["enemies_visible_5s_before"] is None
+    assert d_early["enemies_missing_5s_before"] is None
+    assert d_early["nearest_ally_tower_dist"] is not None
+    assert d_dieback["is_dieback"] is True
+    assert d_dieback["recent_buyback_delta_s"] == 40.0
+    assert d_dieback["tp_state"] == "tp_recently_used_80s"
+    assert d_dieback["enemies_dead_5s_before"] == 1
+    assert d_dieback["enemies_missing_alive_5s_before"] == 3
+    assert ev["midgame_death_summary"]["dieback_deaths"] == 1
+    assert ev["midgame_death_summary"]["fog_deep_deaths"] == 0
+
+    # Empty hero_name must never match arbitrary hero deaths
+    target_player.hero_name = ""
+    ev_empty = pilot.extract_carry_replay_evidence(dummy, tmp_path / "scratch3", player_slot=0)
+    assert ev_empty["death_windows"] == []
+
+
+def test_f2_selector_causal_isolation_dedup_and_empty_inputs():
+    from dota_items.data.carry_checkup import (
+        enrich_classified_record,
+        evaluate_casebook_selector,
+        extract_casebook_pre_signals,
+        score_pre_decision_risk,
+        select_casebook_mistakes,
+        select_replay_decision_slices,
+    )
+
+    case_fog_deep = {
+        "decision_key": {"match": 9001, "t": 1200, "hero": "npc_dota_hero_slark"},
+        "hero_label": "斯拉克",
+        "decision_map": {
+            "observer_team": "radiant",
+            "points": [
+                {"kind": "self", "x": 1800.0, "y": 1400.0},
+                {"kind": "ally", "x": -4000.0, "y": -3500.0},
+            ],
+        },
+        "tower_context": {
+            "towers": [{"lane": "mid", "state": "standing", "hero_distance": 1250.0}]
+        },
+        "enemy_contacts": {
+            "observer_team": "radiant",
+            "enemies": [
+                {
+                    "hero": "npc_dota_hero_axe",
+                    "hero_label": "斧王",
+                    "visibility": "hidden",
+                    "last_seen": {"age_seconds": 22, "t": 1178, "x": 0.0, "y": 0.0},
+                },
+                {
+                    "hero": "npc_dota_hero_lion",
+                    "hero_label": "莱恩",
+                    "visibility": "hidden",
+                    "last_seen": {"age_seconds": 18, "t": 1182, "x": 100.0, "y": 100.0},
+                },
+                {
+                    "hero": "npc_dota_hero_mars",
+                    "hero_label": "玛尔斯",
+                    "visibility": "hidden",
+                    "last_seen": None,
+                },
+                {
+                    "hero": "npc_dota_hero_puck",
+                    "hero_label": "帕克",
+                    "visibility": "hidden",
+                    "last_seen": {"age_seconds": 10, "t": 1190, "x": 50.0, "y": 50.0},
+                },
+                {
+                    "hero": "npc_dota_hero_sven",
+                    "hero_label": "斯温",
+                    "visibility": "visible",
+                    "last_seen": {"age_seconds": 0, "t": 1200, "x": 6000.0, "y": 5000.0},
+                },
+            ],
+        },
+        "reasons": [
+            {
+                "code": "visible_lane_resources",
+                "observed_at": 1200,
+                "text": "眼前可见4个敌方兵线单位。",
+            },
+            {
+                "code": "current_health_and_damage",
+                "observed_at": 1200,
+                "text": "当前生命为最大生命的92.0%；近4秒未记录到敌方英雄伤害（记录标记0）。",
+            },
+            # Future-timestamped reason MUST be ignored for causal safety
+            {
+                "code": "current_health_and_damage",
+                "observed_at": 1205,
+                "text": "当前生命为最大生命的5.0%；近4秒记录标记1。",
+            },
+        ],
+    }
+
+    pre = extract_casebook_pre_signals(case_fog_deep)
+    assert pre["hp_pct"] == 92.0
+    assert pre["recent_hero_damage_flag_4s"] == 0
+    assert pre["enemies_missing_now"] == 4
+    assert pre["threat_enemies_missing_12s"] == 3
+    assert pre["bkb_state"] == "unknown"
+    assert pre["allied_outer_tower_alive"] == "unknown"
+
+    score_a = score_pre_decision_risk(pre)
+    assert score_a["has_fog_overextension_signal"] is True
+
+    # Causal invariance: altering action/outcome payloads must never alter pre-decision features.
+    act_death = {"clip_id": "c1", "action": "stay_lane"}
+    out_death = {
+        "observations": [
+            {"task": "risk_death_30", "value": 1, "missing_reason": None},
+            {"task": "income_creep_30", "value": 0, "missing_reason": None},
+            {"task": "income_neutral_30", "value": 0, "missing_reason": None},
+        ]
+    }
+    out_safe = {
+        "observations": [
+            {"task": "risk_death_30", "value": 0, "missing_reason": None},
+            {"task": "income_creep_30", "value": 240, "missing_reason": None},
+            {"task": "income_neutral_30", "value": 60, "missing_reason": None},
+        ]
+    }
+    rec_hit = enrich_classified_record(pre, act_death, out_death)
+    rec_safe = enrich_classified_record(pre, act_death, out_safe)
+    assert rec_hit["pre_risk_score"] == rec_safe["pre_risk_score"] == score_a["pre_risk_score"]
+    assert rec_hit["is_actionable_mistake"] is True
+    assert rec_hit["category"] == "fog_overextension_death"
+    assert rec_safe["is_actionable_mistake"] is False
+
+    # Dedup: two hits 20s apart collapse to 1; clean match returns empty list (abstention).
+    rec_near = dict(rec_hit, clip_id="c2", t=1220, priority=rec_hit["priority"] - 1.0)
+    picked = select_casebook_mistakes([rec_hit, rec_near], top_k=3, min_gap_seconds=45)
+    assert [p["clip_id"] for p in picked] == ["c1"]
+    assert select_casebook_mistakes([rec_safe], top_k=3, min_gap_seconds=45) == []
+
+    # Category 2 (safe lane visible, low total income while alive)
+    case_safe_miss = {
+        **case_fog_deep,
+        "decision_key": {"match": 9002, "t": 1000, "hero": "npc_dota_hero_sven"},
+        "decision_map": {
+            "observer_team": "radiant",
+            "points": [
+                {"kind": "self", "x": -3500.0, "y": -2500.0},
+                {"kind": "ally", "x": -3200.0, "y": -2400.0},
+            ],
+        },
+        "tower_context": {"towers": []},
+        "reasons": [
+            {
+                "code": "visible_lane_resources",
+                "observed_at": 1000,
+                "text": "眼前可见4个敌方兵线单位。",
+            },
+            {
+                "code": "current_health_and_damage",
+                "observed_at": 1000,
+                "text": "当前生命为最大生命的90.0%；记录标记0。",
+            },
+        ],
+    }
+    pre2 = extract_casebook_pre_signals(case_safe_miss)
+    rec_cat2 = enrich_classified_record(
+        pre2,
+        {"clip_id": "c3", "action": "move_to_jungle"},
+        {
+            "observations": [
+                {"task": "risk_death_30", "value": 0, "missing_reason": None},
+                {"task": "income_creep_30", "value": 0, "missing_reason": None},
+                {"task": "income_neutral_30", "value": 45, "missing_reason": None},
+            ]
+        },
+    )
+    assert rec_cat2["is_actionable_mistake"] is True
+    assert rec_cat2["category"] == "inefficient_jungle_or_lane_miss"
+
+    eval_out = evaluate_casebook_selector(
+        [rec_hit, rec_near, rec_safe, rec_cat2], top_k=3, sensitivity_k=5
+    )
+    assert eval_out["real_fits"] == 0
+    assert eval_out["corpus"]["matches"] == 2
+    assert (
+        eval_out["primary_k3"]["review_locator"]["strategies"]["f2_joint"]["match_equal_precision"]
+        == 1.0
+    )
+
+    # Missing/incompatible replay degrades gracefully to empty decision slices
+    assert select_replay_decision_slices(hero_id=93, hero_cn="斯拉克", replay_evidence=None) == []
+    assert (
+        select_replay_decision_slices(
+            hero_id=93, hero_cn="斯拉克", replay_evidence={"status": "decoder_incompatible"}
+        )
+        == []
+    )
+
+    # Full replay evidence produces F1 four-column slices and renders in HTML
+    slices = select_replay_decision_slices(
+        hero_id=93,
+        hero_cn="斯拉克",
+        replay_evidence={
+            "status": "ok",
+            "milestones": [
+                {"minute": 10, "lh": 50, "net_worth": 3500, "tower_damage": 0},
+                {"minute": 15, "lh": 68, "net_worth": 4700, "tower_damage": 0},
+            ],
+            "death_windows": [
+                {
+                    "time_s": 1200.0,
+                    "zone": "enemy_side",
+                    "zone_label": "敌方半区",
+                    "enemies_visible_5s_before": 1,
+                    "enemies_missing_5s_before": 4,
+                    "enemies_dead_5s_before": 0,
+                    "enemies_missing_alive_5s_before": 4,
+                    "nearest_ally_tower_dist": 4100.0,
+                    "bkb_state": "no_bkb",
+                    "bkb_label": "尚未拥有 BKB",
+                    "tp_state": "no_recent_tp_use",
+                    "tp_label": "死前 80s 无 TP 施放记录（库存未核）",
+                    "assist_count": 3,
+                    "attacker": "npc_dota_hero_nyx_assassin",
+                    "is_dieback": False,
+                    "recent_buyback_delta_s": None,
+                },
+                {
+                    "time_s": 1700.0,
+                    "zone": "river",
+                    "zone_label": "河道附近",
+                    "enemies_visible_5s_before": 2,
+                    "enemies_missing_5s_before": 3,
+                    "enemies_dead_5s_before": 0,
+                    "enemies_missing_alive_5s_before": 3,
+                    "nearest_ally_tower_dist": 2800.0,
+                    "bkb_state": "bkb_unused_on_death",
+                    "bkb_label": "已有 BKB 且死前 95s 无开启记录",
+                    "tp_state": "tp_recently_used_80s",
+                    "tp_label": "TP 可能处于冷却（死前 80s 内用过）",
+                    "assist_count": 2,
+                    "attacker": "npc_dota_hero_axe",
+                    "is_dieback": True,
+                    "recent_buyback_delta_s": 35.0,
+                },
+            ],
+        },
+    )
+    assert len(slices) == 3
+    assert any(s["category"] == "fog_overextension_death" for s in slices)
+    assert any(s["category"] == "inefficient_jungle_or_lane_miss" for s in slices)
+    assert any("买活死" in s["consequence"] for s in slices)
+
+    fixtures = synthetic_checkup_fixtures()
+    rep = checkup_match(
+        fixtures[1][0],
+        account_id=fixtures[1][1],
+        replay_evidence={
+            "status": "ok",
+            "milestones": [
+                {"minute": 10, "lh": 50, "net_worth": 3500, "tower_damage": 0},
+                {"minute": 15, "lh": 68, "net_worth": 4700, "tower_damage": 0},
+            ],
+            "death_windows": [],
+        },
+    )
+    assert len(rep["decision_slices"]) == 1
+    assert "关键决策回看切片" in render_checkup_html(rep)
+    assert "1. 时刻与地图位置" in render_checkup_html(rep)
+
+
+def test_f2_public_summary_privacy_and_reproducibility():
+    summary_path = ROOT / "docs/acceptance/carry-mistake-selector-20261226.json"
+    assert summary_path.is_file()
+    raw = summary_path.read_text(encoding="utf-8")
+    data = json.loads(raw)
+    assert data["schema"] == "carry-mistake-selector-eval/1"
+    assert data["partition"] == "development_only"
+    assert data["real_fits"] == 0
+    assert data["evaluation_matches_touched"] == 0
+    assert data["corpus"]["matches"] == 140
+    assert data["corpus"]["total_clips"] == 2074
+    # Ensure zero match_id / account_id fields leak into the tracked aggregate summary.
+    for forbidden in ("match_id", "account_id", "player_slot", "steam_id"):
+        assert forbidden not in raw
+    # Verify provenance hashes match the current source files.
+    import hashlib
+
+    for rel, expected_sha in data["provenance"]["source_files_sha256"].items():
+        actual_sha = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+        assert actual_sha == expected_sha, f"Stale F2 provenance SHA for {rel}"

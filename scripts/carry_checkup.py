@@ -8,6 +8,7 @@ from pathlib import Path
 
 from dota_items.workflow.carry_checkup import (
     run_batch_checkup,
+    run_f2_evaluation,
     run_single_checkup,
     run_synthetic_demo,
 )
@@ -41,6 +42,28 @@ def main() -> int:
     p_batch.add_argument("--heroes-json", type=Path, help="Optional OpenDota heroes.json constants")
     p_batch.add_argument("--output", type=Path, help="Optional directory to write batch JSON/HTML")
 
+    p_f2 = sub.add_parser(
+        "evaluate-f2",
+        help="Run or verify zero-fitting F2 mistake selector evaluation on 140 dev matches",
+    )
+    p_f2.add_argument(
+        "--book-dir",
+        type=Path,
+        default=Path("reports/review-casebook-20261210/book-v2"),
+        help="Verified book-v2 directory for the 140 development matches",
+    )
+    p_f2.add_argument("--output", type=Path, help="Optional local reports directory")
+    p_f2.add_argument(
+        "--public-summary",
+        type=Path,
+        help="Optional tracked aggregate summary JSON path (no match/account IDs)",
+    )
+    p_f2.add_argument(
+        "--verify",
+        action="store_true",
+        help="Read-only recompute and verify existing summary bytes",
+    )
+
     args = parser.parse_args()
     if args.command == "demo":
         payload = run_synthetic_demo(args.output)
@@ -54,6 +77,13 @@ def main() -> int:
             items_json=args.items_json,
             heroes_json=args.heroes_json,
             output_dir=args.output,
+        )
+    elif args.command == "evaluate-f2":
+        payload = run_f2_evaluation(
+            args.book_dir,
+            output_dir=args.output,
+            public_summary_path=args.public_summary,
+            verify=args.verify,
         )
     else:
         files = sorted(args.matches_dir.glob("*.json"))
