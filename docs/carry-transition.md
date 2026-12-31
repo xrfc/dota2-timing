@@ -429,7 +429,7 @@ PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_decision_practice.py tes
 | 接触和伤害都未核到，金额不限 | 865 | 425 |
 | 合计 | 2239 | 1387 |
 
-从[匿名表](acceptance/carry-transition-resources-001.json)的 `all` 取 `creep_1s` 和 `neutral_1s`，也可用公开命令 `--resources` 的 `one_second` 重算，不需要逐例数据。用 `contact_qualified_damage_increase` 减去 `joint` 得第一行。用 `contact_with_increase` 和 `damage_and_increase` 各减去 `contact_qualified_damage_increase`，得到第二、三行。第四行用 `counter_positive` 减去两边的并集。以野怪为例，第三行是 11164 − 10841，第四行是 12086 − 11338 − 11164 + 10841。每组正增量的数量都不能超过全部窗口中相同条件的数量。[自动复核](../tests/test_transition_resources_public.py)覆盖一秒和各类短窗。
+从[匿名表](archive/acceptance/carry-transition-resources-001.json)的 `all` 取 `creep_1s` 和 `neutral_1s`，也可用公开命令 `--resources` 的 `one_second` 重算，不需要逐例数据。用 `contact_qualified_damage_increase` 减去 `joint` 得第一行。用 `contact_with_increase` 和 `damage_and_increase` 各减去 `contact_qualified_damage_increase`，得到第二、三行。第四行用 `counter_positive` 减去两边的并集。以野怪为例，第三行是 11164 − 10841，第四行是 12086 − 11338 − 11164 + 10841。每组正增量的数量都不能超过全部窗口中相同条件的数量。[自动复核](../tests/test_transition_resources_public.py)覆盖一秒和各类短窗。
 
 **这是看过结果后的覆盖上限推算。** 固定所有观察、伤害和正增量，即使每笔金币都可核准，野怪的共同间隔也最多从 10699 到 10841，仍有 1245 个缺少接触或合格伤害。线兵与类别 13 最多增加 1 个。核准金额可以解释收入，无法补上未记录的操作。要判断玩家有没有主动出手，优先找独立的攻击和目标证据。这里没有改动任何金额，也没有证明玩家采用了哪种操作。
 
@@ -449,7 +449,7 @@ PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_decision_practice.py tes
 
 ### 怎样复算资源核查
 
-[匿名汇总](acceptance/carry-transition-resources-001.json)另列阵营、起点分钟、进入范围和观察到接触后六秒的统计。后两种观察起点可以重叠。观察到接触从无到有也可能由单位移动或视野变化造成。首轮固定统计一秒、六秒、名称和收包顺序。查看首轮结果后才加的同圈与本人距离交叉、进入后的早晚拆分、金额差异方向和单条回执交集只作补充诊断。原分母和结果保留。
+[匿名汇总](archive/acceptance/carry-transition-resources-001.json)另列阵营、起点分钟、进入范围和观察到接触后六秒的统计。后两种观察起点可以重叠。观察到接触从无到有也可能由单位移动或视野变化造成。首轮固定统计一秒、六秒、名称和收包顺序。查看首轮结果后才加的同圈与本人距离交叉、进入后的早晚拆分、金额差异方向和单条回执交集只作补充诊断。原分母和结果保留。
 
 只有仓库时，第一条命令核对固定的两份公开汇总及其关系，并从已有交集还原上表的三组正增量。第二条命令需要本机已登记的原 140 场开发档案，按[认证、汇总和复算流程](../src/dota_items/workflow/transition_resources.py)校验原始引用、协议、双遍时钟及事件头，重建全套匿名槽位统计后逐字节比较。验证来源完整性时读取文件摘要和时钟清单，分析只用 600–899 秒。无路径或个人选择参数。关闭本选项即可返回原流程，失败时核实原件后从头重跑，无须覆盖冻结文件。
 
@@ -807,13 +807,13 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/audit_transiti
 PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/audit_transition_coverage.py --workers 4 --front-evidence --verify
 ```
 
-`--front-evidence` 必须先逐字节复现原覆盖报告，不能与单候选或沿用诊断并用。[脱敏交叉表](acceptance/carry-transition-front-001.json)按阵营、分钟和代理当时是否在路上统计。先区分路上敌我兵的可见性，再看两方有没有兵靠近本人。局部计数必须能在路上计数中找到。独立程序从原开发档案重新计算，1224 个格子含结构上不可能出现的零格全部一致。测试覆盖距离边界、视角、角色缺证、路外代理、缺帧和时窗。原命令继续可用，去掉本选项即回到原覆盖报告。未新增角色判法、行动样本、训练或独立验收。
+`--front-evidence` 必须先逐字节复现原覆盖报告，不能与单候选或沿用诊断并用。[脱敏交叉表](archive/acceptance/carry-transition-front-001.json)按阵营、分钟和代理当时是否在路上统计。先区分路上敌我兵的可见性，再看两方有没有兵靠近本人。局部计数必须能在路上计数中找到。独立程序从原开发档案重新计算，1224 个格子含结构上不可能出现的零格全部一致。测试覆盖距离边界、视角、角色缺证、路外代理、缺帧和时窗。原命令继续可用，去掉本选项即回到原覆盖报告。未新增角色判法、行动样本、训练或独立验收。
 
 `data.carry_transition.score` 对独立的两方视图按秒计数，`aggregate` 复核每场时点和汇总并去掉比赛身份。单场内部传输现在绑定场次和有序行的摘要，需用同版本重新生成。这样即使交换两秒的状态后总数不变，聚合仍会拒绝。该摘要用于发现传递中的错位，来源认证仍由 `workflow.transition_coverage` 完成。两遍解码凭据、完整时钟声明、玩家槽位、整数时刻、累计正补和观察通道不一致时停止。缺失的实体帧按未知保留。完整压缩文件按摘要认证，仅解码所需前缀，不把第 900 秒及之后的单位状态交给统计函数。
 
 默认命令保留原公开格式。`--single-candidate` 要求重现整份原汇总，再单列[当时位置和兵线的交叉表](acceptance/carry-transition-candidates-001.json)。其中 `inside` 和 `outside` 按候选人当前所在区域划分，`zero`、`one`、`multiple` 分别表示同路其他队友为零、一位、至少两位。仅当候选人在路上时才从本方同路人数中减去一。两侧、总计和各分钟保留所有零格，不发布逐场记录。
 
-`--retention` 要求重现上述两份报告，再输出[三档汇总及分阵营结果](acceptance/carry-transition-retention-001.json)。`data.carry_retention.freeze` 每次读取当秒就返回是否在沿用期内及已经过的秒数。`compare` 完成全部当秒判断后才检查后续身份，输出不含姓名和时刻的连续段。独立实现从原帧另行核对分母，在各阵营及合计、各档及其增量内核对片段和逐秒六种结果共 216 格，全部一致。本机复验脚本见 `reports/carry-integration-20261212/retention/` 和 `transition-retention-independent/`。合成回归覆盖只给前缀、补入异人后续、过期后缺帧、超过 20 秒仍连续、同场双方重叠、无可核对分母。原命令不启用沿用，正式角色与后续行动标签不改。
+`--retention` 要求重现上述两份报告，再输出[三档汇总及分阵营结果](archive/acceptance/carry-transition-retention-001.json)。`data.carry_retention.freeze` 每次读取当秒就返回是否在沿用期内及已经过的秒数。`compare` 完成全部当秒判断后才检查后续身份，输出不含姓名和时刻的连续段。独立实现从原帧另行核对分母，在各阵营及合计、各档及其增量内核对片段和逐秒六种结果共 216 格，全部一致。本机复验脚本见 `reports/carry-integration-20261212/retention/` 和 `transition-retention-independent/`。合成回归覆盖只给前缀、补入异人后续、过期后缺帧、超过 20 秒仍连续、同场双方重叠、无可核对分母。原命令不启用沿用，正式角色与后续行动标签不改。
 
 原 [140 场开发回执](acceptance/review-study-development-20261203.json)绑定比赛及采集目录，需本机 `data/review-study-742a-20261202/` 原研究回执、逐场准备清单、采集摘要和压缩帧。未读独立验收样本。来源、时钟、采集版本、槽位不符或帧缺损时停止，不能用邻近原件替补。[可复算汇总](acceptance/carry-transition-coverage-001.json)保留双方汇总及 300 个逐秒统计，不含逐例身份。两次完整运行的共同字段全部相同，第二次另列同时看到双方兵时的角色缺口与前沿缺口。每一秒均核对这两类与合格前沿之和。独立实现另从原始帧计算天辉、夜魇、总表和全部 300 个逐秒统计，第一遍共同字段无差异。[原合并版本](https://github.com/xrfc/dota2-timing/pull/100)当时只核对新增两项交集的加总关系。本次另用独立实现从每场原始帧重算，606 个交集字段全部吻合，整份 6804 个标量的结果逐字节相同。单候选交叉表也从独立实现复算，双方及合计的 216 个交叉格、场次与时长分布全部相符。正式入口第二次运行通过两份报告的字节核验。独立脚本和脱敏结果在本机 `reports/carry-integration-20261212/` 下的 `transition-crosscheck/`、`transition-candidate-check/` 和 `transition-candidates/`。本次不涉及页面、训练或部署。
 

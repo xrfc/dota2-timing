@@ -82,13 +82,9 @@ Windows 上的[公开浏览器发布命令](../tests/decision_cdp.py)只导入[�
 
 ### 复算已登记的公开交付
 
-[007 维护版](acceptance/decision-progression-20261220-007/manifest.json) 对应 `4872889`（重构收敛后 148 份公开源码，将 `data/decision_match` 与 `workflow/decision_match` 子包化并新增只读 `entrypoints` 子命令；3 输入、7 输出、11 条命令摘要不变）。用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 核对当前目录，用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 006 --recorded` 复核历史 [006 维护版](acceptance/decision-progression-20261216-006/manifest.json)（`d8b4040`，155 份源码）。
+按[2026-12-31 去过度哈希瘦身决定](decisions/2026-12-31-slim-over-hashing.md)，源码逐文件 SHA-256 清单与原校验器 `scripts/verify_decision_delivery.py` 已退役；历史 [007](archive/acceptance/decision-progression-20261220-007/manifest.json)、[006](archive/acceptance/decision-progression-20261216-006/manifest.json)、[005](archive/acceptance/decision-progression-20261216-005/manifest.json)、[004](archive/acceptance/decision-progression-20261216-004/manifest.json)、[003](archive/acceptance/decision-progression-20261216-003/manifest.json) 与 [002](archive/acceptance/decision-progression-20261215-002/manifest.json) 均已归档至 `docs/archive/acceptance/`，源码版本由 Git commit 管理。
 
-将复算命令中的 006 换成 005、004 或 003，可分别复核 [005 拒绝请求修正](acceptance/decision-progression-20261216-005/manifest.json)、[004 原生连接重置试包](acceptance/decision-progression-20261216-004/manifest.json)和 [003 首轮维护](acceptance/decision-progression-20261216-003/manifest.json)。后续发版先核旧版，再提交新实现，最后另存新清单并登记范围与字节指纹。
-
-从仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 002 --recorded` 可核对 12 月 15 日的历史版。本机必须已经有清单所指的 Git 对象。省去 `--recorded` 就比较当前目录的登记路径，不会自动回退到旧文件。Windows 可以用 `py -3 -B -S` 代替解释器。
-
-[校验器](../scripts/verify_decision_delivery.py)先查已登记的清单字节、文件和命令范围，再核对每个文件。缺失、间接路径、字节变化与换行变化分别报告。只把已经核准的公开文件复制到新临时目录。校验失败时不运行副本。之后用当前解释器关闭第三方包，按代码中的固定参数逐条比对标准输出，运行回环服务逐题检查三个入口。没有任何从清单拼接的命令。与[旧的公开汇总复核](../scripts/verify_carry_public.py)使用不同范围，后者仍需要项目环境。
+当前公开复盘中心的跨平台与回环行为核验统一运行 [tests/test_decision_public_delivery.py](../tests/test_decision_public_delivery.py)（`.venv/bin/python -B -S tests/test_decision_public_delivery.py`，Windows 原生解释器可用 `py -3 -B -S`），覆盖无文件锁/无档案读取约束与三条回环路径。与[旧的公开汇总复核](../scripts/verify_carry_public.py)使用不同范围，后者仍需要项目环境。
 
 ### 核对六段协议
 
@@ -134,11 +130,11 @@ export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
 .venv/bin/python -m pytest -q tests/test_decision_match*.py
 ```
 
-[固定简表](acceptance/decision-progression-001.json)保留逐场、各目标和两个基线的比较。[源码及登记摘要](acceptance/decision-progression-20261215-002/manifest.json)把提交、三份输入、简表和明细命令的输出分别绑定。明细另给预排起点、窗口、事件键、漏例与逐层去向。[验收与恢复](validation-and-delivery.md#六段公开练习验收)分列首次失败和复验。旧材料只沿用已公开的能力边界。[491 段对线](carry-case-links.md)中 156 段连整波、45 段同秒同兵、3 段对上到达分析原生时刻，登记兵批且完整八秒为 0。[2074 个中期时点](review-q17.md)从 15:00 起，留线 757、转野 180、走法未知 1137，后者有 1116 个可核两档实收与生死。没有据此新筛样本、从分钟反推角色或读取旧档案。[另批的本机匿名覆盖](carry-transition.md#一次受限的真实覆盖核验)与本节分开。真实选例与学习迁移仍待验证。
+[固定简表](acceptance/decision-progression-001.json)保留逐场、各目标和两个基线的比较。[源码及登记摘要](archive/acceptance/decision-progression-20261215-002/manifest.json)把提交、三份输入、简表和明细命令的输出分别绑定。明细另给预排起点、窗口、事件键、漏例与逐层去向。[验收与恢复](validation-and-delivery.md#六段公开练习验收)分列首次失败和复验。旧材料只沿用已公开的能力边界。[491 段对线](carry-case-links.md)中 156 段连整波、45 段同秒同兵、3 段对上到达分析原生时刻，登记兵批且完整八秒为 0。[2074 个中期时点](review-q17.md)从 15:00 起，留线 757、转野 180、走法未知 1137，后者有 1116 个可核两档实收与生死。没有据此新筛样本、从分钟反推角色或读取旧档案。[另批的本机匿名覆盖](carry-transition.md#一次受限的真实覆盖核验)与本节分开。真实选例与学习迁移仍待验证。
 
 ## 六段练习的事前核对表
 
-[工程协议](acceptance/decision-progression-plan-001.json)和[人工核对表](acceptance/decision-progression-reference-001.json)在写入生产实现、运行新评分之前封存。均为开发者设计的合成练习。协议与核对表全文保留，不用排名输出反选题目。登记与后续验收分开保存。这份工程登记与真实开发名单的身份预登记相互独立。
+[工程协议](acceptance/decision-progression-plan-001.json)和[人工核对表](archive/acceptance/decision-progression-reference-001.json)在写入生产实现、运行新评分之前封存。均为开发者设计的合成练习。协议与核对表全文保留，不用排名输出反选题目。登记与后续验收分开保存。这份工程登记与真实开发名单的身份预登记相互独立。
 
 同场一名练习者，开局接线 00:18、对线一刀 00:41、整波 00:46、离线 11:55、支援 19:00、高地 38:10。另在 03:08 问支援，35:40 问整波。每题加下一秒。10 场 × 8 题 × 2 秒，保留 160 个决策起点。30 秒结果窗重叠时不能把同一来源算成多份。第一波三题的共有事件必须能逐一对回，缺帧和死亡不能使预排起点消失。相同时间与阵营不够证明同一场或同一笔钱。
 
@@ -570,7 +566,7 @@ PYTHONPATH=src .venv/bin/python scripts/verify_carry_public.py --metrics
 |---|---|---|
 | `last_hit`、`self_preservation`、`links` | [八秒事件](acceptance/lane-assessment-events-001.json)、[评分](acceptance/lane-forecast-001.json)、[同一时刻关联](acceptance/carry-case-links-002.json) | 原表 491 段。53 次预期未存活只有[主题表](lane-decision-assessment.md#预期标签和下面的依据怎样读)提供边际数，另由正确数和实际边际推算交集。无法逐例恢复严格死亡 |
 | `player`、`role` | [匿名槽位](acceptance/carry-transition-players-001.json)、[角色覆盖](acceptance/carry-transition-coverage-001.json) | 10:00 至 14:59，按玩家秒、窗口起点或阵营秒分别核对。h 秒连续定位要求同一实体 h+1 个点，每段 L 个点贡献 max(0, L−h) 个起点 |
-| `route`、`outcomes`、`income`、`support` | [路线和实收](acceptance/carry-route-coverage-001.json)、[短序列](acceptance/review-study-development-20261203.json)、[Q17](acceptance/review-q17-20261208.json)、[Q18](acceptance/review-q18-20261210.json) | 2074 时点中有 2051 个实收，扣 1124 个走法未知后才有 927 个路线条件收入。Q17、Q18 核对后续口径与结案，不改变原短序列比较 |
+| `route`、`outcomes`、`income`、`support` | [路线和实收](archive/acceptance/carry-route-coverage-001.json)、[短序列](acceptance/review-study-development-20261203.json)、[Q17](acceptance/review-q17-20261208.json)、[Q18](acceptance/review-q18-20261210.json) | 2074 时点中有 2051 个实收，扣 1124 个走法未知后才有 927 个路线条件收入。Q17、Q18 核对后续口径与结案，不改变原短序列比较 |
 | `wave` | [位置参照及四份交汇表](wave-geometry.md#只靠位置能筛出多少前推) | 按段和按场分开，可评提示和入选时提示分开。前推二分类不能替代方向三分类 |
 | `shots` | [云端 30 场时钟](acceptance/carry-clock-006.json)与[开发交集](acceptance/carry-endpoints-007.json) | 只用开发 build 数与发射统计。伤害计分和正补死亡包配对分别计算。未确认统一补丁，输出为空，不混入 6999 |
 

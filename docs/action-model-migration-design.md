@@ -12,7 +12,7 @@
 
 ## 2. 已核实的旧版本
 
-基线为 [PR #34](https://github.com/xrfc/dota2-timing/pull/34) 的 `7ca2ae3d14edae67042634f820a9456827d78ce1`。#34–#40 七个固定 head 的冻结清单与 26 份来源逐项一致；后续工作台虽有新增文件，没有改写这组旧来源。机器可读清单见[设计基线](acceptance/action-model-migration-baseline.json)，它只记录设计证据，**不是运行时迁移登记**。
+基线为 [PR #34](https://github.com/xrfc/dota2-timing/pull/34) 的 `7ca2ae3d14edae67042634f820a9456827d78ce1`。#34–#40 七个固定 head 的冻结清单与 26 份来源逐项一致；后续工作台虽有新增文件，没有改写这组旧来源。机器可读清单见[设计基线](archive/acceptance/action-model-migration-baseline.json)，它只记录设计证据，**不是运行时迁移登记**。
 
 | 绑定项 | 实际情况 |
 |---|---|

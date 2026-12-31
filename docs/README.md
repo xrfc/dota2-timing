@@ -1,10 +1,10 @@
 # 文档索引
 
-**当前开发北极星（2026-12-20）**　[一页状态与入口](current-status.md#一页导航与当前开发北极星) · [重构与防偏航决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md) · [维护版 007 清单](acceptance/decision-progression-20261220-007/manifest.json) · [第二批历史归档（72 篇）](archive/history/README.md#第二批归档2026-12-20代码与文档收敛治理)
+**当前开发北极星（2026-12-20）**　[一页状态与入口](current-status.md#一页导航与当前开发北极星) · [重构与防偏航决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md) · [维护版 007 清单](archive/acceptance/decision-progression-20261220-007/manifest.json) · [第二批历史归档（72 篇）](archive/history/README.md#第二批归档2026-12-20代码与文档收敛治理)
 
 **按对局进程练习**　[六段逐题指引](carry-integration.md#六段练习逐题核对) · [预判和筛选](carry-integration.md#先锁问题再看结果) · [协议](acceptance/decision-progression-plan-001.json) · [实测简表](acceptance/decision-progression-001.json) · [工程复验](validation-and-delivery.md#六段公开练习验收)
 
-**无需本机档案**　[Windows 与 WSL 命令](carry-integration.md#沿一局从接线走到回守) · [跨平台验收与失败对照](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验) · [十一种输出摘要](acceptance/decision-progression-20261215-002/manifest.json)
+**无需本机档案**　[Windows 与 WSL 命令](carry-integration.md#沿一局从接线走到回守) · [跨平台验收与失败对照](validation-and-delivery.md#公开命令在-windows-与-wsl-的复验) · [十一种输出摘要](archive/acceptance/decision-progression-20261215-002/manifest.json)
 
 **证据反例**　[同兵收款、代次与连续动作](carry-transition.md#能证明到哪一步) · [触发与完整观察](carry-transition.md#完整观察与足够证据) · [合成回执](acceptance/decision-evidence-001.json)
 
@@ -102,7 +102,7 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 
 本轮执行：[五项证据整合与组合验收](archive/history/evidence-integration-20261201.md) · [7.42a开发排期决定](decisions/2026-12-01-patch742a-development.md)。
 
-2026-12-01五项补证已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游7.42更新已在#66对照；[11月30日查询](acceptance/map-upstream-20261130.json)为历史证据。
+2026-12-01五项补证已通过PR #63合入main：[昼夜来源ID、协议片段与候选格网](viewer-wire-and-tree-identity.md) · [弹道方向与实体编号](viewer-projectile-motion.md) · [6999原生树表与6993兼容缺口](tree-identity-crossbuild-audit.md)。上游7.42更新已在#66对照；[11月30日查询](archive/acceptance/map-upstream-20261130.json)为历史证据。
 
 近期开发全景：[阶段总结与架构债复核（2026-12-07）](development-review-2026-12-07.md) · [当前入口矩阵](architecture.md#6-检查与入口)；[11月27日复核](archive/history/development-review-2026-11-27.md)保留为历史快照。
 
@@ -214,7 +214,7 @@ B5 新实验：[任务、数据与模型比较](b5-experiment.md) · [开发决�
 - [本地阵容推荐：一号位主宰](archive/history/lineup-recommendation.md)
 - [主宰A/B阵容对比：功能与案例复盘](archive/history/lineup-comparison-review-2026-10-25.md)
 - [7.41f阵容推荐契约](archive/history/recommendation-contracts.md)
-- [推荐质量评审](archive/history/recommendation-quality-review.md) · [2026-10-13推荐报告内部审查](acceptance/recommendation-review-2026-10-13.md)
+- [推荐质量评审](archive/history/recommendation-quality-review.md) · [2026-10-13推荐报告内部审查](archive/acceptance/recommendation-review-2026-10-13.md)
 - [首个机器学习实验](archive/history/ml-first-experiment.md)
 - [整局实验层维护](archive/history/experiment-maintenance.md)
 - [日志观测建模快照与玩家分组评估](archive/history/purchase-log-modeling-snapshot.md)

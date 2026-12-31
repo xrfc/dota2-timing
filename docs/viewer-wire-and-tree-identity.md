@@ -86,7 +86,7 @@ PYTHONPATH=src .venv/bin/python scripts/build_daynight_source.py \
 
 来源必须是代码登记的 `reports/patch742-evidence-20261127/vision-r1/<match_id>/` 八份回执，不能只换路径或把其他补丁套入。输出为 `daynight.json` 与 `receipt.json`。消费使用 `read_daynight_source(output_ref, receipt_ref, pins=..., repository_root=..., match_allowed=...)`，必须提供用途判断；全知诊断仍不能作为观察者特征。
 
-本地正式本轮产物为 `reports/daynight-source-20261130/r2/`；初版目录保留为中间记录。独立核验将旧uint32重新编码成varuint字节，再调用固定Gem `signed_decoder`，逐帧对照新ID、旧原值、旗标、字段出现状态和时间，并通过严格消费者读回；输入前后摘要复验。八场共 **17,368帧**：17,360帧来源已知、8帧未知；已知解码值仅0／48／135。三种旗标全false共17,219帧，其中3,404帧来源非零；至少一种旗标true共141帧。没有真实负数正例，负数与int32边界仅由合成回归覆盖。352个来源／生产者／产物文件前后复验一致。可分发摘要见[本轮验收](acceptance/daynight-source-20261130.json)。
+本地正式本轮产物为 `reports/daynight-source-20261130/r2/`；初版目录保留为中间记录。独立核验将旧uint32重新编码成varuint字节，再调用固定Gem `signed_decoder`，逐帧对照新ID、旧原值、旗标、字段出现状态和时间，并通过严格消费者读回；输入前后摘要复验。八场共 **17,368帧**：17,360帧来源已知、8帧未知；已知解码值仅0／48／135。三种旗标全false共17,219帧，其中3,404帧来源非零；至少一种旗标true共141帧。没有真实负数正例，负数与int32边界仅由合成回归覆盖。352个来源／生产者／产物文件前后复验一致。可分发摘要见[本轮验收](archive/acceptance/daynight-source-20261130.json)。
 
 未完成项仍是：全局HeroID_t解析器与draft的 `hero_id // 2` 联动迁移、NetTimeOfDay归一化与昼夜相位、具体施法实体／技能归因和有效视距。当前仅消费旧原值而不进入draft路径，避免重复折半；这不意味着全局解析器已经修正。原生树ID、viewer单位／类型以及剩余动态阶段／机制条件继续按计划推进。
 
@@ -124,9 +124,9 @@ PYTHONPATH=src .venv/bin/python scripts/build_viewer_lifecycle.py \
   --output /absolute/new-lifecycle-directory
 ```
 
-输出 `lifecycle.json` 与 `receipt.json`；片段引用集中存储的原值变化采样，未改变的原值不重复展开。本地本轮产物为 `reports/viewer-lifecycle-20261130/r1/`。独立核验使用此前固定SHA的成员表，在每个原始事件包／实体检查片段覆盖及轨迹，再查原始valid／type写入证明关闭边界；不只依赖同一派生器自我读回。[可分发验收摘要](acceptance/viewer-lifecycle-20261130.json)。新增31项回归，含来源失配／用途拒绝、无覆盖发布、输入漂移、伪造派生体与回执。
+输出 `lifecycle.json` 与 `receipt.json`；片段引用集中存储的原值变化采样，未改变的原值不重复展开。本地本轮产物为 `reports/viewer-lifecycle-20261130/r1/`。独立核验使用此前固定SHA的成员表，在每个原始事件包／实体检查片段覆盖及轨迹，再查原始valid／type写入证明关闭边界；不只依赖同一派生器自我读回。[可分发验收摘要](archive/acceptance/viewer-lifecycle-20261130.json)。新增31项回归，含来源失配／用途拒绝、无覆盖发布、输入漂移、伪造派生体与回执。
 
-上游复查：2026-11-30的GitHub API返回 `leamare/dota-map-coordinates` 唯一master仍指向[f793787e（7.41）](https://github.com/leamare/dota-map-coordinates/commit/f793787ecf402f52c9e698da260b02f041256898)，没有开放PR或release。Gem的 `src/gem/data` 最新仍是已知11-24的7.42泉水坐标更新，不是完整树身份表。查询范围及工具限制见[证据](acceptance/map-upstream-20261130.json)；未替换正式或本地候选地图。
+上游复查：2026-11-30的GitHub API返回 `leamare/dota-map-coordinates` 唯一master仍指向[f793787e（7.41）](https://github.com/leamare/dota-map-coordinates/commit/f793787ecf402f52c9e698da260b02f041256898)，没有开放PR或release。Gem的 `src/gem/data` 最新仍是已知11-24的7.42泉水坐标更新，不是完整树身份表。查询范围及工具限制见[证据](archive/acceptance/map-upstream-20261130.json)；未替换正式或本地候选地图。
 
 当时的后续缺口为原生树表、viewer坐标／半径单位和29种type／具体技能来源。12月1日更新：6999原生表已取得，6993完整兼容仍未知。新片段提供时间边界和原值轨迹，不认证有效视距或完整FOW。[PR #58](https://github.com/xrfc/dota2-timing/pull/58)当时独立交付、未合并，本主题不依赖它；本轮已一同纳入本地整合。全局解析器／draft迁移仍另做。
 
@@ -154,7 +154,7 @@ PYTHONPATH=src .venv/bin/python scripts/audit_viewer_grid.py \
   --match-id 9103393259 --output reports/viewer-grid-new/9103393259
 ```
 
-入口从已登记的八份 wire 回执读取，复验原录像、依赖及消费端源码，重建成员表，在独立目录原子发布 grid.json 和 receipt.json。已有产物位于本地 `reports/viewer-grid-20261130/r1/`。独立核对从冻结成员表和世界坐标半开区间逐条重算匹配，核对全部弹道分组、槽位及 344 份输入。详见[逐场摘要](acceptance/viewer-grid-20261130.json)。[协议片段 PR #59](https://github.com/xrfc/dota2-timing/pull/59)与[昼夜来源 PR #58](https://github.com/xrfc/dota2-timing/pull/58)独立交付。
+入口从已登记的八份 wire 回执读取，复验原录像、依赖及消费端源码，重建成员表，在独立目录原子发布 grid.json 和 receipt.json。已有产物位于本地 `reports/viewer-grid-20261130/r1/`。独立核对从冻结成员表和世界坐标半开区间逐条重算匹配，核对全部弹道分组、槽位及 344 份输入。详见[逐场摘要](archive/acceptance/viewer-grid-20261130.json)。[协议片段 PR #59](https://github.com/xrfc/dota2-timing/pull/59)与[昼夜来源 PR #58](https://github.com/xrfc/dota2-timing/pull/58)独立交付。
 
 11月30日复查本地 Workshop 原始 zip 清单时，材料仅含既有坐标，2394 棵初始树的原生 ID 表尚缺；当时已取得的 86 个局部关联不变。12月1日交付已补齐6999全表和实际版本证据，6993仍须独立核验，详见[树表报告](tree-identity-crossbuild-audit.md)。已有五份地图 JSON 保持原版本与来源身份。
 

@@ -165,7 +165,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_player_readthrough.py summary --m
 
 独立按原生可见位复算 381 个点，与冻结标记逐字节一致。替换隐藏或未知对象的坐标、追加一帧改写位置的未来样本，八例结果均相同。Chrome 158 在 1440×1000 与 390×844 两个视口分别完成八例，两份隔离演练各 154 项通过，检查底图及本人标记的实际像素、定位按钮、首答刷新保留、失败恢复与分步揭示。演练原答使用技术标记，真人成绩留空。
 
-最终串行验收通过 6156 项 pytest、22 项 unittest、Ruff 及全部 Node 检查。前后 10394 个 Git 可见文件指纹一致，随后仅补录本段和汇总收据。[地图版冻结标识及验收证据](acceptance/review-player-map-20261210.json)
+最终串行验收通过 6156 项 pytest、22 项 unittest、Ruff 及全部 Node 检查。前后 10394 个 Git 可见文件指纹一致，随后仅补录本段和汇总收据。[地图版冻结标识及验收证据](archive/acceptance/review-player-map-20261210.json)
 
 ## 全部开发比赛的地图复盘册
 
@@ -189,7 +189,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_player_readthrough.py summary --m
 
 **1137 个走法未知的时点里，1116 个仍能看到两档实收和生死。** 另有 10 个已知走法的时点无法观察完整 30 秒。复盘时应保留能核对的实际结果。未知走法不能拿来估计换条路能多拿多少金币。
 
-2026-12-12 只读复核[原 140 场发布册](acceptance/review-casebook-enemy-context-20261210.json)。同一比赛、同一秒有两名英雄时各计一次，共 2067 个比赛秒、2074 个决策。下表统计时点数，列与列可以重叠。
+2026-12-12 只读复核[原 140 场发布册](archive/acceptance/review-casebook-enemy-context-20261210.json)。同一比赛、同一秒有两名英雄时各计一次，共 2067 个比赛秒、2074 个决策。下表统计时点数，列与列可以重叠。
 
 | 六秒观察 | 时点 | 20 秒截断 | 30 秒截断 | 20 秒死亡证据冲突 | 30 秒死亡证据冲突 |
 |---|---:|---:|---:|---:|---:|
@@ -204,7 +204,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_player_readthrough.py summary --m
 - **实收。** 本批两类实收与生死观察的截断逐例重合。30 秒截断 23 例中有 13 例走法未知，剩下 10 例都是留线。2051 个实收可见时点中，1124 个走法未知，能按路线计分的只有 747 个留线和 180 个转野。20 秒实收可见 2061 例，1129 个走法未知，932 个能按路线计分。这里仅核对既有标签分母。
 - **生死。** 20 秒截断的 13 例全部也在 30 秒截断。死亡事件与状态冲突不满足这种包含关系，20 秒的 9 例中有 4 例到 30 秒仍冲突，另有 1 例仅 30 秒冲突。两档六项后果齐全的有 2041 例，含失去可用位置的 21 例。
 
-根目录运行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py audit-coverage`。只接受已登记的 `book-v2` 回执，复验来源清单、6232 个发布文件和逐例身份。[脱敏输出](acceptance/carry-route-coverage-001.json)中 `available` 表示该窗口三项均有值，`event_state_conflict` 表示只有死亡状态未知，`income_available` 覆盖这两类。每格独立去重比赛，不能把各格场数相加。
+根目录运行 `PYTHONPATH=src .venv/bin/python scripts/review_casebook.py audit-coverage`。只接受已登记的 `book-v2` 回执，复验来源清单、6232 个发布文件和逐例身份。[脱敏输出](archive/acceptance/carry-route-coverage-001.json)中 `available` 表示该窗口三项均有值，`event_state_conflict` 表示只有死亡状态未知，`income_available` 覆盖这两类。每格独立去重比赛，不能把各格场数相加。
 
 与[原实验](acceptance/review-study-development-20261203.json)和[Q17](acceptance/review-q17-20261208.json)分母核对一致。另从登记文件独立复算，分组与状态变化的 172 个样本数和场数均相符。没有比较金额、改标签、重新训练或打开 60 场验收组。后续展示仍须区分路线证据和后果证据，不能用结果倒推路线。
 
@@ -234,7 +234,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_player_readthrough.py summary --m
 - 这套共同截断只适用于已登记的复盘册。六秒走法看决策秒到第六秒的最多七个位置。`move_to_jungle` 在第 3 至 6 秒间一旦满足离开原前沿和靠近营地的几何条件就可以返回，不能证明后续连续、进营地、攻击或获得收入。`stay_lane` 要求至少四个采样靠近原前沿、末点仍在附近且距离增量满足规则，不能证明清了线。八秒开局的终点生命状态和正补下界另有定义，不能套用累计死亡规则。
 - 历史 `catalog.start` 是按可识别走法和 30 秒完整度选取的示例。当前 `view` 仅请求内存生成的 `viewer-catalog.json`，保留原目录的比赛、时间和同秒英雄顺序，省略这个事后字段。无书签从清单第一段开始。原目录、文件指纹和 `serve` 均保留。这里仍是训练使用过的开发样本，不能充当独立盲测或新样本。
 
-Python 与 JS 共用[四乘四矩阵](../tests/fixtures/review_death_windows.json)，11 种接受、5 种拒绝。每种接受组合都有原投影处理合成逐秒帧和事件的例子。合成回执摘要正确但内容自相矛盾时仍应拒绝。上表依新校验折叠后六组计数与[原覆盖回执](acceptance/carry-route-coverage-001.json)一致，合计 2074 个时点，其中 2041 个两档完整。没有读入真实逐例原件、重建标签、拟合模型或动用独立组。
+Python 与 JS 共用[四乘四矩阵](../tests/fixtures/review_death_windows.json)，11 种接受、5 种拒绝。每种接受组合都有原投影处理合成逐秒帧和事件的例子。合成回执摘要正确但内容自相矛盾时仍应拒绝。上表依新校验折叠后六组计数与[原覆盖回执](archive/acceptance/carry-route-coverage-001.json)一致，合计 2074 个时点，其中 2041 个两档完整。没有读入真实逐例原件、重建标签、拟合模型或动用独立组。
 
 专项验收通过 189 项 pytest、81 项 Node。独立 Chrome 158 在 1440×900、390×844 各核对全部 16 种组合、首例、换例、走法和截断。将合成历史示例指向第三例，当前页仍从首例开始。用 `tests/test_review_route_coverage.py`、`tests/test_casebook_viewer.py`、`tests/test_review_casebook*.py`、`tests/test_review_study_projection.py`、`tests/test_architecture.py` 和 `node --test tests/test_casebook_viewer.cjs` 可复查协议与访问顺序。串行全量见对应 PR。下一步按指定玩家独立验证各自缺证的时间窗和可知时刻。
 
@@ -251,7 +251,7 @@ Python 与 JS 共用[四乘四矩阵](../tests/fixtures/review_death_windows.jso
 
 2074 个时点每次核对五人。3503 条可见记录中有 1024 条不满足定位条件，涉及 676 个时点。72 条生死未知来自 56 场的 69 个时点，其中 66 个时点有一人未知，3 个时点有两人未知。原逐人列表已显示这些状态，摘要漏掉了这类记录。每例实际地图标记数量都与可定位的存活敌人数一致。可见且存活但缺位置这一分支只有合成测试，未在本册出现。
 
-图下说明另列敌方一塔的核对范围。底图展示初始位置。敌方一塔的存毁见上方三路记录和可选图层。6222 条塔位记录中，1711 条仍在、4468 条已毁、43 条未知。其他建筑、树木和营地库存不能借用这个结论。[原视野和塔位回执](acceptance/review-casebook-enemy-context-20261210.json)
+图下说明另列敌方一塔的核对范围。底图展示初始位置。敌方一塔的存毁见上方三路记录和可选图层。6222 条塔位记录中，1711 条仍在、4468 条已毁、43 条未知。其他建筑、树木和营地库存不能借用这个结论。[原视野和塔位回执](archive/acceptance/review-casebook-enemy-context-20261210.json)
 
 通过 `node --test tests/test_casebook_viewer.cjs` 和原册 `verify` 复核。本机 Chrome 在 1440 与 390 像素宽各查看 20 组敌情样例，验证人数、位置、塔况、切换和揭晓顺序。 共用底图、已发布页面、实际状态及走法原样保留。原 `serve` 命令仍可用于对照。
 
@@ -261,7 +261,7 @@ Python 与 JS 共用[四乘四矩阵](../tests/fixtures/review_death_windows.jso
 
 **走法未知时，后续可核实的实收仍属于这次录像。** 第一次揭晓只说明后续资料仍可能有记录，不预告它是否齐全。第二次再显示各窗实收与生死。即使看见收入增长，也不能归到留线或转野。数值为零、窗口没录全、死亡与状态记录冲突各有自己的显示。走法明确时仍保留另一条路线结果未知的提示。原 10 场各有 1 段只截断了 30 秒这一档，其中 5 段走法未知。现在这 10 段在第二次揭晓后会直接展开 20 秒记录。死亡只要在观察窗内发生过且能与状态核对，就算后来已复活仍记为死亡。
 
-当时使用下节的 `view` 命令核对旧展示，`serve` 仍用于对照原发布页。本机再次核对 2074 个案例，`audit-coverage` 与[原覆盖报告](acceptance/carry-route-coverage-001.json)逐字节一致。另有 52 项合成页面测试，覆盖两档是否展开、死亡记录矛盾和重复进入等。合成录像中第 10 秒出现死亡事件，第 13 秒已存活，两档仍应计为死亡。Chrome 桌面和窄屏各抽查 17 种实际走法与窗口状态组合，并复核书签、同秒切例与揭晓顺序。 只复查展示和访问顺序，未开展玩家试读，没有改变实际收益、路线标签或模型评估。
+当时使用下节的 `view` 命令核对旧展示，`serve` 仍用于对照原发布页。本机再次核对 2074 个案例，`audit-coverage` 与[原覆盖报告](archive/acceptance/carry-route-coverage-001.json)逐字节一致。另有 52 项合成页面测试，覆盖两档是否展开、死亡记录矛盾和重复进入等。合成录像中第 10 秒出现死亡事件，第 13 秒已存活，两档仍应计为死亡。Chrome 桌面和窄屏各抽查 17 种实际走法与窗口状态组合，并复核书签、同秒切例与揭晓顺序。 只复查展示和访问顺序，未开展玩家试读，没有改变实际收益、路线标签或模型评估。
 
 ### 先看当时，再分两步揭晓
 
@@ -291,7 +291,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py verify
 PYTHONPATH=src .venv/bin/python scripts/review_casebook.py serve --port 18770
 ```
 
-初版文件位于 `reports/review-casebook-20261210/book/`，当前默认产物见下节。逐场来源、展示文件和页面各自绑定摘要，全册核齐后才发布。中断后可重跑准备命令；已完成的目录重复准备时先校验。若要另存可指定 `--directory`。已有数据、完整复盘册和个人记录均只在本机保存。汇总工程证据见[验收记录](acceptance/review-casebook-20261210.json)。来源范围和研究授权见[用户决定](decisions/2026-12-10-review-casebook.md)。
+初版文件位于 `reports/review-casebook-20261210/book/`，当前默认产物见下节。逐场来源、展示文件和页面各自绑定摘要，全册核齐后才发布。中断后可重跑准备命令；已完成的目录重复准备时先校验。若要另存可指定 `--directory`。已有数据、完整复盘册和个人记录均只在本机保存。汇总工程证据见[验收记录](archive/acceptance/review-casebook-20261210.json)。来源范围和研究授权见[用户决定](decisions/2026-12-10-review-casebook.md)。
 
 独立读取原始可见标志后，2074 张地图的 103350 个位置点全部核对一致。最终展示文件与已登记的 2074 份走法、12444 项实际观察逐段一致。桌面和窄屏已实测切场、决策秒地图和分步揭示。串行全库通过 6171 项 pytest、22 项 unittest、Ruff 和 Node 检查，前后 10405 个 Git 可见文件指纹一致。此后仅补录验收汇总。
 
@@ -303,6 +303,6 @@ PYTHONPATH=src .venv/bin/python scripts/review_casebook.py serve --port 18770
 
 新版默认保存于 `reports/review-casebook-20261210/book-v2/`。准备、核验与原样查看使用上文的 prepare、verify 和 serve 命令。日常复盘用 [view](#先看当时再分两步揭晓)。指定旧目录仍可校验或打开原版。新增展示信息在决策页读取，实际走法与实收独立揭示。原八例、原答、模型及封存范围继续沿用既有约定。
 
-[本阶段的开发集覆盖与验收记录](acceptance/review-casebook-enemy-context-20261210.json)
+[本阶段的开发集覆盖与验收记录](archive/acceptance/review-casebook-enemy-context-20261210.json)
 
 核对 2074 段、10370 条敌方英雄观察。774 段无法定位存活敌人，其中 484 段五人均在视野外。6222 条敌方一塔状态中，1711 条可确认仍在、4468 条可确认已毁、43 条证据不足。五人均隐藏且一号位或附近可见敌兵距仍在的敌方一塔不超过 800 的有 8 段。这里的次数只描述开发集覆盖。桌面及窄屏已通过历史图层和分步揭示验证。全库串行通过 6195 项 pytest、22 项 unittest、Ruff 和 Node，前后 10411 个 Git 可见文件指纹一致。

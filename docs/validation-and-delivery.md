@@ -40,11 +40,11 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 
 已在 Windows Python 3.12.0、pytest 9.1.1、Node 24.14.0 与 Chrome 159 验证。专用浏览器开启回环端口后，在 PowerShell 设置 `$env:PYTHONPATH = "src"` 和 `$env:DECISION_TEST_CDP_PORT` 为该端口，再运行 `py -3 -B tests/decision_cdp.py`。四个节点通过，两条路径各五个视口、恢复场景和五组首看对照都已执行。完成后关闭专用浏览器，取消该端口环境变量。旧地图的归档测试仍用 WSL，未宣称 Windows 全仓通过。
 
-**D7**　以 `3faba71` 复核 [002](acceptance/decision-progression-20261215-002/manifest.json)。初次手抄的范围摘要多一位，核验在组装前失败，改为从原清单按组排序计算。随后 142 份源码、界面与测试、3 份输入和 7 份输出全部匹配。只复制这 152 份文件到临时目录，用 `-B -S` 复跑 11 条命令，标准输出逐条按字节一致，回环通过 13、900、160 个起点。直接用当时维护目录核旧清单则只有 123/142 匹配，正确阻止执行。校验器、架构、导航及公开交付专项 55 项通过，覆盖路径替换、命令注入、换行变化、漏项、间接文件和失配不执行。
+**D7**　以 `3faba71` 复核 [002](archive/acceptance/decision-progression-20261215-002/manifest.json)。初次手抄的范围摘要多一位，核验在组装前失败，改为从原清单按组排序计算。随后 142 份源码、界面与测试、3 份输入和 7 份输出全部匹配。只复制这 152 份文件到临时目录，用 `-B -S` 复跑 11 条命令，标准输出逐条按字节一致，回环通过 13、900、160 个起点。直接用当时维护目录核旧清单则只有 123/142 匹配，正确阻止执行。校验器、架构、导航及公开交付专项 55 项通过，覆盖路径替换、命令注入、换行变化、漏项、间接文件和失配不执行。
 
 **D8**　先在支援题加入 `blind`、`away`、`rotate` 或 `escape`，JS 拒绝而离线评分接收，修正后四种均拒绝，同目标取消仍允许。逐项比对显示文字又发现首版表格漏列 `reach`，现有 5 种上下文和 14 种目标提示。510 项通过、3 项无端口跳过。浏览器初跑 1 失败、3 通过，原因是前进按钮仍调旧函数。统一显示和点击的去向后，发布验收 4/4 通过。手写的后发步行和正补回退序列不使用 Python 产生的答案。
 
-**006 维护版**　[清单](acceptance/decision-progression-20261216-006/manifest.json)绑定 `d8b4040`，SHA-256 为 `23ea7822fe94c52646e1987542213d2846de037feb49c143320823b4a6a7d2cf`。和 005 比对，仅登记的浏览器客户端、两条练习的测试和命令测试共四份有变化。另三个仓库内的旧入口测试调用同一截图函数。服务与界面实现、公开输入、七份固定输出和 11 条命令的摘要均未改变。
+**006 维护版**　[清单](archive/acceptance/decision-progression-20261216-006/manifest.json)绑定 `d8b4040`，SHA-256 为 `23ea7822fe94c52646e1987542213d2846de037feb49c143320823b4a6a7d2cf`。和 005 比对，仅登记的浏览器客户端、两条练习的测试和命令测试共四份有变化。另三个仓库内的旧入口测试调用同一截图函数。服务与界面实现、公开输入、七份固定输出和 11 条命令的摘要均未改变。
 
 005 有 325 对同名截图，303 对逐字节相同，11 对只有最右侧四像素不同，另 11 对差异在步骤栏。其中 Windows 的 `target-event-enter-1440.png` 缺步骤栏文字。两端各实走三次，六次中一次刚滚动即取图也出现这项缺失。六个按钮都能命中，当前步骤均为第五步。等待字体加载及两次绘制回调后，再过 350 毫秒复查，这 12 次取图的步骤栏均可见。保留原始异常图。
 
@@ -59,7 +59,7 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 
 **006 独立复验**　两份解压目录逐文件相同，重新构建的压缩包也逐字节相同。Windows 与 WSL 均通过全部 11 条命令和三个入口，测试按名称核对 516 项，各 512 通过、4 项浏览器另跑。原生 Chrome 159 通过这 4 项，两条练习各五档，共 325 张截图。小屏采用浏览器模拟。复走 006 连续练习六次，逐次核对三个时间点，六个按钮和当前步骤均正确。18 张对照图都有步骤栏。与正常对照相比，1440 宽的步骤栏像素一致，1280 宽的原生图仅 25 个像素相差一个色阶。该项只核对指定的步骤栏区域。
 
-**005 维护版**　[登记清单](acceptance/decision-progression-20261216-005/manifest.json)绑定 `8ea3ebf`，SHA-256 为 `92518fd5660e33d55380b072bc30827f7e87b69cf934ab5837ae5b8837a59411`。与 004 比较，155 份源码、界面和测试中只改动[回环服务](../scripts/review_casebook.py)与[测试](../tests/test_decision_match_service.py)。三份输入、七份固定输出和 11 条命令摘要保留。用登记提交核对这一版。
+**005 维护版**　[登记清单](archive/acceptance/decision-progression-20261216-005/manifest.json)绑定 `8ea3ebf`，SHA-256 为 `92518fd5660e33d55380b072bc30827f7e87b69cf934ab5837ae5b8837a59411`。与 004 比较，155 份源码、界面和测试中只改动[回环服务](../scripts/review_casebook.py)与[测试](../tests/test_decision_match_service.py)。三份输入、七份固定输出和 11 条命令摘要保留。用登记提交核对这一版。
 
 ```bash
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 005 --recorded
@@ -73,7 +73,7 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 
 **005 独立复验**　两个解压目录的 170 份文件逐字节一致，重新构建的压缩包相同。Windows 原生和 WSL 都通过全部 11 条命令及三个入口。逐项比对两份测试报告，515 个节点相同，两端各通过 511 项、跳过相同的 4 项。另一次原生浏览器进程在进入第三项后中止，退出码 143，原因未定。保留日志和 190 张截图。用独立进程记录原命令的进度和退出码，重新运行整组，Chrome 159 的 4 个节点全部通过，逐名覆盖上述跳过项。两条路径的五档视口共保留 325 张截图。小屏是浏览器模拟。临时配置无法枚举 IndexedDB，记录的打开尝试为零，未确认库清单。
 
-**004 试验版**　[登记清单](acceptance/decision-progression-20261216-004/manifest.json)绑定 `fbd00ff`。同 003 对照，155 份源码、界面与测试中 141 份原样保留，12 份调整，新增行程复核和回环测试两份。三份输入、七份固定输出及 11 条命令摘要不变。清单 SHA-256 为 `2c72d0d10e94da3291f76594180f65c1792a8e402baa14b3599b2172dc18cf56`。WSL 复核当前目录、登记提交和独立包，Windows 原生解压复算，均逐条通过并核对 13、900、160 个起点。仓库内用以下命令复算。
+**004 试验版**　[登记清单](archive/acceptance/decision-progression-20261216-004/manifest.json)绑定 `fbd00ff`。同 003 对照，155 份源码、界面与测试中 141 份原样保留，12 份调整，新增行程复核和回环测试两份。三份输入、七份固定输出及 11 条命令摘要不变。清单 SHA-256 为 `2c72d0d10e94da3291f76594180f65c1792a8e402baa14b3599b2172dc18cf56`。WSL 复核当前目录、登记提交和独立包，Windows 原生解压复算，均逐条通过并核对 13、900、160 个起点。仓库内用以下命令复算。
 
 ```bash
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 004 --recorded
@@ -85,7 +85,7 @@ PYTHONPATH=src .venv/bin/python -B tests/decision_cdp.py
 
 004 的独立 WSL 测试 498 项通过、4 项浏览器另跑。原生 Windows 测试 497 项通过、4 项跳过，缺少来源的请求应收到 403，实际出现一次连接中止。单项重跑通过，连续 500 次中再次出现一次连接重置，另外 499 次为 403。并行的包内浏览器进程在连续练习前中止，未计为通过。保留 004 作为定位问题的版本。
 
-**003 维护版**　[清单](acceptance/decision-progression-20261216-003/manifest.json)固定 `9d684f5` 实现和 153 份源码、界面与测试。三份输入、七份固定输出和十一条命令摘要与 002 一致。用下列命令从登记提交复核旧版。
+**003 维护版**　[清单](archive/acceptance/decision-progression-20261216-003/manifest.json)固定 `9d684f5` 实现和 153 份源码、界面与测试。三份输入、七份固定输出和十一条命令摘要与 002 一致。用下列命令从登记提交复核旧版。
 
 ```bash
 .venv/bin/python -B -S scripts/verify_decision_delivery.py --release 003 --recorded
@@ -205,7 +205,7 @@ acceptance-before/after.json、snapshot-migration.json、audit-comparison.json�
 证据目录：reports/refactor-2026-10-17/，包括check-final.log、check-data/modeling/recommendation.log、
 verification.json、preservation.json、document-audit.json、audit-differences.json及新handoff/。
 源码保全归档source-before.tar.gz覆盖当时src/scripts/tests/docs/configs/.github与根文件；学习开发指南原文另存learning-development-before.md。
-当前结构及剩余兼容债务见[维护指南](modular-maintenance.md)，机器可读摘要见[验收摘要](acceptance/modular-maintenance-2026-10-17.json)。
+当前结构及剩余兼容债务见[维护指南](modular-maintenance.md)，机器可读摘要见[验收摘要](archive/acceptance/modular-maintenance-2026-10-17.json)。
 
 不真实训练、不选模、不改标签/划分/数据用途，不联网采集，不真实demo重解析或客户端核验；
 无安装依赖、提交、推送、合并。未运行浏览器截图或远端CI，软件通过不代替真实语义/效果验收。
@@ -242,7 +242,7 @@ verification.json、preservation.json、document-audit.json、audit-differences.
 
 359项pytest、全仓Ruff及276文件格式检查通过；原缓存重建与确定性重算一致。
 4项新增回归覆盖隔离、身份、概率、mask及分母。未重训练、未补采、未推送或合并。
-见[诊断报告](archive/history/purchase-log-diagnostics-2026-10-15.md)与[验收摘要](acceptance/purchase-log-diagnostics-952-2026-10-15.json)。
+见[诊断报告](archive/history/purchase-log-diagnostics-2026-10-15.md)与[验收摘要](archive/acceptance/purchase-log-diagnostics-952-2026-10-15.json)。
 
 ## 2026-10-14 玩家重叠增量（本地）
 
@@ -283,7 +283,7 @@ verification.json、preservation.json、document-audit.json、audit-differences.
 新增审计CLI、只读诊断模块及23项专项测试。`PYTHONPATH=src python3 scripts/check.py`
 通过：工程241、学习Python 10、知识12、JavaScript 6，共269项；Ruff/237文件格式通过。
 实际获取公开主宰列表后固定前三场，3次详情获取均成功；真实审计中3场均有日志且均不足30分钟。
-来源/选择/文件哈希见[机器记录](acceptance/data-feasibility-2026-10-13.json)，
+来源/选择/文件哈希见[机器记录](archive/acceptance/data-feasibility-2026-10-13.json)，
 可运行命令和语义边界见[使用说明](archive/history/data-feasibility.md)。
 首次网络读取遇到环境NO_PROXY的IPv6条目解析问题，仅对子进程设置
 `NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1` 后重试成功，未修改全局配置。
@@ -300,8 +300,8 @@ verification.json、preservation.json、document-audit.json、audit-differences.
 
 六个开发案例与Git起点引擎逐字段比较，仅 `engine_version` 变化；知识和策略未修改。
 18份报告存于 `reports/review-2026-10-13/`，身份/哈希见
-[机器记录](acceptance/lineup-review-2026-10-13.json)，发现与处理见
-[内部审查](acceptance/recommendation-review-2026-10-13.md)。
+[机器记录](archive/acceptance/lineup-review-2026-10-13.json)，发现与处理见
+[内部审查](archive/acceptance/recommendation-review-2026-10-13.md)。
 不构成M06独立质量验证；未做浏览器视觉检查、真实回放重解析、训练或远端CI。
 
 ## GitHub推送前整体检查（2026-10-11）
@@ -340,7 +340,7 @@ verification.json、preservation.json、document-audit.json、audit-differences.
 实现位于本地 `feat/lineup-contracts / 47b8f7f582c6ca81de8baf53fbf0b6cf01082983`，
 未推送或合并。该实现上一轮运行的统一检查为214项工程、10项学习Python、12项知识、
 6项JavaScript测试，共242项，另有Ruff、demo/doctor、安装入口和依赖检查。
-结果及文件身份见[固定验收记录](acceptance/lineup-2026-10-11.json)；本次文档维护不冒充重新执行全量工程测试。
+结果及文件身份见[固定验收记录](archive/acceptance/lineup-2026-10-11.json)；本次文档维护不冒充重新执行全量工程测试。
 
 该收据的 `base_commit=112056a…` 是验收时未提交改动的父提交；逐文件哈希对应最终
 `47b8f7f`，应同时检查文件身份，不能仅凭base_commit认为当时只有契约实现。
@@ -377,7 +377,7 @@ verification.json、preservation.json、document-audit.json、audit-differences.
 | 本地工作区 | doctor 检查 6 场 synthetic 比赛通过；4/1/1 观察快照，无模型或训练运行 | 合成闭环，不证明真实语义 |
 | main 工程 CI | [37926671655](https://github.com/xrfc/dota2-timing/actions/runs/37926671655)：Linux Python 3.11/3.12、Chromium 浏览器检查、Windows portable 全通过 | Windows 不含真实 Gem 解析 |
 | main 保存回放回归 | [37926671611](https://github.com/xrfc/dota2-timing/actions/runs/37926671611) 成功并保存回归制品 | 复用原 raw 导出，不是二进制重解析；绿色不解除训练 held |
-| 固定证据留存 | 4 个原始制品 SHA-256/大小/ZIP CRC，8 场 demo 与 raw 哈希核验通过；8 场保存结果通过新身份校验 | 本地副本，不是异机备份；[留存清单](acceptance/7.41f-2026-10-06-preservation.json) |
+| 固定证据留存 | 4 个原始制品 SHA-256/大小/ZIP CRC，8 场 demo 与 raw 哈希核验通过；8 场保存结果通过新身份校验 | 本地副本，不是异机备份；[留存清单](archive/acceptance/7.41f-2026-10-06-preservation.json) |
 | 合并触发的新比赛采集 | [37926671670](https://github.com/xrfc/dota2-timing/actions/runs/37926671670) 已主动取消 | 不属于本次分支整合验收，不用其结果代替固定样本 |
 
 缓存修复先增加回归用例，最初 12 项中的 10 项在修复前失败；最终新增 18 项检查，覆盖 normalized 改动、清单缺失/旧版本、来源返回、跨玩家引用及合法/伪造英雄别名。更广的来源合并、迁移、资源管理并未因此完成。
@@ -641,7 +641,7 @@ git diff --check
 .venv/bin/python scripts/check.py --scope all
 ```
 
-**实测交付。** 代码 `cfe29e0` 的[固定报告](acceptance/decision-progression-001.json)和[验收清单](acceptance/decision-progression-20261215-001/manifest.json)分开登记。清单列出 132 个源码、界面和测试文件，三份输入，两条命令的输出摘要。每个文件与提交内容复核，重算时简表按字节、明细按 SHA-256 核对。报告、架构与任务约束组合 87 项通过。
+**实测交付。** 代码 `cfe29e0` 的[固定报告](acceptance/decision-progression-001.json)和[验收清单](archive/acceptance/decision-progression-20261215-001/manifest.json)分开登记。清单列出 132 个源码、界面和测试文件，三份输入，两条命令的输出摘要。每个文件与提交内容复核，重算时简表按字节、明细按 SHA-256 核对。报告、架构与任务约束组合 87 项通过。
 
 - 首次计算与定稿相比，开局补了此前两人的站位，观察摘要和 160 个身份随之更新。后窗新增整批摘要。支援参与的 32 项与 4 个错题、逐发收款的 35 项与 2 个错题增加了完整性依据。各层成绩、选例和预排未变。预判 74/116，低于同题固定肯定 78/116。前五 22/43，低于均匀 25/43。未将失败改成达标。
 - 与 `27f5696` 对比，原连续练习 900 个起点逐条一致，无新增、消失或改变。原十一份输出里十份按字节不变，单点仅中心投影版本更新。两份附件的 Python 与 JS 观察值保存在本机，不作为公开测试的依赖。`verify_carry_public.py` 的三种运行使用现有环境，不加 `-S`。
@@ -689,7 +689,7 @@ git archive 3faba71 src/dota_items scripts/review_casebook.py tests/test_decisio
 
 **共用验证。** `3faba71` 将校时、前缀帧和槽位核对放入 [transition_validation](../src/dota_items/workflow/transition_validation.py)。原档案入口复用同一组函数，仍须认证原件。对比改动前后的函数语法树，除改用契约中的同值前缀常量外，三个函数的逻辑及其余十六个函数一致。[无档案回归](../tests/test_decision_public_delivery.py)固定空输入、合成明细与证据报告三个输出摘要。首轮专项中 494 项通过、1 项指出架构数量表未更新。按登记重算后 495 项通过。[现有工作流](../.github/workflows/ci.yml)的 Linux 整库检查包含这组回归。原生 Windows 的标准库测试在本机运行。当前推送凭据无权更新工作流，已从未推送的两个提交中撤回额外的 Windows 步骤，远端 Windows 作业仍按原范围执行。原来只有 Linux 或 WSL 支持的档案操作、训练入口和历史复核脚本均未扩大范围。
 
-**版本与命令。** [002 清单](acceptance/decision-progression-20261215-002/manifest.json)登记 142 个源码、界面与测试文件，三份公开输入、七份固定输出和十一条命令的摘要。[001 清单](acceptance/decision-progression-20261215-001/manifest.json)仍绑定原代码。公开副本 566 个文件，所有十一种合成输出与第一版按字节一致。两份本机评审附件、原连续练习 900 个起点及三种 `verify_carry_public.py` 输出也同前一版。Windows 安装了 Python 3.12 时可在仓库根用 PowerShell 复验。
+**版本与命令。** [002 清单](archive/acceptance/decision-progression-20261215-002/manifest.json)登记 142 个源码、界面与测试文件，三份公开输入、七份固定输出和十一条命令的摘要。[001 清单](archive/acceptance/decision-progression-20261215-001/manifest.json)仍绑定原代码。公开副本 566 个文件，所有十一种合成输出与第一版按字节一致。两份本机评审附件、原连续练习 900 个起点及三种 `verify_carry_public.py` 输出也同前一版。Windows 安装了 Python 3.12 时可在仓库根用 PowerShell 复验。
 
 ```powershell
 $env:PYTHONPATH = "src"
@@ -711,7 +711,7 @@ py -3 -B -S scripts/review_casebook.py match-audit
 基线为 2026 年 12 月 15 日 `27f5696`，依赖未合并的 [#168](https://github.com/xrfc/dota2-timing/pull/168)。[最小反例及口径](carry-transition.md#能证明到哪一步)和[学习笔记](../learning/docs/project-ml-notes.md#什么时候缺了数据仍能回答问题)分别记录事实和推论。阶段只涉及合成输入、程序与公开汇总，无新增真实数据卡或模型卡。以下实测组有交集，分别记数。
 
 - **首次失败。** 两组重复收款中线兵一组误触发，两个换代变体均误接。手写运动测试首轮 16 项失败、14 通过。表格交叉核查首轮在 302 的 7 与 6 处失败。合成读入新增专项初版 22 失败、2 通过，包含尚未实现的接口。另造帧迭代期间篡改回执，联合窗口能从 4 变为 0，改为读完窗口后重新核验并使用已核来源。保留原始失败日志。
-- **重算。** 先跑[原命令](#一号位证据与连续行为复验)，再跑 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py evidence-audit`。见[代码、输入和输出指纹](acceptance/decision-evidence-20261215-001/manifest.json)。单点 `center-audit` 只有 `schema` 更新至 /2。[新报告](acceptance/decision-center-synthetic-002.json)与旧版并存。连续审计、两版追溯、四种捕获演练和三个 `verify_carry_public.py` 输出共十份逐字节相等。另从基线单独导出源码，对 900 起点的提示及来源、行为段、后续兵群、争夺、行程、估时和窗口金额逐项比较，无变化。未对已见参照调参。
+- **重算。** 先跑[原命令](#一号位证据与连续行为复验)，再跑 `PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py evidence-audit`。见[代码、输入和输出指纹](archive/acceptance/decision-evidence-20261215-001/manifest.json)。单点 `center-audit` 只有 `schema` 更新至 /2。[新报告](acceptance/decision-center-synthetic-002.json)与旧版并存。连续审计、两版追溯、四种捕获演练和三个 `verify_carry_public.py` 输出共十份逐字节相等。另从基线单独导出源码，对 900 起点的提示及来源、行为段、后续兵群、争夺、行程、估时和窗口金额逐项比较，无变化。未对已见参照调参。
 - **专项。** Python 3.12.3、Node 24.22.1。证据、行程、中心、服务、占位、筛选与架构组合 245 项通过。合成读入及资源等组合 249 项通过。独立小账本按 12 个规则的各个证据路径分别移除一项，另有强规则正反例。相同秒的多个来源并存，重复标号与跨代回跳另核。
 - **浏览器。** 独立回环 Chrome 158，原组合 176 项通过。900 起点、3583 次异常连续投影、314 次异常单点投影、3367 次原链接和 120 次额外运动端点点击。另有 16 个独立变体的 96 次检查。五档及单点 816 档，抽看 1440 和 390 宽截图。首组退出时关闭连接的脚本返回非零，核实专用进程和端口都已退出。WSL 临时配置有数据库锁警告，未依赖浏览器持久化。附加组首次 58 通过、1 失败。8 秒末值未知时首屏只给 30 秒的 +0，现另列 8 秒未知。补入五组收款及换代案例后，独立 Chrome 重跑下列三文件共 83 项通过，含 13 次事件定位。触控为模拟，未验证真机。
 

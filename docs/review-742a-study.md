@@ -15,7 +15,7 @@
 
 ### 从 2074 到 927 的分母
 
-[复盘册覆盖回执](acceptance/carry-route-coverage-001.json)与[营地距离汇总](acceptance/review-camp-distance-20261210.json)按原 140 场开发比赛交叉核对。以下是 **15:00 起的原研究、30 秒收入**，不能当作 10:00–14:59 练习或真人效果。
+[复盘册覆盖回执](archive/acceptance/carry-route-coverage-001.json)与[营地距离汇总](archive/acceptance/review-camp-distance-20261210.json)按原 140 场开发比赛交叉核对。以下是 **15:00 起的原研究、30 秒收入**，不能当作 10:00–14:59 练习或真人效果。
 
 | 六秒行为 | 全部时点 | 30 秒分类金额可读 | 窗口截断 | 可按路线计分 |
 |---|---:|---:|---:|---:|
@@ -179,7 +179,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 
 ### 首30场先导实测（修复前，保留历史证据）
 
-[摘要与来源指纹](acceptance/review-study-pilot-20261202.json)：30场全部6999，300人身份，58名位置一，465机会；2场只有一侧可识别位置一，其他角色保持未知。路线为172收线、38转野、255未知；四个收入任务各209有效，30秒风险459有效（45阳性）、20秒风险460有效（28阳性）。保命手段字段465例全部未知，不能解释为没有保命技能。
+[摘要与来源指纹](archive/acceptance/review-study-pilot-20261202.json)：30场全部6999，300人身份，58名位置一，465机会；2场只有一侧可识别位置一，其他角色保持未知。路线为172收线、38转野、255未知；四个收入任务各209有效，30秒风险459有效（45阳性）、20秒风险460有效（28阳性）。保命手段字段465例全部未知，不能解释为没有保命技能。
 
 两类收益分别对账：creep的20／30秒461／459个可比较格全部与GOLD一致；neutral的20／30秒分别4／7格差额，累计字段高3–12金。两个局部案例已经逐秒核对：水人t902的12金分布于窗口内部两秒（差4和8），噬魂鬼t1079的3金位于1104→1105秒；邻秒和边界正对照对平。现有记录支持GOLD没有覆盖这些局部累计增量，尚不证明某种小额过滤机制或其余差额同因。标签按原协议使用累计字段，不改窗口、不屏蔽差额；明细在study根`diagnostics/pilot-gold-001/`。
 
@@ -187,13 +187,13 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 
 真实先导报告为study根`reports/pilot-001/`（30场、465片段、无冻结模型），桌面与390px窄屏27项浏览器检查通过；截图与检查记录在`reports/review-study-742a-20261202/browser-pilot-001/`。这验证真实输入页面能正确分步揭示，不构成模型效果或条件建议通过。
 
-[工程组合收据](acceptance/review-study-engineering-20261202.json)：4636项pytest、22项unittest、Ruff和全部Node检查通过；10139文件前后无漂移。工程来源17片段通过Chrome桌面/390px窄屏27项检查，包括首屏无后果请求、两个阶段分别揭示、源绑定、切换清空和无横向溢出。此收据不是研究模型效果或真实玩家反馈证明。浏览器脚本为`scripts/acceptance/review_study_browser.cjs`，只使用已有Chrome和Node内置WebSocket，未安装依赖。
+[工程组合收据](archive/acceptance/review-study-engineering-20261202.json)：4636项pytest、22项unittest、Ruff和全部Node检查通过；10139文件前后无漂移。工程来源17片段通过Chrome桌面/390px窄屏27项检查，包括首屏无后果请求、两个阶段分别揭示、源绑定、切换清空和无横向溢出。此收据不是研究模型效果或真实玩家反馈证明。浏览器脚本为`scripts/acceptance/review_study_browser.cjs`，只使用已有Chrome和Node内置WebSocket，未安装依赖。
 
 ### 时钟v2修复验收
 
 三场被排除原件的独立v2诊断均成功，两遍原件/回调/身份/末端一致，54个机会、216次收入计数与GOLD核对相等，108个死亡窗口无状态冲突。事件wire差异及缺失仍保留；合计457.1秒、峰值约609MiB。诊断没有修改研究账本准入，三场仍excluded，没有模型拟合或独立验收。聚合收据为study根`diagnostics/native-clock-v2-001/regression-receipt.json`（SHA `0da8c64b757404e18b30d8798f01e85df5b0617832440f236011995092b50eec`），原时钟ledger和脚本已归档在同目录的`clock-ledger-origins/`。
 
-[修复组合收据](acceptance/review-study-clock-v2-20261202.json)：4665项pytest、22项unittest、Ruff及Node检查通过，10143个文件前后无漂移；包含重捕集合隔离、来源损坏拒绝和一次验收边界。页面资源未改，保留真实30场旧先导的27项浏览器验收。下一步重捕原定30场开发输入并重新出具先导收据；旧30场野怪收入差额不能被这三场局部一致的结果抹去。
+[修复组合收据](archive/acceptance/review-study-clock-v2-20261202.json)：4665项pytest、22项unittest、Ruff及Node检查通过，10143个文件前后无漂移；包含重捕集合隔离、来源损坏拒绝和一次验收边界。页面资源未改，保留真实30场旧先导的27项浏览器验收。下一步重捕原定30场开发输入并重新出具先导收据；旧30场野怪收入差额不能被这三场局部一致的结果抹去。
 
 ### 首秒缺失修正与事实解释
 
@@ -215,7 +215,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 
 纯接口为`data.review_study_plans.build_conditional_plans(decision=..., action_evidence=..., predecision=...)`，只接受绑定摘要的事前白名单，不接收预测或完整案例后果；`validate_conditional_plans(value, clip)`核对公开结构、事实来源和前提状态，不代替原帧认证。`workflow.review_study_report`负责可信输入接入与分步导出，`workflow.review_study_app`保留所有案例分母和规则闭包。捕获、投影、训练特征和现有命令均不因页面方案改变。
 
-[首秒与事实页面组合验收](acceptance/review-study-opening-facts-20261203.json)：4678项pytest、22项unittest及Ruff/Node通过，10144文件无漂移。此前一次全检收到SIGTERM退出143，未完成、无源码漂移，保留原日志而未计为通过。新11片段真实诊断页面的Chrome桌面/390px标准27项与事实补充12项通过，截图已检查，来源在`reports/review-study-742a-20261202/browser-opening-preview-v3/`。这些结果不替代30场新先导、模型效果或产品条件资格。
+[首秒与事实页面组合验收](archive/acceptance/review-study-opening-facts-20261203.json)：4678项pytest、22项unittest及Ruff/Node通过，10144文件无漂移。此前一次全检收到SIGTERM退出143，未完成、无源码漂移，保留原日志而未计为通过。新11片段真实诊断页面的Chrome桌面/390px标准27项与事实补充12项通过，截图已检查，来源在`reports/review-study-742a-20261202/browser-opening-preview-v3/`。这些结果不替代30场新先导、模型效果或产品条件资格。
 
 条件补证先限小能力包，不等待所有英雄机制：核对具体手段的身份、当时等级与冷却等，逐项判断其执行条件和恢复条件；一个技能受阻不等于整条路线不可行，另一条路线未知也不应抹去已证实的单项约束。现有冷却四舍五入到两位，0不认证精确就绪；充能、重置及当前限制须保留核验。正向建议仍需绑定同一目标、手段与落点，不把静态路径候选或来源连续候选自动晋级为当前可执行能力。此实现不改变140/60人口、七任务或模型特征。
 
@@ -233,11 +233,11 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 
 该边界同时复验兼容包完整Python文件树（当前190文件）与英雄身份来源，而非只验证兼容manifest文本；旧诊断与当前捕获都检查文件名单、逐文件摘要和路径。来源变化撤销方法资格，已存在内容冲突直接拒绝；长时间复用的资格上下文在读取前后及报告发布前重新核对。英雄身份来源仍只证明身份，不批准技能机制。
 
-[技能小包工程组合](acceptance/review-study-methods-20261203.json)：4801项pytest、22项unittest、Ruff/Node通过，10152文件前后无漂移。真实来源读取器及末端重校验复验262项引用，确认`001`只对自己记录的生产者成立。新的时钟捕获资格及条件标题的真实浏览器验收待`002`完成；不把合成通过或旧来源验证说成当前数据已经获得该资格。
+[技能小包工程组合](archive/acceptance/review-study-methods-20261203.json)：4801项pytest、22项unittest、Ruff/Node通过，10152文件前后无漂移。真实来源读取器及末端重校验复验262项引用，确认`001`只对自己记录的生产者成立。新的时钟捕获资格及条件标题的真实浏览器验收待`002`完成；不把合成通过或旧来源验证说成当前数据已经获得该资格。
 
 ### 新时钟30场先导与当前技能来源
 
-原集合29场重捕正常完成，随后仅对已诊断的9114489889显式重试并成功；现为30 prepared、3 excluded，没有待处理失败。新版先导`2e6d938d…`通过字段、标签和存储检查，完整观察收据为`observations-6a7e16f7…`，见[汇总](acceptance/review-study-pilot-v2-20261203.json)。没有新增训练、改变人口或打开独立验收；已按原140开发/60封存计划开始扩量。
+原集合29场重捕正常完成，随后仅对已诊断的9114489889显式重试并成功；现为30 prepared、3 excluded，没有待处理失败。新版先导`2e6d938d…`通过字段、标签和存储检查，完整观察收据为`observations-6a7e16f7…`，见[汇总](archive/acceptance/review-study-pilot-v2-20261203.json)。没有新增训练、改变人口或打开独立验收；已按原140开发/60封存计划开始扩量。
 
 当前仍有465个机会、210个已知路线（172收线、38转野）、各209个分类收入标签、459个30秒风险标签（45正例）。464个共同机会的特征、路线、划分及七项标签完全一致；另1个幽鬼机会从2111秒移到2110秒：同tick的两条补刀事件由Gem的2104秒校正为原生及wire共同记录的2103秒，因此按既定六秒排除窗改选前一秒快照。该机会输入确有改变，七标签仍相同；核验2100–2112秒原始帧两版逐字段相同，差异来自事件时钟及既定筛选，而非更改筛选规则。不能将总数相等写成案例完全相同。收入计数器与GOLD对账仍保留野怪20秒4/461、30秒7/459处差额，总差39/53；不能用重捕通过宣称差额已解决。
 
@@ -249,7 +249,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 
 新版30场真实报告002已导出465片段，其中26片段具备有来源的闪烁冷却约束；Chrome桌面/390px标准27项与技能补充33项通过，截图已检查。组合007中4805项通过、1项先导门槛测试因误用真实采集网络锁而失败，源码10155文件无漂移；现将该测试的真实锁路径隔离到临时目录，仍检查先导门禁且不打开网络，重新做完整验收。失败007保留，不计为全量通过。
 
-修复后的[组合009](acceptance/review-study-methods-v2-20261203.json)通过4806项pytest、22项unittest及Ruff/Node，10155文件验收前后无漂移；007失败及未启动全检的008格式调整前指纹均保留，未称为通过。真实浏览器归档为`reports/review-study-742a-20261202/browser-method-v2-acceptance-001/`。当前已登记齐140开发/60验收计划，另有3场历史排除；OpenDota分钟余量保护触发后按持久化冷却续接，未重置额度或切换线路绕过限制。已保存的验收原件仍封存，下一项补齐下载及140开发准备，再进行既定比较。
+修复后的[组合009](archive/acceptance/review-study-methods-v2-20261203.json)通过4806项pytest、22项unittest及Ruff/Node，10155文件验收前后无漂移；007失败及未启动全检的008格式调整前指纹均保留，未称为通过。真实浏览器归档为`reports/review-study-742a-20261202/browser-method-v2-acceptance-001/`。当前已登记齐140开发/60验收计划，另有3场历史排除；OpenDota分钟余量保护触发后按持久化冷却续接，未重置额度或切换线路绕过限制。已保存的验收原件仍封存，下一项补齐下载及140开发准备，再进行既定比较。
 
 
 ### 完整采集核验与开发集准备
@@ -263,7 +263,7 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 
 ### 构建版本与魔法值解码修复（进行中）
 
-两场固定开发原件的[有界头部诊断](acceptance/review-study-decoder-diagnosis-20261203.json)确认：当前Gem在创建SendTables解码器时仍使用build 0，随后才应用pending ServerInfo成为6999。录像原生魔法值字段为20 bit、上限65536，旧构建补丁误把上限设为8192。两场523项字段元数据差异中490项是245个serializer的mana/max_mana，另33项角度编码名称差异须按实际解码函数另审，不能称523种错误。mana已是登记静态特征，不能继续把错误测量交给训练，也不能以仅补页面sidecar代替主输入修正。
+两场固定开发原件的[有界头部诊断](archive/acceptance/review-study-decoder-diagnosis-20261203.json)确认：当前Gem在创建SendTables解码器时仍使用build 0，随后才应用pending ServerInfo成为6999。录像原生魔法值字段为20 bit、上限65536，旧构建补丁误把上限设为8192。两场523项字段元数据差异中490项是245个serializer的mana/max_mana，另33项角度编码名称差异须按实际解码函数另审，不能称523种错误。mana已是登记静态特征，不能继续把错误测量交给训练，也不能以仅补页面sidecar代替主输入修正。
 
 第一版头部探针假定bzip2，在读取schema前失败；实际两原件magic均为zstd，002按magic识别后成功。正式流水线原本已按magic分派，本项不是下载损坏。002只读两开发原件的ServerInfo/SendTables，不读实体、胜负或标签，不创建解包文件；完整脚本及输出保留在本地reports。
 
@@ -271,9 +271,9 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 
 新增6999专用build-first组合器，不修改冻结6965修复器或compat包；capture升级3，保存两遍创建schema时的build及ServerInfo/SendTables摘要，projection严格检查两遍证据。修复现有mana含义，不改变研究人口、标签、划分、模型或门槛。下一项：完成修复专项及全检，显式重捕受影响开发集合，逐字段核验并重新先导；技能资格v2仍仅绑定旧生产者，新来源另做003核验与v3登记，然后继续140场准备。当前历史工程009通过数不代表本次修复通过。
 
-修复的[组合010验收](acceptance/review-study-decoder-v3-20261203.json)现已通过：4892项pytest、22项unittest、Ruff/Node，10160文件前后无漂移。003对相同两份真实头部使用新wrapper，确认schema创建build6999、全部最终字段元数据与独立6999一致，两个摘要收据吻合，账本未改。前三场显式重捕已启动（含两场诊断来源）；42个旧prepared全部登记新来源待重捕且保留旧manifest，先完成3场全实体/特征/标签对账再扩大本批。旧先导已移入历史，当前技能资格v2不认证新来源。
+修复的[组合010验收](archive/acceptance/review-study-decoder-v3-20261203.json)现已通过：4892项pytest、22项unittest、Ruff/Node，10160文件前后无漂移。003对相同两份真实头部使用新wrapper，确认schema创建build6999、全部最终字段元数据与独立6999一致，两个摘要收据吻合，账本未改。前三场显式重捕已启动（含两场诊断来源）；42个旧prepared全部登记新来源待重捕且保留旧manifest，先完成3场全实体/特征/标签对账再扩大本批。旧先导已移入历史，当前技能资格v2不认证新来源。
 
-前三场[完整真实回归](acceptance/review-study-decoder-real-20261203.json)已通过：7557原始帧（投影时长内7121帧）、50共同案例，151190次资源值检查均符合相同推定20bit格点的旧/新解码；其中150861值变化、329值保持零。仅mana/max_mana与静态mana列发生预期数值变化；其他原帧字段、完整capture时钟/事件、七列时序及全部案例标签/缺失/行动/划分严格相同。推定格点不是再次读取的wire证据，没有乘常数修改旧值。
+前三场[完整真实回归](archive/acceptance/review-study-decoder-real-20261203.json)已通过：7557原始帧（投影时长内7121帧）、50共同案例，151190次资源值检查均符合相同推定20bit格点的旧/新解码；其中150861值变化、329值保持零。仅mana/max_mana与静态mana列发生预期数值变化；其他原帧字段、完整capture时钟/事件、七列时序及全部案例标签/缺失/行动/划分严格相同。推定格点不是再次读取的wire证据，没有乘常数修改旧值。
 
 `method-state-003`仍取同两场17个固定时点及2事件，完整保留17项mana、17项max_mana和17项原帧摘要变化；其他观察字段及事件完全相同。登记[技能资格v3](../knowledge/mechanics/versions/7.42a/review-method-blink-6999-v3.json)，v1/v2保留；真实加载及264项引用末端复验通过，不新增法力足够、路线安全或模型效果资格。当前25个生产者/16个capture来源闭包固定，`recapture --target 27 --max-seconds 86400`已启动，只继续剩余原先导27场（完成后累计30新版prepared），随后重新先导检查，再重捕另外12个旧prepared并准备其余开发原件。主动中断场仍保留待显式重试，60验收封存。
 
@@ -281,17 +281,17 @@ PYTHONPATH=src .venv/bin/python scripts/review_study.py pilot --root data/review
 
 ### capture/3首30场复查与条件方案组合012
 
-[capture/3先导摘要](acceptance/review-study-pilot-v3-20261203.json)：30场、72144个投影内帧、300人身份、58名位置一、465机会。新旧465个案例键与顺序完全相同，仅静态mana列465值变化，全部符合已核验的新旧量化范围下同一推断20bit格点；这不是读取到了原始wire码。其他静态/全部时序列、标签、缺失、行动、划分、事前证据及实际后果字段逐项相同，意外差异0。完整30场原帧未做全部字段比较，前三场7557原帧的独立完整对账范围另记。
+[capture/3先导摘要](archive/acceptance/review-study-pilot-v3-20261203.json)：30场、72144个投影内帧、300人身份、58名位置一、465机会。新旧465个案例键与顺序完全相同，仅静态mana列465值变化，全部符合已核验的新旧量化范围下同一推断20bit格点；这不是读取到了原始wire码。其他静态/全部时序列、标签、缺失、行动、划分、事前证据及实际后果字段逐项相同，意外差异0。完整30场原帧未做全部字段比较，前三场7557原帧的独立完整对账范围另记。
 
 路线仍172收线、38转野、255未知，四收入任务各209已知；30秒风险459已知（45阳性）、20秒460已知（28阳性）。creep计数/GOLD对账仍全等，neutral的20/30秒仍4/7格差额、累计39/53金；没有改标签抹平差异。先导收据`1832ed0d1f179c2a79cb20c8799e119f079597e48f1b33cae6c855bea5e7452d`，只读审计`4715c52a4a80c0e88664fd4867e10ea07ea8c292c41bc1c86b0be548366a7d6e`，账本前后相同且验收封存。余下12旧来源已继续显式重捕，尚未拟合。
 
-[条件方案组合012](acceptance/review-study-conditional-plans-20261203.json)通过4954项pytest、22项unittest、Ruff/全部Node，10165文件前后无漂移；其中页面专项64项，集成专项225项。此为源码与合同验收；公开/2真实capture/3报告的桌面和窄屏验收尚未运行，旧v2浏览器记录不代替。三个主任务的真实效果仍待研究。
+[条件方案组合012](archive/acceptance/review-study-conditional-plans-20261203.json)通过4954项pytest、22项unittest、Ruff/全部Node，10165文件前后无漂移；其中页面专项64项，集成专项225项。此为源码与合同验收；公开/2真实capture/3报告的桌面和窄屏验收尚未运行，旧v2浏览器记录不代替。三个主任务的真实效果仍待研究。
 
 ### 云端解码器回归的环境边界
 
 PR #77的[云端检查47078671925](https://github.com/xrfc/dota2-timing/actions/runs/47078671925)发现本机兼容包路径断言不适用于无`data/`的检出：3.11为4935通过、18跳过、1失败，3.12因矩阵快速失败取消，portable-workflow通过。该用例在路径断言处停止，尚未运行合成译码检查，不能据此判定实际解码器出错。
 
-修正仅涉及测试：同一合成ServerInfo/SendTables与20bit码流分别验证声明安装的`gem-dota==0.10.0`和本机固定兼容包。已安装依赖的隔离回归始终运行并核对实际distribution路径；只有固定兼容包文件确实缺失时，额外本机用例才明确跳过，原8192/新65536、译码、收据和无全局修改断言均保留。本地专项82项及[串行组合013](acceptance/review-study-ci-portability-20261203.json)通过：4955项pytest、22项unittest、Ruff/全部Node，10167文件无漂移。生产25文件闭包未改。
+修正仅涉及测试：同一合成ServerInfo/SendTables与20bit码流分别验证声明安装的`gem-dota==0.10.0`和本机固定兼容包。已安装依赖的隔离回归始终运行并核对实际distribution路径；只有固定兼容包文件确实缺失时，额外本机用例才明确跳过，原8192/新65536、译码、收据和无全局修改断言均保留。本地专项82项及[串行组合013](archive/acceptance/review-study-ci-portability-20261203.json)通过：4955项pytest、22项unittest、Ruff/全部Node，10167文件无漂移。生产25文件闭包未改。
 
 提交`fda4f4e8ccde5515d408cd32e6c36f3e607982b1`的[云端复验47084891168](https://github.com/xrfc/dota2-timing/actions/runs/47084891168)已全部通过：Python3.11与3.12各4936通过/19跳过，Windows107＋6通过，3.12的学习页面浏览器通过。修复提交`e238535`的前一轮复验也全通过。六份终态日志及checkout绑定已归档，本地收据`reports/review-study-742a-20261202/ci-head-fda4f4e8-001/receipt.json`的SHA为`fad182ebe6e54db249a7871cf317ee6e51d1a9051381aa1fbe8c5be5e121cc0e`。安静模式日志直接证明总数，未逐名打印用例PASS/SKIP；安装依赖用例必跑的解释来自绑定源码中没有跳过分支。CI的学习页面检查不替代下文真实复盘页面核验。
 
@@ -299,7 +299,7 @@ PR #77的[云端检查47078671925](https://github.com/xrfc/dota2-timing/actions/
 
 ### capture/3真实条件页面核验
 
-新版报告的[浏览器核验](acceptance/review-study-plans-browser-v3-20261203.json)已通过标准27项、条件方案/技能专项64项，Chrome 158，视口1440×1000与390×844。465案例均保留两路线并列，3255项未知前提没有晋级，1471个可见兵线目标绑定具体身份；转野目标仍待确认。26个当前冷却限制案例绑定method003/v3，同源关系与served bytes核验通过；本次没有重新认证原帧真值。
+新版报告的[浏览器核验](archive/acceptance/review-study-plans-browser-v3-20261203.json)已通过标准27项、条件方案/技能专项64项，Chrome 158，视口1440×1000与390×844。465案例均保留两路线并列，3255项未知前提没有晋级，1471个可见兵线目标绑定具体身份；转野目标仍待确认。26个当前冷却限制案例绑定method003/v3，同源关系与served bytes核验通过；本次没有重新认证原帧真值。
 
 20张截图已查看，桌面双卡并列、窄屏纵向排列，没有发现遮挡、截断或横向溢出；详细证据文字较小且内容较长，不把视觉检查称为玩家理解反馈。初始内容不请求后果，实际动作和结果仍分别揭示。报告SHA为`5ce85cf5983050a239378293451b31e1dfb42017544962f5390dd6f3e21ba00e`，研究导出收据SHA为`d321c0c2754e35fa9ed8b5f0a9c79be3b1a9da7adf6b253bc05f7a05d389b2b5`，组合浏览器收据SHA为`613583a2be40a915e590566a5babdd6e42e87d3c8a7fc99843838b628331b4d9`。
 
@@ -503,7 +503,7 @@ Chrome158真实页面通过标准27项及模型/条件65项检查。标准4张�
 
 ### 为什么先核对事件
 
-原研究用 7.42a build 6999，比赛级 `avg_rank_tier` 至少 70、模式 22、大厅 7、时长至少 900 秒。它不保证单个玩家的段位。一号位中期决策样本使用原代理，开局和过渡期的分母不同。[中期公开回执](acceptance/carry-route-coverage-001.json)里，2074 个决策只有 937 个按六秒几何规则能分路线。其余 1137 个中，881 个轨迹含混、230 个坐标跳变、26 个过早中断。扩大网络不能补出不存在的行为真值。
+原研究用 7.42a build 6999，比赛级 `avg_rank_tier` 至少 70、模式 22、大厅 7、时长至少 900 秒。它不保证单个玩家的段位。一号位中期决策样本使用原代理，开局和过渡期的分母不同。[中期公开回执](archive/acceptance/carry-route-coverage-001.json)里，2074 个决策只有 937 个按六秒几何规则能分路线。其余 1137 个中，881 个轨迹含混、230 个坐标跳变、26 个过早中断。扩大网络不能补出不存在的行为真值。
 
 建议分三道问题推进。先检验能否**事后核实**动作，再预测**当时可见条件下**后来会发生的事实。只有能证明替代方案可执行和可比较时，才研究改变行动。以下使用虚构例子的时间和窗口。转成真实实验前，必须先明确研究人口、分母和授权。完整方案仍由[唯一计划](development-plan-2026-10-30.md#7-状态表唯一进度来源)安排。
 

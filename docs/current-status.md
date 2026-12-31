@@ -1,8 +1,9 @@
-# 当前状态（2026-12-23）
+# 当前状态（2026-12-31）
 
 ## 一页导航与当前开发北极星
 
 - **日常入口速查**：`PYTHONPATH=src .venv/bin/python -B -S scripts/review_casebook.py entrypoints`（汇总复盘中心、真人试读、全库检查与可选本机档案入口）。
+- **2026-12-31 去过度哈希瘦身**（[决定](decisions/2026-12-31-slim-over-hashing.md)）：区分 ML 必需的数据/模型/封存边界哈希与普通源码哈希；退役逐文件源码 SHA-256 校验器 `verify_decision_delivery.py` 与 `001`–`007` 源码清单（改由 Git commit + 行为级测试 `tests/test_decision_public_delivery.py` 兜底）；将 `docs/acceptance/` 中 105 项无代码引用历史回执与源码清单归档至 `docs/archive/acceptance/`（保留 54 项活跃数据/指标基线）。新功能（F1–F3、体检卡、Windows 兼容改造）不再套源码指纹锁。
 - **2026-12-23 实盘复盘权重校准**（[计划 §7](development-plan-2026-10-30.md#2026-12-23-目标用户近期实盘复盘对-f1f3-的重心与权重校准)）：基于目标用户近期 20 场 7.42a 天梯一号位匿名汇总（输局补刀仍在同英雄全服 68.5% 分位，但 GPM 仅 25.1%、场均 7.73 死、建筑伤害均值 410 vs 赢局 10,900，无 BKB 0 胜 5 负），确认 0–10 分钟微观补刀已非主要瓶颈；**F1 → F2 → F3** 后续重心进一步向 **15–35 分钟高代价决策**倾斜——下调“30 秒精确金币 MAE”优先级，上调“非对称死亡风险 / 净值留存”与“推塔/参战转化”权重，并在 §8 登记轻量“出装/BKB/加点”赛后体检卡与对局强度/英雄生态位分层作为待决候选项（不改动 U166、7.41f 正式知识与 60 场封存）。
 - **代码与文档已大幅收敛**（[决定](decisions/2026-12-20-refactoring-and-roadmap-focus.md)）：历史机制 v2–v26 与派生 v2–v17 合并为 `mechanics_*_history.py` / `build_mechanics_history.py` / `test_mechanics_history.py`；路线 A 9 个早期购买脚本合并为 `scripts/purchase_legacy_cli.py`；活跃模块子包化为 `data/decision_match/`、`workflow/decision_match/`、`data/wave/`；72 篇历史过渡文档归档至 `docs/archive/history/`；本地积压分支已整合清理至 `main`（3 个历史草稿分支保留 `archive/*` 本地标签，不推送远端）。
 - **防偏航门禁（即时生效）**：① **合成沙盒封顶令**——完成 F1 真人试读前，暂停一切新增合成边缘案例、合成评分细节与非阻塞 UI 微调；② **反碎片化准则**——活跃功能在领域子包与既有主 CLI 子命令内演进，禁止顶层平铺单次版本号文件。
@@ -12,7 +13,7 @@
 
 ## 既有状态与明细（2026-12-20 登记公开维护版 007）
 
-**当前公开维护版为 [007](acceptance/decision-progression-20261220-007/manifest.json)**（对应 `4872889`，148 份公开源码，将 `decision_match` 模块子包化并保留全部 3 输入、7 输出、11 条命令摘要不变）。历史 [006](acceptance/decision-progression-20261216-006/manifest.json) 仍可通过 `--release 006 --recorded` 复算。已补上滚动后截图和步骤栏遮挡的[回归验证](validation-and-delivery.md#复盘代码维护验证)。在 [401 场的返线和支援题](carry-integration.md#同时核对过程和结果)检查行程、最早到达和实际收款。修复过程与结果同时改错仍能通过评分的问题，原有输入和成绩保持不变。Windows 可独立运行[公开练习的浏览器验收](validation-and-delivery.md#复盘代码维护验证)。已复现并修复 004 试包的 Windows 连接重置。旧地图与完整仓库继续使用项目环境。
+**当前公开维护版为 [007](archive/acceptance/decision-progression-20261220-007/manifest.json)**（对应 `4872889`，148 份公开源码，将 `decision_match` 模块子包化并保留全部 3 输入、7 输出、11 条命令摘要不变）。历史 [006](archive/acceptance/decision-progression-20261216-006/manifest.json) 仍可通过 `--release 006 --recorded` 复算。已补上滚动后截图和步骤栏遮挡的[回归验证](validation-and-delivery.md#复盘代码维护验证)。在 [401 场的返线和支援题](carry-integration.md#同时核对过程和结果)检查行程、最早到达和实际收款。修复过程与结果同时改错仍能通过评分的问题，原有输入和成绩保持不变。Windows 可独立运行[公开练习的浏览器验收](validation-and-delivery.md#复盘代码维护验证)。已复现并修复 004 试包的 Windows 连接重置。旧地图与完整仓库继续使用项目环境。
 
 **历史维护版 003** 对应 `9d684f5`。[独立校验器](carry-integration.md#复算已登记的公开交付)已用 WSL 和 Windows 复算全部 11 条合成命令与三个入口。相邻题隔离、按发生时钟核对支援、同生命段累计读数及时间窗口提示均可试。每个起点的事前预测和原有失败对照保留。
 
@@ -179,11 +180,11 @@
 
 **140场开发准备、预检和七任务固定五折比较已完成；仅30秒creep收入的短序列模型通过开发门槛，完整效果目标尚未达到，60场独立验收继续封存。** [开发结果](acceptance/review-study-development-20261203.json)覆盖2074个时点：两个30秒收入任务各927个有效标签，30秒死亡2046个。creep包含召唤物，不能解释为纯兵线金币。详细指标、局限和下一轮建议见[开发比较结果](review-742a-study.md#完整开发预检与固定模型比较)。本轮已按未达标路径收尾：文案修正后的同协议重跑保持7份完整开发结果、7份选择和1份模型字节完全相同；组合014通过4955项pytest、22项unittest及Ruff/全部Node，10170文件验收期间无漂移。此处为原轮次记录，后续Q17结果见页首。
 
-[新版先导](acceptance/review-study-pilot-v3-20261203.json)的465个案例逐项核对通过：仅静态mana按已核验的解码变化，案例键、其他特征、标签、缺失及原收入差额不变。[前三场完整原帧对账](acceptance/review-study-decoder-real-20261203.json)另覆盖7557帧、50案例，不扩大为全部30场原帧逐字段证明。
+[新版先导](archive/acceptance/review-study-pilot-v3-20261203.json)的465个案例逐项核对通过：仅静态mana按已核验的解码变化，案例键、其他特征、标签、缺失及原收入差额不变。[前三场完整原帧对账](archive/acceptance/review-study-decoder-real-20261203.json)另覆盖7557帧、50案例，不扩大为全部30场原帧逐字段证明。
 
-显式条件方案已接入公开报告/2，[组合012](acceptance/review-study-conditional-plans-20261203.json)通过4954项pytest、22项unittest及Ruff/全部Node，10165文件无漂移。新capture/3报告的[真实页面核验](acceptance/review-study-plans-browser-v3-20261203.json)已通过标准27项及条件/技能64项，覆盖1440px桌面和390px窄屏。具体目标、未知前提和并列方案分别展示，不授予当前可执行性或路线相对优先；模型效果仍待验收。
+显式条件方案已接入公开报告/2，[组合012](archive/acceptance/review-study-conditional-plans-20261203.json)通过4954项pytest、22项unittest及Ruff/全部Node，10165文件无漂移。新capture/3报告的[真实页面核验](archive/acceptance/review-study-plans-browser-v3-20261203.json)已通过标准27项及条件/技能64项，覆盖1440px桌面和390px窄屏。具体目标、未知前提和并列方案分别展示，不授予当前可执行性或路线相对优先；模型效果仍待验收。
 
-另修正云端检出没有本机兼容包时的测试假设：已安装Gem的回归继续完整运行，固定包额外回归在来源缺失时明确跳过；[组合013](acceptance/review-study-ci-portability-20261203.json)通过4955项pytest、22项unittest及Ruff/全部Node，10167文件无漂移。提交`fda4f4e8`的[云端复验](https://github.com/xrfc/dota2-timing/actions/runs/47084891168)已三项全通过：3.11/3.12各4936通过、19跳过，Windows通过；生产实现未改。见[环境边界](review-742a-study.md#云端解码器回归的环境边界)。
+另修正云端检出没有本机兼容包时的测试假设：已安装Gem的回归继续完整运行，固定包额外回归在来源缺失时明确跳过；[组合013](archive/acceptance/review-study-ci-portability-20261203.json)通过4955项pytest、22项unittest及Ruff/全部Node，10167文件无漂移。提交`fda4f4e8`的[云端复验](https://github.com/xrfc/dota2-timing/actions/runs/47084891168)已三项全通过：3.11/3.12各4936通过、19跳过，Windows通过；生产实现未改。见[环境边界](review-742a-study.md#云端解码器回归的环境边界)。
 
 | 阶段 | 当前状态与下一步 |
 |---|---|

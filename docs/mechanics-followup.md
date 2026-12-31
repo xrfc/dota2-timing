@@ -35,7 +35,7 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/verify_mechani
   --packet-sha256 38b7403874bf9808a4d2b665c37f1c3fec54302926a150f4152cc580d4a99b95
 ```
 
-固定包实际CLI通过1739文件闭包，错误SHA负例按预期拒绝；95项专项通过，源文件及验证器晚期漂移、源清单缺项、引用/候选篡改和未执行用例夹带实测声称均有回归。三路独立交叉检查的最终摘要及串行全量状态见[验收记录](acceptance/mechanics-followup-20261202.json)；串行全量4504项pytest、22项unittest及Ruff／格式／Node通过，10117文件前后无漂移。没有UI变更，浏览器验收不适用。运行对照全部未执行，不将来源检查称作游戏实测。本分支验收也不代表待合并PR的组合验收。
+固定包实际CLI通过1739文件闭包，错误SHA负例按预期拒绝；95项专项通过，源文件及验证器晚期漂移、源清单缺项、引用/候选篡改和未执行用例夹带实测声称均有回归。三路独立交叉检查的最终摘要及串行全量状态见[验收记录](archive/acceptance/mechanics-followup-20261202.json)；串行全量4504项pytest、22项unittest及Ruff／格式／Node通过，10117文件前后无漂移。没有UI变更，浏览器验收不适用。运行对照全部未执行，不将来源检查称作游戏实测。本分支验收也不代表待合并PR的组合验收。
 
 ## 下一阶段与学习点
 
