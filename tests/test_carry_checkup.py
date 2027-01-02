@@ -1,0 +1,302 @@
+"""Offline unit & integration tests for 7.42a Position 1 checkup and replay pilot."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from dota_items.data.carry_checkup import (
+    CHECKUP_SCHEMA,
+    checkup_match,
+    render_batch_html,
+    render_checkup_html,
+    summarize_checkups,
+    synthetic_checkup_fixtures,
+)
+from dota_items.workflow.carry_checkup import (
+    run_batch_checkup,
+    run_single_checkup,
+    run_synthetic_demo,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_synthetic_checkup_flags_high_cost_mistakes_and_clean_win():
+    fixtures = synthetic_checkup_fixtures()
+    win_report = checkup_match(fixtures[0][0], account_id=fixtures[0][1])
+    loss_report = checkup_match(fixtures[1][0], account_id=fixtures[1][1])
+
+    assert win_report["schema"] == CHECKUP_SCHEMA
+    assert win_report["result"] == "win"
+    assert win_report["hero"]["name_cn"] == "巨魔战将"
+    assert win_report["findings"] == []
+
+    assert loss_report["result"] == "loss"
+    assert loss_report["hero"]["name_cn"] == "斯拉克"
+    codes = {f["code"] for f in loss_report["findings"]}
+    assert {
+        "high_lh_low_gpm",
+        "near_zero_tower_damage",
+        "high_death_drag",
+        "missing_bkb_vs_threats",
+        "tempo_hero_battle_fury",
+        "slark_missing_shard",
+        "cross_bracket_pressure",
+    } <= codes
+    assert loss_report["match_context"]["regime"] == "duo_high_pressure"
+
+
+def test_skill_build_and_hero_specific_item_rules():
+    base_enemy = {"player_slot": 128, "hero_id": 26, "net_worth": 15000, "hero_damage": 12000}
+    base_enemy2 = {"player_slot": 129, "hero_id": 14, "net_worth": 14000, "hero_damage": 11000}
+
+    # Troll missing Melee Axes in L1-10
+    troll = {
+        "match_id": 1,
+        "patch": 61,
+        "duration": 2200,
+        "radiant_win": True,
+        "players": [
+            {
+                "player_slot": 0,
+                "account_id": 42,
+                "hero_id": 95,
+                "kills": 10,
+                "deaths": 3,
+                "assists": 10,
+                "last_hits": 350,
+                "gold_per_min": 640,
+                "net_worth": 22000,
+                "hero_damage": 26000,
+                "tower_damage": 11000,
+                "item_0": 63,
+                "item_1": 145,
+                "item_2": 116,
+                "ability_upgrades_arr": [5509, 5511, 5509, 5508, 5509, 5512, 5509, 5511, 5511],
+            },
+            base_enemy,
+            base_enemy2,
+        ],
+    }
+    troll_rep = checkup_match(troll, account_id=42)
+    assert "troll_no_melee_axes_l10" in troll_rep["flags"]["skill_build"]
+
+    # PA double farming items (bfury + mask_of_madness)
+    pa = {
+        "match_id": 2,
+        "patch": 61,
+        "duration": 1980,
+        "radiant_win": False,
+        "players": [
+            {
+                "player_slot": 0,
+                "account_id": 42,
+                "hero_id": 44,
+                "kills": 2,
+                "deaths": 9,
+                "assists": 4,
+                "last_hits": 255,
+                "gold_per_min": 405,
+                "net_worth": 13200,
+                "hero_damage": 10500,
+                "tower_damage": 0,
+                "item_0": 63,
+                "item_1": 145,
+                "item_2": 172,
+                "item_3": 116,
+            },
+            base_enemy,
+            base_enemy2,
+        ],
+    }
+    pa_rep = checkup_match(pa, account_id=42)
+    assert "pa_double_farm_item" in pa_rep["flags"]["item_identity"]
+
+    # Monkey King missing Jingu Mastery in L1-8 + Radiance without BKB
+    mk = {
+        "match_id": 3,
+        "patch": 61,
+        "duration": 2100,
+        "radiant_win": False,
+        "players": [
+            {
+                "player_slot": 0,
+                "account_id": 42,
+                "hero_id": 114,
+                "kills": 0,
+                "deaths": 10,
+                "assists": 3,
+                "last_hits": 240,
+                "gold_per_min": 398,
+                "net_worth": 13500,
+                "hero_damage": 12000,
+                "tower_damage": 0,
+                "item_0": 63,
+                "item_1": 137,
+                "ability_upgrades_arr": [5716, 5721, 5716, 5721, 5716, 5725, 5716, 5721, 5723],
+            },
+            base_enemy,
+            base_enemy2,
+        ],
+    }
+    mk_rep = checkup_match(mk, account_id=42)
+    assert "mk_no_jingu_l8" in mk_rep["flags"]["skill_build"]
+    assert "mk_radiance_no_bkb" in mk_rep["flags"]["item_identity"]
+
+    # Faceless Void with bfury + BKB + Skadi but no attack-speed/burst item
+    void = {
+        "match_id": 4,
+        "patch": 61,
+        "duration": 3000,
+        "radiant_win": False,
+        "players": [
+            {
+                "player_slot": 0,
+                "account_id": 42,
+                "hero_id": 41,
+                "kills": 3,
+                "deaths": 10,
+                "assists": 11,
+                "last_hits": 470,
+                "gold_per_min": 525,
+                "net_worth": 24000,
+                "hero_damage": 18000,
+                "tower_damage": 300,
+                "item_0": 63,
+                "item_1": 145,
+                "item_2": 116,
+                "item_3": 160,
+            },
+            base_enemy,
+            base_enemy2,
+        ],
+    }
+    void_rep = checkup_match(void, account_id=42)
+    assert "void_low_chrono_dps" in void_rep["flags"]["item_identity"]
+
+
+def test_html_renderers_cover_replay_statuses_and_batch_summary():
+    fixtures = synthetic_checkup_fixtures()
+    r1 = checkup_match(
+        fixtures[0][0],
+        account_id=fixtures[0][1],
+        replay_evidence={
+            "status": "ok",
+            "game_build": 6999,
+            "parser_version": "0.10.0",
+            "minute_10": {"lh": 72, "net_worth": 4650},
+            "key_purchases": [{"item_key": "bfury", "time_s": 845.0, "time_str": "14:05"}],
+            "death_windows": [
+                {
+                    "time_s": 1320.0,
+                    "time_str": "22:00",
+                    "attacker": "npc_dota_hero_sand_king",
+                    "phase": "15-35m 核心发力/防被抓窗口",
+                }
+            ],
+        },
+    )
+    r2 = checkup_match(
+        fixtures[1][0],
+        account_id=fixtures[1][1],
+        replay_evidence={
+            "status": "decoder_incompatible",
+            "game_build": 7046,
+            "parser_version": "0.10.0",
+            "truncated_at_tick": 4448,
+            "error": "BufferReadError('insufficient buffer')",
+        },
+    )
+    html_ok = render_checkup_html(r1)
+    assert "14:05" in html_ok and "bfury" in html_ok and "22:00" in html_ok
+
+    html_incompat = render_checkup_html(r2)
+    assert "解码器版本不兼容" in html_incompat and "7046" in html_incompat
+
+    summary = summarize_checkups([r1, r2])
+    assert summary["total_matches"] == 2
+    assert summary["bkb_split"]["with_bkb"] == {"wins": 1, "losses": 0}
+    assert summary["bkb_split"]["without_bkb"] == {"wins": 0, "losses": 1}
+    batch_html = render_batch_html(summary)
+    assert "一号位批量赛后体检（2 场）" in batch_html
+
+
+def test_workflow_and_cli_demo_end_to_end(tmp_path: Path):
+    fixtures = synthetic_checkup_fixtures()
+    matches_dir = tmp_path / "matches"
+    matches_dir.mkdir()
+    for match, _ in fixtures:
+        (matches_dir / f"{match['match_id']}.json").write_text(json.dumps(match), encoding="utf-8")
+
+    one_out = tmp_path / "one"
+    rep = run_single_checkup(
+        matches_dir / "9900000002.json",
+        account_id=10001,
+        output_dir=one_out,
+    )
+    assert rep["result"] == "loss"
+    assert (one_out / "checkup.json").is_file()
+    assert (one_out / "checkup.html").is_file()
+
+    batch_out = tmp_path / "batch"
+    summary = run_batch_checkup(
+        sorted(matches_dir.glob("*.json")),
+        account_id=10001,
+        output_dir=batch_out,
+    )
+    assert summary["total_matches"] == 2
+    assert (batch_out / "batch_checkup.json").is_file()
+    assert (batch_out / "batch_checkup.html").is_file()
+
+    demo_out = tmp_path / "demo"
+    demo = run_synthetic_demo(demo_out)
+    assert demo["total_matches"] == 2
+    assert (demo_out / "demo_batch.html").is_file()
+
+    proc = subprocess.run(
+        [sys.executable, "scripts/carry_checkup.py", "demo"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    cli_data = json.loads(proc.stdout)
+    assert cli_data["schema"] == "carry-checkup-batch/1"
+    assert cli_data["total_matches"] == 2
+
+
+def test_replay_pilot_surfaces_truncation_honestly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    from contextlib import contextmanager
+
+    import dota_items.sources.carry_replay_pilot as pilot
+
+    dummy = tmp_path / "fake.dem"
+    dummy.write_bytes(b"PBDEMS2" + b"\x00" * 16)
+
+    @contextmanager
+    def _fake_prepared(source: Path, scratch: Path):
+        yield source
+
+    class _TruncatedParser:
+        def __init__(self, _path: str):
+            self.game_build = 7049
+            self.parse_error = RuntimeError("BufferReadError('truncated')")
+            self.truncated_at_tick = 3822
+
+        def parse(self) -> None:
+            return None
+
+    monkeypatch.setattr(pilot, "prepared_demo", _fake_prepared)
+    monkeypatch.setitem(sys.modules, "gem", SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "gem.parser", SimpleNamespace(ReplayParser=_TruncatedParser))
+
+    result = pilot.extract_carry_replay_evidence(dummy, tmp_path / "scratch", player_slot=0)
+    assert result["status"] == "decoder_incompatible"
+    assert result["game_build"] == 7049
+    assert result["truncated_at_tick"] == 3822

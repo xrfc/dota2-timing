@@ -1,5 +1,15 @@
 # 变更记录
 
+## 2026-12-23 轻量一号位赛后体检卡与双场录像桥接试点
+
+- 按[用户决定](docs/decisions/2026-12-23-carry-checkup-and-replay-pilot.md)新增路线 B 子包 `src/dota_items/data/carry_checkup/`、阶段 C 离线录像桥接 `src/dota_items/sources/carry_replay_pilot.py`、工作流 `src/dota_items/workflow/carry_checkup.py` 与薄 CLI `scripts/carry_checkup.py`（支持 `demo` / `checkup` / `batch`），同步登记 `architecture.py` 与 `docs/architecture.md` 统计表。
+- 完成 20 场本地脱敏结算批量回测与 2 场授权录像试点：体检卡可稳定输出四维硬伤与自包含 HTML 报告；2 场实测录像为 build `7046` / `7049`，在锁定 6999 的 `gem-dota==0.10.0` 下触发截断，桥接模块已显式返回 `decoder_incompatible` 回执，拒绝伪造时间线数值。保持 `007` 交付清单、依赖锁定、U166 与 60 场封存不变。
+
+## 2026-12-23 目标用户实盘复盘与 F1–F3 文档重心校准
+
+- 结合目标用户近期 20 场 7.42a 天梯一号位匿名结算统计与 7.42a 公开分段数据，同步维护[当前状态](docs/current-status.md)、[开发计划 §7/§8](docs/development-plan-2026-10-30.md#2026-12-23-目标用户近期实盘复盘对-f1f3-的重心与权重校准)、[阶段总结](docs/stage-summaries.md#12-月-23-日目标用户实盘复盘与-f1f3-权重校准)与[机器学习笔记](learning/docs/project-ml-notes.md#从目标用户-20-场实盘看指标代理偏差与非对称代价2026-12-23)。
+- 明确后续 F1–F3 重心向 15–35 分钟高代价决策倾斜：下调“30 秒精确金币 MAE”优先级，上调“非对称死亡风险 / 净值留存”与“推塔/参战转化”权重，并在 §8 待办池登记轻量赛后出装/BKB/加点体检卡及对局节奏/英雄生态位分层候选项；不入库个人账号或场次 ID，不改动 U166、7.41f 正式知识、模型或 60 场封存状态。
+
 ## 2026-12-20 云端仓库环境自动初始化配置
 
 - 新增仓库级 [`.agents/environment.json`](.agents/environment.json) 并同步更新[开发与贡献指南](CONTRIBUTING.md#环境与检查)，使新云端会话启动时自动执行 `python3 scripts/bootstrap.py --dev --data --replay` 幂等安装并将 `.venv/bin` 写入 `~/.bashrc` 的 `PATH`；不涉及依赖版本、研究范围或冻结产物变更。
