@@ -47,7 +47,7 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/verify_mechani
 
 ## 验证与阶段状态
 
-固定包SHA256为 `b3e15ef46a626bb680535b635e09daafd73c0cd1a2c0eb5a08bd6fae026499c5`；实际CLI完整复验通过，1726个来源/本次验证器文件无漂移，21.217秒。111项专项及Ruff/格式通过；独立脚本未导入新生产模块，重核20完整旧行、原阻断、固定人工判断及两批覆盖集合通过。验证记录位于 `reports/patch742a-mechanics-batch3-20261202/verification-r1.json`，可分发[验收摘要](acceptance/mechanics-review-packet-20261202.json)固定相应入口。独立审查另以标准库重算全部完整对象/定义及差异、49审查文件前后无漂移，通过且未导入新验证器；最终串行4520项pytest、22项unittest及Ruff/格式/Node全通过，10114文件无漂移，253.210秒。上述为本分支验收，不代表#67–#70组合结果。没有UI变更，浏览器验收不适用；没有游戏运行时实测，不以来源对账声称完成。
+固定包SHA256为 `b3e15ef46a626bb680535b635e09daafd73c0cd1a2c0eb5a08bd6fae026499c5`；实际CLI完整复验通过，1726个来源/本次验证器文件无漂移，21.217秒。111项专项及Ruff/格式通过；独立脚本未导入新生产模块，重核20完整旧行、原阻断、固定人工判断及两批覆盖集合通过。验证记录位于 `reports/patch742a-mechanics-batch3-20261202/verification-r1.json`，可分发[验收摘要](archive/acceptance/mechanics-review-packet-20261202.json)固定相应入口。独立审查另以标准库重算全部完整对象/定义及差异、49审查文件前后无漂移，通过且未导入新验证器；最终串行4520项pytest、22项unittest及Ruff/格式/Node全通过，10114文件无漂移，253.210秒。上述为本分支验收，不代表#67–#70组合结果。没有UI变更，浏览器验收不适用；没有游戏运行时实测，不以来源对账声称完成。
 
 ## 覆盖、决定与学习点
 

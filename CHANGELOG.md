@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-31 去过度哈希瘦身
+
+- 按[用户决定](docs/decisions/2026-12-31-slim-over-hashing.md)退役逐文件源码 SHA-256 校验器 `scripts/verify_decision_delivery.py` 与 `tests/test_decision_delivery_verifier.py`（公开复盘中心跨平台与回环行为继续由 `tests/test_decision_public_delivery.py` 保障），并更新 `src/dota_items/architecture.py`、`docs/architecture.md` 与 `scripts/README.md`。
+- 将 `docs/acceptance/` 中 90 项（8 个源码清单目录及 82 份无代码/测试引用的历史验收回执）归档至 `docs/archive/acceptance/`，保留 69 项活跃数据/指标/封存基线，并同步重写维护文档相对链接。
+- 明确后续新功能不再引入源码逐文件指纹锁，仅保留数据集划分、60 场封存边界、外部游戏快照与正式模型产物的哈希校验。
+
 ## 2026-12-23 轻量一号位赛后体检卡与双场录像桥接试点
 
 - 按[用户决定](docs/decisions/2026-12-23-carry-checkup-and-replay-pilot.md)新增路线 B 子包 `src/dota_items/data/carry_checkup/`、阶段 C 离线录像桥接 `src/dota_items/sources/carry_replay_pilot.py`、工作流 `src/dota_items/workflow/carry_checkup.py` 与薄 CLI `scripts/carry_checkup.py`（支持 `demo` / `checkup` / `batch`），同步登记 `architecture.py` 与 `docs/architecture.md` 统计表。
@@ -20,20 +26,20 @@
 - 合并 28 个历史机制数据模块、41 个历史机制构建脚本、25 个碎片机制测试至 `mechanics_facts_history.py`、`mechanics_profiles_history.py`、`scripts/build_mechanics_history.py`、`tests/test_mechanics_history.py`（保留全部 `PRODUCER_PATHS` 绑定文件与冻结包复算能力）；合并路线 A 9 个零引用早期购买脚本至 `scripts/purchase_legacy_cli.py`。
 - 子包化活跃平铺模块：`data/decision_match/{__init__,state,proof,scoring}.py`、`workflow/decision_match/{__init__,world,audit}.py`、`data/wave/{__init__,tracks,forecast,history}.py`；在 `scripts/review_casebook.py` 新增只读 `entrypoints` 子命令汇总活跃入口；同步更新 `architecture.py` 与架构统计表。
 - 将 72 篇已结案且不被代码/测试/入口表引用的历史过渡文档归档至 `docs/archive/history/`，自动重写全库相对链接并更新归档索引。
-- 登记公开维护版 [007](docs/acceptance/decision-progression-20261220-007/manifest.json)（绑定 `4872889` 与 148 份公开源码，3 输入、7 输出、11 命令摘要不变），保留历史 002–006。
+- 登记公开维护版 [007](docs/archive/acceptance/decision-progression-20261220-007/manifest.json)（绑定 `4872889` 与 148 份公开源码，3 输入、7 输出、11 命令摘要不变），保留历史 002–006。
 - 新增[2026-12-20 治理与前瞻决定](docs/decisions/2026-12-20-refactoring-and-roadmap-focus.md)，在[当前状态](docs/current-status.md)、[开发计划](docs/development-plan-2026-10-30.md)、[行动判断总架构](docs/decision-framework.md)与[架构文档](docs/architecture.md)确立“合成沙盒封顶令”、“反碎片化子包演进准则”及 F1→F2→F3 开发前瞻。
 
 ## 2026-12-16 复盘维护
 
-- [维护版 006](docs/acceptance/decision-progression-20261216-006/manifest.json)在字体就绪和两次绘制回调后保存复盘测试截图。连续练习另查六个步骤按钮，未指定截图目录时也检查。练习、判定及参照未变。
+- [维护版 006](docs/archive/acceptance/decision-progression-20261216-006/manifest.json)在字体就绪和两次绘制回调后保存复盘测试截图。连续练习另查六个步骤按钮，未指定截图目录时也检查。练习、判定及参照未变。
 
-- [维护版 005](docs/acceptance/decision-progression-20261216-005/manifest.json)修复 Windows 有时收不到拒绝响应的问题。保留 [004 试包](docs/acceptance/decision-progression-20261216-004/manifest.json)定位中断，002 至 004 可按各自登记提交复算，11 条公开命令摘要不变。
+- [维护版 005](docs/archive/acceptance/decision-progression-20261216-005/manifest.json)修复 Windows 有时收不到拒绝响应的问题。保留 [004 试包](docs/archive/acceptance/decision-progression-20261216-004/manifest.json)定位中断，002 至 004 可按各自登记提交复算，11 条公开命令摘要不变。
 
 - Windows 直接运行[公开练习浏览器验收](docs/validation-and-delivery.md#复盘代码维护验证)时不再经旧归档测试导入文件锁。
 
 - [同时核对过程和结果](docs/carry-integration.md#同时核对过程和结果)。即使返线里的中间结论也错了，仍能通过轨迹与两笔收款独立复核。支援不能用晚到覆盖先到，重复命中不作确定未收款。
 
-- 登记[公开维护版 003](docs/acceptance/decision-progression-20261216-003/manifest.json)和 Windows 解压复验。原 001、002 保留。
+- 登记[公开维护版 003](docs/archive/acceptance/decision-progression-20261216-003/manifest.json)和 Windows 解压复验。原 001、002 保留。
 
 - [六段规则表](docs/carry-integration.md#核对六段协议)消除多处手写导航，离线评分按章节和揭晓顺序拒绝越界事件。
 
@@ -57,10 +63,10 @@
 
 ## 2026-12-15 沿一局练习
 
-- [Windows 复验](docs/validation-and-delivery.md#公开命令在-windows-与-wsl-的复验)发现合成覆盖命令加载 Unix 文件锁。将原校时、前缀和槽位校验独立给公开入口使用，保留档案验签。新增无档案回归和 [002 清单](docs/acceptance/decision-progression-20261215-002/manifest.json)。十一条命令的结果均未改变。
+- [Windows 复验](docs/validation-and-delivery.md#公开命令在-windows-与-wsl-的复验)发现合成覆盖命令加载 Unix 文件锁。将原校时、前缀和槽位校验独立给公开入口使用，保留档案验签。新增无档案回归和 [002 清单](docs/archive/acceptance/decision-progression-20261215-002/manifest.json)。十一条命令的结果均未改变。
 - 统一 README 和逐题路线的复盘中心启动命令，另列标准库隔离复算方法。[整库首轮失败和入口复验](docs/validation-and-delivery.md#六段公开练习验收)保留原始结论。
 - 复盘中心新增[按对局进程](docs/carry-integration.md#沿一局从接线走到回守)。同一视角练六个问题，支持相邻秒、估时、事件定位、回看和本场总结。保留空场。
-- 新增 `match-audit` 和 `--details`。预排 160 个起点，分别核验四档证据与赛后筛选。预判 74/116，低于同题全猜是。前五 22/43，低于均匀 25/43。与真实核验分开。[固定简表](docs/acceptance/decision-progression-001.json)和[复算指纹](docs/acceptance/decision-progression-20261215-001/manifest.json)配套保存。
+- 新增 `match-audit` 和 `--details`。预排 160 个起点，分别核验四档证据与赛后筛选。预判 74/116，低于同题全猜是。前五 22/43，低于均匀 25/43。与真实核验分开。[固定简表](docs/acceptance/decision-progression-001.json)和[复算指纹](docs/archive/acceptance/decision-progression-20261215-001/manifest.json)配套保存。
 - 一号位公开练习先登记[六段协议和手写核对表](docs/carry-integration.md#六段练习的事前核对表)，独立于原 13 题与三场连续练习。
 
 ## 2026-12-15 复盘证据反例与合成读入
@@ -554,11 +560,11 @@
 
 提交`fda4f4e8`的[云端复验](https://github.com/xrfc/dota2-timing/actions/runs/47084891168)已三job全通过，Python3.11/3.12各4936通过、19跳过，Windows通过；本地兼容包与已安装依赖的测试边界修复已验证。仍在准备开发集，未开始训练或独立评分。
 
-新capture/3报告的[真实页面核验](docs/acceptance/review-study-plans-browser-v3-20261203.json)通过标准27项、条件/技能64项；桌面及390px窄屏共20张截图已查看。465例双方案、3255项未知前提及具体目标关系保留，未授予模型效果或路线优先。此前主动中断场重试成功，继续140场开发准备。
+新capture/3报告的[真实页面核验](docs/archive/acceptance/review-study-plans-browser-v3-20261203.json)通过标准27项、条件/技能64项；桌面及390px窄屏共20张截图已查看。465例双方案、3255项未知前提及具体目标关系保留，未授予模型效果或路线优先。此前主动中断场重试成功，继续140场开发准备。
 
-修正解码器回归对本机保留兼容包的环境假设：分别验证已安装Gem与本机固定包，完整保留译码断言；固定包缺失才跳过额外本机用例。专项82项及[组合013](docs/acceptance/review-study-ci-portability-20261203.json)通过4955项pytest、22项unittest及Ruff/全部Node，10167文件无漂移。实际捕获生产者不变，云端复验待执行。42场旧来源已全部重捕，新报告465例均有条件方案，真实页面复核与剩余98场准备继续。
+修正解码器回归对本机保留兼容包的环境假设：分别验证已安装Gem与本机固定包，完整保留译码断言；固定包缺失才跳过额外本机用例。专项82项及[组合013](docs/archive/acceptance/review-study-ci-portability-20261203.json)通过4955项pytest、22项unittest及Ruff/全部Node，10167文件无漂移。实际捕获生产者不变，云端复验待执行。42场旧来源已全部重捕，新报告465例均有条件方案，真实页面复核与剩余98场准备继续。
 
-capture/3首30场先导与逐案例审计通过，465共同案例仅mana列预期变化，既有标签缺失和野怪收入差额保留；继续其余12旧来源重捕。显式条件方案组合012通过4954项pytest、22项unittest及Ruff/Node，10165文件无漂移；真实新版页面、拟合及独立效果仍待验收。[新版先导](docs/acceptance/review-study-pilot-v3-20261203.json) · [条件方案工程](docs/acceptance/review-study-conditional-plans-20261203.json)。
+capture/3首30场先导与逐案例审计通过，465共同案例仅mana列预期变化，既有标签缺失和野怪收入差额保留；继续其余12旧来源重捕。显式条件方案组合012通过4954项pytest、22项unittest及Ruff/Node，10165文件无漂移；真实新版页面、拟合及独立效果仍待验收。[新版先导](docs/archive/acceptance/review-study-pilot-v3-20261203.json) · [条件方案工程](docs/archive/acceptance/review-study-conditional-plans-20261203.json)。
 
 开始接入独立的显式条件方案：绑定同刻具体兵线对象，保留转野目标待定与未知前提，允许并列且不按预测数值选路线；规则进入冻结并记录所有案例覆盖分母。公开报告升级/2，真实页面和模型效果仍待验收。[表达范围](docs/review-742a-study.md#显式条件方案2026-12-03实施中)。
 
@@ -566,19 +572,19 @@ capture/3首30场先导与逐案例审计通过，465共同案例仅mana列预�
 
 包含来源v3与最终冻结入口的组合011再次通过4892项pytest、22项unittest及Ruff/Node，10163文件无漂移；实际生产者25文件闭包仍固定。全量011与真实头部/前三场对账分别提供工程和数据证据，尚不证明模型效果。原先导剩余27场继续串行重捕；下一项完成30场检查后再推进140开发，验收仍封存。
 
-前三场capture3全实体回归通过7557原始帧/50案例，仅魔法值有预期变化，其他特征/标签保持一致；同两场17技能观察/2事件登记来源v3，旧来源保留。正继续原先导剩余27场重捕；[真实回归](docs/acceptance/review-study-decoder-real-20261203.json)。
+前三场capture3全实体回归通过7557原始帧/50案例，仅魔法值有预期变化，其他特征/标签保持一致；同两场17技能观察/2事件登记来源v3，旧来源保留。正继续原先导剩余27场重捕；[真实回归](docs/archive/acceptance/review-study-decoder-real-20261203.json)。
 
-6999 build-first/capture3修复通过4892项pytest、22项unittest及Ruff/Node，10160文件无漂移；同两场真实头部复验通过。已启动前三场显式重捕以核验实体/特征/标签，60场独立验收仍封存。[组合010](docs/acceptance/review-study-decoder-v3-20261203.json)。
+6999 build-first/capture3修复通过4892项pytest、22项unittest及Ruff/Node，10160文件无漂移；同两场真实头部复验通过。已启动前三场显式重捕以核验实体/特征/标签，60场独立验收仍封存。[组合010](docs/archive/acceptance/review-study-decoder-v3-20261203.json)。
 
-两场真实6999头部确认schema以build0建立，mana误用8192上限而非原生65536；已受控停止42场完成后的准备批，新增专用build-first及capture/3双遍证据门禁的修复进行中。未训练或打开60场验收；旧结果保留，待重捕后重新核验。[诊断](docs/acceptance/review-study-decoder-diagnosis-20261203.json)。
+两场真实6999头部确认schema以build0建立，mana误用8192上限而非原生65536；已受控停止42场完成后的准备批，新增专用build-first及capture/3双遍证据门禁的修复进行中。未训练或打开60场验收；旧结果保留，待重捕后重新核验。[诊断](docs/archive/acceptance/review-study-decoder-diagnosis-20261203.json)。
 
 完成140开发/60封存验收的原件采集及完整性核验，保留原3排除录像，共203个原件、约10.04GB；下载203/300、详情208/600、候选页3/60，预算未超限。当前启动完整开发集准备；未训练、未解析独立验收。[采集摘要](docs/acceptance/review-study-collection-20261203.json)。
 
-当前组合4806项pytest、22项unittest及Ruff/Node通过，10155文件无漂移；新版真实30场465片段页面的标准27项及技能33项浏览器检查通过，26片段展示有来源的当前闪烁约束。200场计划已登记齐，原件下载中，尚未拟合或解封验收。[验收](docs/acceptance/review-study-methods-v2-20261203.json)。
+当前组合4806项pytest、22项unittest及Ruff/Node通过，10155文件无漂移；新版真实30场465片段页面的标准27项及技能33项浏览器检查通过，26片段展示有来源的当前闪烁约束。200场计划已登记齐，原件下载中，尚未拟合或解封验收。[验收](docs/archive/acceptance/review-study-methods-v2-20261203.json)。
 
 修复真实长局capture读取误用通用64MiB边界：仅capture采用既定256MiB限额，普通输入与摘要校验不变；新增5项有界文件读取回归，无需重捕。
 
-原30场已完成新版重捕和首秒边界重试，新先导通过；465机会中464个共同案例输入/标签完全一致，1个机会时点变化单独记录。保留野怪收入差额、旧产物和3场排除；按既定140/60计划开始扩量。新增同两场17帧/2事件完全一致的技能诊断002，登记当前捕获来源的闪烁资格v2，旧资格v1保留；未拟合或解封验收。[新版先导](docs/acceptance/review-study-pilot-v2-20261203.json)。
+原30场已完成新版重捕和首秒边界重试，新先导通过；465机会中464个共同案例输入/标签完全一致，1个机会时点变化单独记录。保留野怪收入差额、旧产物和3场排除；按既定140/60计划开始扩量。新增同两场17帧/2事件完全一致的技能诊断002，登记当前捕获来源的闪烁资格v2，旧资格v1保留；未拟合或解封验收。[新版先导](docs/archive/acceptance/review-study-pilot-v2-20261203.json)。
 
 登记已批准的新研究协议、140/60划分、累计采集上限和模型效果标准；开发独立提取、评价及分步揭示的条件结论页面。当前不宣称真实效果或建议已经通过。[范围与交付](docs/review-742a-study.md)。
 
@@ -602,19 +608,19 @@ capture/3首30场先导与逐案例审计通过，465共同案例仅mana列预�
 
 ## 2026-12-02：B5 任务协议与可复现合成实验
 
-分开行为、分类收益、无动作条件的死亡风险，保留unknown和逐任务缺失；新增固定开发人口来源预检、逐场标签准备、均值/三帧树/序列的整场五折比较、优化停止诊断及严格独立发布。旧U191生产者、337场和正式知识入口不变。仅执行合成拟合与三场已有数据试读；真实训练、效果验收与建议准入均未执行。[实验说明](docs/b5-experiment.md) · [验收](docs/acceptance/b5-experiment-20261202.json)。
+分开行为、分类收益、无动作条件的死亡风险，保留unknown和逐任务缺失；新增固定开发人口来源预检、逐场标签准备、均值/三帧树/序列的整场五折比较、优化停止诊断及严格独立发布。旧U191生产者、337场和正式知识入口不变。仅执行合成拟合与三场已有数据试读；真实训练、效果验收与建议准入均未执行。[实验说明](docs/b5-experiment.md) · [验收](docs/archive/acceptance/b5-experiment-20261202.json)。
 
 ## 2026-12-02：B5首屏结论与动作取舍
 
-针对“页面不够直白、看不出决策建议”的反馈，将原报告的双动作估计和暂缓建议原因提前展示，地图折叠；保留先自己判断、分步揭晓与看后练习标记。新只读字段隔离实际行动、实况结果和事后说明，继续明确当前没有合格的动作建议；评分、旧报告和正式知识入口不变。见[展示契约](docs/lane-decision-review.md#2026-12-02工作台结论入口)及[本次验收](docs/acceptance/b5-conclusion-20261202.json)。
+针对“页面不够直白、看不出决策建议”的反馈，将原报告的双动作估计和暂缓建议原因提前展示，地图折叠；保留先自己判断、分步揭晓与看后练习标记。新只读字段隔离实际行动、实况结果和事后说明，继续明确当前没有合格的动作建议；评分、旧报告和正式知识入口不变。见[展示契约](docs/lane-decision-review.md#2026-12-02工作台结论入口)及[本次验收](docs/archive/acceptance/b5-conclusion-20261202.json)。
 
 ## 2026-12-02：B5整批输入预检与分步复盘展示
 
-v2必须显式选择bundle或旧版目录，正文读取前整批检查身份和时间，失败不降级、不部分发布。新旧输入分别显示“已验证7.41f”与未验证生产者，旧版时间来源逐场记录。页面按事前证据→动作→结果揭晓，筛选和提示不读结果。三模式合成存活/阵亡反例及真实bundle31片段生成通过，评分实现不变；旧三份玩家报告与26冻结来源保持原SHA。[验收](docs/acceptance/b5-input-preflight-20261202.json)与[消费者演进登记](docs/acceptance/review-consumer-evolution-20261202.json)另出，真人理解反馈待补。VPK修复独立更新#73，不混入本主题。
+v2必须显式选择bundle或旧版目录，正文读取前整批检查身份和时间，失败不降级、不部分发布。新旧输入分别显示“已验证7.41f”与未验证生产者，旧版时间来源逐场记录。页面按事前证据→动作→结果揭晓，筛选和提示不读结果。三模式合成存活/阵亡反例及真实bundle31片段生成通过，评分实现不变；旧三份玩家报告与26冻结来源保持原SHA。[验收](docs/archive/acceptance/b5-input-preflight-20261202.json)与[消费者演进登记](docs/acceptance/review-consumer-evolution-20261202.json)另出，真人理解反馈待补。VPK修复独立更新#73，不混入本主题。
 
 ## 2026-12-02：VPK纯预载外卷依赖修复
 
-收集与离线校验仅在正文确实位于外卷时登记依赖；保留完整大小/CRC/SHA检查。新增真实分析器七成员端到端正反例，151项专项通过；[独立新验收](docs/acceptance/resource-identity-preload-20261202.json)绑定被测提交、全量日志与指纹。旧capture-r1、身份包、历史回执和生产者摘要不改。工程全检与真实运行0/正式准入否分别记录；B5修复在独立主题，不混入本分支。
+收集与离线校验仅在正文确实位于外卷时登记依赖；保留完整大小/CRC/SHA检查。新增真实分析器七成员端到端正反例，151项专项通过；[独立新验收](docs/archive/acceptance/resource-identity-preload-20261202.json)绑定被测提交、全量日志与指纹。旧capture-r1、身份包、历史回执和生产者摘要不改。工程全检与真实运行0/正式准入否分别记录；B5修复在独立主题，不混入本分支。
 
 ## 2026-12-02：6999安装资源身份补证
 
@@ -666,9 +672,9 @@ v2必须显式选择bundle或旧版目录，正文读取前整批检查身份和
 
 ## 2026-12-01：事实报告真实浏览器验收
 
-通过Windows Chrome验证3场30英雄的筛选、边界、来源和离线访问，修复窄屏首页溢出及趋势字体缩小。保留r1，在r2重新固定页面生产者；262项浏览器断言通过，3份事实JSON与r1相同。维护[阶段总结与复现](docs/replay-fact-report.md#2026-12-01阶段总结真实浏览器验收与窄屏修复)及[验收摘要](docs/acceptance/replay-facts-browser-20261201.json)。
+通过Windows Chrome验证3场30英雄的筛选、边界、来源和离线访问，修复窄屏首页溢出及趋势字体缩小。保留r1，在r2重新固定页面生产者；262项浏览器断言通过，3份事实JSON与r1相同。维护[阶段总结与复现](docs/replay-fact-report.md#2026-12-01阶段总结真实浏览器验收与窄屏修复)及[验收摘要](docs/archive/acceptance/replay-facts-browser-20261201.json)。
 
-2026-12-01：按明确授权组合#65机制复核与#66地图补缺，保留双方文档与全部分支。4409项pytest等检查通过，10104文件无漂移；1738来源/产物严格复验通过。见[组合验收](docs/acceptance/patch742a-integration-20261201.json)。
+2026-12-01：按明确授权组合#65机制复核与#66地图补缺，保留双方文档与全部分支。4409项pytest等检查通过，10104文件无漂移；1738来源/产物严格复验通过。见[组合验收](docs/archive/acceptance/patch742a-integration-20261201.json)。
 
 ## 2026-12-01：7.42a离线事实报告与下一阶段整理
 

@@ -82,13 +82,9 @@ Windows 上的[公开浏览器发布命令](../tests/decision_cdp.py)只导入[�
 
 ### 复算已登记的公开交付
 
-[007 维护版](acceptance/decision-progression-20261220-007/manifest.json) 对应 `4872889`（重构收敛后 148 份公开源码，将 `data/decision_match` 与 `workflow/decision_match` 子包化并新增只读 `entrypoints` 子命令；3 输入、7 输出、11 条命令摘要不变）。用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 核对当前目录，用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 006 --recorded` 复核历史 [006 维护版](acceptance/decision-progression-20261216-006/manifest.json)（`d8b4040`，155 份源码）。
+按[2026-12-31 去过度哈希瘦身决定](decisions/2026-12-31-slim-over-hashing.md)，源码逐文件 SHA-256 清单与原校验器 `scripts/verify_decision_delivery.py` 已退役；历史 [007](archive/acceptance/decision-progression-20261220-007/manifest.json)、[006](archive/acceptance/decision-progression-20261216-006/manifest.json)、[005](archive/acceptance/decision-progression-20261216-005/manifest.json)、[004](archive/acceptance/decision-progression-20261216-004/manifest.json)、[003](archive/acceptance/decision-progression-20261216-003/manifest.json) 与 [002](archive/acceptance/decision-progression-20261215-002/manifest.json) 均已归档至 `docs/archive/acceptance/`，源码版本由 Git commit 管理。
 
-将复算命令中的 006 换成 005、004 或 003，可分别复核 [005 拒绝请求修正](acceptance/decision-progression-20261216-005/manifest.json)、[004 原生连接重置试包](acceptance/decision-progression-20261216-004/manifest.json)和 [003 首轮维护](acceptance/decision-progression-20261216-003/manifest.json)。后续发版先核旧版，再提交新实现，最后另存新清单并登记范围与字节指纹。
-
-从仓库根运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 002 --recorded` 可核对 12 月 15 日的历史版。本机必须已经有清单所指的 Git 对象。省去 `--recorded` 就比较当前目录的登记路径，不会自动回退到旧文件。Windows 可以用 `py -3 -B -S` 代替解释器。
-
-[校验器](../scripts/verify_decision_delivery.py)先查已登记的清单字节、文件和命令范围，再核对每个文件。缺失、间接路径、字节变化与换行变化分别报告。只把已经核准的公开文件复制到新临时目录。校验失败时不运行副本。之后用当前解释器关闭第三方包，按代码中的固定参数逐条比对标准输出，运行回环服务逐题检查三个入口。没有任何从清单拼接的命令。与[旧的公开汇总复核](../scripts/verify_carry_public.py)使用不同范围，后者仍需要项目环境。
+当前公开复盘中心的跨平台与回环行为核验统一运行 [tests/test_decision_public_delivery.py](../tests/test_decision_public_delivery.py)（`.venv/bin/python -B -S tests/test_decision_public_delivery.py`，Windows 原生解释器可用 `py -3 -B -S`），覆盖无文件锁/无档案读取约束与三条回环路径。与[旧的公开汇总复核](../scripts/verify_carry_public.py)使用不同范围，后者仍需要项目环境。
 
 ### 核对六段协议
 
@@ -134,7 +130,7 @@ export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
 .venv/bin/python -m pytest -q tests/test_decision_match*.py
 ```
 
-[固定简表](acceptance/decision-progression-001.json)保留逐场、各目标和两个基线的比较。[源码及登记摘要](acceptance/decision-progression-20261215-002/manifest.json)把提交、三份输入、简表和明细命令的输出分别绑定。明细另给预排起点、窗口、事件键、漏例与逐层去向。[验收与恢复](validation-and-delivery.md#六段公开练习验收)分列首次失败和复验。旧材料只沿用已公开的能力边界。[491 段对线](carry-case-links.md)中 156 段连整波、45 段同秒同兵、3 段对上到达分析原生时刻，登记兵批且完整八秒为 0。[2074 个中期时点](review-q17.md)从 15:00 起，留线 757、转野 180、走法未知 1137，后者有 1116 个可核两档实收与生死。没有据此新筛样本、从分钟反推角色或读取旧档案。[另批的本机匿名覆盖](carry-transition.md#一次受限的真实覆盖核验)与本节分开。真实选例与学习迁移仍待验证。
+[固定简表](acceptance/decision-progression-001.json)保留逐场、各目标和两个基线的比较。[源码及登记摘要](archive/acceptance/decision-progression-20261215-002/manifest.json)把提交、三份输入、简表和明细命令的输出分别绑定。明细另给预排起点、窗口、事件键、漏例与逐层去向。[验收与恢复](validation-and-delivery.md#六段公开练习验收)分列首次失败和复验。旧材料只沿用已公开的能力边界。[491 段对线](carry-case-links.md)中 156 段连整波、45 段同秒同兵、3 段对上到达分析原生时刻，登记兵批且完整八秒为 0。[2074 个中期时点](review-q17.md)从 15:00 起，留线 757、转野 180、走法未知 1137，后者有 1116 个可核两档实收与生死。没有据此新筛样本、从分钟反推角色或读取旧档案。[另批的本机匿名覆盖](carry-transition.md#一次受限的真实覆盖核验)与本节分开。真实选例与学习迁移仍待验证。
 
 ## 六段练习的事前核对表
 

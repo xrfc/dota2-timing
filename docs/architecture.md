@@ -25,7 +25,7 @@
 
 赛后选例先核本人指令是否对应这道题，再核能否连接到具体事件。相邻问题可以共用一条记录。总结带回 16 个预排起点的三层依据，前端复算时间交集、关联和入选顺序。只请求重点时仅返回时刻和对应排名，不能代替完整总结复核。作答仅保存在当前题的页面内存中。只有题目标识可进入地址，切换后清空选择、估时和理由。
 
-界面、契约及对应校验一起发布。[公开源码及命令指纹](acceptance/decision-progression-20261216-006/manifest.json)列出 006 的边界。此前的 [005](acceptance/decision-progression-20261216-005/manifest.json)、[004](acceptance/decision-progression-20261216-004/manifest.json)、[003](acceptance/decision-progression-20261216-003/manifest.json)、[002](acceptance/decision-progression-20261215-002/manifest.json) 和[初版](acceptance/decision-progression-20261215-001/manifest.json)仍可对照。故障降级到原入口的命令见[交付与恢复](validation-and-delivery.md#六段公开练习验收)。
+界面、契约及对应校验一起发布。[公开源码及命令指纹](archive/acceptance/decision-progression-20261216-006/manifest.json)列出 006 的边界。此前的 [005](archive/acceptance/decision-progression-20261216-005/manifest.json)、[004](archive/acceptance/decision-progression-20261216-004/manifest.json)、[003](archive/acceptance/decision-progression-20261216-003/manifest.json)、[002](archive/acceptance/decision-progression-20261215-002/manifest.json) 和[初版](archive/acceptance/decision-progression-20261215-001/manifest.json)仍可对照。故障降级到原入口的命令见[交付与恢复](validation-and-delivery.md#六段公开练习验收)。
 
 [中心投影第二版](carry-transition.md#能证明到哪一步)将旧单点来源身份与页面版本分开。结果层增加可见单位与阈值证据。[decision_sufficiency](../src/dota_items/data/decision_sufficiency.py)判断两档伤害及正补不变，[decision_evidence](../src/dota_items/workflow/decision_evidence.py)分开核对练习与捕获。[decision_pilot_projection](../src/dota_items/data/decision_pilot_projection.py)只在内存按名单选取观察和回执字段，先校验原始内容。无真实读取入口。
 
@@ -187,7 +187,7 @@
 |---|---|---|---|
 | `shared` | 共享底座 | 149 / 10 | 40 |
 | `recommend` | 路线A 推荐 | 18 / 36 | 32 |
-| `awareness` | 路线B 意识决策 | 263 / 3 | 142 |
+| `awareness` | 路线B 意识决策 | 263 / 3 | 141 |
 <!-- /track-table -->
 
 依赖规则：
@@ -293,7 +293,6 @@ B线的硬约束（继承U2、U6和`long-term-coach-goals.md`§5）：评价某�
 
 | 入口 | 补丁／产物范围 | 用途及当前状态 |
 |---|---|---|
-| [verify_decision_delivery.py](../scripts/verify_decision_delivery.py) | 已登记的纯合成练习 | [独立公开副本](carry-integration.md#复算已登记的公开交付)核对范围、命令输出及三条回环路径。 |
 | [build_replay_fact_report.py](../scripts/build_replay_fact_report.py) | 7.42a/6999三场事实 | 全知事实报告与严格读回。[接口](replay-fact-report.md) |
 | [build_mechanics_review.py](../scripts/build_mechanics_review.py) | 7.42a首批41行 | 按登记的证据构建审阅结果。[接口](mechanics-review-consumer.md) |
 | [build_mechanics_parameter_review.py](../scripts/build_mechanics_parameter_review.py) | 7.42a第二批21行 | 核对冷却、耗魔与原作用域。[接口](mechanics-parameter-review.md) |

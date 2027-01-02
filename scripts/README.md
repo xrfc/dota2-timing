@@ -1,8 +1,6 @@
 # 脚本职责导航
 
-维护版 007 的三个入口、固定输入和命令输出可以用 `.venv/bin/python -B -S scripts/verify_decision_delivery.py` 一起核对。Windows 原生解释器可用 `py -3 -B -S scripts/verify_decision_delivery.py`。只读当前源码，检查通过后在临时目录运行合成核验。
-
-[verify_decision_delivery.py](verify_decision_delivery.py) 在空目录核对[公开交付](../docs/carry-integration.md#复算已登记的公开交付)。运行 `.venv/bin/python -B -S scripts/verify_decision_delivery.py --release 006 --recorded` 从本机 Git 取 006 的指定文件。把版本换成 002、003、004、005、006 或 007 可按相同方式核对其他登记。省略 `--recorded` 会严格核对当前目录，已维护的文件与旧版不同时会失败。命令清单仅用于比对，实际执行参数在脚本中列明。
+按[2026-12-31 去过度哈希瘦身决定](../docs/decisions/2026-12-31-slim-over-hashing.md)，公开复盘中心不再使用逐文件源码 SHA-256 清单（原 `verify_decision_delivery.py` 已退役，历史 `001`–`007` 清单已归档至 `docs/archive/acceptance/`）。公开入口的跨平台与回环行为核验统一使用 `.venv/bin/python -B -S tests/test_decision_public_delivery.py`（Windows 原生解释器可用 `py -3 -B -S tests/test_decision_public_delivery.py`）。
 
 [按对局进程](../docs/carry-integration.md#沿一局从接线走到回守)与单点、连续练习共用 `center`。默认只用公开源码。`/match/` 走独立合成协议。验收时只给浏览器专项设置回环调试端口，命令行报告不用浏览器、录像或第三方包。
 
@@ -24,7 +22,7 @@ export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
 
 | 子命令 | 可以核对什么 |
 |---|---|
-| `match-audit` | 六段练习的 [160 个合成起点和两个对照](../docs/acceptance/decision-progression-001.json)。加 `--details` 查看四窗证据、逐条线索去向与错题。可按[指纹](../docs/acceptance/decision-progression-20261215-002/manifest.json)复核 |
+| `match-audit` | 六段练习的 [160 个合成起点和两个对照](../docs/acceptance/decision-progression-001.json)。加 `--details` 查看四窗证据、逐条线索去向与错题。可按[指纹](../docs/archive/acceptance/decision-progression-20261215-002/manifest.json)复核 |
 | `center-audit` | 原两场 [13 个单点练习](../docs/acceptance/decision-center-synthetic-002.json)，[旧版](../docs/acceptance/decision-center-synthetic-001.json)仍保留 |
 | `evidence-audit` | [已证下界、完整性、窗口和独立回执](../docs/carry-transition.md#完整观察与足够证据) |
 | `continuous-audit` | 三场 900 秒的[四种筛选方法](../docs/carry-transition.md#四种筛选方法怎样比较)和[第二轮结果](../docs/acceptance/decision-continuous-synthetic-002.json) |

@@ -69,6 +69,6 @@ PYTHONPATH=src .venv/bin/python scripts/b5_experiment.py prepare --smoke-matches
 
 ## 5. 本轮验收与下一阶段边界
 
-工程与数据实测见[新验收记录](acceptance/b5-experiment-20261202.json)。合成比较验证身份、字段隔离、折间隔离、失败诊断和可重复生成；真实三场读链路检查验证旧文件能够被新读取器解释，不能说明模型改善了复盘。
+工程与数据实测见[新验收记录](archive/acceptance/b5-experiment-20261202.json)。合成比较验证身份、字段隔离、折间隔离、失败诊断和可重复生成；真实三场读链路检查验证旧文件能够被新读取器解释，不能说明模型改善了复盘。
 
 未登记项明确留空：最小改善幅度、可接受退化、新独立验收来源。原337场已经使用，不能再冒充独立验收。下一阶段顺序、停止条件和其他工作只在[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)维护；本轮不引入 TS2Vec/TS-TCC/VIME 依赖或 IQL/RL，也不宣称完成旧模型的 M2–M4 迁移。

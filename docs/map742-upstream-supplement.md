@@ -1,6 +1,6 @@
 # 7.42 上游地图补缺（2026-12-01）
 
-用户提示上游更新后，已实时核验 `leamare/dota-map-coordinates` 的提交 [`2376f9770e8365318fb94231bf1a36c82636acbb`](https://github.com/leamare/dota-map-coordinates/commit/2376f9770e8365318fb94231bf1a36c82636acbb)，标题“7.42 data”，北京时间2026-12-01 21:00:03。它直接接续旧 `f793787e`。旧的[11月30日检查](acceptance/map-upstream-20261130.json)只代表当时状态，不再据此说上游没有更新。
+用户提示上游更新后，已实时核验 `leamare/dota-map-coordinates` 的提交 [`2376f9770e8365318fb94231bf1a36c82636acbb`](https://github.com/leamare/dota-map-coordinates/commit/2376f9770e8365318fb94231bf1a36c82636acbb)，标题“7.42 data”，北京时间2026-12-01 21:00:03。它直接接续旧 `f793787e`。旧的[11月30日检查](archive/acceptance/map-upstream-20261130.json)只代表当时状态，不再据此说上游没有更新。
 
 39个固定提交的原始文件已按 Git blob SHA 和 SHA-256 双重核验。补缺生产者只使用明确登记的 `data/` 文件；**根目录 `mapdata.json` 未更新，不能当作7.42来源**。来源声明没有提供本次游戏build、官方VPK哈希或新增GNV转换代码，保留来源候选身份。
 
@@ -45,4 +45,4 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/build_map_upst
 
 正式复盘、训练、运行时地图替换和6993原生树ID兼容认证均保持关闭。已有静态格网和树位置得到来源交叉佐证；营地配置与命名点已进入独立补缺资产，高度转换来源、动态时间规则及实际目标事件仍需对应证据。
 
-本轮产物为 `reports/map-upstream-20261201/r1/`，结果已登记[验收摘要](acceptance/map742-upstream-20261201.json)。36项新增专项通过；最终串行全库4335项pytest、22项unittest及Ruff/格式/Node全部通过，10094文件前后无漂移。独立审计29个来源/生产者引用、两个输出及67个嵌入来源指针，完整差异明细和真实严格读回均通过。原始审计入口为 `reports/map-upstream-20261201/geometry-summary.json`，营地与目标独立审计为同目录 `camp-objective-review.json`，逐格高度差异另存。
+本轮产物为 `reports/map-upstream-20261201/r1/`，结果已登记[验收摘要](archive/acceptance/map742-upstream-20261201.json)。36项新增专项通过；最终串行全库4335项pytest、22项unittest及Ruff/格式/Node全部通过，10094文件前后无漂移。独立审计29个来源/生产者引用、两个输出及67个嵌入来源指针，完整差异明细和真实严格读回均通过。原始审计入口为 `reports/map-upstream-20261201/geometry-summary.json`，营地与目标独立审计为同目录 `camp-objective-review.json`，逐格高度差异另存。

@@ -6,4 +6,4 @@
 
 本轮不移动生产文件、不加载真实模型、不启动转换/训练、不更改动作、标签、划分或评估来源；原337场已评分。设计完成不将迁移登记标为可执行，合并PR、推main、删分支权限不变。
 
-交付：[行动模型兼容迁移设计](../action-model-migration-design.md)、[来源基线](../acceptance/action-model-migration-baseline.json)。下一项实施顺序见[计划§7](../development-plan-2026-10-30.md#7-状态表唯一进度来源)。
+交付：[行动模型兼容迁移设计](../action-model-migration-design.md)、[来源基线](../archive/acceptance/action-model-migration-baseline.json)。下一项实施顺序见[计划§7](../development-plan-2026-10-30.md#7-状态表唯一进度来源)。

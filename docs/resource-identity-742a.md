@@ -4,9 +4,9 @@
 
 当前实现仅在`length > 0 and archive_index != 0x7FFF`时登记、打开外卷并检查正文范围；收集与离线清单校验共用同一判据。纯预载成员仍保留原索引和偏移，但不依赖从未读取的卷。成员总大小、预载加正文CRC32、成员SHA-256、实际依赖分卷的完整摘要检查不变，底层VPK读取器未改。
 
-新增端到端测试使用七份能被真实`analyze_resources`解释的最小KV资源：纯预载单位表指向不存在的009卷，技能ID表确有000外卷正文，其余五份嵌入目录卷。正例断言Bear 1888→内部名→熊灵Ability4的具体静态语义，发布后移走安装目录仍可离线复验。缺正文卷、范围越界、预载/正文CRC损坏、发布后成员篡改及完整依赖卷漂移分别拒绝。151项资源专项通过；提交`90c5ea6`全量4560项pytest及unittest/Ruff/格式/Node通过，10119文件无漂移。被测版本与日志/指纹见[新验收](acceptance/resource-identity-preload-20261202.json)。工程检查与真实运行分开记录：真实运行对照0，正式准入否。
+新增端到端测试使用七份能被真实`analyze_resources`解释的最小KV资源：纯预载单位表指向不存在的009卷，技能ID表确有000外卷正文，其余五份嵌入目录卷。正例断言Bear 1888→内部名→熊灵Ability4的具体静态语义，发布后移走安装目录仍可离线复验。缺正文卷、范围越界、预载/正文CRC损坏、发布后成员篡改及完整依赖卷漂移分别拒绝。151项资源专项通过；提交`90c5ea6`全量4560项pytest及unittest/Ruff/格式/Node通过，10119文件无漂移。被测版本与日志/指纹见[新验收](archive/acceptance/resource-identity-preload-20261202.json)。工程检查与真实运行分开记录：真实运行对照0，正式准入否。
 
-`capture-r1`七成员均有正文，不需要修复旧包。[历史回执](acceptance/resource-identity-742a-20261202.json)、公开身份包与原生产者摘要保持原字节。旧包仅按原提交`afd34549b8edff3f3fa3072543706d7c0d146c4f`的生产者复验；当前实现严格拒绝旧生产者，不通过更新旧摘要获得通过。本轮不登记迁移。新实现输出须使用新目录（例如`capture-r2`）；本轮只执行合成安装测试，没有重采真实安装包。后续顺序与停止条件统一见[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。
+`capture-r1`七成员均有正文，不需要修复旧包。[历史回执](archive/acceptance/resource-identity-742a-20261202.json)、公开身份包与原生产者摘要保持原字节。旧包仅按原提交`afd34549b8edff3f3fa3072543706d7c0d146c4f`的生产者复验；当前实现严格拒绝旧生产者，不通过更新旧摘要获得通过。本轮不登记迁移。新实现输出须使用新目录（例如`capture-r2`）；本轮只执行合成安装测试，没有重采真实安装包。后续顺序与停止条件统一见[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)。
 
 以下为capture-r1历史来源、接口和验收记录；其中命令须使用上述原提交源码，不能误作当前源码对旧包的兼容承诺。
 
@@ -57,6 +57,6 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/inspect_resour
 
 ## capture-r1历史验收
 
-验收记录位于[本轮验收](acceptance/resource-identity-742a-20261202.json)，公开机器记录位于[身份包](../knowledge/mechanics/reviews/patch742a-resource-identity-20261202/identity.json)。专项覆盖真实格式的合成VPK、分域ID、重复引用、摘要漂移、门禁篡改、安装更新和发布前变化；最终串行全量验收含文件指纹。串行全量4549项pytest、22项unittest及Ruff／格式／Node通过，10117文件前后无漂移。140项新增专项已通过，真实CLI离线与安装复验通过，错误SHA负例拒绝。独立IO审查通过；额外语义复核因服务额度未完成，主执行者已逐项核对11条原行、4个case关联及身份边界。没有UI变更。
+验收记录位于[本轮验收](archive/acceptance/resource-identity-742a-20261202.json)，公开机器记录位于[身份包](../knowledge/mechanics/reviews/patch742a-resource-identity-20261202/identity.json)。专项覆盖真实格式的合成VPK、分域ID、重复引用、摘要漂移、门禁篡改、安装更新和发布前变化；最终串行全量验收含文件指纹。串行全量4549项pytest、22项unittest及Ruff／格式／Node通过，10117文件前后无漂移。140项新增专项已通过，真实CLI离线与安装复验通过，错误SHA负例拒绝。独立IO审查通过；额外语义复核因服务额度未完成，主执行者已逐项核对11条原行、4个case关联及身份边界。没有UI变更。
 
 历史阶段曾安排Marci/Visage运行记录器；最新次序与授权以[计划§7](development-plan-2026-10-30.md#7-状态表唯一进度来源)为准。Portal原文绑定、Bear1961父层身份继续保留，不能用更多静态摘录替代运行观测。游戏启动受既有本机规则约束，本轮只处理安装文件。正式知识仍7.41f、26冻结来源和原337场评分状态保持不变；数据范围、段位、标签、特征、划分、模型及指标均未改变。

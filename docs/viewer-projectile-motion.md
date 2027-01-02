@@ -31,4 +31,4 @@ PYTHONPATH=src .venv/bin/python scripts/audit_viewer_motion.py \
 
 每场使用新进程和新目录，发布 `motion.json`、`receipt.json`。输入为已登记的 wire 捕获、对应原始 demo，以及 #59 独立验收固定的片段文件与回执。读取端核验本机共同来源和输出字节，另从原生产提交 `cc5dacc` 读取四个历史 Git blob 并核对 SHA-256。复现需要该 Git 对象和本地冻结数据。源码注册、独立解析器副本、原录像解压摘要、比赛号、服务端 build、结束包和最终输入复验均进入运行流程。本轮产物仅用于事后工程核验。完整树 ID 仍需精确版本 Workshop 的清树前导出。
 
-逐场回执摘要、各分母及后续覆盖统计见[验收记录](acceptance/viewer-motion-20261201.json)。
+逐场回执摘要、各分母及后续覆盖统计见[验收记录](archive/acceptance/viewer-motion-20261201.json)。

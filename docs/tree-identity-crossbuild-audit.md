@@ -68,4 +68,4 @@ PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
   --output reports/tree-identity-audit-20261201/run-new
 ```
 
-输出目录须不存在。主审284项输入前后复验；独立实现的150 ID、2914样本、87稳定段和8条例外统计一致。S1补扫和HLTV核验是单独脚本，不能把上面主审命令描述成包含这些新扫描。可分发摘要与全量验收见[验收记录](acceptance/tree-identity-crossbuild-20261201.json)；日志、ID表和逐样本位置不随Git分发。
+输出目录须不存在。主审284项输入前后复验；独立实现的150 ID、2914样本、87稳定段和8条例外统计一致。S1补扫和HLTV核验是单独脚本，不能把上面主审命令描述成包含这些新扫描。可分发摘要与全量验收见[验收记录](archive/acceptance/tree-identity-crossbuild-20261201.json)；日志、ID表和逐样本位置不随Git分发。
