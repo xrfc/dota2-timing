@@ -35,7 +35,7 @@ python coach.py --workspace coach-workspace/dev-check demo
 python coach.py --workspace coach-workspace/dev-check doctor
 ```
 
-检查入口自动选择 `.venv`，跨平台使用同一命令。可用 `--scope engineering` 或 `--scope learning` 选择检查范围；安装 Node.js 22+ 后执行 JavaScript 检查。只开发 JSON 工作流可不安装 `--replay`；真实回放解析需要它。测试和 demo 不要求 CUDA、PyTorch 或 API key。
+检查入口自动选择 `.venv`，跨平台使用同一命令；云端会话启动时会按 [`.agents/environment.json`](.agents/environment.json) 自动执行幂等安装并将 `.venv/bin` 加入 `PATH`。可用 `--scope engineering` 或 `--scope learning` 选择检查范围；安装 Node.js 22+ 后执行 JavaScript 检查。只开发 JSON 工作流可不安装 `--replay`；真实回放解析需要它。测试和 demo 不要求 CUDA、PyTorch 或 API key。
 
 CI 在 Ubuntu Python 3.11/3.12 执行完整检查；Windows Python 3.12 执行工作流测试、独立学习检查与 demo，见[配置](.github/workflows/ci.yml)。具体测试边界见[验证与交付](docs/validation-and-delivery.md)。
 
