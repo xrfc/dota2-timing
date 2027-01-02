@@ -134,7 +134,7 @@ export PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1
 
 ## 六段练习的事前核对表
 
-[工程协议](acceptance/decision-progression-plan-001.json)和[人工核对表](archive/acceptance/decision-progression-reference-001.json)在写入生产实现、运行新评分之前封存。均为开发者设计的合成练习。协议与核对表全文保留，不用排名输出反选题目。登记与后续验收分开保存。这份工程登记与真实开发名单的身份预登记相互独立。
+[工程协议](acceptance/decision-progression-plan-001.json)和[人工核对表](acceptance/decision-progression-reference-001.json)在写入生产实现、运行新评分之前封存。均为开发者设计的合成练习。协议与核对表全文保留，不用排名输出反选题目。登记与后续验收分开保存。这份工程登记与真实开发名单的身份预登记相互独立。
 
 同场一名练习者，开局接线 00:18、对线一刀 00:41、整波 00:46、离线 11:55、支援 19:00、高地 38:10。另在 03:08 问支援，35:40 问整波。每题加下一秒。10 场 × 8 题 × 2 秒，保留 160 个决策起点。30 秒结果窗重叠时不能把同一来源算成多份。第一波三题的共有事件必须能逐一对回，缺帧和死亡不能使预排起点消失。相同时间与阵营不够证明同一场或同一笔钱。
 
@@ -566,7 +566,7 @@ PYTHONPATH=src .venv/bin/python scripts/verify_carry_public.py --metrics
 |---|---|---|
 | `last_hit`、`self_preservation`、`links` | [八秒事件](acceptance/lane-assessment-events-001.json)、[评分](acceptance/lane-forecast-001.json)、[同一时刻关联](acceptance/carry-case-links-002.json) | 原表 491 段。53 次预期未存活只有[主题表](lane-decision-assessment.md#预期标签和下面的依据怎样读)提供边际数，另由正确数和实际边际推算交集。无法逐例恢复严格死亡 |
 | `player`、`role` | [匿名槽位](acceptance/carry-transition-players-001.json)、[角色覆盖](acceptance/carry-transition-coverage-001.json) | 10:00 至 14:59，按玩家秒、窗口起点或阵营秒分别核对。h 秒连续定位要求同一实体 h+1 个点，每段 L 个点贡献 max(0, L−h) 个起点 |
-| `route`、`outcomes`、`income`、`support` | [路线和实收](archive/acceptance/carry-route-coverage-001.json)、[短序列](acceptance/review-study-development-20261203.json)、[Q17](acceptance/review-q17-20261208.json)、[Q18](acceptance/review-q18-20261210.json) | 2074 时点中有 2051 个实收，扣 1124 个走法未知后才有 927 个路线条件收入。Q17、Q18 核对后续口径与结案，不改变原短序列比较 |
+| `route`、`outcomes`、`income`、`support` | [路线和实收](acceptance/carry-route-coverage-001.json)、[短序列](acceptance/review-study-development-20261203.json)、[Q17](acceptance/review-q17-20261208.json)、[Q18](acceptance/review-q18-20261210.json) | 2074 时点中有 2051 个实收，扣 1124 个走法未知后才有 927 个路线条件收入。Q17、Q18 核对后续口径与结案，不改变原短序列比较 |
 | `wave` | [位置参照及四份交汇表](wave-geometry.md#只靠位置能筛出多少前推) | 按段和按场分开，可评提示和入选时提示分开。前推二分类不能替代方向三分类 |
 | `shots` | [云端 30 场时钟](acceptance/carry-clock-006.json)与[开发交集](acceptance/carry-endpoints-007.json) | 只用开发 build 数与发射统计。伤害计分和正补死亡包配对分别计算。未确认统一补丁，输出为空，不混入 6999 |
 

@@ -2,7 +2,7 @@
 
 ## 12 月 31 日去过度哈希瘦身
 
-- **范围与成果**：按[用户决定](decisions/2026-12-31-slim-over-hashing.md)退役逐文件源码 SHA-256 校验器 `scripts/verify_decision_delivery.py`、`tests/test_decision_delivery_verifier.py` 及 `architecture.py` 登记项；将 `docs/acceptance/` 中 7 个 `decision-progression-202612*` 源码清单目录与 98 份无代码/测试引用的历史验收回执（共 105 项）归档至 `docs/archive/acceptance/`，保留 54 项活跃数据/指标/封存基线，并同步重写维护文档相对链接与 `docs/architecture.md` 统计表。
+- **范围与成果**：按[用户决定](decisions/2026-12-31-slim-over-hashing.md)退役逐文件源码 SHA-256 校验器 `scripts/verify_decision_delivery.py`、`tests/test_decision_delivery_verifier.py` 及 `architecture.py` 登记项；将 `docs/acceptance/` 中 8 个源码清单目录与 82 份无代码/测试引用的历史验收回执（共 90 项）归档至 `docs/archive/acceptance/`，保留 69 项活跃数据/指标/封存基线，并同步重写维护文档相对链接与 `docs/architecture.md` 统计表。
 - **证据与局限**：架构测试、站内链接测试、公开复盘中心行为测试（`tests/test_decision_public_delivery.py`）与仓库检查全通过；未涉及模型重训、数据口径变更或 60 场封存解封。
 - **接续条件**：后续 F1–F3、轻量赛后体检卡与 Windows 兼容改造均不再新增源码逐文件哈希锁，仅对数据集划分、外部快照与正式模型产物保留哈希。
 
@@ -335,7 +335,7 @@
 |---|---|---|
 | 五项工程证据组合，#63含#58–#62 | [组合总结](archive/history/evidence-integration-20261201.md) · [验收](archive/acceptance/evidence-integration-20261201.json) | 目标、五项范围、保留历史方式、测试/来源核验、能力边界和后续均有记录；已合并 |
 | 7.42a独立来源与差异，#64 | [主题总结](patch742a-source-delta.md) · [验收](archive/acceptance/patch742a-source-delta-20261201.json) | 固定来源、覆盖人口、API版本缺口、差异、命令和测试完整；旧“回归待做”语句已标为阶段历史；已合并 |
-| 7.42a机制来源连续性，#65 | [主题总结](patch742a-mechanics-continuity.md) · [验收](archive/acceptance/patch742a-mechanics-20261201.json) | 3292行、2069复用候选/427工程复核、旧裁定/14行条件、严格读取与限制清楚；已合并，机制正式准入仍关闭 |
+| 7.42a机制来源连续性，#65 | [主题总结](patch742a-mechanics-continuity.md) · [验收](acceptance/patch742a-mechanics-20261201.json) | 3292行、2069复用候选/427工程复核、旧裁定/14行条件、严格读取与限制清楚；已合并，机制正式准入仍关闭 |
 | 上游7.42地图补缺，#66 | [主题总结](map742-upstream-supplement.md) · [验收](archive/acceptance/map742-upstream-20261201.json) · [65/66组合](archive/acceptance/patch742a-integration-20261201.json) | 来源、对账、8350高度差、格网/营地解释和未证机制完整；已合并，原生树ID兼容不扩大 |
 | 3场7.42a/6999工程回归 | [独立阶段总结](archive/history/replay742a-regression.md) · [可分发摘要](archive/acceptance/replay742a-regression-20261201.json) | 本次补齐：此前预算与结果分散在决定、计划和本地报告；现在集中记录筛选/排除、累计用量、时钟诊断、覆盖缺口与复核入口；采集已结束 |
 | 7.42a离线事实报告，#67 | [固定版本文档](https://github.com/xrfc/dota2-timing/blob/cdc6b61e3079d2be439b9ad75a4518af398a1112/docs/replay-fact-report.md) · [固定验收摘要](https://github.com/xrfc/dota2-timing/blob/cdc6b61e3079d2be439b9ad75a4518af398a1112/docs/archive/acceptance/replay-facts-browser-20261201.json) | r2实现、全量自动检查和真实Windows Chrome验收完成：262项交互断言、22张截图、8张助手视觉核对，修复窄屏溢出与刻度过小；3份事实JSON不变。PR未合并，不冒称用户人工体验完成 |

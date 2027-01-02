@@ -3,7 +3,7 @@
 ## 2026-12-31 去过度哈希瘦身
 
 - 按[用户决定](docs/decisions/2026-12-31-slim-over-hashing.md)退役逐文件源码 SHA-256 校验器 `scripts/verify_decision_delivery.py` 与 `tests/test_decision_delivery_verifier.py`（公开复盘中心跨平台与回环行为继续由 `tests/test_decision_public_delivery.py` 保障），并更新 `src/dota_items/architecture.py`、`docs/architecture.md` 与 `scripts/README.md`。
-- 将 `docs/acceptance/` 中 105 项（7 个 `decision-progression-202612*` 源码清单目录及 98 份无代码/测试引用的历史验收回执）归档至 `docs/archive/acceptance/`，保留 54 项活跃数据/指标/封存基线，并同步重写维护文档相对链接。
+- 将 `docs/acceptance/` 中 90 项（8 个源码清单目录及 82 份无代码/测试引用的历史验收回执）归档至 `docs/archive/acceptance/`，保留 69 项活跃数据/指标/封存基线，并同步重写维护文档相对链接。
 - 明确后续新功能不再引入源码逐文件指纹锁，仅保留数据集划分、60 场封存边界、外部游戏快照与正式模型产物的哈希校验。
 
 ## 2026-12-23 轻量一号位赛后体检卡与双场录像桥接试点

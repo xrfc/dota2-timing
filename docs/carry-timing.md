@@ -57,7 +57,7 @@ export PYTHONPATH=data/replay-pilot-2026-10-22/compat-v1:src
 
 ## 第二批实测结果
 
-50 个 ID 全部取得原件，共 3,952,307,552 字节。开发组 build 7011、7014、7015、7016 分别占 7、9、1、13 场。验证组 build 7016、7023、7026、7027 分别占 4、10、5、1 场。版本与对手分布同时在变。模型在解码验证组前冻结，摘要为 `15086623fc0fbdf0cd4d74cfdfc12d587a23021fbf831811f0b07cf9efd6346d`。[分组、覆盖、误差和逐版比较](archive/acceptance/carry-timing-002.json)
+50 个 ID 全部取得原件，共 3,952,307,552 字节。开发组 build 7011、7014、7015、7016 分别占 7、9、1、13 场。验证组 build 7016、7023、7026、7027 分别占 4、10、5、1 场。版本与对手分布同时在变。模型在解码验证组前冻结，摘要为 `15086623fc0fbdf0cd4d74cfdfc12d587a23021fbf831811f0b07cf9efd6346d`。[分组、覆盖、误差和逐版比较](acceptance/carry-timing-002.json)
 
 | 观察层次 | 九场工程核查 | 30 场开发 | 20 场验证 |
 |---|---:|---:|---:|
@@ -112,7 +112,7 @@ V6 对仅血量树在开发和验证的每场都改善了半秒正补预测，�
 
 ## 第三批独立比赛验证
 
-[继续开发的决定](decisions/2026-12-12-carry-followup.md) · [20 场名单](../configs/replay/carry-followup-plan-003.json) · [比较协议](../configs/replay/carry-followup-protocol-003.json) · [覆盖和分组误差](archive/acceptance/carry-followup-003.json)
+[继续开发的决定](decisions/2026-12-12-carry-followup.md) · [20 场名单](../configs/replay/carry-followup-plan-003.json) · [比较协议](../configs/replay/carry-followup-protocol-003.json) · [覆盖和分组误差](acceptance/carry-followup-003.json)
 
 这一轮解决三个问题。第一，发射后究竟能把哪一个时点核实到什么精度？第二，兵没有被打中时血量可能保持不动，模型能否只预测未来变化的部分？第三，如果预期半秒内获得正补的概率高于一秒内获得的概率，怎样修正这组自相矛盾的数字？
 

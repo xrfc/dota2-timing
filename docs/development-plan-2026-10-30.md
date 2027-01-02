@@ -415,7 +415,7 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY NO_PROXY='*' no_pr
 
 按[用户决定](decisions/2026-12-31-slim-over-hashing.md)完成仓库哈希治理瘦身：
 1. **退役源码逐文件 SHA-256 清单锁**：移除 `scripts/verify_decision_delivery.py` 与 `tests/test_decision_delivery_verifier.py` 及架构登记项；源码版本由 Git commit 管理，公开复盘中心跨平台与回环回归由 `tests/test_decision_public_delivery.py` 兜底；后续新功能不再引入源码指纹锁。
-2. **归档历史验收回执与源码清单**：将 `docs/acceptance/` 中 105 项（含 `decision-progression-20261215-001` 至 `20261220-007` 共 7 个源码清单目录及 98 份无代码/测试引用的历史验收回执）移至 `docs/archive/acceptance/`，保留 54 项活跃数据/指标/封存基线，并同步更新 39 份维护文档的相对链接。
+2. **归档历史验收回执与源码清单**：将 `docs/acceptance/` 中 90 项（含 `decision-progression-20261215-001` 至 `20261220-007` 等 8 个源码清单目录及 82 份无代码/测试引用的历史验收回执）移至 `docs/archive/acceptance/`，保留 69 项活跃数据/指标/封存基线，并同步更新维护文档的相对链接。
 3. **不变项**：60 场独立验收封存、7.41f 正式机制知识、U166 暂缓状态与数据/模型哈希纪律保持不变。
 
 ### 2026-12-23 目标用户近期实盘复盘对 F1–F3 的重心与权重校准
@@ -1100,7 +1100,7 @@ PR云端检查暴露解码器合成测试误要求本机`compat-v1`目录；现�
 下列日期段保留各独立分支的实现与验收依据，其原“下一步”已由上面的2026-12-01排期替代；历史单分支通过数不代表组合结果。
 
 - **2026-11-30昼夜来源ID（#58）**：新增纯派生、严格读取、B线编排及薄CLI `scripts/build_daynight_source.py`，消费精确旧回执并保留原值／时间／旗标，不全局替换解析器。八场17368帧，旧捕获／回执不变；本地产物 `reports/daynight-source-20261130/r2/`。独立验收47项新增回归，原分支全库通过，802个源码／配置文件前后指纹一致；[验收摘要](archive/acceptance/daynight-source-20261130.json)。数据范围、标签、划分、模型、调参和指标未改变。
-- **2026-11-30协议有效片段（#59）**：`data.viewer_lifecycle`、严格读取、B线编排及 `scripts/build_viewer_lifecycle.py` 完成。52487段覆盖1232014次有效槽位观察；399次持续有效期间type变化另切段，289段右删失；片段不等于技能身份。产物 `reports/viewer-lifecycle-20261130/r1/`；原分支全库4122项pytest等通过，802个源码／配置文件无漂移，见[独立验收](archive/acceptance/viewer-lifecycle-20261130.json)。当时“#58尚未合并”指分支独立状态；本轮两项均已本地整合。
+- **2026-11-30协议有效片段（#59）**：`data.viewer_lifecycle`、严格读取、B线编排及 `scripts/build_viewer_lifecycle.py` 完成。52487段覆盖1232014次有效槽位观察；399次持续有效期间type变化另切段，289段右删失；片段不等于技能身份。产物 `reports/viewer-lifecycle-20261130/r1/`；原分支全库4122项pytest等通过，802个源码／配置文件无漂移，见[独立验收](acceptance/viewer-lifecycle-20261130.json)。当时“#58尚未合并”指分支独立状态；本轮两项均已本地整合。
 - **2026-11-30候选格网与半径（#60）**：前三场探索、后五场固定公式核验 `floor(world/64)+148`，对应下边界−9472；后五场2240次同格，对照X偏移一格357次。1365条直线弹道创建中161条唯一同包同格候选，半径31相等／130不等；不能据此认证半径单位或技能身份。详见[空间核对](viewer-wire-and-tree-identity.md#2026-11-30-临时视野的候选格网与弹道半径)及[验收](archive/acceptance/viewer-grid-20261130.json)。
 - **2026-12-01弹道运动与实体（#61）**：1365条发射均找到销毁，24条同包结束；1216条可比较发射中83对同包同格候选，仅2对有一次后续变格。104次同tick英雄快照中97次可唯一定位英雄实体，49同格／48不同格；方向和技能归属仍缺独立证据。见[实测](viewer-projectile-motion.md)。
 - **2026-12-01原生树表（#62）**：6999导出ZIP、脚本与日志完整性通过；2394棵原生表与6989地图XYZ双射。八场6993身份复验、S1的4018事件补扫完成；单场2914样本直接按ID查表，旧取整假设有8条例外，不作为ID冲突或引擎规则。见[跨build核验](tree-identity-crossbuild-audit.md)。旧文档“仍缺Tools全表”仅是收到本次交付前的状态。

@@ -124,7 +124,7 @@ PYTHONPATH=src .venv/bin/python scripts/build_viewer_lifecycle.py \
   --output /absolute/new-lifecycle-directory
 ```
 
-输出 `lifecycle.json` 与 `receipt.json`；片段引用集中存储的原值变化采样，未改变的原值不重复展开。本地本轮产物为 `reports/viewer-lifecycle-20261130/r1/`。独立核验使用此前固定SHA的成员表，在每个原始事件包／实体检查片段覆盖及轨迹，再查原始valid／type写入证明关闭边界；不只依赖同一派生器自我读回。[可分发验收摘要](archive/acceptance/viewer-lifecycle-20261130.json)。新增31项回归，含来源失配／用途拒绝、无覆盖发布、输入漂移、伪造派生体与回执。
+输出 `lifecycle.json` 与 `receipt.json`；片段引用集中存储的原值变化采样，未改变的原值不重复展开。本地本轮产物为 `reports/viewer-lifecycle-20261130/r1/`。独立核验使用此前固定SHA的成员表，在每个原始事件包／实体检查片段覆盖及轨迹，再查原始valid／type写入证明关闭边界；不只依赖同一派生器自我读回。[可分发验收摘要](acceptance/viewer-lifecycle-20261130.json)。新增31项回归，含来源失配／用途拒绝、无覆盖发布、输入漂移、伪造派生体与回执。
 
 上游复查：2026-11-30的GitHub API返回 `leamare/dota-map-coordinates` 唯一master仍指向[f793787e（7.41）](https://github.com/leamare/dota-map-coordinates/commit/f793787ecf402f52c9e698da260b02f041256898)，没有开放PR或release。Gem的 `src/gem/data` 最新仍是已知11-24的7.42泉水坐标更新，不是完整树身份表。查询范围及工具限制见[证据](archive/acceptance/map-upstream-20261130.json)；未替换正式或本地候选地图。
 
